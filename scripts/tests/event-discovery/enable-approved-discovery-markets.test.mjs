@@ -18,10 +18,10 @@ const registeredSources = {
   barbados: ['visit-barbados-events'],
   bahamas: ['nassau-paradise-island-events'],
   guyana: ['guyana-tourism-events'],
-  ghana: ['visit-ghana-events'],
-  'dominican-republic': ['go-dominican-republic-events'],
-  colombia: ['medellin-travel-events', 'bogota-cultural-agenda'],
-  panama: ['visit-panama-events'],
+  ghana: ['visit-ghana-events', 'afrofuture-ghana-events'],
+  'dominican-republic': ['go-dominican-republic-events', 'museosrd-events'],
+  colombia: ['medellin-travel-events', 'bogota-cultural-agenda', 'idartes-bogota-events'],
+  panama: ['visit-panama-events', 'panama-city-municipal-events'],
   'us-florida': ['visit-florida-events', 'miami-beaches-events', 'visit-lauderdale-events', 'palm-beaches-events', 'visit-orlando-events', 'visit-tampa-bay-events', 'visit-jacksonville-events', 'art-basel-miami-events'],
   'us-georgia': ['explore-georgia-events', 'discover-atlanta-events', 'visit-savannah-events', 'visit-athens-events', 'visit-augusta-events', 'atlanta-track-club-events'],
   'us-new-york': ['iloveny-events', 'nyc-tourism-events', 'dciny-events'],
@@ -67,11 +67,11 @@ async function protectedSnapshot(db) {
   return snapshot;
 }
 
-test('approved seed creates exactly 35 source policies across 14 authorized scopes with consistent country and timezone mappings', () => withDb(async db => {
+test('approved seed creates exactly 39 source policies across 14 authorized scopes with consistent country and timezone mappings', () => withDb(async db => {
   const before=await protectedSnapshot(db);
   await db.exec(seed);
   const rows=(await db.query("SELECT s.source_key,p.*,app_private.country_key(p.country_name) AS normalized_country FROM event_publication_policies p JOIN inventory_sources s ON s.id=p.source_id ORDER BY p.market_key,s.source_key")).rows;
-  assert.equal(rows.length,35);
+  assert.equal(rows.length,39);
   assert.equal(new Set(rows.map(p=>p.market_key)).size,14);
   for (const [market,keys] of Object.entries(registeredSources)) {
     const scoped=rows.filter(p=>p.market_key===market);
@@ -111,8 +111,8 @@ test('re-running the seed preserves paused/customized policies, effective publis
   await db.exec(seed);
   assert.deepEqual((await db.query('SELECT to_jsonb(p) AS data FROM event_publication_policies p ORDER BY source_id,market_key')).rows,beforePolicies);
   assert.deepEqual(await protectedSnapshot(db),beforeOwners);
-  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies')).n,35);
-  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies WHERE enabled')).n,34);
+  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies')).n,39);
+  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies WHERE enabled')).n,38);
   // The policy table remains the authoritative gate even if the source carries
   // event-discovery metadata left from its earlier enabled state.
   const source=(await one(db,"SELECT id FROM inventory_sources WHERE source_key='visit-london-events'")).id;
@@ -124,7 +124,7 @@ test('re-running the seed preserves paused/customized policies, effective publis
 test('missing, disabled, and unrelated sources never receive new publication authorization', () => withDb(async db => {
   await db.exec("UPDATE inventory_sources SET enabled=false WHERE source_key='barbican-events'; DELETE FROM inventory_sources WHERE source_key='dciny-events'");
   await db.exec(seed);
-  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies')).n,33);
+  assert.equal((await one(db,'SELECT count(*)::int AS n FROM event_publication_policies')).n,37);
   assert.equal((await one(db,'SELECT count(DISTINCT market_key)::int AS n FROM event_publication_policies')).n,14);
   assert.equal((await one(db,"SELECT count(*)::int AS n FROM event_publication_policies p JOIN inventory_sources s ON s.id=p.source_id WHERE s.source_key IN ('barbican-events','unrelated-directory')")).n,0);
   assert.equal((await one(db,"SELECT enabled FROM inventory_sources WHERE source_key='barbican-events'")).enabled,false);

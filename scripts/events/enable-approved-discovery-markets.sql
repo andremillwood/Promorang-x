@@ -1,5 +1,5 @@
 -- Run after 20261120113704_public_event_discovery_and_claims.sql is applied.
--- User-authorized discovery scopes as of 2026-11-20. This does not publish any
+-- Source and market pairs reviewed through 2026-12-08. This does not publish any
 -- candidate or change an owner. Existing policy rows (including paused policies)
 -- are deliberately preserved on repeat execution.
 BEGIN;
@@ -29,10 +29,14 @@ WITH approved_markets(market_key,country_code,country_name,state,allowed_timezon
     ('nassau-paradise-island-events','bahamas'),
     ('guyana-tourism-events','guyana'),
     ('visit-ghana-events','ghana'),
+    ('afrofuture-ghana-events','ghana'),
     ('go-dominican-republic-events','dominican-republic'),
+    ('museosrd-events','dominican-republic'),
     ('medellin-travel-events','colombia'),
     ('bogota-cultural-agenda','colombia'),
+    ('idartes-bogota-events','colombia'),
     ('visit-panama-events','panama'),
+    ('panama-city-municipal-events','panama'),
     ('visit-florida-events','us-florida'),
     ('miami-beaches-events','us-florida'),
     ('visit-lauderdale-events','us-florida'),
