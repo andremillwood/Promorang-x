@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromoCard • Merchant preview | PROMORANG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1512;color:#fff9ec;font:16px Arial,sans-serif}
+header,main{width:min(1150px,90%);margin:auto}header{display:flex;align-items:center;gap:10px;padding:26px 0;border-bottom:1px solid #ffffff25;font-weight:900;letter-spacing:-.6px}
+header small{margin-left:auto}small,label{font: bold 11px monospace;letter-spacing:1.4px;text-transform:uppercase;color:#b6c6bd}
+main{display:grid;grid-template-columns:1.64fr 1fr;gap:7%;align-items:center;padding:6vh 0}
+h1{font:normal clamp(38px,4.3vw,66px)/1 Georgia;letter-spacing:-.05em;margin:0 0 16px}
+em{color:#ff9556}p{color:#bccbc3;line-height:1.5;margin:0 0 24px}
+canvas{width:100%;display:block;filter:drop-shadow(0 22px 22px #0005)}
+aside{background:#14241f;padding:26px}label{display:block}
+input,select,button,a{display:block;font:inherit;min-height:46px;width:100%;padding:12px;border:1px solid #ffffff3b;color:inherit;background:#0a1512;border-radius:3px;margin:8px 0 19px}
+button,a{cursor:pointer;text-decoration:none;font-weight:bold;text-align:center;margin:8px 0}
+a{background:#ff792b;color:#151411;border:0}button:hover,a:hover{filter:brightness(1.17);border-color:white}
+footer{font-size:13px;color:#b4c0bb;line-height:1.5;margin-top:16px}textarea{width:100%;height:140px;font:inherit}
+@media(max-width:780px){main{display:block;padding:26px 0}aside{margin:24px 0;padding:18px}header{padding:16px 0}small{font-size:10px}p{font-size:15px}canvas{position:relative}}
+</style>
+<header><img width="28" alt="" src="data:image/png;base64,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"> PROMORANG <small>Merchant preview</small></header>
+<main>
+<section>
+<h1>Give customers a reason<br>to <em>come back.</em></h1>
+<p>Preview a perk customers could keep on their PromoCard.</p>
+<canvas id="card" width="1620" height="1020" role="img"></canvas>
+<footer>Sample only · No offer has been issued. Customers cannot redeem this preview.</footer>
+</section>
+<aside>
+<label for="shop">Business name</label><input id="shop" maxlength="30" value="Munchies Yard">
+<label for="perk">Return offer</label><input id="perk" maxlength="36" value="Free stuffed festival">
+<label for="rule">Terms</label><input id="rule" maxlength="56" value="With your next order of J$2,500 or more">
+<label for="tone">Card finish</label>
+<select id="tone"><option>Forest</option><option>Obsidian</option><option>Indigo</option></select>
+<button id="save">Save pitch image ↓</button>
+<button id="copy">Copy WhatsApp pitch</button>
+<textarea hidden id="manual" aria-label="Select and copy pitch"></textarea>
+<a id="start" href="https://www.promorang.co/business/start?outcome=bring-back&amp;utm_source=promocard&amp;utm_medium=preview&amp;utm_campaign=merchant_return">Start a return campaign ↗</a>
+<footer id="status" role="status">Attach the saved image to your pitch. The campaign link opens Promorang separately. Enter approved details there.</footer>
+</aside></main>
+<script>
+const el=id=>document.getElementById(id)
+const card=el('card'), ctx=card.getContext('2d'), foil=new Image()
+const fields=['shop','perk','rule'].map(el)
+function type(c,str,x,y,size,max,color='#fff5da',font='bold @px Arial'){
+ do {c.font=font.replace('@',size--)} while(c.measureText(str).width>max && size>14)
+ c.fillStyle=color;c.fillText(str,x,y,max)
+}
+function draw(){
+ const [shop,perk,rule]=fields.map(f=>f.value.trim()||f.defaultValue)
+ card.setAttribute('aria-label',[shop,perk,rule,'Sample only'].join('. '))
+ const c=ctx
+ c.clearRect(0,0,1620,1020);c.save()
+ c.beginPath();c.roundRect(4,4,1612,1012,85);c.clip()
+ const grad=c.createLinearGradient(0,0,1540,1040)
+ const palette=[['#326454','#081a18','#184036'],['#4f4c48','#111112','#302c28'],['#474785','#11102c','#27245b']][el('tone').selectedIndex]
+ palette.forEach((v,i)=>grad.addColorStop(i*.5,v))
+ c.fillStyle=grad;c.fillRect(0,0,1620,1020)
+ for(let i=0;i<104;i++){
+ c.beginPath();c.ellipse(1490,480,318+i*5,370+i*7,.15+i*.008,0,Math.PI*2)
+ c.strokeStyle='rgba(255,209,139,'+(.08+.17*Math.pow(Math.cos(i*.08),2))+')';c.lineWidth=2;c.stroke()
+ }
+ const shine=c.createLinearGradient(0,0,1620,0)
+ ;['#ffdeab','#ffffff38','#ffdeab','#ffffff66'].forEach((v,i)=>shine.addColorStop(i/3,v))
+ c.beginPath();c.roundRect(7,7,1606,1006,83);c.strokeStyle=shine;c.lineWidth=10;c.stroke()
+ c.shadowColor='#0008';c.shadowBlur=48;c.shadowOffsetY=32
+ if(foil.naturalWidth)c.drawImage(foil,886,60,830,830)
+ c.shadowColor='transparent'
+ type(c,'PromoCard',94,153,86,620)
+ type(c,'BY PROMORANG',100,211,32,570,'#ffc58d','bold @px monospace')
+ type(c,shop,96,376,55,860,'#ffbd82')
+ let words=perk.split(/\s+/),lines=[perk]
+ if(words.length>1){
+ let mid=1
+ for(let i=2;i<words.length;i++)if(Math.abs(words.slice(0,i).join(' ').length-perk.length/2)<Math.abs(words.slice(0,mid).join(' ').length-perk.length/2))mid=i
+ lines=[words.slice(0,mid).join(' '),words.slice(mid).join(' ')]
+ }
+ c.font='bold 136px Georgia'
+ const size=Math.min(136,136*880/Math.max(...lines.map(l=>c.measureText(l).width)))
+ lines.forEach((l,i)=>type(c,l,90,598+(i-(lines.length-1)/2)*size*1.04,size,880,'#fff7e6','bold @px Georgia'))
+ type(c,rule,98,802,46,1330)
+ c.fillStyle='#ffffff40';c.fillRect(98,864,1424,2)
+ type(c,'RETURN PERK',98,949,34,650,'#ffca97','bold @px monospace')
+ c.textAlign='right';type(c,'SAMPLE ONLY',1522,949,34,650,'#fff5da','bold @px monospace')
+ c.restore()
+ el('manual').hidden=true
+}
+foil.onload=draw;foil.src='promocard-foil.webp'
+document.addEventListener('input',e=>{if(e.target!==el('manual'))draw()});draw()
+el('save').onclick=async()=>{
+ await foil.decode()
+ const page=document.createElement('canvas');page.width=1080;page.height=1350
+ const c=page.getContext('2d');c.fillStyle='#091612';c.fillRect(0,0,1080,1350)
+ type(c,'PROMORANG   /   MERCHANT PREVIEW',65,108,28,940,'#ff995c','bold @px monospace')
+ type(c,'Give customers a reason',60,258,88,965,'#fff6e4','@px Georgia')
+ type(c,'to come back.',60,352,92,960,'#ff995c','italic @px Georgia')
+ c.drawImage(card,60,430,960,604)
+ type(c,'Would you test this offer for one week?',62,1140,48,960)
+ type(c,'Reply YES to discuss the terms and set a limit.',62,1207,38,960,'#d0ddd4','@px Arial')
+ type(c,'www.promorang.co/for-merchants',62,1295,27,950,'#ff995c','bold @px monospace')
+ page.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PromoCard-pitch.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
+}
+el('copy').onclick=async()=>{
+ const [shop,perk,rule]=fields.map(f=>f.value.trim()||f.defaultValue)
+ const msg='Hi '+shop+' team, I put together a PromoCard idea to bring customers back for a second visit.\n\n'+perk+' — '+rule+'\n\nWould you test it for one week? You choose the terms and the maximum number of redemptions. We can count how many customers return to use it. Reply YES and I’ll send the pilot details.\n\n'+el('start').href.replace('medium=preview','medium=whatsapp')
+ try{await navigator.clipboard.writeText(msg);el('status').textContent='Pitch copied. Attach the saved image before sending.'}
+ catch{el('manual').hidden=false;el('manual').value=msg;el('manual').select();el('status').textContent='Copy the selected pitch and attach the saved image.'}
+}
+</script></html>
