@@ -17,6 +17,9 @@ export type OfferDistribution = {
 
 export type Offer = {
   id: string;
+  metadata?: {promocard_design?: {merchant:string; finish:string}; [k:string]:unknown};
+  organization_id?: string | null;
+  owner_user_id?: string;
   title: string;
   description?: string | null;
   terms?: string | null;
@@ -84,7 +87,7 @@ async function request<T>(path: string, token?: string, options: RequestInit = {
 export function useOwnerOffers() {
   const { session } = useAuth();
   return useQuery({
-    queryKey: ["offers", "mine"],
+    queryKey: ["offers", "mine", session?.user.id],
     queryFn: () => request<Offer[]>("/mine", session?.access_token),
     enabled: !!session?.access_token,
   });
@@ -114,7 +117,7 @@ export function usePublicOffers() {
 export function useOfferWallet() {
   const { session } = useAuth();
   return useQuery({
-    queryKey: ["offers", "wallet"],
+    queryKey: ["offers", "wallet", session?.user.id],
     queryFn: () => request<OfferIssuance[]>("/wallet", session?.access_token),
     enabled: !!session?.access_token,
   });

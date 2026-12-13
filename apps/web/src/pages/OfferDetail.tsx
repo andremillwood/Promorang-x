@@ -1,3 +1,6 @@
+import {ReturnCard} from "@/components/offers/ReturnCard";
+import {toast} from "sonner";
+import {useQueryClient} from "@tanstack/react-query";
 import { useMyPromoCard } from "@/hooks/usePeopleExperience";
 import { findOwnedOffer } from "@/lib/promocard-presence";
 import { PromoCardBenefitSignal } from "@/components/promocard/PromoCardPresence";
@@ -16,6 +19,7 @@ export default function OfferDetail() {
   const { t: webT } = useI18n();
   const { t, locale } = useI18n();
   const { id } = useParams();
+  const client = useQueryClient();
   const actions = useCommerceActions();
   const card = useMyPromoCard();
   const q = useQuery({
@@ -60,7 +64,8 @@ export default function OfferDetail() {
 
   const owned = findOwnedOffer([...(card.data?.useThis ? [card.data.useThis] : []),...(card.data?.perks || []), ...(card.data?.benefits || []), ...(card.data?.used || [])], String(id));
   const value = x.discount_value || x.value || x.value_amount;
-  const valueLabel = x.metadata?.checkout_discount ? `${value}${x.metadata.checkout_discount.kind === "percentage" ? "% off" : ` ${x.value_currency || ""} off`}` : `${value || ""}${x.discount_type === "percentage" || x.value_unit === "percentage" ? "%" : ""}`;
+  const design = x.metadata?.promocard_design;
+  const valueLabel = design ? design.merchant : x.metadata?.checkout_discount ? `${value}${x.metadata.checkout_discount.kind === "percentage" ? "% off" : ` ${x.value_currency || ""} off`}` : `${value || ""}${x.discount_type === "percentage" || x.value_unit === "percentage" ? "%" : ""}`;
   const merchantId = x.merchant_stores?.user_id || x.merchant_user_id || x.merchant_id || x.owner_user_id || x.owner_id;
   const merchantName = x.merchant_stores?.store_name || x.merchant_name || null;
   const image = x.image_url || x.cover_image || null;
@@ -71,7 +76,15 @@ export default function OfferDetail() {
   const isExhausted = typeof x.quantity_remaining === "number" ? x.quantity_remaining <= 0 : unifiedRemaining !== null && unifiedRemaining <= 0;
   const canClaim = !isExpired && !isExhausted;
   const availabilityLabel = isExpired ? "Ended" : isExhausted ? "Fully claimed" : "Available Offer";
-  const authClaim = !owned && !actions.busy && canClaim ? () => actions.claim(String(id), x.system === "unified" ? "unified" : "coupon") : undefined;
+  const authClaim = !owned && !actions.busy && canClaim ? async () => {
+    try {
+      if(await actions.claim(String(id), x.system === "unified" ? "unified" : "coupon")) {
+        void client.invalidateQueries({queryKey:["offers"]});
+        void card.refetch();
+        void q.refetch();
+      }
+    } catch (e) { toast.error(e instanceof Error ? e.message : webT("web.claimFailed")); }
+  } : undefined;
 
   return <main className="marketing-cinematic public-object-page min-h-screen bg-[#050505] text-white">
     <SEO title={x.title || x.name || webT("coupon.offer")} description={x.description || "Available access on PROMORANG."} />
@@ -80,7 +93,7 @@ export default function OfferDetail() {
       <div className="relative mx-auto max-w-[1280px]">
         <Link to="/discover/rewards" className="inline-flex items-center gap-2 text-xs font-bold text-white/48 hover:text-white"><ArrowLeft className="h-4 w-4"/>{webT("web.perksAccess")}</Link>
         <div className="mt-5 grid overflow-hidden border border-white/10 bg-[#090909] lg:grid-cols-[.9fr_1.1fr_320px]">
-          <div className="public-object-hero__media"><BrandImage selectionKey={String(x.id || id)} src={image} category={typeof x.category === "string" ? x.category : null} title={x.title || x.name || "Offer"} description={x.description || x.detail} kind="offer" loading="eager" /><span className="public-object-hero__state">{availabilityLabel}</span></div>
+          <div className="public-object-hero__media">{design ? <div className="p-4 w-full"><ReturnCard merchant={design.merchant} title={x.title} terms={x.terms} finish={design.finish} label={availabilityLabel}/></div> : <BrandImage selectionKey={String(x.id || id)} src={image} category={typeof x.category === "string" ? x.category : null} title={x.title || x.name || "Offer"} description={x.description || x.detail} kind="offer" loading="eager" />}<span className="public-object-hero__state">{availabilityLabel}</span></div>
           <div className="flex flex-col justify-center p-7 sm:p-10"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">Perk / Offer</p><h1 className="mt-4 text-4xl font-black leading-[.92] tracking-[-.05em] sm:text-6xl">{x.title || x.name}</h1>{x.description ? <p className="mt-5 text-sm leading-7 text-white/58">{x.description}</p> : null}<div className="mt-7 border-t border-white/10 pt-5"><p className="text-4xl font-black text-orange-300">{valueLabel}</p><p className="mt-2 text-xs text-white/38">{expiresAt ? `${isExpired ? "Ended" : "Available until"} ${new Date(expiresAt).toLocaleDateString(locale)}` : "While available"}</p></div></div>
           <aside className="border-t border-white/10 bg-black/35 p-6 lg:border-l lg:border-t-0"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">{owned ? "Your access" : canClaim ? "Get it" : webT("promoPushCareersPage.labelAvailability")}</p><h2 className="mt-3 text-2xl font-black">{owned ? "Already part of your world." : canClaim ? "Add this access to your world." : isExpired ? "This offer has ended." : "Every available claim has been taken."}</h2>{owned ? <div className="mt-5"><PromoCardBenefitSignal perk={owned}/><Link to="/card#use-this" className="mt-3 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-bold text-black">Open my access<ArrowRight size={16}/></Link></div> : <button type="button" disabled={!!actions.busy || !canClaim} onClick={authClaim} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black disabled:opacity-50">{actions.busy ? "Claiming…" : canClaim ? "Claim to PromoCard" : availabilityLabel}<ArrowRight className="h-4 w-4"/></button>}<p className="mt-3 flex gap-2 text-[10px] leading-5 text-white/35"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0"/>{owned ? "Open your PromoCard to check this access’s status, terms and redemption instructions." : canClaim ? "Claim it to your PromoCard first. You’ll still need to follow the offer terms when you use it." : "Browse current perks to find access that is still available."}</p>{!canClaim ? <Link to="/discover/rewards" className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.08em] text-orange-300">Browse current perks <ArrowRight className="h-4 w-4"/></Link> : null}</aside>
         </div>

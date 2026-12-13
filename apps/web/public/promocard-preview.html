@@ -36,7 +36,7 @@ footer{font-size:13px;color:#b4c0bb;line-height:1.5;margin-top:16px}textarea{wid
 <button id="copy">Copy WhatsApp pitch</button>
 <textarea hidden id="manual" aria-label="Select and copy pitch"></textarea>
 <a id="start" href="https://www.promorang.co/business/start?outcome=bring-back&amp;utm_source=promocard&amp;utm_medium=preview&amp;utm_campaign=merchant_return">Start a return campaign ↗</a>
-<footer id="status" role="status">Attach the saved image to your pitch. The campaign link opens Promorang separately. Enter approved details there.</footer>
+<footer id="status" role="status">Attach the saved image to your pitch. Continue to review the details and save a draft before activation.</footer>
 </aside></main>
 <script>
 const el=id=>document.getElementById(id)
@@ -87,6 +87,12 @@ function draw(){
 }
 foil.onload=draw;foil.src='promocard-foil.webp'
 document.addEventListener('input',e=>{if(e.target!==el('manual'))draw()});draw()
+const campaignLink=el('start').href
+el('start').href='/offers/promocard'
+el('start').onclick=()=>{
+ const [merchant,title,terms]=fields.map(f=>f.value.trim()||f.defaultValue)
+ sessionStorage.setItem('promorang.pitch',JSON.stringify({merchant,title,terms,finish:el('tone').value}))
+}
 el('save').onclick=async()=>{
  await foil.decode()
  const page=document.createElement('canvas');page.width=1080;page.height=1350
@@ -102,7 +108,7 @@ el('save').onclick=async()=>{
 }
 el('copy').onclick=async()=>{
  const [shop,perk,rule]=fields.map(f=>f.value.trim()||f.defaultValue)
- const msg='Hi '+shop+' team, I put together a PromoCard idea to bring customers back for a second visit.\n\n'+perk+' — '+rule+'\n\nWould you test it for one week? You choose the terms and the maximum number of redemptions. We can count how many customers return to use it. Reply YES and I’ll send the pilot details.\n\n'+el('start').href.replace('medium=preview','medium=whatsapp')
+ const msg='Hi '+shop+' team, I put together a PromoCard idea to bring customers back for a second visit.\n\n'+perk+' — '+rule+'\n\nWould you test it for one week? You choose the terms and the maximum number of redemptions. We can count how many customers return to use it. Reply YES and I’ll send the pilot details.\n\n'+campaignLink.replace('medium=preview','medium=whatsapp')
  try{await navigator.clipboard.writeText(msg);el('status').textContent='Pitch copied. Attach the saved image before sending.'}
  catch{el('manual').hidden=false;el('manual').value=msg;el('manual').select();el('status').textContent='Copy the selected pitch and attach the saved image.'}
 }

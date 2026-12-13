@@ -1,3 +1,4 @@
+import {studioCopy} from "@/i18n/studio-copy";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moment-food-festival.jpg";
 import { commercialText } from "@/i18n/commercial-presentation";
@@ -51,7 +52,7 @@ export default function ForMerchants() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{t("compression.merchantIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-emerald-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")} <ArrowRight className="h-4 w-4" /></Link>
-              {locale.startsWith("en") && <a href="/promocard-preview.html" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">Preview a PromoCard offer</a>}
+              {locale.startsWith("en") && <a href="/promocard-preview.html" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{studioCopy(locale)("PromoCard Studio")}</a>}
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{t("compression.seeDemand")}</Link>
             </div>
 
