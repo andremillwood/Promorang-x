@@ -63,7 +63,7 @@ function Concept({ p }: { p: Proposal }) {
         merchant={p.name}
         title={p.perk}
         terms={p.terms}
-        finish="Forest"
+        finish="Promorang"
         label="PROPOSAL ONLY"
       />
       <p>
@@ -170,7 +170,7 @@ function Portal({ id }: { id: string }) {
         org: p!.org,
         city: p!.city,
         partner: p!.id,
-        finish: "Forest",
+        finish: "Promorang",
       }),
     );
     location.assign("/offers/promocard");

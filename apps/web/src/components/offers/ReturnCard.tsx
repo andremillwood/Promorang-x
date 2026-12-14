@@ -15,14 +15,47 @@ export function ReturnCard({
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const img = new Image();
+    let active = true;
+    let brand: ((...args: any[]) => void) | undefined;
     const render = () => {
+      if (!active) return;
+      if (brand && ref.current) {
+        const canvas = ref.current;
+        canvas.setAttribute(
+          "aria-label",
+          [merchant, title, terms, label].join(". "),
+        );
+        const ctx = canvas.getContext("2d")!;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        brand(
+          ctx,
+          merchant,
+          title,
+          terms,
+          img,
+          label,
+          label === "PROPOSAL ONLY" ? "MERCHANT PREVIEW" : "PROMOCARD",
+        );
+        return;
+      }
       if (ref.current)
         paint(ref.current, img, merchant, title, terms, finish, label);
     };
+    if (finish === "Promorang") {
+      const url = "/promocard-brand-v1.js";
+      import(/* @vite-ignore */ url).then(
+        (module) => {
+          brand = module.drawBrand;
+          render();
+        },
+        () => render(),
+      );
+    }
     img.onload = render;
     img.src = "/promocard-foil.webp";
     render();
     return () => {
+      active = false;
       img.onload = null;
     };
   }, [merchant, title, terms, finish, label]);
@@ -74,7 +107,14 @@ function paint(
     ["#326454", "#081a18", "#184036"],
     ["#4f4c48", "#111112", "#302c28"],
     ["#474785", "#11102c", "#27245b"],
-  ][Math.max(0, ["Forest", "Obsidian", "Indigo"].indexOf(finish))];
+  ][
+    Math.max(
+      0,
+      ["Forest", "Obsidian", "Indigo"].indexOf(
+        finish === "Promorang" ? "Obsidian" : finish,
+      ),
+    )
+  ];
   palette.forEach((v, i) => grad.addColorStop(i * 0.5, v));
   c.fillStyle = grad;
   c.fillRect(0, 0, 1620, 1020);

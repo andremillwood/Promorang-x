@@ -15,7 +15,7 @@ import {
 } from "@/hooks/useOffers";
 import { ReturnCard } from "@/components/offers/ReturnCard";
 
-const finishes = ["Forest", "Obsidian", "Indigo"];
+const finishes = ["Promorang", "Forest", "Obsidian", "Indigo"];
 const local = (d: Date) =>
   new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 function initial() {
@@ -30,7 +30,7 @@ function initial() {
     merchant: text(pitch?.merchant),
     finish: finishes.includes(pitch?.finish)
       ? (pitch.finish as string)
-      : "Forest",
+      : "Promorang",
     org: text(pitch?.org),
     quantity: "25",
     end: local(new Date(Date.now() + 604800000)),
