@@ -40,5 +40,9 @@ test('a direct claim issues only the selected offer, even when other offers shar
   });
   const result = await offers.directClaim('member-1', 'selected');
   expect(result.offer_id).toBe('selected');
+  await offers.directClaim('member-1', 'selected','community');
+  expect(rpcPayload.payload.p_metadata).toEqual({growth_source:'community'});
+  await offers.directClaim('member-1','selected','unknown');
+  expect(rpcPayload.payload.p_metadata).toEqual({});
   expect(rpcPayload).toMatchObject({ name: 'claim_offer_atomic', payload: { p_user_id: 'member-1', p_offer_id: 'selected' } });
 });

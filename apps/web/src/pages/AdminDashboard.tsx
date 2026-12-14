@@ -383,6 +383,7 @@ const AdminDashboard = () => {
             </TabsContent>
 
             <TabsContent value="leads" className="mt-0">
+              <a href="/admin/merchants" className="inline-block mb-5 bg-orange-400 text-black font-bold px-4 py-3">External merchants ↗</a>
               <AdminLeadsCRM />
             </TabsContent>
 

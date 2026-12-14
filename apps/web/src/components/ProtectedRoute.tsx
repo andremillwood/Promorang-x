@@ -19,7 +19,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     if (!user) {
         const next = `${location.pathname}${location.search}${location.hash}`;
         persistPostAuthNext(next);
-        return <Navigate to={authEntryHref({ next, mode: "login", ...(location.pathname === "/offers/promocard" ? {role:"merchant" as const} : {}) })} state={{ from: location }} replace />;
+        return <Navigate to={authEntryHref({ next, mode: "login", ...((location.pathname === "/offers/promocard" || location.pathname.startsWith("/business/pilot/")) ? {role:"merchant" as const} : {}) })} state={{ from: location }} replace />;
     }
 
     return <>{children}</>;

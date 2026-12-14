@@ -85,6 +85,12 @@ function draw(){
  c.restore()
  el('manual').hidden=true
 }
+if(new URLSearchParams(location.search).get('concept')==='1'){
+ try{const c=JSON.parse(sessionStorage.getItem('promorang.concept'))
+ if(c){fields[0].maxLength=60;fields.forEach((f,i)=>f.value=[c.merchant,c.title,c.terms][i])
+ sessionStorage.removeItem('promorang.concept');el('start').hidden=true;el('copy').hidden=true;el('status').textContent='Private concept. Return to External merchants to prepare an invitation.'}
+ }catch{}
+}
 foil.onload=draw;foil.src='promocard-foil.webp'
 document.addEventListener('input',e=>{if(e.target!==el('manual'))draw()});draw()
 const campaignLink=el('start').href

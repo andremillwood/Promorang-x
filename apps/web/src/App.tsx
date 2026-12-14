@@ -159,6 +159,7 @@ const CardDropClaim = lazy(() => import("./pages/CardDropClaim"));
 const ContentDrops = lazy(() => import("./pages/ContentDrops"));
 const ContentDropDetail = lazy(() => import("./pages/ContentDropDetail"));
 const ShoppingCart = lazy(() => import("./pages/ShoppingCart"));
+const MerchantGrowth = lazy(() => import("./pages/MerchantGrowth"));
 const PromoCardStudio = lazy(() => import("./pages/PromoCardStudio"));
 const OfferStudio = lazy(() => import("./pages/OfferStudio"));
 const PromoPush = lazy(() => import("./pages/PromoPush"));
@@ -414,6 +415,8 @@ const App = () => (
                     <Route path="/receipts/value/:id" element={<PublicValueReceipt />} />
                     <Route path="/receipts/:id" element={<ProtectedRoute><CommerceReceiptDetail /></ProtectedRoute>} />
                     <Route path="/storefront/:merchantId" element={<MerchantStorefront />} />
+                    <Route path="/admin/merchants" element={<ProtectedRoute><MerchantGrowth /></ProtectedRoute>} />
+                    <Route path="/business/pilot/:pilotId" element={<ProtectedRoute><MerchantGrowth /></ProtectedRoute>} />
                     <Route path="/offers/promocard" element={<ProtectedRoute><PromoCardStudio /></ProtectedRoute>} />
                     <Route path="/offers/:id" element={<OfferDetail />} />
                     <Route path="/activate" element={<ActivatePage />} />

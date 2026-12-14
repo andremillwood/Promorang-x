@@ -1,3 +1,6 @@
+import { supabase } from "@/integrations/supabase/client";
+import { ALL_CITY_HUBS } from "@/lib/city-hubs";
+import { useEffect } from "react";
 import { useI18n } from "@/i18n/I18nContext";
 import { studioCopy } from "@/i18n/studio-copy";
 import { useState } from "react";
@@ -28,7 +31,7 @@ function initial() {
     finish: finishes.includes(pitch?.finish)
       ? (pitch.finish as string)
       : "Forest",
-    org: "",
+    org: text(pitch?.org),
     quantity: "25",
     end: local(new Date(Date.now() + 604800000)),
   };
@@ -41,7 +44,23 @@ export default function PromoCardStudio() {
   const { locale } = useI18n();
   const copy = studioCopy(locale);
   const { user, roles, organizations } = useAuth();
-  const { city } = useMarket();
+  const { city: currentCity } = useMarket();
+  const [partners, setPartners] = useState<
+    { name: string; city: string; org: string; id: string }[]
+  >([]);
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    (supabase as any).rpc("external_memberships").then(
+      ({ data }: any) => {
+        if (active) setPartners(data || []);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
   const mine = useOwnerOffers(),
     create = useCreateOffer(),
     update = useUpdateOffer();
@@ -51,6 +70,11 @@ export default function PromoCardStudio() {
   const [message, report] = useState("");
   const [confirmed, confirm] = useState(false);
   const busy = create.isPending || update.isPending;
+  const city =
+    ALL_CITY_HUBS.find(
+      (c) =>
+        c.id === partners.find((p) => p.org === form.org)?.city.toLowerCase(),
+    ) || currentCity;
   const org = organizations.find((o) => o.id === form.org);
   const merchant = org?.name || form.merchant.trim();
   const design = { merchant, finish: form.finish };
@@ -101,6 +125,10 @@ export default function PromoCardStudio() {
     }
   }
   function save() {
+    if (form.org && !org)
+      return report(
+        "Wait for your workspace to load or select an authorised profile.",
+      );
     if (
       !merchant ||
       !form.title.trim() ||
@@ -156,6 +184,15 @@ export default function PromoCardStudio() {
           {copy("← Offers")}
         </Link>
         <h1 className="my-6 font-serif text-4xl">{copy("PromoCard Studio")}</h1>
+        {partners.map((p) => (
+          <Link
+            key={p.id}
+            className="block underline mb-4"
+            to={"/business/pilot/" + p.id}
+          >
+            {p.name} · Pilot results and distribution links
+          </Link>
+        ))}
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <ReturnCard
@@ -229,8 +266,7 @@ export default function PromoCardStudio() {
                       {copy("Pause claims")}
                     </button>
                   </>
-                ) : !closed &&
-                  ["paused", "draft"].includes(selected.status) ? (
+                ) : !closed && ["paused", "draft"].includes(selected.status) ? (
                   <>
                     <label className="block my-4">
                       <input
