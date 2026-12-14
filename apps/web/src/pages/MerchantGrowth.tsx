@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ReturnCard } from "@/components/offers/ReturnCard";
 import {
   metrics,
+  nextSteps,
   choices,
   neighbors,
   partnerPath,
