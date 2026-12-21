@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { PromorangMark } from '@/components/brand/PromorangMark';
@@ -58,6 +58,30 @@ export function PromoCardFace({
     });
   const isFlipped = flipped ?? localFlip;
   const canFlip = Boolean(face.canFlip && face.credential);
+  const opacity = useRef(new Animated.Value(1)).current;
+  const previous = useRef(isFlipped);
+  const [reduce, setReduce] = useState(true);
+  useEffect(() => {
+    let current = true;
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
+      current = false;
+      setReduce(value);
+    });
+    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (current) setReduce(value); }).catch(() => {});
+    return () => { current = false; sub.remove(); };
+  }, []);
+  useEffect(() => {
+    const changed = previous.current !== isFlipped;
+    previous.current = isFlipped;
+    opacity.stopAnimation();
+    if (reduce || !changed || !canFlip) { opacity.setValue(1); return; }
+    opacity.setValue(.84);
+    const transition = Animated.timing(opacity, {
+      toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [isFlipped, reduce, canFlip, opacity]);
   const toggle = () => {
     if (!canFlip) {
       onUsePress?.();
@@ -147,6 +171,7 @@ export function PromoCardFace({
   );
 
   const body = (
+    <Animated.View style={{ opacity }}>
     <LinearGradient
       colors={
         face.state === 'empty' || face.state === 'expired' || face.state === 'used'
@@ -165,6 +190,7 @@ export function PromoCardFace({
     >
       {isFlipped && canFlip ? back : front}
     </LinearGradient>
+    </Animated.View>
   );
 
   if (onPress && !canFlip) {

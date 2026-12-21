@@ -80,7 +80,7 @@ export function MissionRail({ momentId, signedIn, onSignIn }: Props) {
         <p className="hidden max-w-xs text-right text-xs leading-5 text-white/45 sm:block">Simple actions. Visible contribution. Value you can keep.</p>
       </div>
 
-      {confirmation ? <p role="status" className="px-5 pb-4 text-sm text-emerald-300">{confirmation}</p> : null}
+      {confirmation ? <p key={confirmation} data-pm="progress" role="status" className="px-5 pb-4 text-sm text-emerald-300">{confirmation}</p> : null}
       {signedIn && progress.isError ? <div role="alert" className="mx-5 mb-4 rounded-xl border border-destructive/30 p-4 text-sm"><p>Your mission progress could not be loaded.</p><Button variant="outline" className="mt-3" disabled={progress.isFetching} onClick={() => void progress.refetch()}>Try again</Button></div> : null}
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-6 sm:px-7">
         {missions.data.map((mission, index) => {

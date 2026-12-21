@@ -595,18 +595,8 @@ const SignedInMomentDetail = () => {
       }),
     });
     const payload = await response.json().catch(() => null);
-    if (!response.ok) {
+    if (!response.ok || !payload || payload.success === false) {
       if (payload?.access_quote) setAccessQuote(payload.access_quote);
-      if (response.status === 404 || payload?.error?.includes("not found")) {
-        setIsJoined(true);
-    void journey.refetch();
-        setParticipantCount((prev) => prev + 1);
-        toast({
-          title: "RSVP Confirmed! 🎉",
-          description: moment.reward ? `Your spot is reserved. Claim your ${moment.reward} on arrival!` : "Your spot is reserved.",
-        });
-        return;
-      }
       throw new Error(payload?.error || "Failed to join event");
     }
 
@@ -928,7 +918,7 @@ const SignedInMomentDetail = () => {
                   </Button>
                 )}
                 {!!user && !isHost && isJoined && (
-                  <div className="space-y-4">
+                  <div data-pm="confirmed" className="space-y-4">
                     {journey.isLoading ? <p role="status" className="text-sm text-white/65">Loading your participation…</p> : journey.isError || !journey.data ? (
                       <div role="status"><p className="text-sm text-white/65">Your reservation is saved. Your latest participation status couldn’t load.</p><button type="button" onClick={() => void journey.refetch()} className="min-h-11 text-sm underline">{webT("web.refreshStatus")}</button></div>
                     ) : <ParticipantProofArtifact journey={journey.data} />}
@@ -1050,7 +1040,7 @@ const SignedInMomentDetail = () => {
 
             {/* TAB 1: OVERVIEW & DETAILS */}
             {activeMomentTab === "overview" && (
-              <div className="space-y-8 animate-in fade-in duration-300">
+              <div data-pm="panel" className="space-y-8">
                 {/* Event Description */}
                 <section className="border-t border-white/10 py-6 sm:py-8 space-y-4">
                   <div className="flex items-center gap-2 text-[#ff5500] font-bold text-xs uppercase tracking-wider">
@@ -1259,7 +1249,7 @@ const SignedInMomentDetail = () => {
 
             {/* TAB 2: PERKS & REWARDS */}
             {activeMomentTab === "perks" && (
-              <div className="space-y-8 animate-in fade-in duration-300">
+              <div data-pm="panel" className="space-y-8">
                 {/* Perk / consequence truth */}
                 {rewardLabel ? (
                   <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-[#121215] to-[#121215] p-6 sm:p-8 space-y-4 shadow-xl">
@@ -1382,7 +1372,7 @@ const SignedInMomentDetail = () => {
 
             {/* TAB 3: COMMUNITY & DISCUSSION */}
             {activeMomentTab === "community" && (
-              <div className="space-y-8 animate-in fade-in duration-300">
+              <div data-pm="panel" className="space-y-8">
                 {/* Photo Gallery Carousel */}
                 {galleryImages.length > 0 && (
                   <section className="border-t border-white/10 py-6 sm:py-8 space-y-4">
@@ -1437,7 +1427,7 @@ const SignedInMomentDetail = () => {
 
             {/* ADMIN RECORD LENS */}
             {activeMomentTab === "admin" && isAdmin && (
-              <div className="space-y-8 animate-in fade-in duration-300">
+              <div data-pm="panel" className="space-y-8">
                 <section className="rounded-3xl border border-[#ff6500]/25 bg-[linear-gradient(135deg,rgba(255,101,0,.10),rgba(255,255,255,.02))] p-6 sm:p-8">
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                     <div className="max-w-3xl">
@@ -1530,7 +1520,7 @@ const SignedInMomentDetail = () => {
 
             {/* HOST TOOLS */}
             {activeMomentTab === "host" && isHost && (
-              <div className="space-y-8 animate-in fade-in duration-300">
+              <div data-pm="panel" className="space-y-8">
                 <section className="rounded-3xl border border-[#ff5500]/30 bg-[#ff5500]/10 p-6 sm:p-8 space-y-4 shadow-xl">
                   <div className="flex items-center gap-2 text-[#ff5500] font-bold text-xs uppercase tracking-wider">
                     <ShieldCheck className="h-4 w-4" /> {t("momentDetail.hostManagement")}

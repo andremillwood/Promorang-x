@@ -117,7 +117,7 @@ export default function MidasBrandSponsorshipProposal() {
             </span>
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-tight">
+          <h1 data-pm="hero" className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-tight">
             Stop Paying for Banner Logos. <br />
             <i className="text-[#ffcf38] font-serif not-italic">Buy Measurable Product Trial & Attributable UGC.</i>
           </h1>
@@ -188,7 +188,7 @@ export default function MidasBrandSponsorshipProposal() {
 
         {/* TAB 1: THE TRADITIONAL SPONSORSHIP FLAW */}
         {activeTab === 'problem' && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
                 The Brand Dilemma
@@ -242,7 +242,7 @@ export default function MidasBrandSponsorshipProposal() {
 
         {/* TAB 2: SPONSOR PACKAGES & ACTIVATION TIERS */}
         {activeTab === 'packages' && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ffcf38] uppercase tracking-widest">
                 Activation Tiers · August 29–30 at Plantation Cove
@@ -493,7 +493,7 @@ export default function MidasBrandSponsorshipProposal() {
 
         {/* TAB 3: INTERACTIVE ROI CALCULATOR */}
         {activeTab === 'calculator' && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
                 Interactive Sponsor Budget Estimator
@@ -611,7 +611,7 @@ export default function MidasBrandSponsorshipProposal() {
 
         {/* TAB 4: LIVE BRAND ANALYTICS DASHBOARD */}
         {activeTab === 'analytics' && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#10b981] uppercase tracking-widest">
                 Real-Time Transparency

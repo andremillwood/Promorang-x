@@ -109,7 +109,7 @@ const Vault = () => {
         </nav>
 
         {activeTab === "perks" ? (
-          <section className="space-y-8 animate-in fade-in duration-300">
+          <section data-pm="panel" className="space-y-8 ">
             <PromoCardActivity history />
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div>
@@ -142,7 +142,7 @@ const Vault = () => {
         ) : null}
 
         {activeTab === "tickets" ? (
-          <section className="animate-in fade-in duration-300">
+          <section data-pm="panel">
             <div className="pr-world-panel overflow-hidden p-6 sm:p-9">
               <p className="pr-world-kicker text-purple-300">{webT("web.chance")}</p>
               <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-end">
@@ -156,7 +156,7 @@ const Vault = () => {
         ) : null}
 
         {activeTab === "memories" ? (
-          <section className="space-y-8 animate-in fade-in duration-300">
+          <section data-pm="panel" className="space-y-8 ">
             <div className={memories.length ? "sr-only" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end"}>
               <div><p className="pr-world-kicker text-amber-300">{webT("home.trail04Label")}</p><h2 className="mt-3 font-serif text-4xl font-bold leading-[.95] tracking-tight sm:text-5xl">Your story, kept.</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-white/50">Revisit your Pieces and memories, with the source details that connect each one to your history.</p></div>
               <div className="flex items-start gap-3 border-t border-white/10 pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"><ReceiptText className="mt-1 h-5 w-5 text-amber-300" /><p className="text-xs leading-6 text-white/45">You showed up → it counted → you kept a Piece.</p></div>
@@ -175,7 +175,7 @@ const Vault = () => {
         ) : null}
 
         {activeTab === "liquidity" ? (
-          <section className="space-y-5 animate-in fade-in duration-300">
+          <section data-pm="panel" className="space-y-5 ">
             <div><p className="pr-world-kicker">Backing</p><h2 className="mt-3 font-serif text-4xl font-bold tracking-tight">Inspect what sits behind the value layer.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">This is intentionally separate from your memories, perks and draw entries. Retained cultural history is not presented as a financial asset.</p></div>
             <details className="border-y border-white/10 py-4"><summary className="cursor-pointer min-h-11 text-sm">Platform balances</summary><dl className="flex flex-wrap gap-8 py-4 text-sm"><div><dt>{webT("give.kind.points")}</dt><dd>{balances.promoPoints} · not cash</dd></div><div><dt>{webT("wallet.gemsLabel")}</dt><dd>{balances.gems}</dd></div></dl></details>
             <div className="pr-world-panel overflow-hidden p-1"><LiquidityVaultDashboard /></div>

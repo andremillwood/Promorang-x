@@ -1,3 +1,4 @@
+import { PilotPreview } from "@/components/merchant/PilotPreview";
 import {studioCopy} from "@/i18n/studio-copy";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moment-food-festival.jpg";
@@ -73,8 +74,7 @@ export default function ForMerchants() {
               </div>
             ) : null}
           </div>
-
-
+          {locale.startsWith("en") && <PilotPreview merchant={searchParams.get("pilot")} />}
         </div>
       </section>
 
@@ -114,7 +114,7 @@ export default function ForMerchants() {
             <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-0.045em]">{t("commercial.a.request.is.not.a.customer.it.is.109")}</h2>
             <p className="mt-4 text-sm leading-7 text-white/50">{t("commercial.see.where.real.interest.is.gathering.then.put.110")}</p>
           </div>
-          {isLoading && !liveSignals.length ? <div className="h-56 animate-pulse rounded-[1.6rem] bg-white/[0.04]" /> : liveSignals.length ? <div className="grid gap-4 xl:grid-cols-2">{liveSignals.map((signal) => <DemandSignalObject key={signal.poll.id} city={inbox.city} title={signal.poll.question} leadingOption={signal.leading?.text} demandCount={signal.poll.totalVotes || 0} threshold={signal.poll.thresholdForMoment} responseLabel={signal.poll.targetUnlockPerk} href={`/give?from=want&demand_id=${encodeURIComponent(signal.poll.id)}&want=${encodeURIComponent(signal.poll.question)}&city=${encodeURIComponent(inbox.city)}`} state={signalState(signal.votesRemaining, signal.closeness)} actionLabel={t("commercial.put.something.on.the.table.111")} />)}</div> : <TicketPass kicker={t("commercial.right.now.63")} title={t("commercial.no.strong.want.nearby.yet.112")} detail={t("commercial.you.can.still.start.from.your.own.business.113")} stub="0" stubLabel={t("commercial.want.114")} />}
+          {isLoading && !liveSignals.length ? <div className="h-56 rounded-[1.6rem] bg-white/[0.04]" /> : liveSignals.length ? <div className="grid gap-4 xl:grid-cols-2">{liveSignals.map((signal) => <DemandSignalObject key={signal.poll.id} city={inbox.city} title={signal.poll.question} leadingOption={signal.leading?.text} demandCount={signal.poll.totalVotes || 0} threshold={signal.poll.thresholdForMoment} responseLabel={signal.poll.targetUnlockPerk} href={`/give?from=want&demand_id=${encodeURIComponent(signal.poll.id)}&want=${encodeURIComponent(signal.poll.question)}&city=${encodeURIComponent(inbox.city)}`} state={signalState(signal.votesRemaining, signal.closeness)} actionLabel={t("commercial.put.something.on.the.table.111")} />)}</div> : <TicketPass kicker={t("commercial.right.now.63")} title={t("commercial.no.strong.want.nearby.yet.112")} detail={t("commercial.you.can.still.start.from.your.own.business.113")} stub="0" stubLabel={t("commercial.want.114")} />}
         </div>
       </section>
 

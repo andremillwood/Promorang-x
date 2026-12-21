@@ -437,7 +437,7 @@ const SignedInDiscover = () => {
         />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] bg-[radial-gradient(circle_at_12%_0%,rgba(255,106,0,.16),transparent_42%),radial-gradient(circle_at_90%_10%,rgba(80,160,140,.08),transparent_34%)]" />
         <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:px-8">
-          <header className="participant-explore-header"><h1>Find your next move.</h1><p>Experiences, food, offers and people in {city.name}.</p><FindOrAskEntry source="discover" city={city.name} className="mt-6" /></header>
+          <header className="participant-explore-header"><h1 data-pm="hero">Find your next move.</h1><p>Experiences, food, offers and people in {city.name}.</p><FindOrAskEntry source="discover" city={city.name} className="mt-6" /></header>
           <nav className="participant-explore-tabs" aria-label="Explore your city"><button type="button" aria-current="page">For you</button><button type="button" onClick={() => handleTabChange("moments")}>Moments</button><button type="button" onClick={() => handleTabChange("perks")}>Offers</button><Link to="/demand">Wants</Link><Link to="/scenes">Scenes</Link></nav>
           <ParticipationFeed searchAbove />
           <div id="discovery-signals" className="mt-8 scroll-mt-8 sm:mt-10 space-y-6">
@@ -613,7 +613,7 @@ const SignedInDiscover = () => {
 
             {/* TAB 2: PERKS & DROPS (BUSINESS OFFER WEDGE) */}
             {activeTab === "perks" && (
-              <div className="space-y-6">
+              <div data-pm="panel" className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
                   <div>
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
@@ -718,7 +718,7 @@ const SignedInDiscover = () => {
             {/* TAB 3: MOMENTS & EVENTS */}
             {activeTab === "moments" && (
               <>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                <div data-pm="panel" className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                   {categoryFilters.map((cat) => {
                     const isActive = activeCategory === cat.id;
                     const Icon = cat.icon;
@@ -850,7 +850,7 @@ const SignedInDiscover = () => {
 
             {/* TAB 5: PLACES & VENUES */}
             {activeTab === "places" && (
-              <div className="space-y-6">
+              <div data-pm="panel" className="space-y-6">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <h3 className="text-xl font-bold text-white">{t("discover.placesTitle")}</h3>

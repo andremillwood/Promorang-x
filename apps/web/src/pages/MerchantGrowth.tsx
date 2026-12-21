@@ -544,7 +544,7 @@ function Desk() {
           ))}
           {!filtered.length && <p>No matching businesses</p>}
         </nav>
-        <div id="mg-detail" key={id + revision}>
+        <div data-pm="panel" id="mg-detail" key={id + revision}>
           {id === "add" ? (
             <Editor rows={rows} done={pick} />
           ) : (

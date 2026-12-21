@@ -28,7 +28,7 @@ export function HomeIntroduction({ opportunities, market, children }: { opportun
     <section className="home-intro-hero" aria-labelledby="home-intro-title">
       <div className="home-intro-copy">
         <p className="home-kicker">{market || t("homeIntro.eyebrow")}</p>
-        <h1 id="home-intro-title">{t("homeIntro.title")} <span>{t("homeIntro.accent")}</span></h1>
+        <h1 data-pm="hero" id="home-intro-title">{t("homeIntro.title")} <span>{t("homeIntro.accent")}</span></h1>
         <p className="home-intro-description">{t("homeIntro.intro")}</p>
         <div className="home-intro-actions">
           <Link to="/discover" className="home-primary-link">{t("homeIntro.explore")}<ArrowRight size={18} aria-hidden="true" /></Link>
