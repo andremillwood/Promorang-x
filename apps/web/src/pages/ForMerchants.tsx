@@ -74,7 +74,7 @@ export default function ForMerchants() {
               </div>
             ) : null}
           </div>
-          {locale.startsWith("en") && <PilotPreview merchant={searchParams.get("pilot")} />}
+          <PilotPreview locale={locale} merchant={searchParams.get("pilot")} />
         </div>
       </section>
 

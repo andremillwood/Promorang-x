@@ -15,3 +15,7 @@ it("shows illustrative sales, supports rapid reversals and opens a brief", () =>
   }
   expect(screen.getByRole("link")).toHaveAttribute("href", "/business/start?outcome=bring-people-in");
 });
+it.each([["es-419", "Planificar mi primera promoción"], ["pt-BR", "Planejar minha primeira promoção"]] as const)("localizes the preview in %s", (locale, name) => {
+  render(<MemoryRouter><PilotPreview locale={locale} merchant="munchies" /></MemoryRouter>);
+  expect(screen.getByRole("link", { name })).toBeVisible();
+});
