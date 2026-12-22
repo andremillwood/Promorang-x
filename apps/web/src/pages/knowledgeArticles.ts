@@ -258,5 +258,135 @@ export const knowledgeArticles = [
       "Describe the issue without sharing passwords or card details.",
       "Contact support and avoid duplicate payment while investigating."
     ]
+  },
+  {
+    "id": "calculate-campaign-cost-per-outcome",
+    "role": "brands",
+    "title": "Calculate campaign cost per outcome",
+    "summary": "Measure verified results against total spend.",
+    "href": "/for-brands",
+    "action": "Explore brand campaigns",
+    "steps": [
+      "Set a target for verified actions before launch.",
+      "Add incentives, platform charges, creative and media costs.",
+      "Divide total spend by verified outcomes; report zero outcomes separately."
+    ]
+  },
+  {
+    "id": "design-a-retail-sell-through-playbook",
+    "role": "fmcg",
+    "title": "Design a retail sell-through playbook",
+    "summary": "Coordinate retailer stock and consumer incentives.",
+    "href": "/for-brands",
+    "action": "Explore FMCG solutions",
+    "steps": [
+      "Establish baseline sales and participating stores.",
+      "Agree stock, offer terms and reporting with retailers.",
+      "Compare campaign sales with baseline while accounting for seasonality."
+    ]
+  },
+  {
+    "id": "calculate-customer-acquisition-cost",
+    "role": "merchants",
+    "title": "Calculate customer acquisition cost",
+    "summary": "Understand whether a campaign is commercially sustainable.",
+    "href": "/for-merchants",
+    "action": "Explore merchant solutions",
+    "steps": [
+      "Calculate contribution margin per order.",
+      "Divide campaign cost by new confirmed customers.",
+      "Compare acquisition cost with expected contribution, not gross revenue."
+    ]
+  },
+  {
+    "id": "plan-ticket-revenue-and-settlement",
+    "role": "organizers",
+    "title": "Plan ticket revenue and settlement",
+    "summary": "Separate gross sales from actual proceeds.",
+    "href": "/pricing",
+    "action": "Review pricing",
+    "steps": [
+      "Estimate paid tickets by tier and price.",
+      "Subtract applicable fees, refunds, commissions and taxes.",
+      "Reconcile confirmed payments and settlement records before spending proceeds."
+    ]
+  },
+  {
+    "id": "evaluate-sponsorship-proposals",
+    "role": "brands",
+    "title": "Evaluate sponsorship proposals",
+    "summary": "Buy measurable deliverables rather than vague exposure.",
+    "href": "/for-brands",
+    "action": "Explore sponsorship solutions",
+    "steps": [
+      "Specify audience, placements and deliverables.",
+      "Agree evidence, reporting dates and cancellation terms.",
+      "Compare delivered outcomes against the contracted scope."
+    ]
+  },
+  {
+    "id": "calculate-referral-earnings",
+    "role": "promoters",
+    "title": "Calculate referral earnings",
+    "summary": "Distinguish estimated commission from payable earnings.",
+    "href": "/promopush/info",
+    "action": "Explore PromoPush",
+    "steps": [
+      "Read the campaign's commission basis and eligibility.",
+      "Multiply eligible confirmed sales by the agreed rate.",
+      "Account for refunds and approval before treating earnings as payable."
+    ]
+  },
+  {
+    "id": "understand-accepted-lead-and-booking-charges",
+    "role": "trust",
+    "title": "Understand accepted lead and booking charges",
+    "summary": "Distinguish a submitted lead from a billable outcome.",
+    "href": "/pricing",
+    "action": "Review current pricing",
+    "steps": [
+      "Review the campaign definition of an accepted lead or fulfilled booking.",
+      "Check evidence and dispute terms before accepting a charge.",
+      "Use the displayed contractual price and currency; do not assume every submission is billable."
+    ]
+  },
+  {
+    "id": "build-a-creator-campaign-portfolio",
+    "role": "creators",
+    "title": "Build a creator campaign portfolio",
+    "summary": "Show evidence of completed work and audience fit.",
+    "href": "/for-creators",
+    "action": "Explore creator solutions",
+    "steps": [
+      "Collect examples you have permission to share.",
+      "Document verified outcomes and audience relevance.",
+      "Use the portfolio when applying for suitable campaigns."
+    ]
+  },
+  {
+    "id": "run-a-weekly-participation-playbook",
+    "role": "communities",
+    "title": "Run a weekly participation playbook",
+    "summary": "Create a repeatable community activation cadence.",
+    "href": "/for-communities",
+    "action": "Explore community tools",
+    "steps": [
+      "Ask members what they need.",
+      "Source one relevant opportunity and communicate its terms.",
+      "Measure participation and use feedback to choose the next opportunity."
+    ]
+  },
+  {
+    "id": "report-campaign-performance",
+    "role": "agencies",
+    "title": "Report campaign performance",
+    "summary": "Separate reach from verified commercial outcomes.",
+    "href": "/for-agencies",
+    "action": "Explore agency solutions",
+    "steps": [
+      "Agree measurement definitions with the client.",
+      "Report spend, reach and confirmed actions separately.",
+      "Explain attribution limitations and recommend the next experiment."
+    ]
   }
 ];
