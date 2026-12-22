@@ -67,6 +67,7 @@ const CommercialBilling = lazy(() => import("./pages/CommercialBilling"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const MembershipCheckout = lazy(() => import("./pages/MembershipCheckout"));
 const BillingResult = lazy(() => import("./pages/BillingResult"));
+const Knowledge = lazy(() => import("./pages/Knowledge"));
 const Help = lazy(() => import("./pages/Help"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -330,6 +331,8 @@ const App = () => (
                     <Route path="/claim-pages" element={<ProtectedRoute><ClaimPages /></ProtectedRoute>} />
                     <Route path="/billing/result" element={<ProtectedRoute><BillingResult /></ProtectedRoute>} />
                     <Route path="/help" element={<Help />} />
+                    <Route path="/guides" element={<Knowledge />} />
+                    <Route path="/guides/:slug" element={<Knowledge />} />
                     <Route path="/support" element={<Help />} />
                     <Route path="/terms" element={<Terms />} />
                     <Route path="/privacy" element={<Privacy />} />
