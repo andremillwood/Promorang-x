@@ -1,24 +1,24 @@
+import { trackGrowthEvent } from "@/lib/marketing-attribution";
+import {
+  field,
+  panel,
+  Sponsors,
+  actions,
+  run,
+  PartnerDesk,
+  ParticipantNext,
+  Board,
+  Portfolio,
+  StartAction,
+} from "./Growth";
+
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { supabase } from "@/integrations/supabase/client";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-const actions: Record<string, string> = {
-  paid: "Reserve a paid ticket",
-  ticket: "Claim complimentary admission",
-  gate: "Request pay-at-gate access",
-  rsvp: "RSVP",
-  table: "Request a table",
-  hotel: "Request a stay",
-  appointment: "Request an appointment",
-  quote: "Request a quote",
-  callback: "Request a callback",
-  purchase: "Verify a purchase",
-  sample: "Claim a sample",
-  coupon: "Claim a coupon",
-};
 type Offer = {
   id: string;
   business: string;
@@ -32,6 +32,10 @@ type Offer = {
   closed: boolean;
   price_jmd: number;
   capacity: number;
+  listed: boolean;
+  moment_id?: string;
+  remaining: number;
+  following: boolean;
 };
 type Entry = {
   id: string;
@@ -46,24 +50,6 @@ type Entry = {
   submitted: string;
   value_jmd: number | null;
 };
-async function run<T>(op: string, d: object) {
-  const { data, error } = await supabase.rpc(
-    "acquisition_action" as never,
-    { op, d } as never,
-  );
-  if (error)
-    throw new Error(
-      error.code === "23505"
-        ? "Receipt or payment reference already used"
-        : error.code === "P0001"
-          ? error.message
-          : "Unable to process this request. Check the fields and try again.",
-    );
-  return data as T;
-}
-const field =
-  "block my-2 rounded-lg border bg-background p-3 w-full text-foreground";
-const panel = "rounded-2xl border bg-card text-card-foreground p-5 space-y-3";
 function input(
   name: string,
   label: string,
@@ -79,6 +65,11 @@ function input(
         name={name}
         type={type}
         maxLength={maxLength}
+        defaultValue={
+          ["arrival", "departure", "slot"].includes(name)
+            ? new URLSearchParams(location.search).get(name) || ""
+            : undefined
+        }
         required={required}
       />
     </label>
@@ -87,6 +78,12 @@ function input(
 export default function Acquisition() {
   const { session } = useAuth();
   const { offer } = useParams();
+  const path = location.pathname.replace(/\/$/, "");
+  if (path === "/sponsor-opportunities")
+    return <Sponsors actor={session?.user.id} />;
+  if (path === "/opportunities") return <Board />;
+  if (path === "/my-distribution")
+    return <Portfolio actor={session?.user.id} />;
   if (location.pathname.replace(/\/$/, "") === "/my-requests")
     return <Wallet actor={session?.user.id} />;
   return (
@@ -96,7 +93,7 @@ export default function Acquisition() {
           Promorang
         </p>
         <h1 className="mt-3 text-3xl font-bold">
-          {offer ? "Offer details" : "Customer acquisition"}
+          {offer ? "Tickets, offers & requests" : "Customer acquisition"}
         </h1>
       </header>
       <Desk
@@ -147,13 +144,26 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
         org: business,
         ...d,
       });
+      if (op === "submit" && offer)
+        void trackGrowthEvent({
+          eventName: "acquisition_submitted",
+          stage: "captured",
+          journey: "participant",
+          entityType: "acquisition_offer",
+          entityId: offer,
+          idempotencyKey: "request-" + result.id,
+          properties: { kind: f?.kind },
+        });
       form?.reset();
       if (op === "create") {
         setSelected(result.id);
         setKind("ticket");
       }
       if (op === "create" || op === "close") await list.refetch();
-      else await entries.refetch();
+      else {
+        await entries.refetch();
+        if (offer) await list.refetch();
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -167,6 +177,9 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
       const data = Object.fromEntries(new FormData(form));
       if (op === "create")
         data.ends = new Date(String(data.ends)).toISOString();
+      if (op === "submit")
+        data.partner =
+          new URLSearchParams(location.search).get("partner") || "";
       if (op === "submit")
         data.source = (
           new URLSearchParams(location.search).get("ref") || "direct"
@@ -202,13 +215,24 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
           className="sticky top-16 z-10 rounded-xl bg-red-100 p-4 text-red-900"
         >
           {problem}
+          {offer && location.search.includes("partner=") && (
+            <a className="block underline" href={"/participate/" + offer}>
+              Open without partner attribution
+            </a>
+          )}
         </div>
       )}
       {!offer && (
         <>
+          <a className="block underline" href="/sponsor-opportunities">
+            Sponsorship proposals and results →
+          </a>
           {businesses.data?.length === 0 && (
             <p>
-              An active organization with owner or manager access is required.
+              An active organization with owner or manager access is required.{" "}
+              <a className="underline" href="/business/start">
+                Start with a business goal →
+              </a>
             </p>
           )}
           {business && (
@@ -350,9 +374,16 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
             {f.brand} {f.sku}
           </p>
           <p className="whitespace-pre-wrap">{f.terms}</p>
+          {offer && f.remaining != null && <p>{f.remaining} remaining</p>}
           <p>Claims close {new Date(f.ends).toLocaleString()}</p>
           {!offer && (
             <>
+              <PartnerDesk
+                key={f.id}
+                item={f}
+                actor={actor}
+                refresh={() => void list.refetch()}
+              />
               <label>
                 Distribution source
                 <input
@@ -424,18 +455,17 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
             </>
           )}
           {offer &&
-            (f.closed || Date.parse(f.ends) <= Date.now() ? (
-              <p>Closed to new requests.</p>
+            (f.remaining === 0 ||
+            f.closed ||
+            Date.parse(f.ends) <= Date.now() ? (
+              <p>
+                Closed to new requests.{" "}
+                <a href="/opportunities" className="underline">
+                  Find another offer
+                </a>
+              </p>
             ) : !actor ? (
-              <a
-                className="underline"
-                href={
-                  "/auth?next=" +
-                  encodeURIComponent(location.pathname + location.search)
-                }
-              >
-                Sign in to continue
-              </a>
+              <StartAction kind={f.kind} offer={f.id} />
             ) : (
               entries.isSuccess &&
               !active.some(
@@ -492,10 +522,27 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                 </form>
               )
             ))}
+
           {rows.map((x) => (
             <article className="space-y-2 border-t py-4 break-words" key={x.id}>
-              <strong className="uppercase">{x.state}</strong> ·{" "}
-              {new Date(x.submitted).toLocaleString()}
+              {!offer && <small className="block">Request {x.id}</small>}
+              <strong role="status">
+                {offer
+                  ? (
+                      {
+                        issued: "Your pass is ready",
+                        pending: "Request received · awaiting review",
+                        accepted:
+                          f.kind === "paid"
+                            ? "Accepted · awaiting organizer payment confirmation"
+                            : "Accepted by the business",
+                        completed: "Completed",
+                        declined: "Declined",
+                      } as Record<string, string>
+                    )[x.state] || x.state
+                  : x.state}
+              </strong>{" "}
+              · {new Date(x.submitted).toLocaleString()}
               <p>
                 {x.contact} · {x.details} {x.proof} {x.reference} · {x.source}
               </p>
@@ -503,7 +550,10 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                 <>
                   <QRCodeSVG value={x.credential} size={190} marginSize={4} />
                   <code className="break-all">{x.credential}</code>
-                  <p>Keep this pass private. Save this page to return.</p>
+                  <p>
+                    Keep this pass private. Retrieve it from PromoCard → Tickets
+                    and requests.
+                  </p>
                 </>
               )}
               {!offer && ["pending", "accepted"].includes(x.state) && (
@@ -558,6 +608,13 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
               )}
             </article>
           ))}
+          {offer && actor && (
+            <ParticipantNext
+              item={f}
+              active={active.length > 0}
+              refresh={() => void list.refetch()}
+            />
+          )}
         </section>
       )}
     </>
@@ -584,6 +641,7 @@ function Wallet({ actor }: { actor?: string }) {
     <main className="mx-auto max-w-2xl p-6 space-y-4">
       <a href="/vault">← Vault</a>
       <h1 className="text-3xl font-bold">Tickets and requests</h1>
+      <Board following />
       {items.isLoading && <p>Loading…</p>}
       {items.error && <p role="alert">{items.error.message}</p>}
       {items.data?.length === 0 && (

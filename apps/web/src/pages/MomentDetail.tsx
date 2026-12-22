@@ -2,6 +2,7 @@ import { BrandImage } from "@/components/media/BrandImage";
 import { API_BASE_URL } from "@/lib/api";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useMomentJourney } from "@/hooks/useMomentJourney";
+import { MomentActions } from "@/pages/Growth";
 import { PublicMomentDetail } from "@/components/moments/PublicMomentDetail";
 import { ParticipantProofArtifact } from "@/components/proof/ParticipantProofArtifact";
 import { useState, useEffect, useCallback } from "react";
@@ -936,13 +937,13 @@ const SignedInMomentDetail = () => {
                   </div>
                 )}
                 {!isPast && !!user && !isHost && !isJoined && (
-                  <Button
+                  <MomentActions id={moment.id} fallback={<Button
                     onClick={handleJoin}
                     disabled={isJoining || isFull}
                     className="w-full rounded-2xl bg-[#ff5500] text-white hover:bg-[#e04b00] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]"
                   >
                     {isJoining ? t("momentDetail.reserving") : isFull ? t("momentDetail.eventFull") : (entryFeeJmd > 0 ? "Reserve access" : t("momentDetail.rsvpNowFree"))}
-                  </Button>
+                  </Button>} />
                 )}
 
                 <Button

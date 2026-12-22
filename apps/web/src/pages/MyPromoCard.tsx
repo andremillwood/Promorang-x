@@ -163,6 +163,7 @@ export default function MyPromoCard() {
         </button>
       ) : undefined}
     >
+      <a href="/my-requests" className="block rounded-xl border border-orange-400/40 p-4 font-bold text-orange-300">Tickets and requests →</a>
       {card.isLoading ? <ExperienceLoading label={t("card.loading")} /> : !data && card.isError ? (
         <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>} />
       ) : (

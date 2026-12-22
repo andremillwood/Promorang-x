@@ -43,6 +43,7 @@ export default function ForBrands() {
             <h1 className="mt-6 max-w-5xl font-serif text-5xl font-bold leading-[.91] tracking-[-0.055em] sm:text-7xl">{t("compression.brandTitle")}</h1>
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{t("compression.brandIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/sponsor-opportunities" className="inline-flex min-h-12 items-center font-semibold text-white underline">Sponsor an opportunity</Link>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")} <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{t("compression.seeDemand")}</Link>
             </div>
