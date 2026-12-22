@@ -40,3 +40,18 @@ describe("admin surface helpers", () => {
     expect(dashboard).toContain("AdminMobileToolSwitch");
   });
 });
+
+describe("admin V2 workspaces", () => {
+  it("preserves all registered tab destinations in the workspace navigation", () => {
+    const dashboard = readFileSync(resolve(__dirname, "../pages/AdminDashboard.tsx"), "utf8");
+    const groups = dashboard.slice(dashboard.indexOf("const ADMIN_NAV_GROUPS"), dashboard.indexOf("const AdminDashboard ="));
+    const values = [...groups.matchAll(/value: "([^"]+)"/g)].map(match => match[1]);
+    const tabs = [...dashboard.matchAll(/<TabsContent value="([^"]+)"/g)].map(match => match[1]);
+    expect(values).toHaveLength(28);
+    expect(new Set(values).size).toBe(values.length);
+    expect(values.sort()).toEqual(tabs.sort());
+    expect(groups).toContain('label: "Finance"');
+    expect(groups).toContain('label: "Acquisition"');
+    expect(dashboard).toContain('to="/admin/merchants"');
+  });
+});
