@@ -204,17 +204,39 @@ router.post('/admin', async (req, res) => {
 
 router.get('/admin/summary', async (_req, res) => {
   try {
-    const { data, error } = await supabase.from('crm_leads').select('lifecycle_stage,stakeholder_type,funnel_key,qualification_score,estimated_value,realized_value,source,campaign,created_at,next_follow_up_at');
-    if (error) throw error;
-    const rows = data || []; const today = new Date().toISOString().slice(0,10);
+    // Page the actual source, so the PostgREST row cap cannot silently become a business metric.
+    const rows = [];
+    const pageSize = 500;
+    let total = null;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error, count } = await supabase.from('crm_leads')
+        .select('id,lifecycle_stage,stakeholder_type,funnel_key,qualification_score,estimated_value,realized_value,currency,next_follow_up_at', { count: 'exact' })
+        .order('id').range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      if (!Number.isSafeInteger(count) || (total !== null && total !== count)) throw new Error('Lead source changed while loading');
+      total = count;
+      rows.push(...(data || []));
+      if (rows.length >= total) break;
+      if (!data?.length || data.length < pageSize || rows.length > 100000) throw new Error('Lead summary incomplete');
+    }
+    if (rows.length !== total || new Set(rows.map(row => row.id)).size !== total) throw new Error('Lead summary changed while loading');
+    const now = Date.now();
     const countBy = key => rows.reduce((acc, row) => { const v = row[key] || 'unknown'; acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+    const byCurrency = {};
+    for (const row of rows) {
+      if (!row.currency) continue;
+      const currency = row.currency.toUpperCase();
+      const bucket = byCurrency[currency] ||= { estimatedOpen: 0, recordedRealized: 0 };
+      if (!['won','lost'].includes(row.lifecycle_stage)) bucket.estimatedOpen += Number(row.estimated_value || 0);
+      bucket.recordedRealized += Number(row.realized_value || 0);
+    }
+    res.set('Cache-Control', 'no-store');
     res.json({ success: true, data: {
-      total: rows.length, qualified: rows.filter(r => r.qualification_score >= 70).length,
-      openPipelineValue: rows.filter(r => !['won','lost'].includes(r.lifecycle_stage)).reduce((s,r) => s + Number(r.estimated_value || 0), 0),
-      wonValue: rows.reduce((s,r) => s + Number(r.realized_value || 0), 0), overdue: rows.filter(r => r.next_follow_up_at && r.next_follow_up_at.slice(0,10) < today && !['won','lost'].includes(r.lifecycle_stage)).length,
-      byStage: countBy('lifecycle_stage'), byStakeholder: countBy('stakeholder_type'), byFunnel: countBy('funnel_key'),
+      total, qualified: rows.filter(r => r.qualification_score >= 70).length,
+      overdue: rows.filter(r => r.next_follow_up_at && Date.parse(r.next_follow_up_at) <= now && !['won','lost'].includes(r.lifecycle_stage)).length,
+      byStage: countBy('lifecycle_stage'), byStakeholder: countBy('stakeholder_type'), byFunnel: countBy('funnel_key'), byCurrency,
     }});
-  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+  } catch (error) { res.status(503).json({ success: false, error: 'CRM summary unavailable' }); }
 });
 
 router.get('/admin', async (req, res) => {
