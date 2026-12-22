@@ -278,6 +278,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
 
   return (
     <section className="space-y-4">
+      <Link className="block font-semibold text-orange-500" to="/merchant/acquisition">Manage tickets, bookings, leads and retail campaigns →</Link>
       <Dialog open={Boolean(receiptDecision)} onOpenChange={(open) => { if (!open && !updateReceiptStatus.isPending) setReceiptDecision(null); }}>
         <DialogContent onEscapeKeyDown={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }} onPointerDownOutside={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }}>
           <DialogHeader><DialogTitle className="pr-8 font-sans">{receiptDecision?.status === "refunded" ? "Record refund" : "Cancel receipt"}</DialogTitle><DialogDescription>This changes the receipt status for {receiptDecision ? receiptLabel(receiptDecision.receipt, webT) : "this order"}. Confirm only when this reflects what happened.</DialogDescription></DialogHeader>

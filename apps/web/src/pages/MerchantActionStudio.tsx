@@ -102,6 +102,7 @@ export default function MerchantActionStudio() {
               </span>
             </div>
             <h1 className="text-2xl md:text-4xl font-black text-white">Merchant Action Studio</h1>
+            <a className="text-orange-400 underline" href="/merchant/acquisition">Tickets, bookings, leads and retail campaigns →</a>
             <p className="text-slate-400 text-xs md:text-sm mt-1">
               Turn your store visits, receipts, and table-tent QR codes into customer activation engines.
             </p>

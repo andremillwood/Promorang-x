@@ -78,6 +78,7 @@ const Vault = () => {
           <div>
 
             <h1 className="pr-world-display mt-4 max-w-4xl">My Vault</h1>
+            <a className="inline-block py-2 font-semibold text-orange-500 underline" href="/my-requests">My tickets, bookings and requests →</a>
             <p className="pr-world-copy mt-5 max-w-2xl">
               Access for your next visit. Entries in the draw. Pieces and memories from the things you took part in.
             </p>
