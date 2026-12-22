@@ -78,10 +78,10 @@ export function AdminCommandCenter() {
   const fetching = [merchants, crm, operations, moderation, operating].some(q => q.isFetching);
   const failed = [merchants, crm, operations, moderation, operating].some(q => q.isError) || Object.values(operating.data?.metrics ?? {}).some(m => m.status === "unavailable");
   const queues = [
-    { labelKey: "Assign merchant prospects", value: unassigned, href: "/admin/merchants", icon: Users },
-    { labelKey: "Overdue merchant follow-ups", value: overdue, href: "/admin/merchants", icon: Clock },
+    { labelKey: "Assign merchant prospects", value: unassigned, href: "/admin/merchants?queue=unassigned", icon: Users },
+    { labelKey: "Overdue merchant follow-ups", value: overdue, href: "/admin/merchants?queue=due", icon: Clock },
     { labelKey: "Overdue CRM follow-ups", value: crmData?.overdue, href: "/admin?tab=leads", icon: Target },
-    { labelKey: "Brand and sponsor leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, href: "/admin?tab=leads", icon: Building2 },
+    { labelKey: "Brand and sponsor leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, href: "/admin?tab=leads&stakeholder=brand", icon: Building2 },
     { labelKey: "Publishable future moments", value: metric("futurePublicMoments"), href: "/admin?tab=moments", icon: Calendar },
     { labelKey: "Review pending receipts", value: metric("pendingReceipts"), href: "/admin?tab=commerce", icon: CircleDollarSign },
   ];
