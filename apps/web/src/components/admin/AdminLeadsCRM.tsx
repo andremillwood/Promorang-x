@@ -1,5 +1,6 @@
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
+import { useSearchParams } from "react-router-dom";
 import { FormEvent, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowRight, CalendarClock, Check, CircleDollarSign, Filter, Mail, MessageSquarePlus, Search, Target, UserRound, Users } from "lucide-react";
@@ -27,7 +28,9 @@ export function AdminLeadsCRM() {
   const { t: webT } = useWebI18n();
   const copy = useAdminCopy();
   const qc = useQueryClient();
-  const [filters,setFilters] = useState({search:"",stage:"all",stakeholder:"all",funnel:"all"});
+  const [searchParams] = useSearchParams();
+  const fromStakeholder = searchParams.get("stakeholder");
+  const [filters,setFilters] = useState({search:"",stage:"all",stakeholder:fromStakeholder && Object.keys(stakeholderLabels).includes(fromStakeholder) ? fromStakeholder : "all",funnel:"all"});
   const [page,setPage] = useState(1);
   const [selected,setSelected] = useState<string|null>(null);
   const [note,setNote] = useState(""); const [task,setTask] = useState("");
