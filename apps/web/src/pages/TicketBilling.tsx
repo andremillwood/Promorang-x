@@ -1,3 +1,5 @@
+import { useCommercialCopy } from "../lib/useCommercialCopy";
+import { summarizeCards } from "../lib/commercial";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/api";
@@ -16,6 +18,7 @@ type Reply = {
   url?: string;
   status?: string;
   ready?: boolean;
+  listed?: boolean | null;
   recipient?: string;
   result?: Bill[] | string;
   error?: string;
@@ -78,7 +81,15 @@ export function Pay({
     </div>
   );
 }
-export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
+export function PayoutSetup({
+  org,
+  actor,
+  expand,
+}: {
+  org?: string;
+  actor?: string;
+  expand?: boolean;
+}) {
   const [country, set] = useState("");
   const profile = useQuery({
     queryKey: ["payout", org, actor],
@@ -88,8 +99,16 @@ export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
     gcTime: 0,
   });
   const p = profile.data;
+  const copy = useCommercialCopy();
+  const eligibility = useQuery({
+    queryKey: ["country-check", country],
+    enabled: !!actor && !!p && !p.recipient && /^[A-Z]{2}$/.test(country),
+    queryFn: () => api({ op: "country", country }),
+    retry: false,
+    staleTime: 600000,
+  });
   return (
-    <details className={style}>
+    <details className={style} open={expand && !p?.ready}>
       <summary className="cursor-pointer font-semibold">
         {org ? "Organizer" : "Promoter"} payouts ·{" "}
         {p?.ready ? "Connected" : "Stripe setup"}
@@ -118,7 +137,19 @@ export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
             Stripe verifies identity, bank details and country eligibility. Use
             your actual registered country.
           </p>
-          {(p.recipient || /^[A-Z]{2}$/.test(country)) && (
+          {eligibility.data?.listed === false && (
+            <p role="status">
+              {copy(
+                "This country is absent from the platform transfer list. Contact support before offering card checkout.",
+              )}{" "}
+              <a href="/contact" className="underline">
+                {copy("Contact support")}
+              </a>
+            </p>
+          )}
+          {(p.recipient ||
+            (/^[A-Z]{2}$/.test(country) &&
+              eligibility.data?.listed !== false)) && (
             <Pay
               label="Continue to Stripe"
               data={{ op: "onboard", country, org }}
@@ -180,6 +211,7 @@ export function Revenue({
   capacity: number;
   onLink: (id: string) => void;
 }) {
+  const copy = useCommercialCopy();
   const [recipient, set] = useState("");
   const q = useQuery({
     queryKey: ["bill-summary", offer, actor],
@@ -188,9 +220,7 @@ export function Revenue({
     refetchInterval: 30000,
   });
   const bills = Array.isArray(q.data?.result) ? q.data.result : [];
-  const paid = bills.filter(
-    (b) => !b.pack && ["paid", "settled"].includes(b.status),
-  );
+  const totals = summarizeCards(bills);
   const money = (n: number) => "J$" + (n / 100).toFixed(2);
   return (
     <div className={style}>
@@ -233,17 +263,39 @@ export function Revenue({
               }}
             />
           )}
-          <p>
-            Card proceeds{" "}
-            {money(
-              paid.reduce((s, b) => s + b.gross - b.fee - b.commission, 0),
-            )}{" "}
-            · Promoter commissions{" "}
-            {money(paid.reduce((s, b) => s + b.commission, 0))}
-          </p>
+          {q.isSuccess && (
+            <div className="space-y-1">
+              <p>
+                {copy("Card collections")} {money(totals.gross)}{" "}
+                {copy("· Platform fees")} {money(totals.fee)}{" "}
+                {copy("· Promoter commissions")} {money(totals.commission)}
+              </p>
+              <p>
+                {copy("Organizer transfers recorded")}{" "}
+                {money(totals.transferred)}{" "}
+                {copy("· Awaiting transfer completion")} {money(totals.pending)}
+              </p>
+              <p className="text-sm">
+                {copy(
+                  "Transfers are to connected Stripe accounts. Bank deposits are confirmed separately.",
+                )}
+              </p>
+            </div>
+          )}
         </>
       )}
+      {q.isLoading && <p>{copy("Checking payments…")}</p>}
       {q.error && <p>Settlement records unavailable</p>}
+      {q.isSuccess && kind === "ticket" && (
+        <p>
+          {copy("Paid pass blocks ·")} {money(totals.blocks)}
+        </p>
+      )}
+      {totals.review > 0 && (
+        <p>
+          {totals.review} {copy("payments under review excluded from totals.")}
+        </p>
+      )}
       <details>
         <summary>Payment records ({bills.length})</summary>
         {bills.map((b, i) => (

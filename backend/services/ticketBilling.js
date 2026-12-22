@@ -158,6 +158,7 @@ function service(stripe, db = ledger) {
       recipient,
       ...rates,
     };
+    if (op === "country") return { listed: await route(country) };
     if (op === "onboard" || op === "profile") {
       let rec = await db("recipient", p);
       if (op === "profile")
@@ -229,10 +230,17 @@ function service(stripe, db = ledger) {
     }
     return { checked: due.length, failed };
   }
+  async function route(country, account) {
+    if (!/^[A-Z]{2}$/.test(country)) throw Error("Country required");
+    const platform = account || (await stripe.accounts.retrieve());
+    const spec = await stripe.countrySpecs.retrieve(platform.country);
+    return spec.supported_transfer_countries?.includes(country) ?? null;
+  }
   async function status() {
     const a = await stripe.accounts.retrieve();
     return {
       chargesEnabled: a.charges_enabled,
+      jamaicaTransferListed: await route("JM", a).catch(() => null),
       payoutsEnabled: a.payouts_enabled,
       webhookConfigured: !!(
         process.env.WEBHOOK_SECRET_STRIPE || process.env.STRIPE_WEBHOOK_SECRET
