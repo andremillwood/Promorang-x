@@ -1,3 +1,4 @@
+import {useCommercialCopy} from "../lib/useCommercialCopy";
 import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, CheckCircle2, Radio, Ticket, Users } from "lucide-react";
@@ -14,6 +15,7 @@ const operatingLoop = [
 ];
 
 export default function OrganizerLanding() {
+  const copy = useCommercialCopy();
   return (
     <main className="min-h-screen bg-black text-white">
       <SEO
@@ -35,7 +37,7 @@ export default function OrganizerLanding() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/merchant/acquisition?kind=paid" className="inline-flex items-center rounded-xl bg-primary px-5 py-3 text-sm font-black text-primary-foreground">
-                Sell tickets <ArrowRight className="ml-2 h-4 w-4" />
+                {copy("Sell tickets")} <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
               <Link to="/create/moment" className="rounded-xl border border-white/20 bg-black/35 px-5 py-3 text-sm font-black">
                 Create a moment

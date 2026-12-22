@@ -1,3 +1,4 @@
+import { useCommercialCopy } from "../lib/useCommercialCopy";
 import { summarizeCards } from "../lib/commercial";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -189,6 +190,7 @@ export function Revenue({
   capacity: number;
   onLink: (id: string) => void;
 }) {
+  const copy = useCommercialCopy();
   const [recipient, set] = useState("");
   const q = useQuery({
     queryKey: ["bill-summary", offer, actor],
@@ -243,29 +245,35 @@ export function Revenue({
           {q.isSuccess && (
             <div className="space-y-1">
               <p>
-                Card collections {money(totals.gross)} · Platform fees{" "}
-                {money(totals.fee)} · Promoter commissions{" "}
-                {money(totals.commission)}
+                {copy("Card collections")} {money(totals.gross)}{" "}
+                {copy("· Platform fees")} {money(totals.fee)}{" "}
+                {copy("· Promoter commissions")} {money(totals.commission)}
               </p>
               <p>
-                Organizer transfers recorded {money(totals.transferred)} ·
-                Awaiting transfer completion {money(totals.pending)}
+                {copy("Organizer transfers recorded")}{" "}
+                {money(totals.transferred)}{" "}
+                {copy("· Awaiting transfer completion")} {money(totals.pending)}
               </p>
               <p className="text-sm">
-                Transfers are to connected Stripe accounts. Bank deposits are
-                confirmed separately.
+                {copy(
+                  "Transfers are to connected Stripe accounts. Bank deposits are confirmed separately.",
+                )}
               </p>
             </div>
           )}
         </>
       )}
-      {q.isLoading && <p>Checking payments…</p>}
+      {q.isLoading && <p>{copy("Checking payments…")}</p>}
       {q.error && <p>Settlement records unavailable</p>}
       {q.isSuccess && kind === "ticket" && (
-        <p>Paid pass blocks · {money(totals.blocks)}</p>
+        <p>
+          {copy("Paid pass blocks ·")} {money(totals.blocks)}
+        </p>
       )}
       {totals.review > 0 && (
-        <p>{totals.review} payments under review excluded from totals.</p>
+        <p>
+          {totals.review} {copy("payments under review excluded from totals.")}
+        </p>
       )}
       <details>
         <summary>Payment records ({bills.length})</summary>

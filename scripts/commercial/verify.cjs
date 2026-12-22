@@ -28,12 +28,17 @@ function load(file, modules = {}) {
   );
   return result;
 }
+let locale = "en";
+const language = load("lib/useCommercialCopy.ts", {
+  "@/i18n/I18nContext": { useI18n: () => ({ locale }) },
+});
 const logic = load("lib/commercial.ts");
 const auth = load("lib/post-auth-next.ts", {
   "@promorang/shared": { inferStakeholderRoleFromPath: () => null },
 });
 const { CommercialRoutes } = load("components/business/CommercialRoutes.tsx", {
   "../../lib/commercial": logic,
+  "../../lib/useCommercialCopy": language,
   "../../lib/marketing-attribution": { trackGrowthEvent: () => {} },
 });
 const html = renderToStaticMarkup(
@@ -100,6 +105,7 @@ console.log(
 const blank = () => null;
 const desk = load("pages/Acquisition.tsx", {
   "../lib/commercial": logic,
+  "../lib/useCommercialCopy": language,
   "../lib/marketing-attribution": { trackGrowthEvent: blank },
   "./TicketBilling": {
     PayoutSetup: blank,
@@ -152,3 +158,22 @@ for (const kind of kinds) {
 console.log(
   "All 12 signed-in form renders with existing inventory passed using fixture data",
 );
+
+for (const [lang, expected] of [
+  ["es-419", "Vender entradas"],
+  ["pt-BR", "Vender ingressos"],
+]) {
+  locale = lang;
+  const translated = renderToStaticMarkup(
+    React.createElement(
+      StaticRouter,
+      { location: "/pricing" },
+      React.createElement(CommercialRoutes),
+    ),
+  );
+  assert.ok(translated.includes(expected));
+  assert.deepEqual(
+    [...translated.matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
+    links,
+  );
+}

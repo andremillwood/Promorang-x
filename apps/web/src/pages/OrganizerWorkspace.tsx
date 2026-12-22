@@ -1,3 +1,4 @@
+import {useCommercialCopy} from "../lib/useCommercialCopy";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link, useLocation } from "react-router-dom";
@@ -47,6 +48,7 @@ const proofSteps = [
 ];
 
 export default function OrganizerWorkspace() {
+  const copy = useCommercialCopy();
   const { t: webT } = useWebI18n();
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -79,10 +81,10 @@ export default function OrganizerWorkspace() {
             <p className="mt-5 max-w-2xl text-sm leading-6 text-white/55 sm:text-base">{activeView.description}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={activeView.actionHref} className="inline-flex min-h-12 items-center gap-8 rounded-lg bg-orange-500 px-5 text-sm font-black text-black transition hover:bg-orange-400">
-                {activeView.action}<ArrowRight className="h-4 w-4" />
+                {copy(activeView.action)}<ArrowRight className="h-4 w-4" />
               </Link>
-              {pathname === "/organizer/tickets" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition?kind=ticket">Issue complimentary passes</Link>}
-              {pathname !== "/organizer/revenue" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition">Manage tickets & payments</Link>}
+              {pathname === "/organizer/tickets" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition?kind=ticket">{copy("Issue complimentary passes")}</Link>}
+              {pathname !== "/organizer/revenue" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition">{copy("Manage tickets & payments")}</Link>}
               <Link to="/happened" className="inline-flex min-h-12 items-center gap-8 rounded-lg border border-white/15 bg-black/25 px-5 text-sm font-black transition hover:bg-white/10">
                 View recorded proof<ArrowRight className="h-4 w-4" />
               </Link>

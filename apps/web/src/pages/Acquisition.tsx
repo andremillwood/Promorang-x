@@ -1,3 +1,4 @@
+import { useCommercialCopy } from "../lib/useCommercialCopy";
 import { trackGrowthEvent } from "../lib/marketing-attribution";
 import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
 import { requestedKind, actions as supportedActions } from "../lib/commercial";
@@ -111,6 +112,7 @@ function Desk({
   offer?: string;
   intent: string;
 }) {
+  const copy = useCommercialCopy();
   const [org, setOrg] = useState("");
   const [selected, setSelected] = useState("");
   const [kind, setKind] = useState(intent || "ticket");
@@ -223,13 +225,16 @@ function Desk({
         <>
           {businesses.data?.length === 0 && (
             <p>
-              You need owner or manager access to an active organization to
-              publish.{" "}
+              {copy(
+                "You need owner or manager access to an active organization to publish.",
+              )}{" "}
               <a className="underline" href="/contact?service=access">
-                Request access
+                {copy("Request access")}
               </a>
               <span className="block">
-                Include your organization name and the email you use to sign in.
+                {copy(
+                  "Include your organization name and the email you use to sign in.",
+                )}
               </span>
             </p>
           )}
@@ -262,7 +267,9 @@ function Desk({
               />
               {published && selected === f?.id && (
                 <p role="status" className={panel}>
-                  Published. Share the link below and track responses by source.
+                  {copy(
+                    "Published. Share the link below and track responses by source.",
+                  )}
                 </p>
               )}
               <details
@@ -291,16 +298,16 @@ function Desk({
                   </label>
                   {kind === "ticket" && (
                     <p>
-                      Start with up to 100 complimentary passes. After
-                      publishing, add blocks of 100 for J$1,000 each.
+                      {copy(
+                        "Start with up to 100 complimentary passes. After publishing, add blocks of 100 for J$1,000 each.",
+                      )}
                     </p>
                   )}
                   {kind === "paid" && (
                     <p>
-                      Connect organizer payouts before sharing card checkout.
-                      Promorang takes 3% of card sales. An approved promoter
-                      link allocates another 5% on eligible sales. Direct
-                      payments are verified separately.
+                      {copy(
+                        "Connect organizer payouts before sharing card checkout. Promorang takes 3% of card sales. An approved promoter link allocates another 5% on eligible sales. Direct payments are verified separately.",
+                      )}
                     </p>
                   )}
                   {kind === "paid" && (
