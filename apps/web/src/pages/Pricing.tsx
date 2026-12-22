@@ -1,3 +1,4 @@
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import { MarketingNote as TicketPass } from "@/components/marketing/MarketingNote";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moments/pottery.jpg";
@@ -42,6 +43,7 @@ export default function PricingPage() {
           ]} footer="The configured order or agreement is the authority for the amount." />
         </div>
       </section>
+      <CommercialRoutes />
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
@@ -125,3 +127,4 @@ export default function PricingPage() {
     </main>
   );
 }
+

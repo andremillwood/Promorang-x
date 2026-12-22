@@ -1,3 +1,4 @@
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, CheckCircle2, Radio, Ticket, Users } from "lucide-react";
 import SEO from "@/components/SEO";
@@ -33,8 +34,8 @@ export default function OrganizerLanding() {
               Promorang connects the work before doors open, the proof created while people are there, and the audience that returns after the night ends.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/organizer/events" className="inline-flex items-center rounded-xl bg-primary px-5 py-3 text-sm font-black text-primary-foreground">
-                Open your workspace <ArrowRight className="ml-2 h-4 w-4" />
+              <Link to="/merchant/acquisition?kind=paid" className="inline-flex items-center rounded-xl bg-primary px-5 py-3 text-sm font-black text-primary-foreground">
+                Sell tickets <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
               <Link to="/create/moment" className="rounded-xl border border-white/20 bg-black/35 px-5 py-3 text-sm font-black">
                 Create a moment
@@ -59,6 +60,7 @@ export default function OrganizerLanding() {
           </div>
         </div>
       </section>
+      <CommercialRoutes show={["tickets"]} />
 
       {/* Illustrative planning calculator; never operational or financial authority. */}
       <section className="container px-6 py-12">
@@ -105,3 +107,4 @@ export default function OrganizerLanding() {
     </main>
   );
 }
+

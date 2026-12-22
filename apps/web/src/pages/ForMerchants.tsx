@@ -1,3 +1,4 @@
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import {studioCopy} from "@/i18n/studio-copy";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moment-food-festival.jpg";
@@ -77,6 +78,7 @@ export default function ForMerchants() {
 
         </div>
       </section>
+      <CommercialRoutes show={["business", "retail"]} />
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
@@ -154,3 +156,4 @@ export default function ForMerchants() {
     </main>
   );
 }
+

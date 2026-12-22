@@ -1,3 +1,4 @@
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/hero-moments.jpg";
 import { commercialText } from "@/i18n/commercial-presentation";
@@ -51,6 +52,7 @@ export default function SolutionsHub() {
 
         </div>
       </section>
+      <CommercialRoutes />
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
@@ -120,3 +122,4 @@ export default function SolutionsHub() {
     </main>
   );
 }
+

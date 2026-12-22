@@ -1,13 +1,15 @@
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moments/coffee-code.jpg";
 import { useI18n } from "@/i18n/I18nContext";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import BusinessOutcomeNavigator from "@/components/business/BusinessOutcomeNavigator";
 
 export default function BusinessStart() {
   const { t } = useI18n();
+  const [params] = useSearchParams();
   return (
     <main className="marketing-story marketing-business-page min-h-screen overflow-x-clip bg-[#060606] text-white">
       <SEO title={t("commercial.promorang.for.business.start.with.the.outcome.185")} description={t("commercial.tell.promorang.what.needs.to.change.get.a.186")} />
@@ -23,9 +25,11 @@ export default function BusinessStart() {
           </div>
         </div>
       </section>
+      {!params.has("outcome") && !params.has("resume") && <details className="mx-auto max-w-6xl px-5 py-4"><summary className="cursor-pointer font-bold text-orange-300">Skip the brief and go directly to business tools</summary><CommercialRoutes /></details>}
       <section className="marketing-content-section marketing-content-section--paper px-5 py-12 sm:px-6 md:py-20">
         <BusinessOutcomeNavigator />
       </section>
     </main>
   );
 }
+

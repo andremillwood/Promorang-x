@@ -1,3 +1,4 @@
+import { summarizeCards } from "../lib/commercial";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/api";
@@ -78,7 +79,15 @@ export function Pay({
     </div>
   );
 }
-export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
+export function PayoutSetup({
+  org,
+  actor,
+  expand,
+}: {
+  org?: string;
+  actor?: string;
+  expand?: boolean;
+}) {
   const [country, set] = useState("");
   const profile = useQuery({
     queryKey: ["payout", org, actor],
@@ -89,7 +98,7 @@ export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
   });
   const p = profile.data;
   return (
-    <details className={style}>
+    <details className={style} open={expand && !p?.ready}>
       <summary className="cursor-pointer font-semibold">
         {org ? "Organizer" : "Promoter"} payouts ·{" "}
         {p?.ready ? "Connected" : "Stripe setup"}
@@ -188,9 +197,7 @@ export function Revenue({
     refetchInterval: 30000,
   });
   const bills = Array.isArray(q.data?.result) ? q.data.result : [];
-  const paid = bills.filter(
-    (b) => !b.pack && ["paid", "settled"].includes(b.status),
-  );
+  const totals = summarizeCards(bills);
   const money = (n: number) => "J$" + (n / 100).toFixed(2);
   return (
     <div className={style}>
@@ -233,17 +240,33 @@ export function Revenue({
               }}
             />
           )}
-          <p>
-            Card proceeds{" "}
-            {money(
-              paid.reduce((s, b) => s + b.gross - b.fee - b.commission, 0),
-            )}{" "}
-            · Promoter commissions{" "}
-            {money(paid.reduce((s, b) => s + b.commission, 0))}
-          </p>
+          {q.isSuccess && (
+            <div className="space-y-1">
+              <p>
+                Card collections {money(totals.gross)} · Platform fees{" "}
+                {money(totals.fee)} · Promoter commissions{" "}
+                {money(totals.commission)}
+              </p>
+              <p>
+                Organizer transfers recorded {money(totals.transferred)} ·
+                Awaiting transfer completion {money(totals.pending)}
+              </p>
+              <p className="text-sm">
+                Transfers are to connected Stripe accounts. Bank deposits are
+                confirmed separately.
+              </p>
+            </div>
+          )}
         </>
       )}
+      {q.isLoading && <p>Checking payments…</p>}
       {q.error && <p>Settlement records unavailable</p>}
+      {q.isSuccess && kind === "ticket" && (
+        <p>Paid pass blocks · {money(totals.blocks)}</p>
+      )}
+      {totals.review > 0 && (
+        <p>{totals.review} payments under review excluded from totals.</p>
+      )}
       <details>
         <summary>Payment records ({bills.length})</summary>
         {bills.map((b, i) => (

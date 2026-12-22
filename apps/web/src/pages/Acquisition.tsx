@@ -1,4 +1,7 @@
+import { trackGrowthEvent } from "../lib/marketing-attribution";
 import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
+import { requestedKind, actions as supportedActions } from "../lib/commercial";
+import { useSearchParams } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -6,20 +9,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-const actions: Record<string, string> = {
-  paid: "Reserve a paid ticket",
-  ticket: "Claim complimentary admission",
-  gate: "Request pay-at-gate access",
-  rsvp: "RSVP",
-  table: "Request a table",
-  hotel: "Request a stay",
-  appointment: "Request an appointment",
-  quote: "Request a quote",
-  callback: "Request a callback",
-  purchase: "Verify a purchase",
-  sample: "Claim a sample",
-  coupon: "Claim a coupon",
-};
+const actions: Record<string, string> = supportedActions;
 type Offer = {
   id: string;
   business: string;
@@ -88,6 +78,8 @@ function input(
 export default function Acquisition() {
   const { session } = useAuth();
   const { offer } = useParams();
+  const [params] = useSearchParams();
+  const intent = offer ? "" : requestedKind(params.toString());
   if (location.pathname.replace(/\/$/, "") === "/my-requests")
     return <Wallet actor={session?.user.id} />;
   return (
@@ -102,17 +94,27 @@ export default function Acquisition() {
       </header>
       <BillingReturn actor={session?.user.id} />
       <Desk
-        key={(session?.user.id || "guest") + offer}
+        key={(session?.user.id || "guest") + offer + intent}
+        intent={intent}
         actor={session?.user.id}
         offer={offer}
       />
     </main>
   );
 }
-function Desk({ actor, offer }: { actor?: string; offer?: string }) {
+function Desk({
+  actor,
+  offer,
+  intent,
+}: {
+  actor?: string;
+  offer?: string;
+  intent: string;
+}) {
   const [org, setOrg] = useState("");
   const [selected, setSelected] = useState("");
-  const [kind, setKind] = useState("ticket");
+  const [kind, setKind] = useState(intent || "ticket");
+  const [published, setPublished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [source, setSource] = useState("");
@@ -153,7 +155,17 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
       if (op === "create") {
         setSource("");
         setSelected(result.id);
-        setKind("ticket");
+        void trackGrowthEvent({
+          eventName: "offer_created",
+          journey: "commercial",
+          stage: "activated",
+          entityType: "acquisition_offer",
+          entityId: result.id,
+          idempotencyKey: "acquisition:create:" + result.id,
+          properties: { kind },
+        });
+        setPublished(true);
+        setKind(intent || "ticket");
       }
       if (op === "create" || op === "close") await list.refetch();
       else await entries.refetch();
@@ -211,7 +223,14 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
         <>
           {businesses.data?.length === 0 && (
             <p>
-              An active organization with owner or manager access is required.
+              You need owner or manager access to an active organization to
+              publish.{" "}
+              <a className="underline" href="/contact?service=access">
+                Request access
+              </a>
+              <span className="block">
+                Include your organization name and the email you use to sign in.
+              </span>
             </p>
           )}
           {business && (
@@ -224,6 +243,7 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                   onChange={(e) => {
                     setSource("");
                     setOrg(e.target.value);
+                    setPublished(false);
                     setSelected("");
                   }}
                 >
@@ -234,8 +254,22 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                   ))}
                 </select>
               </label>
-              <PayoutSetup org={business} actor={actor} />
-              <details className={panel} open={!f}>
+              <PayoutSetup
+                key={business}
+                org={business}
+                actor={actor}
+                expand={intent === "paid" && !published}
+              />
+              {published && selected === f?.id && (
+                <p role="status" className={panel}>
+                  Published. Share the link below and track responses by source.
+                </p>
+              )}
+              <details
+                key={business}
+                className={panel}
+                open={!published && (!!intent || !f)}
+              >
                 <summary className="cursor-pointer font-bold">
                   Create an offer
                 </summary>
@@ -255,6 +289,20 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                       ))}
                     </select>
                   </label>
+                  {kind === "ticket" && (
+                    <p>
+                      Start with up to 100 complimentary passes. After
+                      publishing, add blocks of 100 for J$1,000 each.
+                    </p>
+                  )}
+                  {kind === "paid" && (
+                    <p>
+                      Connect organizer payouts before sharing card checkout.
+                      Promorang takes 3% of card sales. An approved promoter
+                      link allocates another 5% on eligible sales. Direct
+                      payments are verified separately.
+                    </p>
+                  )}
                   {kind === "paid" && (
                     <label>
                       Ticket price in JMD
@@ -610,7 +658,12 @@ function Wallet({ actor }: { actor?: string }) {
     <main className="mx-auto max-w-2xl p-6 space-y-4">
       <a href="/vault">← Vault</a>
       <h1 className="text-3xl font-bold">Tickets and requests</h1>
-      <PayoutSetup actor={actor} />
+      <PayoutSetup
+        actor={actor}
+        expand={
+          new URLSearchParams(location.search).get("setup") === "promoter"
+        }
+      />
       {items.isLoading && <p>Loading…</p>}
       {items.error && <p role="alert">{items.error.message}</p>}
       {items.data?.length === 0 && (

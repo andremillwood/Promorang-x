@@ -30,8 +30,8 @@ type ViewMeta = {
 const viewMeta: Record<string, ViewMeta> = {
   "/organizer/events": { eyebrow: "Host · Moments", title: "Build the rooms people remember.", description: "Create, publish, fill, and operate every Moment from one place.", action: "Create Moment", actionHref: "/create/moment" },
   "/organizer/check-ins": { eyebrow: "Host · Door proof", title: "Know who truly showed up.", description: "Run the door from the same Host workspace. A guest presents their PromoCard; each accepted arrival becomes trusted proof.", action: "Open door scanner", actionHref: "/staff/scanner" },
-  "/organizer/tickets": { eyebrow: "Host · Entry", title: "Move people from interest to entry.", description: "See demand, ticket movement, and entry without losing the Moment behind the totals.", action: "Open wallet", actionHref: "/wallet" },
-  "/organizer/revenue": { eyebrow: "Host · Return", title: "See what participation creates.", description: "Track sales, payouts, rewards, and the value retained across your Scene.", action: "Open wallet", actionHref: "/wallet" },
+  "/organizer/tickets": { eyebrow: "Host · Entry", title: "Move people from interest to entry.", description: "See demand, ticket movement, and entry without losing the Moment behind the totals.", action: "Sell tickets", actionHref: "/merchant/acquisition?kind=paid" },
+  "/organizer/revenue": { eyebrow: "Host · Return", title: "See what participation creates.", description: "Track sales, payouts, rewards, and the value retained across your Scene.", action: "View offer payments", actionHref: "/merchant/acquisition" },
   "/organizer/promoters": { eyebrow: "Host · Distribution", title: "Give the right people something worth carrying.", description: "Coordinate creator drops and attributed distribution around live Moments.", action: "Open PromoPush", actionHref: "/promopush" },
   "/organizer/communities": { eyebrow: "Host · Scenes", title: "Build belonging beyond one event.", description: "Connect recurring Moments, people, and places into a Scene that compounds.", action: "Open Scenes", actionHref: "/scenes" },
   "/organizer/scenes": { eyebrow: "Host · Scenes", title: "Build belonging beyond one event.", description: "Connect recurring Moments, people, and places into a Scene that compounds.", action: "Open Scenes", actionHref: "/scenes" },
@@ -81,6 +81,8 @@ export default function OrganizerWorkspace() {
               <Link to={activeView.actionHref} className="inline-flex min-h-12 items-center gap-8 rounded-lg bg-orange-500 px-5 text-sm font-black text-black transition hover:bg-orange-400">
                 {activeView.action}<ArrowRight className="h-4 w-4" />
               </Link>
+              {pathname === "/organizer/tickets" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition?kind=ticket">Issue complimentary passes</Link>}
+              {pathname !== "/organizer/revenue" && <Link className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-4" to="/merchant/acquisition">Manage tickets & payments</Link>}
               <Link to="/happened" className="inline-flex min-h-12 items-center gap-8 rounded-lg border border-white/15 bg-black/25 px-5 text-sm font-black transition hover:bg-white/10">
                 View recorded proof<ArrowRight className="h-4 w-4" />
               </Link>
@@ -141,3 +143,4 @@ export default function OrganizerWorkspace() {
     </main>
   );
 }
+
