@@ -44,7 +44,8 @@ async function getUserRoles(userId) {
   const { data: roleRecords, error: roleError } = await supabase
     .from('user_roles')
     .select('role')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .is('revoked_at', null);
 
   if (roleError) {
     console.warn('[Auth] Failed to fetch user_roles:', roleError.message);
@@ -388,7 +389,7 @@ const requireAdmin = async (req, res, next) => {
   try {
     const roles = await getUserRoles(req.user.id);
     if (roles.some((role) => ADMIN_ROLES.includes(role))) {
-      req.user.roles = Array.from(new Set([...(req.user.roles || []), ...roles]));
+      req.user.roles = roles;
       req.user.role = roles.find((role) => ADMIN_ROLES.includes(role)) || req.user.role;
       return next();
     }
@@ -412,7 +413,7 @@ const requirePlatformAdmin = async (req, res, next) => {
   try {
     const roles = await getUserRoles(req.user.id);
     if (roles.some((role) => PLATFORM_ADMIN_ROLES.includes(role))) {
-      req.user.roles = Array.from(new Set([...(req.user.roles || []), ...roles]));
+      req.user.roles = roles;
       req.user.role = roles.find((role) => PLATFORM_ADMIN_ROLES.includes(role)) || req.user.role;
       return next();
     }
@@ -429,7 +430,7 @@ const requireMasterAdmin = async (req, res, next) => {
   try {
     const roles = await getUserRoles(req.user.id);
     if (roles.includes('master_admin')) {
-      req.user.roles = Array.from(new Set([...(req.user.roles || []), ...roles]));
+      req.user.roles = roles;
       req.user.role = 'master_admin';
       return next();
     }
