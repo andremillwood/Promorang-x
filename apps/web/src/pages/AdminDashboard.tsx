@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin, usePlatformStats } from "@/hooks/useAdmin";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -114,58 +114,50 @@ type AdminNavItem = {
 };
 
 const ADMIN_NAV_GROUPS: Array<{ label: string; items: AdminNavItem[] }> = [
-  {
-    label: "Master Telemetry",
-    items: [
-      { value: "command", label: "Master Command", icon: Shield },
-      { value: "verification-hub", label: "Verification Hub", icon: ShieldCheck },
-      { value: "overview", label: "Analytics & ROI", icon: BarChart3 },
-      { value: "growth", label: "Growth Radar", icon: TrendingUp },
-      { value: "discovery", label: "Discovery Loop", icon: Target },
-      { value: "leads", label: "Leads & CRM", icon: ContactRound },
-    ],
-  },
-  {
-    label: "Operations & Supply",
-    items: [
-      { value: "moments", label: "Moments Directory", icon: Calendar },
-      { value: "claimable-pages", label: "Create for Owners", icon: UserPlus },
-      { value: "users", label: "User Accounts", icon: Users },
-      { value: "applications", label: "Host Applications", icon: Sparkles },
-      { value: "pioneer", label: "Pioneer Audit", icon: Target },
-      { value: "enrichment-review", label: "Scout Proof Review", icon: ClipboardCheck },
-      { value: "event-review", label: "Event Evidence", icon: Calendar },
-      { value: "aftrhrs", label: "AftrHrs", icon: Music2 },
-      { value: "operations", label: "Live Operations", icon: Activity },
-    ],
-  },
-  {
-    label: "Trust, Nodes & Treasury",
-    items: [
-      { value: "moderation", label: "Moderation Queue", icon: Scale },
-      { value: "payouts", label: "Payouts & Escrow", icon: DollarSign },
-      { value: "economy", label: "Gem Node Economy", icon: Coins },
-      { value: "access", label: "Access & PromoKeys", icon: KeyRound },
-      { value: "audit", label: "Audit Ledger", icon: Shield },
-    ],
-  },
-  {
-    label: "Platform Services",
-    items: [
-      { value: "promopush", label: "PromoPush Broadcast", icon: Megaphone },
-      { value: "catalog", label: "Catalog Manager", icon: Store },
-      { value: "commerce", label: "Commerce & Orders", icon: ShoppingBag },
-      { value: "support", label: "Support Desk", icon: LifeBuoy },
-    ],
-  },
-  {
-    label: "System & Engine",
-    items: [
-      { value: "compiler", label: "Campaign Compiler", icon: Radio },
-      { value: "proof-builder", label: "Proof Builder", icon: CheckCircle },
-      { value: "config", label: "System Config", icon: Settings },
-    ],
-  },
+  { label: "Command Centre", items: [
+    { value: "command", label: "Today", icon: Activity },
+    { value: "overview", label: "Analytics & ROI", icon: BarChart3 },
+    { value: "operations", label: "Live Operations", icon: Activity },
+  ] },
+  { label: "Acquisition", items: [
+    { value: "leads", label: "Leads & CRM", icon: ContactRound },
+    { value: "growth", label: "Growth opportunities", icon: TrendingUp },
+    { value: "discovery", label: "Discovery pipeline", icon: Target },
+    { value: "claimable-pages", label: "Owner acquisition", icon: UserPlus },
+  ] },
+  { label: "Stakeholders", items: [
+    { value: "users", label: "User Accounts", icon: Users },
+    { value: "applications", label: "Host Applications", icon: Sparkles },
+  ] },
+  { label: "Inventory & Distribution", items: [
+    { value: "moments", label: "Moments Directory", icon: Calendar },
+    { value: "create-moment", label: "Create Moment", icon: Calendar },
+    { value: "catalog", label: "Catalog Manager", icon: Store },
+    { value: "promopush", label: "PromoPush Broadcast", icon: Megaphone },
+    { value: "aftrhrs", label: "AftrHrs", icon: Music2 },
+  ] },
+  { label: "Campaigns", items: [
+    { value: "compiler", label: "Campaign Compiler", icon: Radio },
+    { value: "proof-builder", label: "Proof Builder", icon: CheckCircle },
+  ] },
+  { label: "Finance", items: [
+    { value: "commerce", label: "Commerce & Orders", icon: ShoppingBag },
+    { value: "payouts", label: "Payouts & Escrow", icon: DollarSign },
+    { value: "economy", label: "Gem Economy", icon: Coins },
+  ] },
+  { label: "Support & Trust", items: [
+    { value: "support", label: "Support Desk", icon: LifeBuoy },
+    { value: "verification-hub", label: "Verification Hub", icon: ShieldCheck },
+    { value: "moderation", label: "Moderation Queue", icon: Scale },
+    { value: "pioneer", label: "Pioneer Audit", icon: Target },
+    { value: "enrichment-review", label: "Scout Proof Review", icon: ClipboardCheck },
+    { value: "event-review", label: "Event Evidence", icon: Calendar },
+    { value: "audit", label: "Audit Ledger", icon: Shield },
+  ] },
+  { label: "System", items: [
+    { value: "access", label: "Access & PromoKeys", icon: KeyRound },
+    { value: "config", label: "System Config", icon: Settings },
+  ] },
 ];
 
 const AdminDashboard = () => {
@@ -181,9 +173,7 @@ const AdminDashboard = () => {
   const [navSearch, setNavSearch] = useState("");
 
   useEffect(() => {
-    if (requestedTab && ADMIN_TABS.has(requestedTab)) {
-      setActiveTab(requestedTab);
-    }
+    setActiveTab(requestedTab && ADMIN_TABS.has(requestedTab) ? requestedTab : "command");
   }, [requestedTab]);
 
   const handleTabChange = (value: string) => {
@@ -229,133 +219,51 @@ const AdminDashboard = () => {
         onSearch={setNavSearch}
       />
 
-      {/* Admin operating header: job-first. The complete subsystem map stays available,
-          but no longer occupies the default working surface. */}
-      <div className="admin-content-frame pt-5 sm:pt-7 lg:pt-8">
-        <section className="rounded-2xl border border-white/10 bg-[linear-gradient(135deg,rgba(255,101,0,.08),rgba(255,255,255,.02)_34%,rgba(255,255,255,.015))] p-4 shadow-[0_24px_70px_rgba(0,0,0,.22)] sm:p-5 lg:p-6">
-          <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-xl border border-[#ff6500]/25 bg-[#ff6500]/10 text-[#ff7a35]">
-                  <Shield className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#ff7a35]">Admin workspace</p>
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h1 className="text-lg font-black text-white sm:text-xl">Platform Administration</h1>
-                    <span className="truncate text-xs text-white/40">{activeItem.label}</span>
-                  </div>
-                </div>
-              </div>
-              <p className="mt-3 max-w-2xl text-xs leading-5 text-white/45">
-                Start from the job that needs attention. Open the full tool map only when you need a specialist control.
-              </p>
+      <div className="admin-content-frame pt-4 sm:pt-6">
+        <section className="rounded-2xl border border-white/10 bg-[#141416] p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#ff9a5d]">PROMORANG / Operations</p>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{selectedGroup.label}</h1>
+              <p className="mt-1 text-sm text-white/65">{activeItem.label}</p>
             </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative min-w-0 sm:w-64">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
-                <Input
-                  value={navSearch}
-                  onChange={(e) => setNavSearch(e.target.value)}
-                  placeholder="Find an admin tool..."
-                  className="h-11 rounded-xl border-white/10 bg-black/30 pl-9 text-sm text-white placeholder:text-white/30 focus:border-[#ff6500]/45"
-                />
-              </div>
-              <Button onClick={() => handleTabChange("verification-hub")} className="h-11 rounded-xl bg-[#ff6500] px-4 font-black text-black hover:bg-[#ff7a20]">
-                <ShieldCheck className="mr-2 h-4 w-4" />
-                Review proof
-              </Button>
+            <div className="relative hidden w-64 lg:block">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
+              <Input aria-label="Find an admin tool" value={navSearch} onChange={(e) => setNavSearch(e.target.value)}
+                placeholder="Find an admin tool…" className="h-11 rounded-lg border-white/15 bg-black/30 pl-9 text-white placeholder:text-white/55" />
             </div>
           </div>
-
-          <nav aria-label="Admin primary jobs" className="mt-5 grid gap-2 border-t border-white/8 pt-4 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              { value: "command", label: webT("lens.today"), icon: Activity },
-              { value: "moments", label: webT("findOrAsk.moments"), icon: Calendar },
-              { value: "users", label: webT("lens.participant.workspace"), icon: Users },
-              { value: "verification-hub", label: webT("web.trust"), icon: ShieldCheck },
-              { value: "payouts", label: "Money", icon: DollarSign },
-            ].map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.value;
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => handleTabChange(item.value)}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-xl border px-3 text-left text-xs font-black transition",
-                    active
-                      ? "border-[#ff6500]/45 bg-[#ff6500]/12 text-[#ff9a5d]"
-                      : "border-white/8 bg-white/[.025] text-white/55 hover:border-white/15 hover:bg-white/[.05] hover:text-white",
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </button>
-              );
+          <nav aria-label="Administrative workspaces" className="mt-6 hidden grid-cols-4 gap-2 lg:grid xl:grid-cols-8">
+            {ADMIN_NAV_GROUPS.map((group) => {
+              const Icon = group.items[0].icon;
+              const active = group.label === selectedGroup.label;
+              return <button key={group.label} type="button" aria-pressed={active}
+                onClick={() => handleTabChange(group.items[0].value)}
+                className={cn("flex min-h-16 flex-col items-start justify-center gap-2 rounded-lg border px-3 text-left text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
+                  active ? "border-[#ff6500]/55 bg-[#ff6500]/10 text-[#ffab75]" : "border-white/10 text-white/75 hover:bg-white/5")}>
+                <Icon className="h-4 w-4" aria-hidden="true" />{group.label}
+              </button>;
             })}
           </nav>
-
-          <details className="mt-4 border-t border-white/8 pt-4">
-            <summary className="cursor-pointer list-none text-xs font-black text-white/45 transition hover:text-white">
-              All admin tools
-              <span className="ml-2 text-[10px] font-normal text-white/25">specialist controls and system surfaces</span>
-            </summary>
-            <div className="mt-4 grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-              {ADMIN_NAV_GROUPS.map((group) => (
-                <div key={group.label}>
-                  <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#ff7a35]">{group.label}</p>
-                  <div className="mt-2 grid gap-1">
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = activeTab === item.value;
-                      return (
-                        <button
-                          key={item.value}
-                          type="button"
-                          onClick={() => handleTabChange(item.value)}
-                          className={cn(
-                            "flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-xs transition",
-                            active ? "bg-white/[.08] text-white" : "text-white/48 hover:bg-white/[.04] hover:text-white/80",
-                          )}
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0" />
-                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                          {item.badge ? <span className="text-[9px] text-[#ff9a5d]">{item.badge}</span> : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </details>
-
-          {navSearch.trim().length > 0 ? (
-            <div className="mt-4 grid gap-2 rounded-xl border border-white/10 bg-black/30 p-3 sm:grid-cols-2 lg:grid-cols-3">
-              {allNavItems
-                .filter((item) => item.label.toLowerCase().includes(navSearch.toLowerCase()))
-                .map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      onClick={() => {
-                        handleTabChange(item.value);
-                        setNavSearch("");
-                      }}
-                      className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-xs text-white/65 transition hover:bg-white/[.05] hover:text-white"
-                    >
-                      <Icon className="h-3.5 w-3.5 text-[#ff7a35]" />
-                      {item.label}
-                    </button>
-                  );
-                })}
-            </div>
-          ) : null}
+          <nav aria-label={selectedGroup.label + " tools"} className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            {selectedGroup.items.map((item) => {
+              const Icon = item.icon;
+              return <button key={item.value} type="button" aria-current={activeTab === item.value ? "page" : undefined}
+                onClick={() => handleTabChange(item.value)}
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
+                  activeTab === item.value ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white")}>
+                <Icon className="h-4 w-4" aria-hidden="true" />{item.label}
+              </button>;
+            })}
+            {["Acquisition", "Stakeholders"].includes(selectedGroup.label) && <Link to="/admin/merchants" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ff6500]/10 px-3 text-sm font-semibold text-[#ffab75] hover:bg-[#ff6500]/20"><Building2 className="h-4 w-4" />External merchants</Link>}
+          </nav>
+          {navSearch.trim() && <div className="mt-4 grid gap-2 rounded-lg border border-white/10 p-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Search results">
+            {allNavItems.filter((item) => item.label.toLowerCase().includes(navSearch.trim().toLowerCase())).map((item) =>
+              <button key={item.value} type="button" onClick={() => { handleTabChange(item.value); setNavSearch(""); }}
+                className="min-h-11 rounded-lg px-3 text-left text-sm text-white/80 hover:bg-white/5">{item.label}</button>)}
+            {"external merchants".includes(navSearch.trim().toLowerCase()) && <Link to="/admin/merchants" className="min-h-11 rounded-lg px-3 py-3 text-sm text-[#ffab75]">External merchants</Link>}
+            {!allNavItems.some((item) => item.label.toLowerCase().includes(navSearch.trim().toLowerCase())) && !"external merchants".includes(navSearch.trim().toLowerCase()) && <p role="status" className="text-sm text-white/70">No matching tools.</p>}
+          </div>}
         </section>
       </div>
 
