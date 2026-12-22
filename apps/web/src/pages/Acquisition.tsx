@@ -1,3 +1,4 @@
+import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -99,6 +100,7 @@ export default function Acquisition() {
           {offer ? "Offer details" : "Customer acquisition"}
         </h1>
       </header>
+      <BillingReturn actor={session?.user.id} />
       <Desk
         key={(session?.user.id || "guest") + offer}
         actor={session?.user.id}
@@ -149,6 +151,7 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
       });
       form?.reset();
       if (op === "create") {
+        setSource("");
         setSelected(result.id);
         setKind("ticket");
       }
@@ -219,6 +222,7 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                   className={field}
                   value={business}
                   onChange={(e) => {
+                    setSource("");
                     setOrg(e.target.value);
                     setSelected("");
                   }}
@@ -230,6 +234,7 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                   ))}
                 </select>
               </label>
+              <PayoutSetup org={business} actor={actor} />
               <details className={panel} open={!f}>
                 <summary className="cursor-pointer font-bold">
                   Create an offer
@@ -307,7 +312,10 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
                   <select
                     className={field}
                     value={f?.id}
-                    onChange={(e) => setSelected(e.target.value)}
+                    onChange={(e) => (
+                      setSource(""),
+                      setSelected(e.target.value)
+                    )}
                   >
                     {list.data.map((x) => (
                       <option key={x.id} value={x.id}>
@@ -331,10 +339,10 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
           <h2 className="text-2xl font-bold">{f.title}</h2>
           {f.kind === "paid" && (
             <p>
-              J${f.price_jmd.toLocaleString()} per ticket. Wait for acceptance
-              before paying the organizer directly. Confirm payment arrangements
-              with the organizer. Your QR ticket appears here after they verify
-              receipt.
+              J${f.price_jmd.toLocaleString()} per ticket. Reserve first, then
+              select Pay by card below. The QR ticket is issued after Stripe
+              confirms payment. For direct payments wait for the organizer to
+              accept and verify funds.
             </p>
           )}
           {!offer && f.kind === "paid" && (
@@ -353,6 +361,16 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
           <p>Claims close {new Date(f.ends).toLocaleString()}</p>
           {!offer && (
             <>
+              {["paid", "ticket"].includes(f.kind) && (
+                <Revenue
+                  key={f.id}
+                  actor={actor}
+                  kind={f.kind}
+                  capacity={f.capacity}
+                  offer={f.id}
+                  onLink={setSource}
+                />
+              )}
               <label>
                 Distribution source
                 <input
@@ -499,6 +517,14 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
               <p>
                 {x.contact} · {x.details} {x.proof} {x.reference} · {x.source}
               </p>
+              {offer &&
+                f.kind === "paid" &&
+                ["pending", "accepted", "checkout"].includes(x.state) && (
+                  <Pay
+                    label={"Pay by card · J$" + f.price_jmd.toLocaleString()}
+                    data={{ op: "ticket", offer: f.id, request: x.id }}
+                  />
+                )}
               {offer && x.credential && x.state === "issued" && (
                 <>
                   <QRCodeSVG value={x.credential} size={190} marginSize={4} />
@@ -584,6 +610,7 @@ function Wallet({ actor }: { actor?: string }) {
     <main className="mx-auto max-w-2xl p-6 space-y-4">
       <a href="/vault">← Vault</a>
       <h1 className="text-3xl font-bold">Tickets and requests</h1>
+      <PayoutSetup actor={actor} />
       {items.isLoading && <p>Loading…</p>}
       {items.error && <p role="alert">{items.error.message}</p>}
       {items.data?.length === 0 && (

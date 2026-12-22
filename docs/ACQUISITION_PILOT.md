@@ -33,3 +33,16 @@ Measure new customers against the merchant's own previous customer records with 
 ## Paid admission pilot
 
 Choose Reserve a paid ticket and enter a whole JMD price. Accept the booking before asking for payment. The organizer collects directly and checks the actual deposit or till record. Enter its unique non-sensitive reference only after verifying the exact amount. This issues a single QR and records a collection at face value. Reconcile the inbox references against actual deposits. The separate completed total counts scanned admissions. There is no card gateway, automatic settlement, refund or cancellation of an issued pass. Limit the pilot to arrangements with manual exception handling. Decline abandoned unpaid requests to release capacity.
+
+## Card billing update (supersedes direct-only instructions)
+
+Apply 202612220002_ticket_checkout.sql after the initial migration. Configure the API with the production Supabase service role and Stripe secrets. Subscribe /api/payments/webhook/stripe to Checkout completion and expiration, refunds, disputes and reversed transfers. Check GET /api/stripe/ticket-billing and the daily cron. No credential belongs in the web app.
+
+1. An organization owner completes Organizer payouts through Stripe. Verify the correct legal entity and bank account. Country availability depends on Stripe eligibility. The owner's account must have active transfers and payouts enabled.
+2. A promoter completes payouts in My requests and gives the resulting recipient ID to the organizer. The organizer authorizes 5% on the offer and distributes that specific link. General tracking labels carry no commission.
+3. A signed-in customer reserves one paid ticket and selects Pay by card. A verified paid session issues the pass and records settlement. Open card checkouts lock the reservation. Do not also collect cash. If the buyer closes Checkout they may resume from the same request. On expiry, submit again.
+4. Card splits are 97/3 or 92/5/3 of gross, converted proportionally to the charge balance currency. The platform bears Stripe processing costs and rounding. Compare total fees against the 3% before scaling. Manual collections continue to settle outside Stripe.
+5. Create a complimentary offer with up to 100 passes. Each additional 100 costs J$1,000 prepaid per offer. Return to the purchased offer and refresh. Do not buy another block until capacity is reconciled.
+6. Review payment records. Paid means a transfer may still be pending. Settled records transfers into connected balances, not confirmed bank deposits. Stripe handles bank payout schedules. The daily retry processes up to 25 outstanding records. A refund, reversal or dispute flags review and invalidates an unredeemed ticket. Reconcile transfer reversals, pass capacity and financial adjustments manually. Do not infer successful refunds from a review status.
+
+Run tests/ticket-billing.mjs with PGlite and Stripe SDK installed. It uses simulated provider responses and real local PostgreSQL logic. Validate actual provider authorization, webhooks, settlement and bank arrival in a controlled pilot before scaling.
