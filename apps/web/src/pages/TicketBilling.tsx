@@ -18,6 +18,7 @@ type Reply = {
   url?: string;
   status?: string;
   ready?: boolean;
+  listed?: boolean | null;
   recipient?: string;
   result?: Bill[] | string;
   error?: string;
@@ -98,6 +99,14 @@ export function PayoutSetup({
     gcTime: 0,
   });
   const p = profile.data;
+  const copy = useCommercialCopy();
+  const eligibility = useQuery({
+    queryKey: ["country-check", country],
+    enabled: !!actor && !!p && !p.recipient && /^[A-Z]{2}$/.test(country),
+    queryFn: () => api({ op: "country", country }),
+    retry: false,
+    staleTime: 600000,
+  });
   return (
     <details className={style} open={expand && !p?.ready}>
       <summary className="cursor-pointer font-semibold">
@@ -128,7 +137,19 @@ export function PayoutSetup({
             Stripe verifies identity, bank details and country eligibility. Use
             your actual registered country.
           </p>
-          {(p.recipient || /^[A-Z]{2}$/.test(country)) && (
+          {eligibility.data?.listed === false && (
+            <p role="status">
+              {copy(
+                "This country is absent from the platform transfer list. Contact support before offering card checkout.",
+              )}{" "}
+              <a href="/contact" className="underline">
+                {copy("Contact support")}
+              </a>
+            </p>
+          )}
+          {(p.recipient ||
+            (/^[A-Z]{2}$/.test(country) &&
+              eligibility.data?.listed !== false)) && (
             <Pay
               label="Continue to Stripe"
               data={{ op: "onboard", country, org }}

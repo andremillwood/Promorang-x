@@ -259,6 +259,12 @@ function Desk({
                   ))}
                 </select>
               </label>
+              <a
+                className="block font-bold underline"
+                href={"/business/billing?org=" + business}
+              >
+                {copy("Manage fees, sponsor listings and reports")}
+              </a>
               <PayoutSetup
                 key={business}
                 org={business}

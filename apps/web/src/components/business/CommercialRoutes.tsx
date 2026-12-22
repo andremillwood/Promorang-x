@@ -27,7 +27,7 @@ const groups = {
       ["Appointments", offer("appointment")],
       ["Quote requests", offer("quote")],
       ["Callbacks", offer("callback")],
-      ["Get lead pricing", quote("leads")],
+      ["J$500 / accepted lead · J$200 / fulfilled booking", "/business/billing"],
     ],
   },
   retail: {
@@ -46,9 +46,9 @@ const groups = {
     links: [
       ["Draft campaign", "/create/campaign"],
       ["Request campaign quote", quote("campaign")],
-      ["Sponsor an activation", quote("sponsorship")],
+      ["Sponsor an activation · 15%", "/business/billing?tab=sponsor"],
       ["Get advertising rates", quote("placement")],
-      ["Discuss a plan", quote("plan")],
+      ["Organization reports · J$5,000 monthly", "/business/billing"],
     ],
   },
   promoter: {

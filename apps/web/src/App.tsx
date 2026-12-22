@@ -63,6 +63,7 @@ const SaveAndWin = lazy(() => import("./pages/SaveAndWin"));
 const VenueReportTeaser = lazy(() => import("./pages/VenueReportTeaser"));
 const Hosting = lazy(() => import("./pages/Hosting"));
 const Join = lazy(() => import("./pages/Join"));
+const CommercialBilling = lazy(() => import("./pages/CommercialBilling"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const MembershipCheckout = lazy(() => import("./pages/MembershipCheckout"));
 const BillingResult = lazy(() => import("./pages/BillingResult"));
@@ -321,6 +322,7 @@ const App = () => (
                     <Route path="/economy" element={<EconomyConcept />} />
                     <Route path="/economy/:concept" element={<EconomyConcept />} />
                     <Route path="/venue-report/:id" element={<VenueReportTeaser />} />
+                    <Route path="/business/billing" element={<ProtectedRoute><CommercialBilling /></ProtectedRoute>} />
                     <Route path="/pricing" element={<Pricing />} />
                     <Route path="/nodes" element={<SaveAndWin />} />
                     <Route path="/save-and-win" element={<SaveAndWin />} />
@@ -571,3 +573,4 @@ const App = () => (
 );
 
 export default App;
+

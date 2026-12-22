@@ -247,7 +247,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     }
 
     try {
-        if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
+        if (await require('../services/commercialJm').live().event(event)) return res.json({received:true});
+    if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
     await stripeService.logWebhookEvent(event);
         await stripeService.processWebhookEvent(event);
         res.json({ received: true });
@@ -280,4 +281,14 @@ router.post('/ticket-billing', requireAuth, async (req,res)=>{
           : 'Billing unavailable. Check account eligibility and refresh before retrying.'});
     }
 });
+router.post('/commercial-jm', requireAuth, async (req,res)=>{
+    res.set('Cache-Control','no-store');
+    try {
+        res.json(await require('../services/commercialJm').live().action(req.user.id,req.body));
+    } catch(e) {
+        const forbidden = ['Forbidden','Owner required'].includes(e.message);
+        res.status(forbidden ? 403 : 409).json({error:forbidden ? 'access' : 'unconfirmed'});
+    }
+});
 module.exports = router;
+

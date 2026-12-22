@@ -143,6 +143,28 @@ const messages: Record<string, [string, string]> = {
     "Configurar repasses do promotor",
   ],
   "Promoter portal": ["Portal de promotores", "Portal do promotor"],
+  "J$500 / accepted lead · J$200 / fulfilled booking": [
+    "J$500 por cliente aceptado · J$200 por reserva cumplida",
+    "J$500 por lead aceito · J$200 por reserva realizada",
+  ],
+  "Sponsor an activation · 15%": [
+    "Patrocinar una activación · 15%",
+    "Patrocinar uma ação · 15%",
+  ],
+  "Organization reports · J$5,000 monthly": [
+    "Informes de organización · J$5,000 al mes",
+    "Relatórios da organização · J$5.000 por mês",
+  ],
+  "Manage fees, sponsor listings and reports": [
+    "Gestionar tarifas, patrocinios e informes",
+    "Gerenciar taxas, patrocínios e relatórios",
+  ],
+  "This country is absent from the platform transfer list. Contact support before offering card checkout.":
+    [
+      "El país no figura entre los destinos. Contacta con soporte antes de ofrecer pagos con tarjeta.",
+      "O país não está na lista de transferências. Fale com o suporte antes de aceitar cartões.",
+    ],
+  "Contact support": ["Contactar con soporte", "Falar com o suporte"],
   "Creator workspace": ["Panel de creadores", "Área do criador"],
 };
 export function useCommercialCopy() {
