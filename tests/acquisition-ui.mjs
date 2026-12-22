@@ -126,7 +126,7 @@ visit("/opportunities", null);
 const href = (await screen.findByText("Thursday guest list"))
   .closest("a")
   .getAttribute("href");
-assert.equal(href, "/participate/" + offer + "?ref=board");
+assert.equal(href, "/participate/" + offer + "?channel=board");
 visit(href, null);
 await screen.findByRole("button", { name: "Claim complimentary admission" });
 assert.equal(screen.queryByLabelText("Email or phone"), null);

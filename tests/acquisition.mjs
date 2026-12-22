@@ -214,6 +214,10 @@ await call(owner, "disable", approval);
 await assert.rejects(call(crypto.randomUUID(), "submit", claim));
 assert.equal((await call(null, "view", o)).remaining, 1);
 await call(owner, "close", o);
+assert.equal(
+  (await call(null, "moment_actions", { moment }))[0].unavailable,
+  true,
+);
 assert.deepEqual(await call(null, "board"), []);
 await assert.rejects(db.query("select * from acquisition.credits"));
 console.log(

@@ -44,7 +44,8 @@ begin
  if op in ('board','following','moment_actions') then
    if op='following' and actor is null then raise exception 'Sign in first'; end if;
    return coalesce((select jsonb_agg(x order by x.ends) from (
-     select o.id,o.kind,o.title,o.outlet,o.ends,o.price_jmd,b.name as business
+     select o.id,o.kind,o.title,o.outlet,o.ends,o.price_jmd,b.name as business,
+       (o.closed or o.ends<=now() or (select count(*) from requests where offer=o.id and state<>'declined')>=o.capacity) as unavailable
      from offers o join public.organizations b on b.id=o.org and b.status='active'
      where o.listed and (op='moment_actions' or (not o.closed and o.ends>now()))
      and (op<>'moment_actions' or exists(select from public.moments m

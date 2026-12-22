@@ -40,6 +40,7 @@ export const panel =
 type Item = {
   id: string;
   title: string;
+  unavailable?: boolean;
   kind: string;
   business: string;
   price_jmd: number;
@@ -90,7 +91,7 @@ export function StartAction({ kind, offer }: { kind: string; offer: string }) {
     e.preventDefault();
     const params = new URLSearchParams();
     const source = new URLSearchParams(location.search);
-    for (const key of ["ref", "partner"])
+    for (const key of ["channel", "ref", "partner"])
       if (source.get(key)) params.set(key, source.get(key)!);
     new FormData(e.currentTarget).forEach((v, k) => params.set(k, String(v)));
     const next = location.pathname + "?" + params;
@@ -189,7 +190,9 @@ export function Board({ following = false }: { following?: boolean }) {
       {list.map((x) => (
         <a
           key={x.id}
-          href={direct(x.id) + "?ref=" + (following ? "following" : "board")}
+          href={
+            direct(x.id) + "?channel=" + (following ? "following" : "board")
+          }
           className={"block " + panel}
         >
           <p>
@@ -234,10 +237,10 @@ export function MomentActions({
         <a
           key={x.id}
           className={button + " w-full"}
-          href={direct(x.id) + "?ref=moment"}
+          href={direct(x.id) + "?channel=moment"}
         >
-          {actions[x.kind]} · {x.title} {x.price_jmd ? "J$" + x.price_jmd : ""}{" "}
-          →
+          {x.unavailable ? "Closed to new requests" : actions[x.kind]} ·{" "}
+          {x.title} {x.price_jmd ? "J$" + x.price_jmd : ""} →
         </a>
       ))}
     </div>
@@ -275,7 +278,7 @@ export function ParticipantNext({
                   " " +
                   location.origin +
                   direct(item.id) +
-                  "?ref=friend",
+                  "?channel=friend",
               )
             }
           >
@@ -495,7 +498,11 @@ export function Portfolio({ actor }: { actor?: string }) {
       {q.isLoading && <p>Loading…</p>}
       {q.error && <p role="alert">{q.error.message}</p>}
       {q.data?.map((x) => {
-        const url = location.origin + direct(x.offer) + "?partner=" + x.id;
+        const url =
+          location.origin +
+          direct(x.offer) +
+          "?channel=partner&partner=" +
+          x.id;
         return (
           <article className={panel} key={x.id}>
             <h2 className="font-bold">{x.title}</h2>

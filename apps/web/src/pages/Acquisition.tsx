@@ -182,7 +182,9 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
           new URLSearchParams(location.search).get("partner") || "";
       if (op === "submit")
         data.source = (
-          new URLSearchParams(location.search).get("ref") || "direct"
+          new URLSearchParams(location.search).get("channel") ||
+          new URLSearchParams(location.search).get("ref") ||
+          "direct"
         ).slice(0, 60);
       void save(op, data, form);
     };
@@ -200,7 +202,7 @@ function Desk({ actor, offer }: { actor?: string; offer?: string }) {
     location.origin +
     "/participate/" +
     f?.id +
-    "?ref=" +
+    "?channel=" +
     encodeURIComponent(source || "direct");
   const problem =
     error ||
