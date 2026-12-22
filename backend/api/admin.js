@@ -10,6 +10,16 @@ const experienceAutomationService = require('../services/experienceAutomationSer
 router.use(requireAuth);
 router.use(requireAdmin);
 
+router.get('/operating-summary', requirePlatformAdmin, async (_req, res) => {
+    try {
+        const { operatingSummary } = require('../services/adminOperatingSummary');
+        res.set('Cache-Control', 'no-store');
+        res.json({ success: true, data: await operatingSummary(supabase) });
+    } catch {
+        res.status(503).json({ success: false, error: 'Operating summary unavailable' });
+    }
+});
+
 router.get('/audit', requireMasterAdmin, async (req, res) => {
     try {
         const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
@@ -1598,9 +1608,9 @@ router.delete('/catalog/:type/:id', requirePlatformAdmin, async (req, res) => {
  * GET /api/admin/commerce/overview
  * Admin commerce operations overview across receipts and merchant listings.
  */
-router.get('/commerce/overview', async (req, res) => {
+router.get('/commerce/overview', requirePlatformAdmin, async (req, res) => {
     try {
-        if (!supabase) return res.json({ success: true, receipts: [], products: [], summary: {} });
+        if (!supabase) return res.status(503).json({ success: false, error: 'Commerce database unavailable' });
 
         const limit = Math.min(Math.max(Number(req.query.limit) || 80, 1), 200);
         const [
@@ -1624,11 +1634,12 @@ router.get('/commerce/overview', async (req, res) => {
                 .order('created_at', { ascending: false })
                 .limit(limit)
                 .then(({ data, error }) => ({ data: data || [], error }))
-                .catch(() => ({ data: [], error: null })),
+                .catch(() => ({ data: [], error: new Error('Automation data unavailable') })),
         ]);
 
         if (receiptsError) throw receiptsError;
         if (productsError) throw productsError;
+        if (automationResult.error) throw automationResult.error;
         const automations = automationResult.data || [];
 
         const summary = {
@@ -1636,9 +1647,8 @@ router.get('/commerce/overview', async (req, res) => {
             issued_or_pending: receipts.filter((receipt) => ['issued', 'pending'].includes(receipt.status)).length,
             fulfilled: receipts.filter((receipt) => receipt.status === 'fulfilled').length,
             cancelled_or_refunded: receipts.filter((receipt) => ['cancelled', 'refunded'].includes(receipt.status)).length,
-            paid_revenue: receipts
-                .filter((receipt) => receipt.receipt_type === 'purchase' && receipt.status === 'fulfilled')
-                .reduce((sum, receipt) => sum + Number(receipt.amount || 0), 0),
+            // Totals reflect only the returned sample and must never add different currencies.
+            recent_purchase_receipts: receipts.filter(receipt => receipt.receipt_type === 'purchase' && receipt.status === 'fulfilled').length,
             active_products: products.filter((product) => product.is_active !== false).length,
             hidden_products: products.filter((product) => product.is_active === false || product.visibility === 'hidden').length,
             public_products: products.filter((product) => product.visibility !== 'hidden' && product.is_active !== false).length,
@@ -1657,7 +1667,7 @@ router.get('/commerce/overview', async (req, res) => {
  * POST /api/admin/commerce/automations/:id/retry
  * Safely retry a failed proof-triggered unlock using its idempotency key.
  */
-router.post('/commerce/automations/:id/retry', async (req, res) => {
+router.post('/commerce/automations/:id/retry', requirePlatformAdmin, async (req, res) => {
     try {
         const outcomes = await experienceAutomationService.retryAutomationRun(req.params.id);
         await recordAdminAudit({
@@ -1679,7 +1689,7 @@ router.post('/commerce/automations/:id/retry', async (req, res) => {
  * POST /api/admin/commerce/automations/reconcile
  * Backfill linked rewards for proofs verified before automation was enabled.
  */
-router.post('/commerce/automations/reconcile', async (req, res) => {
+router.post('/commerce/automations/reconcile', requirePlatformAdmin, async (req, res) => {
     try {
         const summary = await experienceAutomationService.reconcileVerifiedProofs({ limit: req.body?.limit || 100 });
         await recordAdminAudit({
@@ -1701,7 +1711,7 @@ router.post('/commerce/automations/reconcile', async (req, res) => {
  * PATCH /api/admin/commerce/receipts/:id/status
  * Admin receipt intervention for commerce support and trust operations.
  */
-router.patch('/commerce/receipts/:id/status', async (req, res) => {
+router.patch('/commerce/receipts/:id/status', requirePlatformAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const { status, reason = null } = req.body || {};
@@ -1712,7 +1722,7 @@ router.patch('/commerce/receipts/:id/status', async (req, res) => {
             return res.status(400).json({ success: false, error: 'Reason is required for cancelled/refunded receipts' });
         }
 
-        if (!supabase) return res.json({ success: true, receipt: { id, status } });
+        if (!supabase) return res.status(503).json({ success: false, error: 'Commerce database unavailable' });
 
         const { data: existing, error: fetchError } = await supabase
             .from('commerce_receipts')
@@ -1786,7 +1796,7 @@ router.patch('/commerce/receipts/:id/status', async (req, res) => {
  * PATCH /api/admin/commerce/products/:id/moderate
  * Admin visibility/activation action for merchant commerce listings.
  */
-router.patch('/commerce/products/:id/moderate', async (req, res) => {
+router.patch('/commerce/products/:id/moderate', requirePlatformAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const { action, reason = null } = req.body || {};
