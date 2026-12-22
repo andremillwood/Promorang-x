@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -403,6 +403,7 @@ function Editor({
 }
 function Desk() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const query = useQuery({
     queryKey: ["external-pipeline", user?.id],
     queryFn: () => rpc<Prospect[]>("external_pipeline"),
@@ -411,7 +412,7 @@ function Desk() {
   });
   const [city, market] = useState(""),
     [sector, group] = useState(""),
-    [stage, filter] = useState(""),
+    [stage, filter] = useState(searchParams.get("queue") === "unassigned" ? "Unassigned" : searchParams.get("queue") === "due" ? "Due" : ""),
     [term, search] = useState(""),
     [id, select] = useState(""),
     [revision, bump] = useState(0);
@@ -421,12 +422,14 @@ function Desk() {
       (!city || city === r.city) &&
       (!sector || sector === r.sector) &&
       (!stage ||
-        (stage === "Priority 1"
+        (stage === "Unassigned"
+          ? !r.assigned && !["lost", "suppressed"].includes(r.stage)
+          : stage === "Priority 1"
           ? r.priority === 1
           : stage === "My queue"
             ? r.mine
             : stage === "Due"
-              ? r.next_at && new Date(r.next_at).getTime() <= Date.now()
+              ? !["lost", "suppressed"].includes(r.stage) && r.next_at && new Date(r.next_at).getTime() <= Date.now()
               : stage === "Live"
                 ? r.live
                 : stage === "Paying"
@@ -437,7 +440,7 @@ function Desk() {
         .toLowerCase()
         .includes(term.toLowerCase()),
   );
-  const p = rows.find((x) => x.id === id) || filtered[0];
+  const p = filtered.find((x) => x.id === id) || filtered[0];
   const pick = (x: string) => {
     select(x);
     document.getElementById("mg-detail")?.scrollIntoView({ block: "start" });
@@ -505,13 +508,14 @@ function Desk() {
           stage,
           [
             "Due",
+            "Unassigned",
             "Priority 1",
             "My queue",
             "Live",
             "Paying",
             ...Object.keys(nextSteps),
           ],
-          filter,
+          value => { filter(value); setSearchParams(prev => { const next = new URLSearchParams(prev); if (value === "Unassigned") next.set("queue", "unassigned"); else if (value === "Due") next.set("queue", "due"); else next.delete("queue"); return next; }); },
         )}
       </div>
       <div className="mg-metrics">
