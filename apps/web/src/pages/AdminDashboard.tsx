@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useIsAdmin } from "@/hooks/useAdmin";
+import { useQuery } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/lib/api";
 import { useAdminCopy } from "@/i18n/admin-operations-copy";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -162,9 +163,24 @@ const ADMIN_NAV_GROUPS: Array<{ labelKey: string; items: AdminNavItem[] }> = [
 
 const AdminDashboard = () => {
   const copy = useAdminCopy();
-  const { user, roles, loading: authLoading } = useAuth();
-  const isPlatformAdmin = (roles as string[]).some(role => ["admin", "administrator", "master_admin"].includes(role));
-  const isAdmin = useIsAdmin();
+  const { user, session, loading: authLoading } = useAuth();
+  const access = useQuery({
+    queryKey: ["admin-access-snapshot", user?.id],
+    enabled: !!user && !!session?.access_token,
+    retry: false,
+    staleTime: 0,
+    refetchInterval: 60000,
+    queryFn: async () => {
+      const response = await fetch(API_BASE_URL + "/admin/access-snapshot", { headers: { Authorization: "Bearer " + session?.access_token } });
+      if (response.status === 403 || response.status === 401) return { permitted: false, platformAdmin: false };
+      if (!response.ok) throw new Error(String(response.status));
+      const payload = await response.json();
+      if (payload.success !== true || typeof payload.platformAdmin !== "boolean" || typeof payload.moderator !== "boolean") throw new Error();
+      return { permitted: payload.platformAdmin || payload.moderator, platformAdmin: payload.platformAdmin === true };
+    },
+  });
+  const isPlatformAdmin = access.data?.platformAdmin === true;
+  const isAdmin = access.data?.permitted === true;
   const defaultTab = isPlatformAdmin ? "command" : "verification-hub";
   const allowedTabs = isPlatformAdmin ? ADMIN_TABS : new Set(["verification-hub", "moderation", "pioneer", "enrichment-review", "event-review", "support"]);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -198,7 +214,7 @@ const AdminDashboard = () => {
   );
   const selectedGroup = currentGroupIndex !== -1 ? navGroups[currentGroupIndex] : navGroups[0];
 
-  if (authLoading || isAdmin === undefined) {
+  if (authLoading || (!!user && !!session && access.isPending)) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -206,6 +222,7 @@ const AdminDashboard = () => {
     );
   }
 
+  if (access.isError) return <div role="alert" className="m-4 rounded-xl border border-destructive/40 p-4"><p>{copy("Unavailable")}</p><Button onClick={() => access.refetch()} variant="outline" className="mt-3">{copy("Refresh")}</Button></div>;
   if (!user || !isAdmin) {
     return <Navigate to="/" replace />;
   }
