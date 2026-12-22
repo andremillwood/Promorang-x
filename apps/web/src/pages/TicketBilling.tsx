@@ -1,0 +1,262 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+
+type Bill = {
+  gross: number;
+  commission: number;
+  fee: number;
+  status: string;
+  pack: boolean;
+  request: string;
+};
+type Reply = {
+  url?: string;
+  status?: string;
+  ready?: boolean;
+  recipient?: string;
+  result?: Bill[] | string;
+  error?: string;
+};
+async function api(data: object): Promise<Reply> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw Error("Sign in first.");
+  const res = await fetch(API_BASE_URL + "/stripe/ticket-billing", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + session.access_token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  const payload = await res.json();
+  if (!res.ok) throw Error(payload.error || "Unable to reach billing");
+  return payload;
+}
+const style = "rounded-xl border bg-card p-4 space-y-3 text-sm break-words";
+export function Pay({
+  label,
+  data,
+  done,
+}: {
+  label: string;
+  data: object;
+  done?: (r: Reply) => void;
+}) {
+  const [busy, set] = useState(false),
+    [msg, say] = useState("");
+  return (
+    <div>
+      <Button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          set(true);
+          say("");
+          try {
+            const r = await api(data);
+            if (r.url) {
+              location.assign(r.url);
+              return;
+            }
+            if (done) done(r);
+            else location.reload();
+          } catch (e) {
+            say((e as Error).message);
+          } finally {
+            set(false);
+          }
+        }}
+      >
+        {busy ? "Checking…" : label}
+      </Button>
+      {msg && <p role="alert">{msg}</p>}
+    </div>
+  );
+}
+export function PayoutSetup({ org, actor }: { org?: string; actor?: string }) {
+  const [country, set] = useState("");
+  const profile = useQuery({
+    queryKey: ["payout", org, actor],
+    enabled: !!actor,
+    queryFn: () => api({ op: "profile", org }),
+    retry: false,
+    gcTime: 0,
+  });
+  const p = profile.data;
+  return (
+    <details className={style}>
+      <summary className="cursor-pointer font-semibold">
+        {org ? "Organizer" : "Promoter"} payouts ·{" "}
+        {p?.ready ? "Connected" : "Stripe setup"}
+      </summary>
+      {profile.error && (
+        <p>
+          Only the organization owner can set up business payouts. Check your
+          access or try again.
+        </p>
+      )}
+      {p && !p.ready && (
+        <>
+          {!p.recipient && (
+            <label>
+              Legal account country (two letters)
+              <input
+                className="block border rounded p-2 bg-background"
+                value={country}
+                placeholder="JM"
+                maxLength={2}
+                onChange={(e) => set(e.target.value.toUpperCase())}
+              />
+            </label>
+          )}
+          <p>
+            Stripe verifies identity, bank details and country eligibility. Use
+            your actual registered country.
+          </p>
+          {(p.recipient || /^[A-Z]{2}$/.test(country)) && (
+            <Pay
+              label="Continue to Stripe"
+              data={{ op: "onboard", country, org }}
+            />
+          )}
+        </>
+      )}
+      {p?.ready && (
+        <p>
+          {org
+            ? "Card proceeds go to your Stripe account."
+            : "Share this promoter ID with the organizer to request a commission link. " +
+              p.recipient}
+        </p>
+      )}
+    </details>
+  );
+}
+export function BillingReturn({ actor }: { actor?: string }) {
+  const bill = new URLSearchParams(location.search).get("billing");
+  const status = useQuery({
+    queryKey: ["billing-return", bill, actor],
+    enabled: !!bill && !!actor,
+    queryFn: () => api({ op: "sync", bill }),
+    retry: 1,
+  });
+  if (!bill || !actor) return null;
+  return (
+    <div className={style} role="status">
+      {status.isFetching
+        ? "Verifying checkout…"
+        : status.error
+          ? "Unable to confirm. Refresh before retrying."
+          : (
+              {
+                paid: "Payment confirmed",
+                settled: "Payment confirmed",
+                open: "Checkout incomplete. Resume from the original offer.",
+                expired: "Checkout expired",
+                review: "Payment under review",
+              } as Record<string, string>
+            )[status.data?.status || ""]}
+      <a className="block underline" href={location.pathname}>
+        Refresh records
+      </a>
+    </div>
+  );
+}
+export function Revenue({
+  offer,
+  kind,
+  actor,
+  capacity,
+  onLink,
+}: {
+  offer: string;
+  kind: string;
+  actor?: string;
+  capacity: number;
+  onLink: (id: string) => void;
+}) {
+  const [recipient, set] = useState("");
+  const q = useQuery({
+    queryKey: ["bill-summary", offer, actor],
+    enabled: !!actor,
+    queryFn: () => api({ op: "summary", offer }),
+    refetchInterval: 30000,
+  });
+  const bills = Array.isArray(q.data?.result) ? q.data.result : [];
+  const paid = bills.filter(
+    (b) => !b.pack && ["paid", "settled"].includes(b.status),
+  );
+  const money = (n: number) => "J$" + (n / 100).toFixed(2);
+  return (
+    <div className={style}>
+      {kind === "ticket" ? (
+        <>
+          <p>
+            First 100 passes free per offer. Each additional block costs
+            J$1,000. Capacity increases after payment.
+          </p>
+          {capacity <= 4900 && (
+            <Pay
+              data={{ op: "pack", offer }}
+              label="Add 100 passes · J$1,000"
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <p>
+            Card sales carry a 3% platform fee. Approving a commission link
+            allocates another 5% of eligible sales to the named promoter.
+          </p>
+          <label>
+            Promoter ID
+            <input
+              value={recipient}
+              onChange={(e) => set(e.target.value.trim())}
+              className="block border bg-background p-2 w-full"
+            />
+          </label>
+          {recipient && (
+            <Pay
+              label="Authorize 5% and select link"
+              data={{ op: "link", recipient, offer }}
+              done={(r) => {
+                if (typeof r.result === "string") {
+                  onLink(r.result);
+                  set("");
+                }
+              }}
+            />
+          )}
+          <p>
+            Card proceeds{" "}
+            {money(
+              paid.reduce((s, b) => s + b.gross - b.fee - b.commission, 0),
+            )}{" "}
+            · Promoter commissions{" "}
+            {money(paid.reduce((s, b) => s + b.commission, 0))}
+          </p>
+        </>
+      )}
+      {q.error && <p>Settlement records unavailable</p>}
+      <details>
+        <summary>Payment records ({bills.length})</summary>
+        {bills.map((b, i) => (
+          <p key={i}>
+            {b.pack ? "Pass block" : b.request.slice(0, 8)} · {money(b.gross)} ·{" "}
+            {b.status}
+          </p>
+        ))}
+        <p>
+          Settled means transferred to Stripe balances or credited pass
+          capacity. Bank arrival follows the recipient’s payout schedule.
+        </p>
+      </details>
+    </div>
+  );
+}

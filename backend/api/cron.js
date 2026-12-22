@@ -42,6 +42,8 @@ router.get('/health', (req, res) => {
 
 async function runDailyEmailMaintenance() {
   const results = {};
+  try { results.ticketBilling = await require('../services/ticketBilling').live().retry(); }
+  catch { results.ticketBilling = { success:false }; }
 
   try {
     await processEmailQueue();
