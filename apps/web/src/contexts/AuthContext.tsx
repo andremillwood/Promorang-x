@@ -297,7 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchUserRoles = async (userId: string, sessionUser?: User | null): Promise<UserRole[]> => {
     try {
       const [{ data, error }, { count: hostedMomentCount, error: hostedMomentError }] = await Promise.all([
-        supabase.from("user_roles").select("role").eq("user_id", userId),
+        supabase.from("user_roles").select("role").eq("user_id", userId).is("revoked_at", null),
         supabase.from("moments").select("id", { count: "exact", head: true }).eq("host_id", userId),
       ]);
 
@@ -320,12 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .filter(Boolean);
 
       if (
-        isFullOperatorIdentity({
-          rawRoles,
-          metadataRole:
-            String((sessionUser?.app_metadata as any)?.role || (sessionUser?.user_metadata as any)?.role || ""),
-          email: sessionUser?.email,
-        })
+        isFullOperatorIdentity({ rawRoles })
       ) {
         return MASTER_ADMIN_WORKSPACE_ROLES;
       }
@@ -334,7 +329,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mappedRoles = rawRoles.map((role) => mapRole(role));
       const uniqueRoles = Array.from(new Set(mappedRoles));
 
-      if (inferredRole && !uniqueRoles.includes(inferredRole)) {
+      if (inferredRole && inferredRole !== "admin" && !uniqueRoles.includes(inferredRole)) {
         uniqueRoles.push(inferredRole);
       }
 
