@@ -1,6 +1,6 @@
 const express = require('express');
 const { supabase } = require('../lib/supabase');
-const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
+const { requireAuth, requirePlatformAdmin, optionalAuth } = require('../middleware/auth');
 const { validateBusinessBrief } = require('../services/businessBrief');
 
 const router = express.Router();
@@ -154,7 +154,7 @@ router.post('/brief', captureRateLimit, optionalAuth, async (req, res) => {
   }
 });
 
-router.use('/admin', requireAuth, requireAdmin);
+router.use('/admin', requireAuth, requirePlatformAdmin);
 
 router.get('/admin/summary', async (_req, res) => {
   try {
