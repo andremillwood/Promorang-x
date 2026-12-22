@@ -15,8 +15,9 @@ describe("auth roles", () => {
     expect(mapWorkspaceRole("participant")).toBe("participant");
   });
 
-  it("treats superadmin metadata as a full operator", () => {
-    expect(isFullOperatorIdentity({ metadataRole: "superadmin" })).toBe(true);
+  it("does not elevate metadata or email into a full operator role", () => {
+    expect(isFullOperatorIdentity({ metadataRole: "superadmin" })).toBe(false);
+    expect(isFullOperatorIdentity({ email: "andremillwood@gmail.com" })).toBe(false);
     expect(isFullOperatorIdentity({ rawRoles: ["super_admin"] })).toBe(true);
     expect(isFullOperatorIdentity({ rawRoles: ["participant"] })).toBe(false);
   });
