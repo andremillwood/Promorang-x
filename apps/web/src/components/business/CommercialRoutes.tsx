@@ -68,8 +68,8 @@ export function CommercialRoutes({
 }) {
   return (
     <section
-      aria-label="Business tools"
-      className="bg-zinc-950 px-5 py-8 text-white"
+      id="business-tools" aria-label="Business tools"
+      className="scroll-mt-24 bg-zinc-950 px-5 py-8 text-white"
     >
       <div className="mx-auto max-w-6xl">
         <h2 className="mb-4 font-serif text-3xl font-bold">

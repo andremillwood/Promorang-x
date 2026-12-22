@@ -97,3 +97,58 @@ console.log(
   kinds.length,
   "offer types, login returns, inquiry subjects and payment totals passed",
 );
+const blank = () => null;
+const desk = load("pages/Acquisition.tsx", {
+  "../lib/commercial": logic,
+  "../lib/marketing-attribution": { trackGrowthEvent: blank },
+  "./TicketBilling": {
+    PayoutSetup: blank,
+    BillingReturn: blank,
+    Pay: blank,
+    Revenue: blank,
+  },
+  "@tanstack/react-query": {
+    useQuery: ({ queryKey }) => ({
+      data:
+        queryKey[0] === "businesses"
+          ? [{ id: "org", name: "Test" }]
+          : queryKey[0] === "acquisition"
+            ? [
+                {
+                  id: "existing",
+                  kind: "table",
+                  ends: new Date().toISOString(),
+                  title: "Existing",
+                },
+              ]
+            : [],
+    }),
+  },
+  "@/integrations/supabase/client": {},
+  "@/contexts/AuthContext": {
+    useAuth: () => ({ session: { user: { id: "operator" } } }),
+  },
+  "@/components/ui/button": { Button: "button" },
+  "qrcode.react": { QRCodeSVG: blank },
+}).default;
+for (const kind of kinds) {
+  const url = new URL("https://promorang.co/merchant/acquisition?kind=" + kind);
+  global.location = url;
+  const output = renderToStaticMarkup(
+    React.createElement(
+      StaticRouter,
+      { location: url.pathname + url.search },
+      React.createElement(desk),
+    ),
+  );
+  assert.match(output, new RegExp('value="' + kind + '" selected=""'));
+  assert.match(output, /<details [^>]*open=""/);
+  assert.equal(output.includes('name="price"'), kind === "paid");
+  assert.equal(
+    output.includes('name="sku"'),
+    ["purchase", "sample", "coupon"].includes(kind),
+  );
+}
+console.log(
+  "All 12 signed-in form renders with existing inventory passed using fixture data",
+);

@@ -156,13 +156,13 @@ function Desk({
         setSource("");
         setSelected(result.id);
         void trackGrowthEvent({
-          eventName: "offer_created",
+          eventName: "cta_clicked",
           journey: "commercial",
           stage: "activated",
           entityType: "acquisition_offer",
           entityId: result.id,
           idempotencyKey: "acquisition:create:" + result.id,
-          properties: { kind },
+          properties: { kind, action: "offer_created" },
         });
         setPublished(true);
         setKind(intent || "ticket");

@@ -30,6 +30,7 @@ export default function PricingPage() {
             <h1 className="mt-5 max-w-5xl font-serif text-5xl font-bold leading-[.92] tracking-[-.055em] sm:text-7xl">{webT("marketing.pricingTitle")}</h1>
             <p className="mt-6 max-w-3xl text-base leading-8 text-white/60">{webT("marketing.pricingIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#business-tools" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-bold text-black">Ticket fees & business tools</a>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-400 px-6 text-sm font-black text-black">Choose my outcome <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/contact" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">Discuss commercial scope</Link>
             </div>
