@@ -10,6 +10,13 @@ const experienceAutomationService = require('../services/experienceAutomationSer
 router.use(requireAuth);
 router.use(requireAdmin);
 
+// Workspace roles are a UI projection, not authorization claims.
+router.get('/access-snapshot', (req, res) => {
+    const roles = req.user.roles || [];
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, platformAdmin: roles.some(role => ['admin', 'administrator', 'master_admin'].includes(role)), moderator: roles.includes('moderator') });
+});
+
 router.get('/operating-summary', requirePlatformAdmin, async (_req, res) => {
     try {
         const { operatingSummary } = require('../services/adminOperatingSummary');
