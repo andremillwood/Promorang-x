@@ -4,7 +4,7 @@ import { Activity, ArrowRight, Building2, Calendar, CircleDollarSign, Clock, Lif
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { API_BASE_URL } from "@/lib/api";
-import { useModerationOverview, usePlatformStats } from "@/hooks/useAdmin";
+import { useModerationOverview } from "@/hooks/useAdmin";
 import type { Prospect } from "@/lib/merchant-growth";
 import { Button } from "@/components/ui/button";
 import { currentUiLocale } from "@/i18n/geo-locale";
@@ -49,7 +49,6 @@ export function AdminCommandCenter() {
     queryFn: () => getJson<Operations>(API_URL + "/api/admin/operations/overview", token),
   });
   const moderation = useModerationOverview();
-  const stats = usePlatformStats();
   const rows = merchants.isError ? undefined : merchants.data;
   const crmData = crm.isError ? undefined : crm.data;
   const op = operations.isError ? undefined : operations.data;
@@ -62,8 +61,8 @@ export function AdminCommandCenter() {
   const contacted = count(p => !!p.timeline?.some(e => e.action === "contact"));
   const paying = count(p => p.paid > 0);
   const live = count(p => p.live > 0);
-  const fetching = [merchants, crm, operations, moderation, stats].some(q => q.isFetching);
-  const failed = [merchants, crm, operations, moderation, stats].some(q => q.isError);
+  const fetching = [merchants, crm, operations, moderation].some(q => q.isFetching);
+  const failed = [merchants, crm, operations, moderation].some(q => q.isError);
   const queues = [
     { label: "Assign merchant prospects", value: unassigned, href: "/admin/merchants", icon: Users, detail: "Assign ownership and verify contact details." },
     { label: "Overdue merchant follow-ups", value: overdue, href: "/admin/merchants", icon: Clock, detail: "Record the next action and follow-up date." },
@@ -83,7 +82,7 @@ export function AdminCommandCenter() {
   const tiles = [
     { label: "Merchant prospects", value: rows?.length, href: "/admin/merchants", note: "External pipeline" },
     { label: "Qualified inbound leads", value: crmData?.qualified, href: "/admin?tab=leads", note: "Diagnostic CRM" },
-    { label: "Live merchant offers", value: live, href: "/admin/merchants", note: "Merchant accounts with live offers" },
+    { label: "Merchants with live offers", value: live, href: "/admin/merchants", note: "Merchant accounts with live offers" },
     { label: "Paying merchants", value: paying, href: "/admin/merchants", note: "Recorded merchant payments" },
   ];
   const steps = [{ label: "Research", value: research }, { label: "Contact recorded", value: contacted }, { label: "Live", value: live }, { label: "Paying", value: paying }];
@@ -95,7 +94,7 @@ export function AdminCommandCenter() {
         <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Build the market.</h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">Acquire customers, activate opportunities, verify outcomes and collect revenue. Resolve risk before moving value.</p>
       </div>
-      <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch(), stats.refetch()]); }} className="min-h-11 border-white/20 bg-transparent text-white hover:bg-white/10">
+      <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch()]); }} className="min-h-11 border-white/20 bg-transparent text-white hover:bg-white/10">
         <RefreshCw className={fetching ? "mr-2 h-4 w-4 animate-spin" : "mr-2 h-4 w-4"} />Refresh
       </Button>
       {failed && <p role="alert" className="w-full rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">One or more sources are unavailable. Missing data is not zero activity. Refresh or open the relevant workspace.</p>}
@@ -117,7 +116,7 @@ export function AdminCommandCenter() {
           {queues.map(q => <Link key={q.label} to={q.href} className="group flex min-h-16 items-center gap-3 py-3 focus-visible:outline focus-visible:outline-[#ffab75]">
             <q.icon className="h-5 w-5 shrink-0 text-[#ffab75]" aria-hidden="true" />
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{q.label}</p><p className="mt-1 text-xs leading-5 text-white/60">{q.detail}</p></div>
-            <span className="text-sm font-semibold tabular-nums text-white/80">{q.value == null ? "Open" : number(q.value)}</span><ArrowRight className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#ffab75]" />
+            <span className="text-sm font-semibold tabular-nums text-white/80">{q.value == null && (q.label === "Publish and distribute opportunities" || q.label === "Review commercial receipts") ? "Open" : number(q.value)}</span><ArrowRight className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#ffab75]" />
           </Link>)}
         </div>
       </section>
