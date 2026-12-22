@@ -332,6 +332,8 @@ const App = () => (
                     <Route path="/billing/result" element={<ProtectedRoute><BillingResult /></ProtectedRoute>} />
                     <Route path="/help" element={<Help />} />
                     <Route path="/guides" element={<Knowledge />} />
+                    <Route path="/academy" element={<Knowledge />} />
+                    <Route path="/playbooks" element={<Knowledge />} />
                     <Route path="/guides/:slug" element={<Knowledge />} />
                     <Route path="/support" element={<Help />} />
                     <Route path="/terms" element={<Terms />} />
