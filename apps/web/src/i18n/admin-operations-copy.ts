@@ -2,6 +2,23 @@ import { useI18n } from "./I18nContext";
 
 // Admin operating vocabulary, kept alongside the application's locale catalogs.
 const entries: Record<string, readonly [string, string]> = {
+  "Add prospect": ["Añadir prospecto", "Adicionar prospect"],
+  "Record a business prospect": ["Registrar un prospecto comercial", "Registrar um prospect comercial"],
+  "This creates an internal record. It does not contact anyone or grant marketing consent.": ["Esto crea un registro interno. No contacta a nadie ni concede consentimiento comercial.", "Isso cria um registro interno. Não contata ninguém nem concede consentimento de marketing."],
+  "Business or organization": ["Empresa u organización", "Empresa ou organização"],
+  "Contact name": ["Nombre de contacto", "Nome do contato"],
+  "Business email": ["Correo comercial", "E-mail comercial"],
+  "Source or referral evidence": ["Fuente o referencia verificable", "Fonte ou referência verificável"],
+  "Stakeholder": ["Parte interesada", "Parte interessada"],
+  "Currency": ["Moneda", "Moeda"],
+  "Assigned operator": ["Operador asignado", "Operador atribuído"],
+  "Unassigned": ["Sin asignar", "Não atribuído"],
+  "Save prospect": ["Guardar prospecto", "Salvar prospect"],
+  "Manual prospect": ["Prospecto manual", "Prospect manual"],
+  "Could not create prospect": ["No se pudo crear el prospecto", "Não foi possível criar o prospect"],
+  "Prospect created but the activity log needs review.": ["Prospecto creado, pero el registro de actividad requiere revisión.", "Prospect criado, mas o registro de atividade precisa de revisão."],
+  "Operator list unavailable": ["Lista de operadores no disponible", "Lista de operadores indisponível"],
+  "Cancel": ["Cancelar", "Cancelar"],
   "Command Centre": ["Centro de mando", "Central de comando"],
   "Today": ["Hoy", "Hoje"],
   "Analytics & ROI": ["Analítica y ROI", "Análise e ROI"],
