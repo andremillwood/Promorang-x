@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import { useMerchantEconomy } from "@/hooks/useStakeholderEconomy";
 import SalesAnalyticsDashboard from "@/components/merchant/SalesAnalyticsDashboard";
 
 export function MerchantYieldAnalytics() {
+  const localizedText = useLocalizedText();
   const { data: economy, isLoading, isError, isFetching, refetch } = useMerchantEconomy();
   const pointsRecorded = Number(economy?.totalPointsEarned || 0);
   const recordedActions = Number(economy?.visitorCount || 0);
@@ -24,18 +26,18 @@ export function MerchantYieldAnalytics() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-sans text-2xl font-black text-white">Customer activity</h2>
+              <h2 className="font-sans text-2xl font-black text-white">{localizedText("reliability.customer-activity.c237cd5")}</h2>
             </div>
             <p className="text-xs text-white/60 mt-1">
-              Points and actions recorded at your events.
+              {localizedText("reliability.points-and-actions-recorded-at.662f0a5")}
             </p>
           </div>
         </div>
 
-        <p className="max-w-sm text-xs leading-5 text-white/45">Claims, arrivals and purchases are counted separately.</p>
+        <p className="max-w-sm text-xs leading-5 text-white/45">{localizedText("reliability.claims-arrivals-and-purchases-are.99efde4")}</p>
       </div>
 
-      {isError ? <div role="alert" className="rounded-sm border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100"><p>Customer activity could not be loaded.</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>Try again</Button></div> : null}
+      {isError ? <div role="alert" className="rounded-sm border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100"><p>{localizedText("reliability.customer-activity-could-not-be.cf8f369")}</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>{localizedText("release.18")}</Button></div> : null}
 
       {/* 2. Evidence-backed metric cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-busy={isLoading}>

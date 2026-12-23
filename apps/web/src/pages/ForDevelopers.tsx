@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { MarketingNote as TicketPass } from "@/components/marketing/MarketingNote";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moments/coffee-code.jpg";
@@ -32,16 +33,17 @@ const surfaces = [
 ];
 
 export default function ForDevelopers() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   return (
     <main className="marketing-story min-h-screen bg-[#070707] text-white">
-      <SEO title="PROMORANG for Developers" description="Explore the Promorang workspace SDK, MCP server and authenticated developer console." />
+      <SEO title="PROMORANG for Developers" description={localizedText("reliability.explore-the-promorang-workspace-sdk.a6ea23c")} />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--statement border-b border-white/10 px-5 pb-16 pt-24 sm:px-6 md:pb-24 md:pt-32">
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />
         <div className="mx-auto grid max-w-[1320px] gap-12 lg:grid-cols-[1fr_420px] lg:items-center">
           <div>
-            <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-primary">For developers</p>
+            <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-primary">{localizedText("reliability.for-developers.ec1cfda")}</p>
             <h1 className="mt-5 max-w-5xl font-serif text-5xl font-bold leading-[.92] tracking-[-.055em] sm:text-7xl">{webT("marketing.developerTitle")}</h1>
             <p className="mt-6 max-w-3xl text-base leading-8 text-white/60">{webT("marketing.developerIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -61,7 +63,7 @@ export default function ForDevelopers() {
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mt-3 max-w-4xl font-serif text-4xl font-bold tracking-[-.045em] sm:text-5xl">Start with the tools available today.</h2>
+          <h2 className="mt-3 max-w-4xl font-serif text-4xl font-bold tracking-[-.045em] sm:text-5xl">{localizedText("reliability.start-with-the-tools-available.b85fd4a")}</h2>
           <div className="mt-9 divide-y divide-white/10 border-y border-white/10">
             {surfaces.map(({ icon: Icon, title, status, path, copy }) => (
               <article key={title} className="grid gap-5 py-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
@@ -80,7 +82,7 @@ export default function ForDevelopers() {
 
       <section className="marketing-content-section marketing-content-section--ink border-b border-white/10 bg-[#0b0b0b] px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-.04em]">Keep each step of participation clear.</h2>
+          <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-.04em]">{localizedText("reliability.keep-each-step-of-participation.8291947")}</h2>
           <div className="marketing-note-list">
             <TicketPass kicker="Discovery" title="Approved knowledge" detail="A proposal or candidate does not become public Discovery until the review boundary is crossed." stub="READ" stubLabel="Truth" />
             <TicketPass kicker="Demand" title="Recorded signal" detail="Questions, votes and asks can inform a response. Threshold is not automatic inventory." stub="SIGNAL" stubLabel="Want" />
@@ -95,7 +97,7 @@ export default function ForDevelopers() {
       <section className="marketing-content-section marketing-content-section--paper px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
           <div>
-            <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-.04em]">Build from the workspace packages.</h2>
+            <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-.04em]">{localizedText("reliability.build-from-the-workspace-packages.8190cb4")}</h2>
             <p className="mt-4 max-w-3xl text-sm leading-7 text-white/50">The SDK and MCP packages are workspace code. Their package manifests define local build/test commands. Public registry installation, hosted MCP availability, rate limits and production scopes should be documented only after those deployment facts are verified.</p>
             <div className="mt-6 grid gap-3 font-mono text-xs text-white/60">
               <div className="rounded-[1.2rem] border border-white/10 bg-black/30 p-4"><Terminal className="mb-3 h-4 w-4 text-primary" />npm run build --workspace packages/sdk</div>
@@ -104,8 +106,8 @@ export default function ForDevelopers() {
           </div>
           <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.03] p-6">
             <ShieldCheck className="h-6 w-6 text-primary" />
-            <p className="mt-4 font-serif text-2xl font-bold">Test with your account’s permissions.</p>
-            <p className="mt-3 text-sm leading-6 text-white/45">Use the authenticated console for key management. Validate requests against your target environment and handle permission and network errors explicitly.</p>
+            <p className="mt-4 font-serif text-2xl font-bold">{localizedText("reliability.test-with-your-account-s.a3aaf00")}</p>
+            <p className="mt-3 text-sm leading-6 text-white/45">{localizedText("reliability.use-the-authenticated-console-for.5496cf1")}</p>
             <Link to="/developers/keys" className="mt-5 inline-flex items-center gap-2 text-sm font-black text-primary"><Code2 className="h-4 w-4" />{webT("merchantDash.openConsole")} <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
