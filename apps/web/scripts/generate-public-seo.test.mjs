@@ -24,6 +24,12 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
       { id:"weekly", title:"Weekly event", description:"Verified event", starts_at:"2030-12-25T02:00:00Z", ends_at:"2030-12-25T08:00:00Z", lifecycle:"upcoming", location:"Kingston venue", city:"Kingston", country:"Jamaica", image_url:"https://example.com/flyer.jpg", check_in_code:"NEVER_EXPOSE" },
       { id:"old", title:"Expired event", starts_at:"2026-01-01T00:00:00Z", lifecycle:"recently_ended", location:"Old venue" }
     ];
+    const publicListing = { listing_id: "merchant_product:778f5c39-21de-4202-9d0f-e7aa08cae4df", name: "Local product", description: "Genuine offering", merchant_user_id: "m", is_active: true, visibility: "public" };
+    const privateIds = [
+      "merchant_product:778f5c39-21de-4202-9d0f-e7aa08cae4da",
+      "merchant_product:778f5c39-21de-4202-9d0f-e7aa08cae4db",
+      "merchant_product:778f5c39-21de-4202-9d0f-e7aa08cae4dc",
+    ];
     const requests = [];
     globalThis.fetch = async (url) => {
       const u = new URL(url); requests.push(u);
@@ -31,8 +37,12 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
       const offset = Number(u.searchParams.get("offset")), limit = Number(u.searchParams.get("limit"));
       const table = u.pathname.split("/").pop();
       let rows = table === "view_public_venue_directory" ? venues : table === "view_public_commerce_directory" ? [
-        { listing_id:"fixture-product", name:"Demo product", description:"Demo listing", merchant_user_id:"m" },
-        { listing_id:"real-product", name:"Local product", description:"Genuine offering", merchant_user_id:"m" }
+        { ...publicListing, listing_id: "fixture-product", name: "Demo product", description: "Demo listing" },
+        publicListing,
+        { ...publicListing, listing_id: privateIds[0], visibility: "moment_participants", description: "Restricted participation" },
+        { ...publicListing, listing_id: privateIds[1], moment_exclusive: true },
+        { ...publicListing, listing_id: privateIds[2], expires_at: "2020-01-01T00:00:00Z" },
+        { ...publicListing, listing_id: "merchant_product:../escape" }
       ] : [];
       return Response.json(rows.slice(offset, offset+limit));
     };
@@ -45,7 +55,15 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
     assert.ok(sitemap.includes("/for-merchants"));
     assert.ok(sitemap.includes("/hosting"));
     assert.ok(sitemap.includes("/help"));
-    assert.ok(sitemap.includes("/shop/real-product"));
+    const listingPath = "/shop/" + encodeURIComponent(publicListing.listing_id);
+    assert.ok(sitemap.includes(listingPath));
+    for (const id of privateIds) assert.ok(!sitemap.includes(encodeURIComponent(id)));
+    assert.ok(!sitemap.includes("escape"));
+    assert.ok(requests.some(url => url.pathname.endsWith("/view_public_commerce_directory") && url.searchParams.get("visibility") === "eq.public"));
+    const listing = await file("shop/" + publicListing.listing_id + "/index.html");
+    assert.ok(listing.includes('rel="canonical" href="https://www.promorang.co' + listingPath + '"'));
+    assert.ok(listing.includes("Genuine offering"));
+    assert.ok((await file("shop/index.html")).includes(listingPath));
     assert.ok(!sitemap.includes("/shop/fixture-product"));
     assert.ok(!sitemap.includes("/proposals/"));
     assert.ok(!sitemap.includes("/venues/thin"));

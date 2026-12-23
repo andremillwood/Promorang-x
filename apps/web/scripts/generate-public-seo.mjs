@@ -205,7 +205,7 @@ const [moments, scenes, discoveries, venues, commerce] = await Promise.all([
   recover("scenes", () => rows("scenes", "select=*&visibility=eq.public&status=eq.active&order=updated_at.desc,id.asc")),
   recover("discoveries", () => rows("discoveries", "select=*&verification_status=eq.approved&order=updated_at.desc,id.asc")),
   recover("venues", () => rows("view_public_venue_directory", "select=*&order=name.asc,id.asc")),
-  recover("commerce", () => rows("view_public_commerce_directory", "select=*&is_active=eq.true&order=listing_id.asc"))
+  recover("commerce", () => rows("view_public_commerce_directory", "select=*&is_active=eq.true&visibility=eq.public&order=listing_id.asc"))
 ]);
 const locationSets = new Map();
 function includeInLocation(item, page, label) {
@@ -291,15 +291,21 @@ function isSampleListing(listing) {
     searchable.includes("content strategy session") ||
     searchable.includes("ultimate creator bundle");
 }
-// Only real commerce listings; never index demo or sample inventory.
+// The view emits namespaced UUIDs (e.g. merchant_product:<uuid>).
+// Keep URL encoding consistent with Marketplace, but emit the decoded static path.
+const safeCommerceId = key => safeSegment(key) || (typeof key === "string" &&
+  /^merchant_product:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key));
+// Only real public commerce listings; never index demo or restricted inventory.
 for (const listing of commerce) {
   const key = listing.listing_id;
-  if (!safeSegment(key) || !cleanText(listing.name) || !listing.description || isSampleListing(listing)) continue;
+  if (!safeCommerceId(key) || !cleanText(listing.name) || !cleanText(listing.description) || isSampleListing(listing)) continue;
+  if (listing.is_active !== true || listing.visibility !== "public" || listing.moment_exclusive === true) continue;
+  if (listing.expires_at && !(Date.parse(listing.expires_at) > Date.now())) continue;
   // Require a real merchant identity; the live detail component applies the stricter provenance check.
   if (!listing.merchant_user_id) continue;
-  const path = `/shop/${key}`;
+  const path = `/shop/${encodeURIComponent(key)}`;
   const title = `${listing.name}${listing.merchant_name ? " — " + listing.merchant_name : ""}`;
-  add({ path, title, description: listing.description, image: listing.image_url, schema: webSchema(path, title, listing.description), links: [{ path: "/shop", title: "Browse more products and services" }] });
+  add({ path, outputPath: `/shop/${key}`, title, description: listing.description, image: listing.image_url, schema: webSchema(path, title, listing.description), links: [{ path: "/shop", title: "Browse more products and services" }] });
 }
 for (const [path, group] of locationSets) {
   const links = [...group.groups.values()].flat();
@@ -351,7 +357,7 @@ function inject(page, locale) {
   return cleanShell.replace(/<html lang="[^"]+"/, `<html lang="${locales[locale].hreflang}"`).replace("</head>", meta + "\n</head>").replace('<div id="root"></div>', `<div id="root">${visible}</div>`);
 }
 async function emit(page, locale) {
-  const path = localizedPath(page.path, locale);
+  const path = localizedPath(page.outputPath || page.path, locale);
   const destination = join(dist, path.replace(/^\//, ""), "index.html");
   await mkdir(dirname(destination), { recursive: true });
   await writeFile(destination, inject(page, locale));
