@@ -1,6 +1,6 @@
 const express = require('express');
 const { supabase } = require('../lib/supabase');
-const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
+const { requireAuth, requirePlatformAdmin, optionalAuth } = require('../middleware/auth');
 const { validateBusinessBrief } = require('../services/businessBrief');
 
 const router = express.Router();
@@ -154,21 +154,89 @@ router.post('/brief', captureRateLimit, optionalAuth, async (req, res) => {
   }
 });
 
-router.use('/admin', requireAuth, requireAdmin);
+router.use('/admin', requireAuth, requirePlatformAdmin);
+
+// Internal acquisition is separate from consented inbound diagnostics.
+const MANUAL_FUNNELS = { participant: 'scene', host: 'moment', merchant: 'business', creator: 'creator', brand: 'sponsor', agency: 'sponsor' };
+const CRM_OPERATOR_ROLES = ['admin', 'administrator', 'master_admin'];
+async function crmOperators() {
+  const { data, error } = await supabase.from('user_roles').select('user_id').in('role', CRM_OPERATOR_ROLES).is('revoked_at', null);
+  if (error) throw error;
+  return [...new Set((data || []).map(row => row.user_id))];
+}
+router.get('/admin/operators', async (_req, res) => {
+  try {
+    const ids = await crmOperators();
+    if (!ids.length) return res.json({ success: true, data: [] });
+    const { data, error } = await supabase.from('users').select('id,display_name,username').in('id', ids);
+    if (error) throw error;
+    const users = new Map((data || []).map(row => [row.id, row]));
+    res.json({ success: true, data: ids.map(id => ({ id, name: users.get(id)?.display_name || users.get(id)?.username || id.slice(0, 8) })) });
+  } catch { res.status(503).json({ success: false, error: 'Operator list unavailable' }); }
+});
+router.post('/admin', async (req, res) => {
+  try {
+    const input = req.body || {};
+    const email = normalEmail(input.email);
+    const stakeholder = String(input.stakeholderType || '');
+    const funnel = MANUAL_FUNNELS[stakeholder];
+    const source = clean(input.sourceNote, 500);
+    const organization = clean(input.organizationName, 140);
+    const name = clean(input.fullName, 140);
+    const currency = String(input.currency || '').toUpperCase();
+    if (!validEmail(email) || !funnel || !source || (!organization && !name) || !['JMD','USD','EUR','GBP','CAD'].includes(currency)) {
+      return res.status(400).json({ success: false, error: 'Valid email, stakeholder, contact or organization, source and currency are required' });
+    }
+    if (input.assignedTo && !(await crmOperators()).includes(input.assignedTo)) return res.status(400).json({ success: false, error: 'Select an active operator' });
+    const { data, error } = await supabase.from('crm_leads').insert({
+      email, stakeholder_type: stakeholder, funnel_key: funnel, full_name: name, organization_name: organization,
+      source: 'operator_manual', medium: 'internal_record', marketing_consent: false, capture_count: 0,
+      qualification_score: 0, diagnostic_score: null, assigned_to: input.assignedTo || null,
+      lifecycle_stage: 'new', currency
+    }).select().single();
+    if (error?.code === '23505') return res.status(409).json({ success: false, error: 'An existing prospect already uses this email and funnel' });
+    if (error) throw error;
+    try { await activity(data.id, 'note', 'Manual prospect added', source, { source: 'operator_manual' }, req.user.id); }
+    catch { return res.status(201).json({ success: true, data: { ...data, auditWarning: true } }); }
+    res.status(201).json({ success: true, data });
+  } catch { res.status(503).json({ success: false, error: 'Could not create prospect' }); }
+});
 
 router.get('/admin/summary', async (_req, res) => {
   try {
-    const { data, error } = await supabase.from('crm_leads').select('lifecycle_stage,stakeholder_type,funnel_key,qualification_score,estimated_value,realized_value,source,campaign,created_at,next_follow_up_at');
-    if (error) throw error;
-    const rows = data || []; const today = new Date().toISOString().slice(0,10);
+    // Page the actual source, so the PostgREST row cap cannot silently become a business metric.
+    const rows = [];
+    const pageSize = 500;
+    let total = null;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error, count } = await supabase.from('crm_leads')
+        .select('id,lifecycle_stage,stakeholder_type,funnel_key,qualification_score,estimated_value,realized_value,currency,next_follow_up_at', { count: 'exact' })
+        .order('id').range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      if (!Number.isSafeInteger(count) || (total !== null && total !== count)) throw new Error('Lead source changed while loading');
+      total = count;
+      rows.push(...(data || []));
+      if (rows.length >= total) break;
+      if (!data?.length || data.length < pageSize || rows.length > 100000) throw new Error('Lead summary incomplete');
+    }
+    if (rows.length !== total || new Set(rows.map(row => row.id)).size !== total) throw new Error('Lead summary changed while loading');
+    const now = Date.now();
     const countBy = key => rows.reduce((acc, row) => { const v = row[key] || 'unknown'; acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+    const byCurrency = {};
+    for (const row of rows) {
+      if (!row.currency) continue;
+      const currency = row.currency.toUpperCase();
+      const bucket = byCurrency[currency] ||= { estimatedOpen: 0, recordedRealized: 0 };
+      if (!['won','lost'].includes(row.lifecycle_stage)) bucket.estimatedOpen += Number(row.estimated_value || 0);
+      bucket.recordedRealized += Number(row.realized_value || 0);
+    }
+    res.set('Cache-Control', 'no-store');
     res.json({ success: true, data: {
-      total: rows.length, qualified: rows.filter(r => r.qualification_score >= 70).length,
-      openPipelineValue: rows.filter(r => !['won','lost'].includes(r.lifecycle_stage)).reduce((s,r) => s + Number(r.estimated_value || 0), 0),
-      wonValue: rows.reduce((s,r) => s + Number(r.realized_value || 0), 0), overdue: rows.filter(r => r.next_follow_up_at && r.next_follow_up_at.slice(0,10) < today && !['won','lost'].includes(r.lifecycle_stage)).length,
-      byStage: countBy('lifecycle_stage'), byStakeholder: countBy('stakeholder_type'), byFunnel: countBy('funnel_key'),
+      total, qualified: rows.filter(r => r.qualification_score >= 70).length,
+      overdue: rows.filter(r => r.next_follow_up_at && Date.parse(r.next_follow_up_at) <= now && !['won','lost'].includes(r.lifecycle_stage)).length,
+      byStage: countBy('lifecycle_stage'), byStakeholder: countBy('stakeholder_type'), byFunnel: countBy('funnel_key'), byCurrency,
     }});
-  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+  } catch (error) { res.status(503).json({ success: false, error: 'CRM summary unavailable' }); }
 });
 
 router.get('/admin', async (req, res) => {
@@ -199,6 +267,7 @@ router.get('/admin/:id', async (req, res) => {
 router.patch('/admin/:id', async (req, res) => {
   try {
     const input = req.body || {}; const allowed = {};
+    if (input.assignedTo && !(await crmOperators()).includes(input.assignedTo)) return res.status(400).json({ success:false,error:'Select an active operator' });
     if (input.lifecycleStage) { if (!STAGES.includes(input.lifecycleStage)) return res.status(400).json({ success:false,error:'Invalid stage' }); allowed.lifecycle_stage = input.lifecycleStage; }
     for (const [api, db] of Object.entries({ fullName:'full_name', organizationName:'organization_name', phone:'phone', assignedTo:'assigned_to', nextFollowUpAt:'next_follow_up_at', lostReason:'lost_reason' })) if (api in input) allowed[db] = input[api] || null;
     for (const [api, db] of Object.entries({ estimatedValue:'estimated_value', realizedValue:'realized_value' })) if (api in input) allowed[db] = input[api] === '' ? null : Number(input[api]);
@@ -206,6 +275,7 @@ router.patch('/admin/:id', async (req, res) => {
     if (input.lifecycleStage === 'won') allowed.converted_at = new Date().toISOString();
     const before = await supabase.from('crm_leads').select('lifecycle_stage,assigned_to').eq('id', req.params.id).single();
     const { data, error } = await supabase.from('crm_leads').update(allowed).eq('id', req.params.id).select().single(); if (error) throw error;
+    if ('assignedTo' in input && input.assignedTo !== before.data?.assigned_to) await activity(req.params.id, 'note', 'Lead ownership updated', null, { assigned_to: input.assignedTo || null }, req.user.id);
     if (input.lifecycleStage && input.lifecycleStage !== before.data?.lifecycle_stage) await activity(req.params.id, 'stage_changed', `Moved to ${input.lifecycleStage}`, null, { from: before.data?.lifecycle_stage, to: input.lifecycleStage }, req.user.id);
     res.json({ success: true, data });
   } catch (error) { res.status(400).json({ success: false, error: error.message }); }

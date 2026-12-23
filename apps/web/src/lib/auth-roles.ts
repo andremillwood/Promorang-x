@@ -67,8 +67,8 @@ export function isFullOperatorIdentity(input: {
   email?: string | null;
 }): boolean {
   if ((input.rawRoles || []).some((role) => isFullOperatorKey(role))) return true;
-  if (isFullOperatorKey(input.metadataRole)) return true;
-  return String(input.email || "").trim().toLowerCase() === "andremillwood@gmail.com";
+  // Only active database roles establish privileged access.
+  return false;
 }
 
 export function isConsumerPostAuthNext(next?: string | null): boolean {

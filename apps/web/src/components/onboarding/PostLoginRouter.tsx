@@ -1,6 +1,7 @@
+import { startActivation } from "@/lib/stakeholder-activation";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { readIntendedStakeholderRole } from "@promorang/shared";
+import { activationChoice, activationRole, hasSetupReceipt, readIntendedStakeholderRole } from "@promorang/shared";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getDemoLandingPath, readDemoSession } from "@/lib/demo-session";
@@ -33,9 +34,11 @@ export function PostLoginRouter() {
     if (roles.length === 0 || !activeRole || routingStarted.current) return;
     routingStarted.current = true;
 
+    let interruptedNext: string | null = null;
     const determineLandingPage = async () => {
       await flushMarketingIntent().catch(() => undefined);
       const requestedNext = consumePostAuthNext();
+      interruptedNext = requestedNext;
       const intendedRole =
         readIntendedStakeholderRole(sessionStorage) ||
         roleFromNext(requestedNext);
@@ -51,10 +54,10 @@ export function PostLoginRouter() {
           .select("user_id")
           .eq("user_id", user.id)
           .maybeSingle();
-        onboardingCompleted = !error && Boolean(data?.user_id);
+        onboardingCompleted = !error && hasSetupReceipt(data);
         if (!onboardingCompleted) {
           if (requestedNext) persistPostAuthNext(requestedNext);
-          navigate(effectiveRole === "brand" ? "/onboarding/brand" : "/onboarding", { replace: true });
+          navigate("/onboarding", { replace: true });
           return;
         }
       }
@@ -63,6 +66,7 @@ export function PostLoginRouter() {
       // preserves interrupted jobs such as claim, proposal, card and RSVP flows.
       if (requestedNext) {
         const aimed = promoCardAimFromNext(requestedNext);
+        if (effectiveRole !== "admin" && intendedRole) void startActivation(activationRole(effectiveRole), activationChoice(effectiveRole, requestedNext).id).catch(()=>undefined);
         if (aimed) writePromoCardAim(aimed);
         if (appliedRole && appliedRole !== activeRole) {
           setActiveRole(appliedRole);
@@ -105,7 +109,8 @@ export function PostLoginRouter() {
 
     determineLandingPage().catch((error) => {
       console.error("[PostLoginRouter] Failed to determine landing page:", error);
-      navigate(resolvePostAuthPath({ role: activeRole, onboardingCompleted: true }), { replace: true });
+      if(interruptedNext) persistPostAuthNext(interruptedNext);
+      navigate(activeRole === "admin" ? "/admin?tab=command" : "/onboarding", { replace: true });
     });
   }, [user, activeRole, loading, navigate, roles, setActiveRole, applyIntendedRole]);
 

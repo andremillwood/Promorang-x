@@ -1,6 +1,6 @@
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,20 +10,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Building2, Globe, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { consumePostAuthNext } from '@/lib/post-auth-next';
-import { useCreateUserPreferences } from '@/hooks/useUserPreferences';
-import { startRolePilot } from '@/lib/auth-journey';
+import { consumePostAuthNext, sanitizePostAuthNext } from '@/lib/post-auth-next';
+import { useCreateUserPreferences, useUserPreferences } from '@/hooks/useUserPreferences';
+
 
 export default function BrandOnboarding() {
   const { t: webT } = useWebI18n();
-    const { user, refreshWorkspaceContext, setActiveRole } = useAuth();
+    const { user, activeRole, loading: authLoading, refreshWorkspaceContext, setActiveRole } = useAuth();
+ const [params]=useSearchParams();
+ const preferences=useUserPreferences();
+ const requestedType=params.get("type");
+ const [workspaceCreated,setWorkspaceCreated]=useState(false);
     const navigate = useNavigate();
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
     const createPreferences = useCreateUserPreferences();
     const [formData, setFormData] = useState({
         name: '',
-        type: 'brand', // Default to brand
+        type: requestedType === 'merchant' || requestedType === 'agency' ? requestedType : 'brand',
         industry: '',
         website: '',
         contact_email: user?.email || ''
@@ -38,7 +42,8 @@ export default function BrandOnboarding() {
         setLoading(true);
 
         try {
-            const { error } = await supabase.rpc("create_organization_workspace", {
+            if(!workspaceCreated){
+ const { error } = await supabase.rpc("create_organization_workspace", {
                 p_name: formData.name,
                 p_type: formData.type,
                 p_industry: formData.industry || null,
@@ -46,14 +51,17 @@ export default function BrandOnboarding() {
                 p_contact_email: formData.contact_email || null,
             });
             if (error) throw error;
+ setWorkspaceCreated(true);
+ }
 
             // The preferences row is the durable onboarding receipt used by
             // post-login routing. Business setup must create it as well.
-            await createPreferences.mutateAsync({
+            if(preferences.isError) throw new Error(webT("activation.setupFailed"));
+ if(!preferences.data) await createPreferences.mutateAsync({
                 preferred_categories: [],
                 lifestyle_tags: [],
                 preferred_times: [],
-                notification_enabled: true,
+                notification_enabled: false,
             });
 
             toast({
@@ -62,11 +70,10 @@ export default function BrandOnboarding() {
             });
 
             await refreshWorkspaceContext();
-            setActiveRole(formData.type as 'brand' | 'merchant' | 'agency');
-            startRolePilot(formData.type);
+            setActiveRole(activeRole==='host' && formData.type==='merchant' ? 'host' : formData.type as 'brand'|'merchant'|'agency');
 
             // Resume the exact commercial job when onboarding interrupted an outcome brief.
-            navigate(consumePostAuthNext() || '/business/start?resume=1');
+            navigate(sanitizePostAuthNext(params.get('next')) || consumePostAuthNext() || '/business/start?resume=1');
 
         } catch (error: unknown) {
             toast({
@@ -79,6 +86,8 @@ export default function BrandOnboarding() {
         }
     };
 
+    if(authLoading || preferences.isLoading) return <main role="status">{webT("onboarding.loading")}</main>;
+ if(!user)return <Navigate replace to={`/auth?next=${encodeURIComponent("/onboarding/brand?"+params.toString())}`}/>;
     return (
         <div className="min-h-screen bg-background flex items-center justify-center p-4">
             <div className="max-w-md w-full space-y-8">

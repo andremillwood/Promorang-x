@@ -1,0 +1,27 @@
+-- Server-owned operational tables. Clients use authorized API routes.
+begin;
+alter table public.advertiser_campaign_metrics enable row level security;
+revoke all privileges on table public.advertiser_campaign_metrics from anon, authenticated, public;
+grant select, insert, update, delete on table public.advertiser_campaign_metrics to service_role;
+alter table public.advertiser_campaigns enable row level security;
+revoke all privileges on table public.advertiser_campaigns from anon, authenticated, public;
+grant select, insert, update, delete on table public.advertiser_campaigns to service_role;
+alter table public.campaign_assets enable row level security;
+revoke all privileges on table public.campaign_assets from anon, authenticated, public;
+grant select, insert, update, delete on table public.campaign_assets to service_role;
+alter table public.campaign_escrow enable row level security;
+revoke all privileges on table public.campaign_escrow from anon, authenticated, public;
+grant select, insert, update, delete on table public.campaign_escrow to service_role;
+alter table public.campaign_metrics enable row level security;
+revoke all privileges on table public.campaign_metrics from anon, authenticated, public;
+grant select, insert, update, delete on table public.campaign_metrics to service_role;
+alter table public.event_sponsors enable row level security;
+revoke all privileges on table public.event_sponsors from anon, authenticated, public;
+grant select, insert, update, delete on table public.event_sponsors to service_role;
+alter table public.merchant_external_stores enable row level security;
+revoke all privileges on table public.merchant_external_stores from anon, authenticated, public;
+grant select, insert, update, delete on table public.merchant_external_stores to service_role;
+alter table public.merchant_state_transitions enable row level security;
+revoke all privileges on table public.merchant_state_transitions from anon, authenticated, public;
+grant select, insert, update, delete on table public.merchant_state_transitions to service_role;
+commit;

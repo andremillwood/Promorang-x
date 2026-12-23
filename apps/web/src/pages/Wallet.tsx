@@ -515,7 +515,7 @@ const Wallet = () => {
                 <>
                   <div>
                     <div className="text-3xl font-black text-foreground tracking-tight">
-                      {gems.toLocaleString(currentUiLocale())} <span className="text-sm font-normal text-muted-foreground">{webT("wallet.gemsLabel")}</span>
+                      <span key={gems} data-pm="balance" className="inline-block">{gems.toLocaleString(currentUiLocale())}</span> <span className="text-sm font-normal text-muted-foreground">{webT("wallet.gemsLabel")}</span>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Spendable on Pieces, Moments, & Creator drops.

@@ -1,9 +1,10 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
+import { trackGrowthEvent } from "@/lib/marketing-attribution";
 import {ReturnCard} from "@/components/offers/ReturnCard";
 import {toast} from "sonner";
 import {useQueryClient} from "@tanstack/react-query";
 import { useMyPromoCard } from "@/hooks/usePeopleExperience";
-import { findOwnedOffer } from "@/lib/promocard-presence";
+import { cardAccessState, findOwnedOffer } from "@/lib/promocard-presence";
 import { PromoCardBenefitSignal } from "@/components/promocard/PromoCardPresence";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useI18n } from "@/i18n/I18nContext";
@@ -12,7 +13,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarDays, Gift, ShieldCheck, Store, WalletCards } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { useCommerceActions } from "@/hooks/useCommerceActions";
-import { CurrentArc } from "@/components/marketing/MarketingPhysics";
+
 import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
 
@@ -65,6 +66,7 @@ export default function OfferDetail() {
   if (q.isError || !x) return <main className="grid min-h-screen place-items-center bg-[#050505] px-6 text-center text-white"><div><Gift className="mx-auto h-8 w-8 text-orange-400"/><h1 className="mt-4 text-4xl font-black">Offer unavailable.</h1><p className="mt-3 text-sm text-white/45">We couldn’t load this offer right now.</p><Link to="/discover/rewards" className="mt-6 inline-flex items-center gap-2 text-orange-300"><ArrowLeft className="h-4 w-4"/>{webT("lens.participant.putIn")}</Link></div></main>;
 
   const owned = findOwnedOffer([...(card.data?.useThis ? [card.data.useThis] : []),...(card.data?.perks || []), ...(card.data?.benefits || []), ...(card.data?.used || [])], String(id));
+  const ready = owned && cardAccessState(owned) === "ready";
   const value = x.discount_value || x.value || x.value_amount;
   const design = x.metadata?.promocard_design;
   const valueLabel = design ? design.merchant : x.metadata?.checkout_discount ? `${value}${x.metadata.checkout_discount.kind === "percentage" ? "% off" : ` ${x.value_currency || ""} off`}` : `${value || ""}${x.discount_type === "percentage" || x.value_unit === "percentage" ? "%" : ""}`;
@@ -80,6 +82,7 @@ export default function OfferDetail() {
   const availabilityLabel = isExpired ? "Ended" : isExhausted ? "Fully claimed" : "Available Offer";
   const authClaim = !owned && !actions.busy && canClaim ? async () => {
     try {
+      void trackGrowthEvent({ eventName:"cta_clicked", journey:"participant", stage:"captured", entityType:"offer", entityId:id, properties:{action:"claim_requested"} });
       if(await actions.claim(String(id), x.system === "unified" ? "unified" : "coupon")) {
         void client.invalidateQueries({queryKey:["offers"]});
         void card.refetch();
@@ -91,13 +94,13 @@ export default function OfferDetail() {
   return <main className="marketing-cinematic public-object-page min-h-screen bg-[#050505] text-white">
     <SEO title={x.title || x.name || webT("coupon.offer")} description={x.description || "Available access on PROMORANG."} />
     <section className="public-object-hero relative border-b border-white/10 px-5 pb-10 pt-14 sm:px-6 md:pt-20">
-      <CurrentArc variant="hero" className="marketing-hero-current" />
+
       <div className="relative mx-auto max-w-[1280px]">
         <Link to="/discover/rewards" className="inline-flex items-center gap-2 text-xs font-bold text-white/48 hover:text-white"><ArrowLeft className="h-4 w-4"/>{webT("web.perksAccess")}</Link>
         <div className="mt-5 grid overflow-hidden border border-white/10 bg-[#090909] lg:grid-cols-[.9fr_1.1fr_320px]">
-          <div className="public-object-hero__media">{design ? <div className="p-4 w-full"><ReturnCard merchant={design.merchant} title={x.title} terms={x.terms} finish={design.finish} label={availabilityLabel}/></div> : <BrandImage selectionKey={String(x.id || id)} src={image} category={typeof x.category === "string" ? x.category : null} title={x.title || x.name || localizedText("coupon.offer")} description={x.description || x.detail} kind="offer" loading="eager" />}{!design && <span className="public-object-hero__state">{availabilityLabel}</span>}</div>
+          <div key={id} data-pm="hero" className="public-object-hero__media">{design ? <div className="p-4 w-full"><ReturnCard merchant={design.merchant} title={x.title} terms={x.terms} finish={design.finish} label={availabilityLabel}/></div> : <BrandImage selectionKey={String(x.id || id)} src={image} category={typeof x.category === "string" ? x.category : null} title={x.title || x.name || localizedText("coupon.offer")} description={x.description || x.detail} kind="offer" loading="eager" />}{!design && <span className="public-object-hero__state">{availabilityLabel}</span>}</div>
           <div className="flex flex-col justify-center p-7 sm:p-10"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">Perk / Offer</p><h1 className="mt-4 text-4xl font-black leading-[.92] tracking-[-.05em] sm:text-6xl">{x.title || x.name}</h1>{x.description ? <p className="mt-5 text-sm leading-7 text-white/58">{x.description}</p> : null}<div className="mt-7 border-t border-white/10 pt-5"><p className="text-4xl font-black text-orange-300">{valueLabel}</p><p className="mt-2 text-xs text-white/38">{expiresAt ? `${isExpired ? "Ended" : "Available until"} ${new Date(expiresAt).toLocaleDateString(locale)}` : "While available"}</p></div></div>
-          <aside className="border-t border-white/10 bg-black/35 p-6 lg:border-l lg:border-t-0"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">{owned ? localizedText("reliability.your-access.4899c4f") : canClaim ? "Get it" : webT("promoPushCareersPage.labelAvailability")}</p><h2 className="mt-3 text-2xl font-black">{owned ? localizedText("reliability.already-part-of-your-world.1d6bd29") : canClaim ? "Add this access to your world." : isExpired ? "This offer has ended." : "Every available claim has been taken."}</h2>{owned ? <div className="mt-5"><PromoCardBenefitSignal perk={owned}/><Link to="/card#use-this" className="mt-3 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-bold text-black">{localizedText("reliability.open-my-access.bbb25b9")}<ArrowRight size={16}/></Link></div> : <button type="button" disabled={!!actions.busy || !canClaim} onClick={authClaim} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black disabled:opacity-50">{actions.busy ? "Claiming…" : canClaim ? "Claim to PromoCard" : availabilityLabel}<ArrowRight className="h-4 w-4"/></button>}<p className="mt-3 flex gap-2 text-[10px] leading-5 text-white/35"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0"/>{owned ? localizedText("reliability.open-your-promocard-to-check.5996149") : canClaim ? "Claim it to your PromoCard first. You’ll still need to follow the offer terms when you use it." : "Browse current perks to find access that is still available."}</p>{!canClaim ? <Link to="/discover/rewards" className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.08em] text-orange-300">Browse current perks <ArrowRight className="h-4 w-4"/></Link> : null}</aside>
+          <aside className="border-t border-white/10 bg-black/35 p-6 lg:border-l lg:border-t-0"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">{owned ? localizedText("reliability.your-access.4899c4f") : canClaim ? "Get it" : webT("promoPushCareersPage.labelAvailability")}</p><h2 className="mt-3 text-2xl font-black">{owned ? localizedText("reliability.already-part-of-your-world.1d6bd29") : canClaim ? "Add this access to your world." : isExpired ? "This offer has ended." : "Every available claim has been taken."}</h2>{owned ? <div data-pm={ready ? "confirmed" : undefined} className="mt-5"><PromoCardBenefitSignal perk={owned}/><Link to="/card#use-this" className={`mt-3 inline-flex min-h-12 w-full items-center justify-between px-5 text-xs font-bold text-black ${ready ? "bg-amber-300" : "bg-white"}`}>{localizedText("reliability.open-my-access.bbb25b9")}<ArrowRight size={16}/></Link></div> : <button type="button" disabled={!!actions.busy || !canClaim} onClick={authClaim} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black disabled:opacity-50">{actions.busy ? "Claiming…" : canClaim ? "Claim to PromoCard" : availabilityLabel}<ArrowRight className="h-4 w-4"/></button>}<p className="mt-3 flex gap-2 text-[10px] leading-5 text-white/35"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0"/>{owned ? localizedText("reliability.open-your-promocard-to-check.5996149") : canClaim ? "Claim it to your PromoCard first. You’ll still need to follow the offer terms when you use it." : "Browse current perks to find access that is still available."}</p>{!canClaim ? <Link to="/discover/rewards" className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.08em] text-orange-300">Browse current perks <ArrowRight className="h-4 w-4"/></Link> : null}</aside>
         </div>
       </div>
     </section>

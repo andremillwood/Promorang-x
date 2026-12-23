@@ -43,7 +43,7 @@ export default function ArlaCommercialProposal() {
       {/* 1. TOP TICKER / COMMERCIAL CONTEXT */}
       <div className="bg-[#ff5a1f] text-black font-mono font-black text-xs uppercase tracking-wider py-2.5 px-4 border-b-2 border-black flex items-center justify-between overflow-x-auto gap-4">
         <div className="flex items-center gap-3 shrink-0">
-          <span className="h-2.5 w-2.5 bg-black rounded-full animate-ping" />
+          <span className="h-2.5 w-2.5 bg-black rounded-full" />
           <span>COMMERCIAL BRIEF · PILOT ACTIVATION PROPOSAL FOR ARLA LEADERSHIP</span>
         </div>
         <div className="flex items-center gap-4 shrink-0 font-bold">
@@ -76,7 +76,7 @@ export default function ArlaCommercialProposal() {
           </div>
 
           <div className="space-y-4 max-w-4xl">
-            <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[0.88] text-white">
+            <h1 data-pm="hero" className="font-serif text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[0.88] text-white">
               Don’t Just Hand Out Samples. <i className="text-[#ff5a1f] not-italic">Drive Repeat Sales.</i>
             </h1>
 

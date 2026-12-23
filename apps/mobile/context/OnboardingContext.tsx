@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { hasSetupReceipt } from '@promorang/shared';
 
 type OnboardingContextValue = {
   completed: boolean;
@@ -27,21 +28,22 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       return;
     }
 
-    setLoading(true);
+    setLoading(true);setCompleted(false);
     try {
       const localComplete = await AsyncStorage.getItem(storageKey(user.id));
       if (localComplete === 'true') setCompleted(true);
 
       const { data, error } = await supabase
         .from('user_preferences')
-        .select('preferred_categories')
+        .select('user_id')
         .eq('user_id', user.id)
         .maybeSingle();
 
       if (!error) {
-        const serverComplete = Boolean(data?.preferred_categories?.length);
+        const serverComplete = hasSetupReceipt(data);
         setCompleted(serverComplete);
         if (serverComplete) await AsyncStorage.setItem(storageKey(user.id), 'true');
+ else await AsyncStorage.removeItem(storageKey(user.id));
       }
     } finally {
       setLoading(false);
@@ -53,7 +55,10 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   }, [refresh]);
 
   const markCompleted = useCallback(async () => {
-    if (user) await AsyncStorage.setItem(storageKey(user.id), 'true');
+    if(!user)throw new Error('Sign in before completing setup.');
+ const {data,error}=await supabase.from('user_preferences').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error||!hasSetupReceipt(data))throw new Error('Account setup was not saved. Please retry.');
+ await AsyncStorage.setItem(storageKey(user.id),'true');
     setCompleted(true);
     setLoading(false);
   }, [user]);

@@ -21,6 +21,8 @@ export interface SchemaMoment {
   city?: string | null;
   country?: string | null;
   slug?: string | null;
+  schedule_precision?: string | null;
+  moment_mode?: string | null;
 }
 
 export interface SchemaMerchant {
@@ -50,50 +52,38 @@ export interface SchemaOffer {
  * Generates schema.org/Event structured JSON-LD for rich Google Search results
  */
 export function generateEventSchema(moment: SchemaMoment, siteUrl = "https://www.promorang.co") {
-  const imageUrl = moment.banner_image_url || moment.image_url || `${siteUrl}/og-image.png`;
-  const locationName = moment.venue_name || moment.location || "Venue Location";
-  const hasValidEnd = Boolean(moment.ends_at && (!moment.starts_at || new Date(moment.ends_at).getTime() > new Date(moment.starts_at).getTime()));
-
+  const address = moment.location?.trim() || moment.venue_name?.trim();
+  const start = moment.starts_at ? Date.parse(moment.starts_at) : NaN;
+  if (!Number.isFinite(start) || !address || (moment.schedule_precision && moment.schedule_precision !== "exact") || (moment.moment_mode && moment.moment_mode !== "physical")) return undefined;
+  const image = moment.banner_image_url || moment.image_url;
+  let imageUrl: string | undefined;
+  if (image) {
+    try { const parsed = new URL(image, siteUrl); if (["https:", "http:"].includes(parsed.protocol)) imageUrl = parsed.href; } catch { /* Ignore invalid media URLs. */ }
+  }
+  const hasValidEnd = Boolean(moment.ends_at && Date.parse(moment.ends_at) > start);
   return {
     "@context": "https://schema.org",
     "@type": "Event",
     "name": moment.title,
-    "description": moment.description || `Join ${moment.title} on Promorang. Discover rewards, verified participation, and local moments.`,
-    "image": [imageUrl],
-    ...(moment.starts_at ? { "startDate": moment.starts_at } : {}),
-    ...(hasValidEnd ? { "endDate": moment.ends_at } : {}),
+    ...(moment.description ? { description: moment.description } : {}),
+    ...(imageUrl ? { image: [imageUrl] } : {}),
+    "startDate": moment.starts_at,
+    ...(hasValidEnd ? { endDate: moment.ends_at } : {}),
     "eventStatus": "https://schema.org/EventScheduled",
     "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "url": `${siteUrl}/moments/${moment.slug || moment.id}`,
     "location": {
       "@type": "Place",
-      "name": locationName,
+      "name": moment.venue_name || address,
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": moment.location || locationName,
-        ...(moment.city ? { "addressLocality": moment.city } : {}),
-        ...(moment.country ? { "addressCountry": moment.country } : {}),
+        "streetAddress": address,
+        ...(moment.city ? { addressLocality: moment.city } : {}),
+        ...(moment.country ? { addressCountry: moment.country } : {}),
       },
-      ...(moment.latitude && moment.longitude ? {
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": moment.latitude,
-          "longitude": moment.longitude
-        }
-      } : {})
+      ...(moment.latitude != null && moment.longitude != null ? { geo: { "@type": "GeoCoordinates", latitude: moment.latitude, longitude: moment.longitude } } : {}),
     },
-    "offers": {
-      "@type": "Offer",
-      "price": moment.entry_fee_jmd || 0,
-      "priceCurrency": "JMD",
-      "availability": "https://schema.org/InStock",
-      "url": `${siteUrl}/moments/${moment.slug || moment.id}`,
-      ...(moment.starts_at ? { "validThrough": moment.starts_at } : {})
-    },
-    "organizer": {
-      "@type": "Organization",
-      "name": moment.host_name || "Promorang Host",
-      "url": siteUrl
-    }
+    ...(moment.host_name ? { organizer: { "@type": "Organization", name: moment.host_name } } : {}),
   };
 }
 
@@ -153,7 +143,6 @@ export function generateDiscoverySchema(discovery: any, siteUrl = "https://www.p
           ...(discovery.country ? { "addressCountry": discovery.country } : {}),
         },
         ...(discovery.latitude != null && discovery.longitude != null ? { "geo": { "@type": "GeoCoordinates", "latitude": Number(discovery.latitude), "longitude": Number(discovery.longitude) } } : {}),
-        ...(discovery.average_rating > 0 ? { "aggregateRating": { "@type": "AggregateRating", "ratingValue": discovery.average_rating, "ratingCount": Math.max(1, discovery.checkin_count || 1) } } : {}),
       },
       generateBreadcrumbSchema([{ name: "Promorang", url: siteUrl }, { name: "Discover", url: `${siteUrl}/discover` }, { name: discovery.title, url }]),
     ],
@@ -173,18 +162,18 @@ export function generateLocationCollectionSchema(pageTitle: string, pageUrl: str
 /**
  * Generates schema.org/LocalBusiness structured JSON-LD for local venue SEO
  */
-export function generateLocalBusinessSchema(merchant: SchemaMerchant, siteUrl = "https://promorang.co") {
+export function generateLocalBusinessSchema(merchant: SchemaMerchant, siteUrl = "https://www.promorang.co") {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": merchant.name,
-    "description": merchant.description || `${merchant.name} partner venue on Promorang.`,
-    "image": merchant.image_url || `${siteUrl}/promorang-og.jpg`,
+    "description": merchant.description || merchant.name,
+    "image": merchant.image_url || undefined,
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": merchant.address || merchant.name,
-      "addressLocality": merchant.city || "Kingston",
-      "addressCountry": merchant.country || "JM"
+      "streetAddress": merchant.address || undefined,
+      "addressLocality": merchant.city || undefined,
+      "addressCountry": merchant.country || undefined
     },
     ...(merchant.latitude && merchant.longitude ? {
       "geo": {
@@ -194,14 +183,14 @@ export function generateLocalBusinessSchema(merchant: SchemaMerchant, siteUrl = 
       }
     } : {}),
     "url": merchant.website_url || `${siteUrl}/merchants/${merchant.id}`,
-    "telephone": merchant.phone || ""
+    "telephone": merchant.phone || undefined
   };
 }
 
 /**
  * Generates schema.org/Offer structured JSON-LD for discounts & perks
  */
-export function generateOfferSchema(offer: SchemaOffer, siteUrl = "https://promorang.co") {
+export function generateOfferSchema(offer: SchemaOffer, siteUrl = "https://www.promorang.co") {
   return {
     "@context": "https://schema.org",
     "@type": "Offer",

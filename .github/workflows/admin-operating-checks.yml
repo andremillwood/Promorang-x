@@ -1,0 +1,34 @@
+name: Admin Operating Checks
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "backend/**"
+      - "supabase/migrations/**"
+      - "packages/shared/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/admin-operating-checks.yml"
+
+jobs:
+  admin-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify backend operating summary
+        run: |
+          node --check backend/api/admin.js
+          node --check backend/api/leads.js
+          node --check backend/middleware/auth.js
+          node --test backend/services/adminOperatingSummary.test.js
+      - name: Install
+        run: npm ci --legacy-peer-deps
+      - name: Test administrative navigation and role projection
+        run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx
+      - name: Compile web
+        run: npm run build --workspace apps/web

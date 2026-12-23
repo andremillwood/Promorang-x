@@ -3,6 +3,10 @@ import { I18nProvider } from "./i18n/I18nContext.tsx";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/participation.css";
+import { installMotion } from "./lib/participation-motion";
+const disposeMotion = installMotion();
+if (import.meta.hot) import.meta.hot.dispose(disposeMotion);
 import "./styles/participant-world.css";
 
 import { HelmetProvider } from 'react-helmet-async';

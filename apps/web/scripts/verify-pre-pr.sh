@@ -4,9 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 npm run i18n:audit --workspace apps/web
 npm run test:pwa --workspace apps/web
+npm run test:seo --workspace apps/web
 npm run test:i18n --workspace apps/web
+npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx
+node fdi/check-motion.mjs
+npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/components/merchant/PilotPreview.test.tsx src/components/participant/ReferralsSection.motion.test.tsx src/lib/participation-motion.test.ts
 npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/public-object-continuity.test.ts src/lib/resumable-intent.test.ts
 npm run test --workspace packages/shared -- --maxWorkers=1 --minWorkers=1 tests/find-or-ask.test.ts
+npm run test --workspace packages/shared -- --maxWorkers=1 --minWorkers=1 tests/stakeholder-activation.test.ts
 npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/discovery-signal.test.ts src/lib/find-or-ask-routing.test.ts src/lib/find-or-ask-stakeholder.test.ts src/lib/find-or-ask-origin.test.ts src/lib/find-or-ask-journey.integration.test.ts src/i18n/i18n.test.ts
 npm run build --workspace apps/web
 port="${PROMORANG_PREVIEW_PORT:-4173}"

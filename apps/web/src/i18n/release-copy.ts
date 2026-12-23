@@ -1,4 +1,6 @@
+import { knowledgeEn, knowledgeEs, knowledgePtBR } from "./knowledge-copy";
 export const releaseEn = {
+  ...knowledgeEn,
   "release.1": "← Continue shopping",
   "release.2": "Your next move",
   "release.3": "Your shopping bag.",
@@ -129,6 +131,7 @@ export const releaseEn = {
 };
 
 export const releaseEs: Record<keyof typeof releaseEn, string> = {
+  ...knowledgeEs,
   "release.1": "← Seguir comprando",
   "release.2": "Tu próximo paso",
   "release.3": "Tu bolsa de compras.",
@@ -259,6 +262,7 @@ export const releaseEs: Record<keyof typeof releaseEn, string> = {
 };
 
 export const releasePtBR: Record<keyof typeof releaseEn, string> = {
+  ...knowledgePtBR,
   "release.1": "← Continuar comprando",
   "release.2": "Seu próximo passo",
   "release.3": "Sua sacola de compras.",

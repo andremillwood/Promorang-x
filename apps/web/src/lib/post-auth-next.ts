@@ -37,8 +37,8 @@ export type PostAuthRole =
 export function sanitizePostAuthNext(next?: string | null): string | null {
   if (!next) return null;
   const trimmed = next.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  if (trimmed.startsWith("/auth") || trimmed.startsWith("/post-login")) return null;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || /[\\\u0000-\u001f]/.test(trimmed)) return null;
+  if (trimmed.startsWith("/auth") || trimmed.startsWith("/post-login") || /^\/onboarding(?:[?#]|$)/.test(trimmed)) return null;
   return trimmed;
 }
 
@@ -101,6 +101,7 @@ export function roleFromNext(next?: string | null): Exclude<PostAuthRole, null |
   }
   const params = new URLSearchParams(value.split("?")[1] || "");
   const requested = params.get("role") || params.get("audience");
+  if (requested === "promoter" || (route === "/my-requests" && new URLSearchParams(query).get("setup") === "promoter")) return "promoter";
   if (requested === "creator" || requested === "host" || requested === "brand" || requested === "merchant" || requested === "agency") {
     return requested;
   }

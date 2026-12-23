@@ -32,6 +32,9 @@ jobs:
       - name: Test mobile navigation and PWA
         run: npm run test:pwa --workspace apps/web
 
+      - name: Test public SEO snapshots
+        run: npm run test:seo --workspace apps/web
+
       - name: Test localization
         run: npm run test:i18n --workspace apps/web
 

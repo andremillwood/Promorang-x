@@ -166,7 +166,7 @@ export default function ContentMissionDetail() {
             <p className="text-[11px] font-black uppercase tracking-[0.24em] text-white/70">
               {mission.content?.creator_name || "Creator not recorded"}
             </p>
-            <h1 className="mt-2 max-w-4xl font-sans text-5xl font-black uppercase leading-[0.86] tracking-[-0.06em] text-white sm:text-7xl">
+            <h1 data-pm="hero" className="mt-2 max-w-4xl font-sans text-5xl font-black uppercase leading-[0.86] tracking-[-0.06em] text-white sm:text-7xl">
               {mission.content?.title}
             </h1>
             <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">

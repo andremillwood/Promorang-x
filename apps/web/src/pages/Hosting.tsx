@@ -1,3 +1,4 @@
+import { seoText } from "@/i18n/seo-copy";
 import { useI18n } from "@/i18n/I18nContext";
 import MarketRoleLanding from "@/components/marketing/MarketRoleLanding";
 import { authPathForReturn } from "@/lib/post-auth-next";
@@ -7,7 +8,7 @@ export default function Hosting() {
   return (
     <MarketRoleLanding
       role="host"
-      seoTitle={t("commercial.host.with.promorang.turn.demand.into.real.moments.0")}
+      seoTitle={seoText("hostingTitle")}
       seoDescription={t("commercial.see.what.people.are.asking.for.decide.whether.1")}
       eyebrow={t("commercial.for.hosts.organizers.2")}
       title={t("marketing.hostTitle")}

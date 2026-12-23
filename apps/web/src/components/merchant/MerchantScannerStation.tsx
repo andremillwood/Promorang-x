@@ -124,7 +124,7 @@ export function MerchantScannerStation({ venueName = "Merchant station" }: { ven
             ) : null}
 
             {lastRedemption ? (
-              <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,22rem)_1fr]">
+              <div key={lastRedemption.id} data-pm="confirmed" className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,22rem)_1fr]">
                 <div>
                   <div className="mb-3 flex items-center gap-2 text-emerald-300"><ReceiptText className="h-4 w-4" /><span className="text-[10px] font-black uppercase tracking-[0.16em]">Validation slip</span></div>
                   <div className="bg-[#e8e1d4] p-3 text-black shadow-[0_20px_60px_rgba(0,0,0,.28)]">

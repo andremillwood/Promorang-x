@@ -11,7 +11,7 @@
     },
     {
       "source": "/((?!assets/|api/|favicon.ico|robots.txt|sitemap.xml|llms.txt|.*\\..*).*)",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     }
   ],
   "headers": [
@@ -54,5 +54,33 @@
       "andre/public-experience-convergence-v2": false,
       "repair/promorang-activation-flows": false
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "promorang.co"
+        }
+      ],
+      "destination": "https://www.promorang.co/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/venues/ac-marriot-hotel-ff1b2ea5",
+      "destination": "/venues/ac-marriott-hotel-3e96489d",
+      "permanent": true
+    },
+    {
+      "source": "/es/venues/ac-marriot-hotel-ff1b2ea5",
+      "destination": "/es/venues/ac-marriott-hotel-3e96489d",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/venues/ac-marriot-hotel-ff1b2ea5",
+      "destination": "/pt-br/venues/ac-marriott-hotel-3e96489d",
+      "permanent": true
+    }
+  ]
 }

@@ -40,3 +40,30 @@ describe("admin surface helpers", () => {
     expect(dashboard).toContain("AdminMobileToolSwitch");
   });
 });
+
+describe("admin V2 workspaces", () => {
+  it("preserves all registered tab destinations in the workspace navigation", () => {
+    const dashboard = readFileSync(resolve(__dirname, "../pages/AdminDashboard.tsx"), "utf8");
+    const groups = dashboard.slice(dashboard.indexOf("const ADMIN_NAV_GROUPS"), dashboard.indexOf("const AdminDashboard ="));
+    const values = [...groups.matchAll(/value: "([^"]+)"/g)].map(match => match[1]);
+    const tabs = [...dashboard.matchAll(/<TabsContent value="([^"]+)"/g)].map(match => match[1]);
+    expect(values).toHaveLength(28);
+    expect(new Set(values).size).toBe(values.length);
+    expect(values.sort()).toEqual(tabs.sort());
+    expect(groups).toContain('labelKey: "Finance"');
+    expect(groups).toContain('labelKey: "Acquisition"');
+    expect(dashboard).toContain('to="/admin/merchants"');
+  });
+});
+
+
+describe("admin operational boundaries", () => {
+  it("keeps financial and commercial workspaces out of moderator navigation", () => {
+    const source = readFileSync(resolve(__dirname, "../pages/AdminDashboard.tsx"), "utf8");
+    const restricted = source.match(/const allowedTabs = isPlatformAdmin \? ADMIN_TABS : new Set\(\[(.*?)\]\)/)?.[1] || "";
+    expect(restricted).toContain('"moderation"');
+    expect(restricted).not.toContain('"commerce"');
+    expect(restricted).not.toContain('"leads"');
+    expect(restricted).not.toContain('"payouts"');
+  });
+});

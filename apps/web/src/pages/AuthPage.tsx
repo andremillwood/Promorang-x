@@ -26,39 +26,10 @@ import {
   resolveIntendedStakeholderRole,
 } from "@promorang/shared";
 
-type UserRole = "participant" | "creator" | "host" | "brand" | "merchant" | "agency";
+type UserRole = "participant" | "creator" | "host" | "brand" | "merchant" | "agency" | "promoter";
 
-const roleInfo: Record<UserRole, { icon: typeof Users; title: string; description: string }> = {
-  participant: {
-    icon: Users,
-    title: "Join Moments",
-    description: "Discover and participate in experiences",
-  },
-  creator: {
-    icon: PlayCircle,
-    title: "Create Missions",
-    description: "Publish content and drive real-world unlocks",
-  },
-  host: {
-    icon: Sparkles,
-    title: "Host Moments",
-    description: "Create gatherings and bring people together",
-  },
-  brand: {
-    icon: Building2,
-    title: "For Brands",
-    description: "Reward real participation with your brand",
-  },
-  merchant: {
-    icon: Store,
-    title: "For Venues",
-    description: "Welcome moments to your location",
-  },
-  agency: {
-    icon: Briefcase,
-    title: "For Agencies",
-    description: "Plan and prove client programmes",
-  },
+const roleInfo: Record<UserRole, { icon: typeof Users }> = {
+ participant:{icon:Users},creator:{icon:PlayCircle},host:{icon:Sparkles},brand:{icon:Building2},merchant:{icon:Store},agency:{icon:Briefcase},promoter:{icon:Users},
 };
 
 const AuthPage = () => {
@@ -105,6 +76,7 @@ const AuthPage = () => {
   const aftrHrsAuth = isAftrHrsAuthIntent(commercialIntent, nextPath);
   const unlockAim = aftrHrsAuth ? null : promoCardAimFromNext(nextPath);
   const localizedRoleInfo: Record<UserRole, { title: string; description: string }> = {
+ promoter:{title:t("activation.promoter"),description:t("activation.promoterDesc")},
     participant: { title: t("auth.participant"), description: t("persona.explorerDesc") },
     creator: { title: t("auth.creator"), description: t("persona.creatorDesc") },
     host: { title: t("auth.host"), description: t("persona.mayorDesc") },
@@ -116,8 +88,8 @@ const AuthPage = () => {
   useEffect(() => {
     if (authLoading || !user) return;
     persistPostAuthNext(nextPath);
-    navigate(nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/post-login", { replace: true });
-  }, [authLoading, user, nextPath, navigate]);
+    navigate(aftrHrsAuth ? (sanitizePostAuthNext(nextPath) || AFTRHRS_PATHS.claimReturn) : "/post-login", { replace: true });
+  }, [authLoading, user, nextPath, navigate, aftrHrsAuth]);
 
   useEffect(() => {
     captureGrowthAttribution();
@@ -212,7 +184,7 @@ const AuthPage = () => {
         persistPreferredRole(selectedRole);
         void trackGrowthEvent({
           eventName: "signup_started",
-          journey: selectedRole === "participant" || selectedRole === "creator" ? "participant" : "commercial",
+          journey: ["participant","creator","promoter"].includes(selectedRole) ? "participant" : "commercial",
           stage: "captured",
           properties: { role: selectedRole },
         });

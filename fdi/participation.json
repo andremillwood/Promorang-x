@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "timing": {"hero":320,"panel":240,"feedback":180,"progress":220,"confirmed":280,"balance":300},
+  "loops": {
+    "distribution":["HomeIntroduction","Discover","MerchantStorefront","OfferDetail","MyPromoCard","MerchantScannerStation","ReferralsSection","HomeIntroduction"],
+    "merchant":["PilotPreview","BusinessStart","BusinessOutcomeNavigator","MerchantGrowth","PilotPreview"],
+    "participation":["PeopleHome","MomentDetail","ContentMissionDetail","MissionRail","Crews","Vault","PeopleHome"],
+    "value":["Wallet","MembershipCheckout","BillingResult","Wallet"]
+  },
+  "surfaces": {
+    "HomeIntroduction":{"hero":"Orient visitors to the main invitation"},
+    "Discover":{"hero":"Introduce discovery","panel":"Identify the selected category"},
+    "PeopleHome":{"hero":"Introduce today’s opportunity","feedback":"Identify current signal results"},
+    "MerchantStorefront":{"hero":"Feature the merchant's primary offer"},
+    "PilotPreview":{"hero":"Present a concept offer","progress":"Recalculate illustrative sales"},
+    "ArlaCommercialProposal":{"hero":"Introduce the commercial proposition"},
+    "MidasCommercialProposal":{"hero":"Identify the proposal","panel":"Orient after tab selection"},
+    "MidasBrandSponsorshipProposal":{"hero":"Identify sponsorship","panel":"Orient after tab selection"},
+    "BusinessStart":{"hero":"Introduce outcome selection"},
+    "BusinessOutcomeNavigator":{"panel":"Present the recommended programme"},
+    "MerchantGrowth":{"panel":"Show a selected or refreshed merchant record"},
+    "OfferDetail":{"hero":"Focus on the selected offer","confirmed":"Show ready card access only"},
+    "MyPromoCard":{"hero":"Locate the holder's card","feedback":"Acknowledge credential copy"},
+    "MerchantScannerStation":{"confirmed":"Present an accepted redemption receipt"},
+    "ReferralsSection":{"feedback":"Acknowledge clipboard or share API completion"},
+    "MomentDetail":{"panel":"Orient within event details","confirmed":"Show saved participation"},
+    "ContentMissionDetail":{"hero":"Identify the mission"},
+    "MissionRail":{"progress":"Surface a contribution response"},
+    "Crews":{"progress":"Mark member count and completed objective changes"},
+    "Vault":{"panel":"Identify the selected history section"},
+    "Wallet":{"balance":"Draw attention to the loaded balance and changes"},
+    "MembershipCheckout":{"hero":"Identify the selected plan"},
+    "BillingResult":{"confirmed":"Acknowledge verified payment for the current session"}
+  }
+}

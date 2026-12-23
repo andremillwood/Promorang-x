@@ -1,70 +1,55 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { useHasCompletedOnboarding } from "@/hooks/useUserPreferences";
-import OnboardingSurvey from "@/components/onboarding/OnboardingSurvey";
-import { getAnonymousId, trackGrowthEvent } from "@/lib/marketing-attribution";
-import { useI18n } from "@/i18n/I18nContext";
-import { landingPathForRole, promoCardAimPath } from "@promorang/shared";
-import { readPromoCardAim } from "@/lib/promocard-aim";
-import { consumePostAuthNext, defaultPostAuthPath } from "@/lib/post-auth-next";
-import { startRolePilot } from "@/lib/auth-journey";
+import {useEffect,useRef,useState} from "react";
+import {useNavigate} from "react-router-dom";
+import {ArrowRight} from "lucide-react";
+import {useAuth} from "@/contexts/AuthContext";
+import {useCreateUserPreferences,useUserPreferences} from "@/hooks/useUserPreferences";
+import {useI18n} from "@/i18n/I18nContext";
+import {activationRole,activationChoice,activationChoices,hasSetupReceipt,promoCardAimPath} from "@promorang/shared";
+import {readPromoCardAim} from "@/lib/promocard-aim";
+import {consumePostAuthNext,peekPostAuthNext,defaultPostAuthPath} from "@/lib/post-auth-next";
+import {startActivation,trackActivationSetup} from "@/lib/stakeholder-activation";
+import {ActivationGoalPicker} from "@/components/onboarding/ActivationGoalPicker";
+import {Button} from "@/components/ui/button";
 
-const Onboarding = () => {
-  const { t } = useI18n();
-  const { user, activeRole, loading: authLoading } = useAuth();
-  const { hasCompleted, isLoading: prefsLoading } = useHasCompletedOnboarding();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/auth");
-    }
-  }, [user, authLoading, navigate]);
-
-  useEffect(() => {
-    // If user has already completed onboarding, redirect to dashboard
-    if (!prefsLoading && hasCompleted) {
-      navigate(consumePostAuthNext() || defaultPostAuthPath(activeRole));
-    }
-  }, [hasCompleted, prefsLoading, navigate, activeRole]);
-
-  const handleComplete = (personaChoice?: string) => {
-    void trackGrowthEvent({
-      eventName: "onboarding_completed", journey: "participant", stage: "activated",
-      entityType: "onboarding", entityId: "preferences",
-      idempotencyKey: `growth:onboarding:${getAnonymousId()}`,
-    });
-    
-    // Automatically trigger the role-specific first-use guide.
-    const roleMap: Record<string, string> = {
-      explorer: "participant",
-      creator: "creator",
-      mayor: "host",
-      merchant: "merchant",
-      brand: "brand",
-      agency: "agency",
-    };
-    const roleId = (personaChoice && roleMap[personaChoice]) || activeRole || "participant";
-    startRolePilot(roleId);
-    
-    const next = consumePostAuthNext() || landingPathForRole(roleId);
-    navigate(next === "/card" ? promoCardAimPath(readPromoCardAim()) : next);
-  };
-
-  if (authLoading || prefsLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">{t("onboarding.loading")}</div>
-      </div>
-    );
+export default function Onboarding() {
+  const {t}=useI18n();
+  const {user,activeRole,organizations,loading}=useAuth();
+  const prefs=useUserPreferences(), create=useCreateUserPreferences();
+  const navigate=useNavigate(), role=activationRole(activeRole);
+  const [next]=useState(()=>peekPostAuthNext());
+  const [choice,setChoice]=useState("");
+  const goal=activationChoices(role).find(c=>c.id===choice)||activationChoice(role,next);
+  const [error,setError]=useState<"setup"|"tracking"|null>(null),[busy,setBusy]=useState(false);
+  const submitted=useRef(false);
+  useEffect(()=>{if(!loading&&!user)navigate("/auth",{replace:true});},[user,loading,navigate]);
+  useEffect(()=>{if(user&&!submitted.current&&hasSetupReceipt(prefs.data))navigate(consumePostAuthNext()||defaultPostAuthPath(activeRole),{replace:true});},[user,prefs.data,navigate,activeRole]);
+  async function finish(track=true) {
+    if(!user||busy)return;
+    submitted.current=true;setBusy(true);setError(null);
+    try {
+      if(track){try{await startActivation(role,goal.id);}catch{setError("tracking");return;}}
+      if(!hasSetupReceipt(prefs.data)){
+        const aim=readPromoCardAim();
+        await create.mutateAsync({preferred_categories:aim?.categories||[],lifestyle_tags:aim?.lifestyleTags||[],preferred_times:aim?.preferredTimes||[],city:aim?.cityLabel||undefined,notification_enabled:false,location_sharing_enabled:false});
+      }
+      void trackActivationSetup(user.id,role,goal.id);
+      const target=consumePostAuthNext()||goal.href;
+      const workspaceType=role==="host"?"merchant":role;
+      const needsWorkspace=role==="brand"||role==="agency"||(["host","merchant"].includes(role)&&target.startsWith("/merchant/acquisition"));
+      if(needsWorkspace&&!organizations?.some(org=>org.type===workspaceType)){
+        navigate(`/onboarding/brand?type=${workspaceType}&next=${encodeURIComponent(target)}`,{replace:true});return;
+      }
+      navigate(target==="/card"?promoCardAimPath(readPromoCardAim()):target,{replace:true});
+    } catch {setError("setup");} finally {setBusy(false);}
   }
-
-  if (!user) {
-    return null;
-  }
-
-  return <OnboardingSurvey onComplete={handleComplete} />;
-};
-
-export default Onboarding;
+  if(loading||prefs.isLoading||!user)return <main className="min-h-dvh grid place-items-center" role="status">{t("onboarding.loading")}</main>;
+  if(prefs.isError)return <main className="p-6" role="alert">{t("funnel.unavailable")} <Button onClick={()=>void prefs.refetch()}>{t("funnel.retry")}</Button></main>;
+  return <main className="min-h-dvh px-4 py-12 bg-background"><section className="mx-auto max-w-xl space-y-7">
+    <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t(next?"activation.resume":"activation.title")}</h1>
+    <p className="text-muted-foreground">{t(next?"activation.resumeCopy":"activation.subtitle")}</p>
+    {!next&&<ActivationGoalPicker role={role} value={goal.id} onChange={setChoice} disabled={busy}/>}
+    {error&&<p role="alert" className="rounded-lg border border-destructive p-3">{t(error==="tracking"?"activation.failed":"activation.setupFailed")}</p>}
+    <Button className="w-full min-h-12 gap-2" disabled={busy} onClick={()=>void finish()}>{t(busy?"funnel.saving":"activation.continue")}<ArrowRight className="h-4 w-4" aria-hidden="true"/></Button>
+    {error==="tracking"&&<Button variant="ghost" className="w-full" onClick={()=>void finish(false)} disabled={busy}>{t("activation.withoutTracking")}</Button>}
+  </section></main>;
+}

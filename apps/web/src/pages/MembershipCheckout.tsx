@@ -106,7 +106,7 @@ export default function MembershipCheckout() {
       <div className="mt-8 grid overflow-hidden rounded-[2rem] border border-white/10 bg-[#121212] lg:grid-cols-[1.1fr_.9fr]">
         <section className="p-7 md:p-10">
           <p className="text-xs font-black uppercase tracking-[.25em] text-primary">{t("membership.order")}</p>
-          <h1 className="mt-4 text-5xl font-black tracking-[-.055em]">{plan.name}</h1>
+          <h1 data-pm="hero" className="mt-4 text-5xl font-black tracking-[-.055em]">{plan.name}</h1>
           <p className="mt-3 text-2xl font-bold text-white/70">{plan.price}</p>
           <div className="mt-8 space-y-3">
             {[...plan.benefits, t("membership.cancelTerms")].map(item => <p key={item} className="flex gap-3 text-sm text-white/65"><Check className="h-4 w-4 shrink-0 text-primary" />{item}</p>)}

@@ -186,7 +186,7 @@ export function BusinessOutcomeNavigator() {
       )}
 
       {step === "recommendation" && brief && programme && (
-        <section>
+        <section data-pm="panel">
           <button onClick={() => setStep("context")} className="mb-6 inline-flex items-center gap-2 text-xs font-bold text-white/45 hover:text-white"><ArrowLeft className="h-4 w-4" /> {t("commercial.adjust.brief.215")}</button>
           <div className="grid gap-8 lg:grid-cols-[1.15fr_.85fr]">
             <div>
