@@ -1,7 +1,9 @@
+import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Badge } from "@/components/ui/badge";
@@ -189,7 +191,12 @@ export default function VenueProfile() {
   const claimEnrichment = useClaimVenueEnrichment(slug);
 
   const venue = venueQuery.data;
-  const moments = momentsQuery.data || [];
+  const currentFeed = useCanonicalMomentFeed();
+  const activeMoments = new Map((currentFeed.data?.moments || []).filter(item => item.lifecycle !== "recently_ended").map(item => [item.id, item]));
+  const moments = (momentsQuery.data || []).flatMap(item => {
+    const current = activeMoments.get(item.id);
+    return current ? [{ ...item, starts_at: current.starts_at, ends_at: current.ends_at || null }] : [];
+  });
   const nextMoment = moments.find((item) => item.starts_at && new Date(item.starts_at).getTime() >= Date.now()) || moments[0] || null;
   const content = contentQuery.data || [];
   const commerceListings = commerceQuery.data || [];
@@ -202,7 +209,7 @@ export default function VenueProfile() {
   if (!isLoading && !venue) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <SEO title="Venue not found" description="Discover other local places." noindex />
+        <SEO title={seoText("venueNotFound")} description={seoText("browsePlaces")} noindex />
         <h1 className="text-3xl font-black uppercase tracking-[-0.04em] text-foreground">{t("venueProfile.notFound")}</h1>
         <p className="mt-3 text-muted-foreground">{t("venueProfile.notFoundCopy")}</p>
         <Button asChild variant="hero" className="mt-6">
@@ -219,7 +226,7 @@ export default function VenueProfile() {
           title={[venue.name, [venue.city, venue.country].filter(Boolean).join(", ")].filter(Boolean).join(" in ")}
           description={venue.description || t("venueProfile.seoCopy", { name: venue.name })}
           url={getSiteUrl(`/venues/${venue.slug || venue.id}`)}
-          noindex={!Boolean(venue.address && venue.country && (venue.city || venue.description))}
+          noindex={!Boolean((venue.address || venue.location) && venue.country && (venue.city || venue.description))}
           schema={{
             "@context": "https://schema.org",
             "@type": "Place",

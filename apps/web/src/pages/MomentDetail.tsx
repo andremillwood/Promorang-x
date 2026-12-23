@@ -7,6 +7,7 @@ import { ParticipantProofArtifact } from "@/components/proof/ParticipantProofArt
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -756,7 +757,7 @@ const SignedInMomentDetail = () => {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-white flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-md">
-          <SEO title="Event not found" description="Browse current events." noindex />
+          <SEO title={seoText("eventNotFound")} description={seoText("browseCurrent")} noindex />
           <h1 className="text-3xl font-extrabold tracking-tight">Event Not Found</h1>
           <p className="text-white/60 text-sm">This event link may be expired or invalid.</p>
           <Button asChild className="rounded-full bg-[#ff5500] text-white hover:bg-[#e04b00] px-6">

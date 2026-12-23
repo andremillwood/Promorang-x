@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { ArrowRight, MapPin, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
@@ -44,7 +45,7 @@ export default function ForMerchants() {
 
   return (
     <main className="marketing-story min-h-screen overflow-x-clip bg-[#070707] text-white">
-      <SEO title={claimVenue ? t("commercial.placeSeo", { place: claimVenue }) : locale === "en" ? "Customer acquisition, bookings and leads for merchants" : t("commercial.merchantSeo")} description={t("commercial.more.visits.stronger.quiet.periods.product.movement.and.93")} />
+      <SEO title={claimVenue ? t("commercial.placeSeo", { place: claimVenue }) : seoText("merchantsTitle")} description={t("commercial.more.visits.stronger.quiet.periods.product.movement.and.93")} />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--portrait relative overflow-hidden border-b border-white/10 px-5 pb-16 pt-28 sm:px-6 md:pb-24 md:pt-36">
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />

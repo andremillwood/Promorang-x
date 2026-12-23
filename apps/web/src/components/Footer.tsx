@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import logo from "@/assets/promorang-logo-full.png";
+import { seoText } from "@/i18n/seo-copy";
 import { useI18n } from "@/i18n/I18nContext";
 
 const footerLinks = {
@@ -12,8 +13,8 @@ const footerLinks = {
     { label: "Content", href: "/discover/content" },
     { label: "Rewards", href: "/explore/rewards" },
     { label: "Venues", href: "/discover/venues" },
-    { label: "Explore Jamaica", href: "/locations/jamaica" },
-    { label: "Explore Kingston", href: "/locations/jamaica/kingston" },
+    { label: seoText("exploreJamaica"), href: "/locations/jamaica" },
+    { label: seoText("exploreKingston"), href: "/locations/jamaica/kingston" },
     { label: "Genesis Season", href: "/pioneers" },
   ],
   how: [
@@ -35,8 +36,8 @@ const footerLinks = {
     { label: "For Brands", href: "/for-brands" },
     { label: "For Creators", href: "/for-creators" },
     { label: "For Merchants", href: "/for-merchants" },
-    { label: "Event Organizers", href: "/hosting" },
-    { label: "For Communities", href: "/for-communities" },
+    { label: seoText("organizers"), href: "/hosting" },
+    { label: seoText("communities"), href: "/for-communities" },
     { label: "For Agencies", href: "/for-agencies" },
     { label: "For Enterprise", href: "/for-enterprise" },
     { label: "For Causes & Non-Profits", href: "/for-causes" },

@@ -4,6 +4,7 @@ import { translate, useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, Gift, MapPin, Share2, Users, WalletCards } from "lucide-react";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { generateEventSchema } from "@/lib/seo-schemas";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { CurrentArc } from "@/components/marketing/MarketingPhysics";
@@ -33,7 +34,7 @@ export function PublicMomentDetail() {
   const moment = moments.find((item) => item.id === id || item.slug === id) || null;
 
   if (query.isLoading) return <main className="grid min-h-screen place-items-center bg-[#050505] text-white"><div className="h-9 w-9 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" /></main>;
-  if (query.isError || !moment) return <main className="grid min-h-screen place-items-center bg-[#050505] px-6 text-center text-white"><SEO title="Moment unavailable" description="Browse current events and experiences." noindex /><div className="max-w-xl"><CalendarDays className="mx-auto h-9 w-9 text-orange-400" /><h1 className="mt-5 text-4xl font-black">{query.isError ? webT("web.momentUnavailable") : webT("web.notCurrentMoment")}</h1><p className="mt-3 text-sm leading-6 text-white/50">{query.isError ? webT("web.momentLoadError") : webT("web.momentLinkError")}</p><Link to="/discover/moments" className="mt-6 inline-flex items-center gap-2 font-black text-orange-300"><ArrowLeft className="h-4 w-4" />{webT("momentRecord.browseMoments")}</Link></div></main>;
+  if (query.isError || !moment) return <main className="grid min-h-screen place-items-center bg-[#050505] px-6 text-center text-white"><SEO title={seoText("momentUnavailable")} description={seoText("browseCurrent")} noindex /><div className="max-w-xl"><CalendarDays className="mx-auto h-9 w-9 text-orange-400" /><h1 className="mt-5 text-4xl font-black">{query.isError ? webT("web.momentUnavailable") : webT("web.notCurrentMoment")}</h1><p className="mt-3 text-sm leading-6 text-white/50">{query.isError ? webT("web.momentLoadError") : webT("web.momentLinkError")}</p><Link to="/discover/moments" className="mt-6 inline-flex items-center gap-2 font-black text-orange-300"><ArrowLeft className="h-4 w-4" />{webT("momentRecord.browseMoments")}</Link></div></main>;
 
   const href = `/moments/${moment.slug || moment.id}`;
   const authHref = `/auth?mode=signup&next=${encodeURIComponent(href)}`;

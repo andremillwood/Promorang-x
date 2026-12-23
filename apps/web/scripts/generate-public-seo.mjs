@@ -197,7 +197,9 @@ function eventSchema(moment, path) {
     location: { "@type": "Place", name: moment.venue_name || address, address: { "@type": "PostalAddress", streetAddress: address, ...(moment.city ? { addressLocality: moment.city } : {}), ...(moment.country ? { addressCountry: moment.country } : {}) } },
   };
 }
-for (const moment of moments) {
+for (const rawMoment of moments) {
+  const matchedVenue = venues.find(v => v.id === rawMoment.venue_id || (rawMoment.venue_slug && v.slug === rawMoment.venue_slug));
+  const moment = { ...rawMoment, city: rawMoment.city || matchedVenue?.city, city_slug: rawMoment.city_slug || matchedVenue?.city_slug, country: rawMoment.country || matchedVenue?.country, country_slug: rawMoment.country_slug || matchedVenue?.country_slug };
   const key = moment.slug || moment.id;
   if (!safeSegment(key) || !cleanText(moment.title)) continue;
   const path = `/moments/${key}`;

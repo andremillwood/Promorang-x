@@ -1,4 +1,5 @@
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Store, ShoppingBag, MapPin, Search, ArrowRight, Sparkles, Eye, RefreshCw } from "lucide-react";
@@ -202,7 +203,7 @@ const Marketplace = () => {
 
     return (
         <main className="dark min-h-screen bg-[#080808] text-white">
-            <SEO title={categoryParam === "products" ? "Shop local products" : categoryParam === "services" ? "Book local services" : "Shop local products, services and experiences"} description="Explore products, services and experiences from local merchants on Promorang." noindex={Boolean(categoryParam && !["products", "services"].includes(categoryParam))} />
+            <SEO title={seoText(categoryParam === "products" ? "productsTitle" : categoryParam === "services" ? "servicesTitle" : "shopTitle")} description={seoText("shopDescription")} noindex={Boolean(categoryParam && !["products", "services"].includes(categoryParam))} />
           <div className="mx-auto max-w-[1440px] space-y-6 px-4 pb-16 pt-6 sm:space-y-8 sm:px-6 lg:px-8">
             {/* Search & Filter Header */}
             <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.2),transparent_32%),linear-gradient(135deg,rgba(10,10,10,0.98),rgba(20,20,20,0.94))] p-4 shadow-2xl sm:rounded-[2rem] sm:p-5 md:p-8">
