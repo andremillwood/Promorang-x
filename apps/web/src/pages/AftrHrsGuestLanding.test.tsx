@@ -8,10 +8,14 @@ describe("AftrHrs guest landing", () => {
     const landing = readFileSync(resolve(__dirname, "./AftrHrsGuestLanding.tsx"), "utf8");
     const hook = readFileSync(resolve(__dirname, "../hooks/useAftrHrs.ts"), "utf8");
     const app = readFileSync(resolve(__dirname, "../App.tsx"), "utf8");
-    expect(app).toContain('path="/aftrhrs"');
-    expect(app).toContain("AftrHrsGuestLanding");
-    expect(app).toContain('path="/moments/aftrhrs"');
-    expect(app).toContain("AftrHrsExperience");
+    expect(app).toContain('path="/aftrhrs" element={<PastAftrHrs />}');
+    expect(app).toContain('path="/moments/aftrhrs" element={<PastAftrHrs />}');
+    expect(app).not.toContain("element={<AftrHrsGuestLanding");
+    expect(app).not.toContain("element={<AftrHrsExperience");
+    const archive = readFileSync(resolve(__dirname, "./PastAftrHrs.tsx"), "utf8");
+    expect(archive).toContain("New RSVPs and pass claims are closed.");
+    expect(archive).not.toContain("useAftrHrsGuest");
+    expect(archive).not.toContain("useAftrHrsAutoClaim");
     expect(hook).toContain("/guest-rsvp");
     expect(landing).toContain("useAftrHrsGuest");
     expect(landing).not.toContain("authPathForAftrHrsClaim");

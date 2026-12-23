@@ -9,7 +9,7 @@ npm run verify:pre-pr --workspace apps/web
 
 Run this after reconciling with current main and before pushing a web branch.
 It stops on the first failing gate: audit, mobile/PWA, localization,
-continuity, Find-or-Ask, production build and browser verification.
+continuity, Find-or-Ask, the full web test suite, production build and browser verification.
 Use `PROMORANG_PREVIEW_PORT` if port 4173 is occupied.
 Fix failures locally before opening or updating a PR.
 
@@ -20,3 +20,7 @@ pluralization, assistive text and SEO metadata. Use
 write a new baseline to pass a change. Audit changes require positive and
 negative regression cases. The baseline is a migration backlog, not a
 certification of full localization.
+
+When mocking localization, preserve module exports and resolve new text through
+the real catalog for the fixture locale. Do not replace missing translations
+with passing placeholder assertions.

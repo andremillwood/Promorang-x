@@ -12,6 +12,21 @@ describe("localized build-reliability copy", () => {
     }
   });
 
+  it("preserves every interpolation placeholder in each translated template", () => {
+    const placeholders = (template: string) => [...template.matchAll(/\{\{(\w+)\}\}/g)].map(match => match[1]).sort();
+    for (const key of Object.keys(reliabilityEn) as (keyof typeof reliabilityEn)[]) {
+      const expected = placeholders(reliabilityEn[key]);
+      expect(placeholders(reliabilityEs[key]), key).toEqual(expected);
+      expect(placeholders(reliabilityPtBR[key]), key).toEqual(expected);
+      const variables = Object.fromEntries(expected.map(name => [name, "fixture-" + name]));
+      for (const locale of supportedLocales) {
+        const rendered = translate(key, variables, locale);
+        for (const value of Object.values(variables)) expect(rendered, key).toContain(value);
+        expect(rendered, key).not.toMatch(/\{\{\w+\}\}/);
+      }
+    }
+  });
+
   it.each([
     ["en", "1 benefit ready to use", "2 benefits ready to use"],
     ["es-419", "1 beneficio listo para usar", "2 beneficios listos para usar"],
