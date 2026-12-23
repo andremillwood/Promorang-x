@@ -13,6 +13,7 @@ export const INTENDED_STAKEHOLDER_ROLE_KEY = "promorang_intended_role";
 export const POST_AUTH_NEXT_KEY = "promorang_post_auth_next";
 
 const PATH_ROLES: Array<{ test: (path: string, search: string) => boolean; role: StakeholderNavRole }> = [
+ {test:(path,search)=>path==="/promopush/promoter" || (path==="/my-requests"&&new URLSearchParams(search).get("setup")==="promoter"),role:"promoter"},
   { test: (path) => path.startsWith("/staff/scanner") || path.startsWith("/dashboard/venues"), role: "merchant" },
   { test: (path) => path === "/stock" || path.startsWith("/stock/"), role: "merchant" },
   { test: (path) => path.startsWith("/free/demand") || path.startsWith("/for-merchants"), role: "merchant" },

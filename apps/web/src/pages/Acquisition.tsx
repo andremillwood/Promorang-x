@@ -1,3 +1,4 @@
+import {useI18n} from "@/i18n/I18nContext";
 import { useCommercialCopy } from "../lib/useCommercialCopy";
 import { trackGrowthEvent } from "../lib/marketing-attribution";
 import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
@@ -113,6 +114,7 @@ function Desk({
   intent: string;
 }) {
   const copy = useCommercialCopy();
+ const {t}=useI18n();
   const [org, setOrg] = useState("");
   const [selected, setSelected] = useState("");
   const [kind, setKind] = useState(intent || "ticket");
@@ -231,7 +233,8 @@ function Desk({
               <a className="underline" href="/contact?service=access">
                 {copy("Request access")}
               </a>
-              <span className="block">
+              <a className="block underline mt-2" href={`/onboarding/brand?type=merchant&next=${encodeURIComponent(location.pathname+location.search)}`}>{t("activation.createWorkspace")}</a>
+ <span className="block">
                 {copy(
                   "Include your organization name and the email you use to sign in.",
                 )}

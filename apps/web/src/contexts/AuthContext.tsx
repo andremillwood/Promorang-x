@@ -581,14 +581,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const intended = (role || readIntendedStakeholderRole(typeof sessionStorage === "undefined" ? null : sessionStorage)) as UserRole | null;
     if (!intended || intended === "admin") return null;
 
-    setRoles((current) => (current.includes(intended) ? current : [...current, intended]));
-    setActiveRole(intended);
-
-    const { error } = await supabase.from("user_roles").insert({ user_id: userId, role: intended as any });
-    if (error && !/duplicate|unique/i.test(error.message)) {
-      console.warn("[AuthContext] Could not register intended role:", error.message);
+    if (!["participant","creator","host","brand","merchant","agency","promoter","marketing"].includes(intended)) return null;
+    if (!roles.includes(intended)) {
+      const {error}=await supabase.from("user_roles").insert({user_id:userId,role:intended as any});
+      if(error && error.code!=="23505") return null;
     }
-
+    setRoles(current=>current.includes(intended)?current:[...current,intended]);
+    setActiveRole(intended);
     return intended;
   };
 
