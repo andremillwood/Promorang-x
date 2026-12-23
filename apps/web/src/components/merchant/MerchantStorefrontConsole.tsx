@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -15,6 +16,7 @@ export function MerchantStorefrontConsole({
   onOpenProducts?: () => void;
   onOpenScanner?: () => void;
 }) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -63,9 +65,9 @@ export function MerchantStorefrontConsole({
               <Store className="h-4 w-4" />
               Merchant · Supply
             </div>
-            <h2 className="mt-3 font-sans text-2xl font-semibold tracking-tight text-white sm:text-3xl">Products and offers</h2>
+            <h2 className="mt-3 font-sans text-2xl font-semibold tracking-tight text-white sm:text-3xl">{localizedText("reliability.products-and-offers.ef0fdb9")}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/55">
-              Manage your published inventory, prepare an offer and share your storefront.
+              {localizedText("reliability.manage-your-published-inventory-prepare.5b76e9b")}
             </p>
           </div>
 
@@ -98,7 +100,7 @@ export function MerchantStorefrontConsole({
             <p className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">Draft an offer</p>
             <h3 className="mt-2 text-xl font-black text-white">Describe the customer reason to act.</h3>
             <p className="mt-2 text-sm leading-6 text-white/45">
-              Continue to inventory to review and publish your draft.
+              {localizedText("reliability.continue-to-inventory-to-review.f33e00e")}
             </p>
           </div>
 
@@ -113,7 +115,7 @@ export function MerchantStorefrontConsole({
           </label>
 
           <label className="block space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-[.14em] text-white/35">Discount, if applicable</span>
+            <span className="text-[10px] font-black uppercase tracking-[.14em] text-white/35">{localizedText("reliability.discount-if-applicable.027b113")}</span>
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -135,7 +137,7 @@ export function MerchantStorefrontConsole({
 
           <div className="rounded-sm  bg-white/[.025] p-4 text-xs leading-5 text-white/40">
             <TrendingUp className="mb-2 h-4 w-4 text-emerald-300" />
-            Sales, redemptions and fulfillment are tracked separately from published offers.
+            {localizedText("reliability.sales-redemptions-and-fulfillment-are.acbcf81")}
           </div>
 
           {onOpenScanner ? (

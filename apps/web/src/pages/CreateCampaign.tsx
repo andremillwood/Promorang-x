@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -29,6 +30,7 @@ import { funnelRequest, type CampaignOutcomeReport } from "@/lib/platform-funnel
 type ActivationPlan = CompiledCampaign & { metadata: CompilerMetadata };
 
 const CreateCampaign = () => {
+  const localizedText = useLocalizedText();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -199,15 +201,15 @@ const CreateCampaign = () => {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {[
                       {
-                        label: "Retail receipt proposal",
+                        label: localizedText("reliability.retail-receipt-proposal.93b2e8f"),
                         promptText: "Propose a retail activation where eligible receipt evidence can be reviewed for entry into a monthly draw. Funding, eligibility, draw operations, and fulfillment still require approval.",
                       },
                       {
-                        label: "Event proof proposal",
+                        label: localizedText("reliability.event-proof-proposal.c4c2b0b"),
                         promptText: "Propose an event activation where a branded photo and signup can be reviewed for eligibility. Any prize, draw, and fulfillment terms still require approval and funding.",
                       },
                       {
-                        label: "Venue demand proposal",
+                        label: localizedText("reliability.venue-demand-proposal.a6b57f9"),
                         promptText: "Propose a weeknight venue activation with a limited pass and perk concept. Capacity, inventory, funding, eligibility, and fulfillment still require operator approval.",
                       },
                     ].map((bp, i) => (

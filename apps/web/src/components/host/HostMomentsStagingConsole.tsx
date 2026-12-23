@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
@@ -14,6 +15,7 @@ function formatDate(value?: string | null) {
 }
 
 export function HostMomentsStagingConsole() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { data: moments = [], isLoading, isError, isFetching, refetch } = useHostedMoments();
 
@@ -26,9 +28,9 @@ export function HostMomentsStagingConsole() {
               <Calendar className="h-4 w-4" />
               Host · Moments
             </div>
-            <h2 className="mt-3 font-sans text-2xl font-semibold tracking-tight text-white sm:text-3xl">Your events</h2>
+            <h2 className="mt-3 font-sans text-2xl font-semibold tracking-tight text-white sm:text-3xl">{localizedText("reliability.your-events.291297e")}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/55">
-              Manage event details, capacity and guest check-in. Attendance appears after a recorded arrival.
+              {localizedText("reliability.manage-event-details-capacity-and.5307566")}
             </p>
           </div>
           <Button asChild className="rounded-sm bg-amber-400 font-black text-black hover:bg-amber-300">
@@ -43,15 +45,15 @@ export function HostMomentsStagingConsole() {
         </div>
       ) : isError ? (
         <div className="rounded-sm border border-red-500/20 bg-red-500/[.05] p-6 text-sm text-red-200">
-          Your events could not be loaded.
+          {localizedText("reliability.your-events-could-not-be.2984afe")}
           <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()} className="mt-3 block">{webT(isFetching ? "common.tryingAgain" : "common.tryAgain")}</Button>
         </div>
       ) : moments.length === 0 ? (
         <div className="rounded-sm  bg-white/[.02] p-9 text-center">
           <Calendar className="mx-auto h-9 w-9 text-amber-300/35" />
-          <h3 className="mt-4 text-xl font-black text-white">No events yet.</h3>
+          <h3 className="mt-4 text-xl font-black text-white">{localizedText("reliability.no-events-yet.7dbd60e")}</h3>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/45">
-            Create an event to start managing guests and check-in.
+            {localizedText("reliability.create-an-event-to-start.8901d21")}
           </p>
 
         </div>

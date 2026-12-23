@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
 import { API_BASE_URL } from "@/lib/api";
 import type { PromoCardPerk } from "@promorang/shared";
@@ -38,6 +39,7 @@ type VaultMemory = {
 };
 
 const Vault = () => {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { user, session } = useAuth();
   const [activeTab, setActiveTab] = useState<VaultTab>("memories");
@@ -64,8 +66,8 @@ const Vault = () => {
 
   const tabs: Array<{ id: VaultTab; label: string; note: string; icon: typeof Gift; count?: number }> = [
     { id: "memories", label: "Pieces", note: "Pieces & memories", icon: Trophy, count: vaultQuery.data ? memories.length : undefined },
-    { id: "perks", label: "Access", note: "Perks on your card", icon: Gift, count: card.data ? claimedPerks.length : undefined },
-    { id: "tickets", label: "Entries", note: "PromoShare entries", icon: Ticket, count: balances.promoShareSourceRecorded ? balances.promoShareTickets : undefined },
+    { id: "perks", label: localizedText("web.access"), note: "Perks on your card", icon: Gift, count: card.data ? claimedPerks.length : undefined },
+    { id: "tickets", label: localizedText("web.entries"), note: "PromoShare entries", icon: Ticket, count: balances.promoShareSourceRecorded ? balances.promoShareTickets : undefined },
     { id: "liquidity", label: "Backing", note: "Inspect reserves", icon: Sparkles },
   ];
 
@@ -77,8 +79,8 @@ const Vault = () => {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
 
-            <h1 className="pr-world-display mt-4 max-w-4xl">My Vault</h1>
-            <a className="inline-block py-2 font-semibold text-orange-500 underline" href="/my-requests">My tickets, bookings and requests →</a>
+            <h1 className="pr-world-display mt-4 max-w-4xl">{localizedText("reliability.my-vault.0576b8c")}</h1>
+            <a className="inline-block py-2 font-semibold text-orange-500 underline" href="/my-requests">{localizedText("reliability.my-tickets-bookings-and-requests.b9d3eee")}</a>
             <p className="pr-world-copy mt-5 max-w-2xl">
               Access for your next visit. Entries in the draw. Pieces and memories from the things you took part in.
             </p>
@@ -159,14 +161,14 @@ const Vault = () => {
         {activeTab === "memories" ? (
           <section className="space-y-8 animate-in fade-in duration-300">
             <div className={memories.length ? "sr-only" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end"}>
-              <div><p className="pr-world-kicker text-amber-300">{webT("home.trail04Label")}</p><h2 className="mt-3 font-serif text-4xl font-bold leading-[.95] tracking-tight sm:text-5xl">Your story, kept.</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-white/50">Revisit your Pieces and memories, with the source details that connect each one to your history.</p></div>
+              <div><p className="pr-world-kicker text-amber-300">{webT("home.trail04Label")}</p><h2 className="mt-3 font-serif text-4xl font-bold leading-[.95] tracking-tight sm:text-5xl">{localizedText("reliability.your-story-kept.04c6a3c")}</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-white/50">Revisit your Pieces and memories, with the source details that connect each one to your history.</p></div>
               <div className="flex items-start gap-3 border-t border-white/10 pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"><ReceiptText className="mt-1 h-5 w-5 text-amber-300" /><p className="text-xs leading-6 text-white/45">You showed up → it counted → you kept a Piece.</p></div>
             </div>
 
             {vaultQuery.isLoading ? (
               <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3].map((n) => <Skeleton key={n} className="h-72 rounded-xl bg-white/5" />)}</div>
             ) : vaultQuery.error ? (
-              <div role="alert" className="pr-world-panel p-5 text-sm text-red-200"><p>Your Pieces couldn’t load.</p><button type="button" disabled={vaultQuery.isFetching} onClick={() => void vaultQuery.refetch()} className="pr-world-link min-h-11">Try again</button></div>
+              <div role="alert" className="pr-world-panel p-5 text-sm text-red-200"><p>{localizedText("reliability.your-pieces-couldn-t-load.5e81b35")}</p><button type="button" disabled={vaultQuery.isFetching} onClick={() => void vaultQuery.refetch()} className="pr-world-link min-h-11">{localizedText("release.18")}</button></div>
             ) : memories.length ? (
               <div className="participant-piece-grid">{memories.map((memory) => <ParticipantPiece key={memory.id} memory={memory} moments={artwork} />)}</div>
             ) : (
@@ -183,7 +185,7 @@ const Vault = () => {
           </section>
         ) : null}
 
-        <Link to="/discover" className="pr-world-link inline-flex min-h-11 items-center gap-3">Find your next Moment <ArrowRight size={16} /></Link>
+        <Link to="/discover" className="pr-world-link inline-flex min-h-11 items-center gap-3">{localizedText("reliability.find-your-next-moment.b9ca7f7")}{" "}<ArrowRight size={16} /></Link>
       </main>
     </div>
   );

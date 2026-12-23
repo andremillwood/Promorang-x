@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { AgencyManagedResultPack } from "@/components/agency/AgencyManagedResultPack";
@@ -43,6 +44,7 @@ type ClientCampaign = {
 };
 
 const AgencyDashboard = () => {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t } = useI18n();
   const { activeTab, setActiveTab } = useRoleWorkspaceTab("clients", ["clients", "activations", "impact"]);
@@ -90,7 +92,7 @@ const AgencyDashboard = () => {
 
   return (
     <div data-role-workspace="agency" className="dark min-w-0 space-y-6">
-      {relationshipQuery.isError || clientCampaignQuery.isError ? <div role="alert" className="rounded-sm border border-amber-300/25 p-4 text-sm"><p>Some client activity could not be loaded. Available accounts remain visible.</p><button type="button" disabled={relationshipQuery.isFetching || clientCampaignQuery.isFetching} onClick={() => { void Promise.allSettled([relationshipQuery.refetch(), clientCampaignQuery.refetch()]); }} className="mt-2 min-h-11 underline disabled:opacity-50">{webT("common.tryAgain")}</button></div> : null}
+      {relationshipQuery.isError || clientCampaignQuery.isError ? <div role="alert" className="rounded-sm border border-amber-300/25 p-4 text-sm"><p>{localizedText("reliability.some-client-activity-could-not.3842766")}</p><button type="button" disabled={relationshipQuery.isFetching || clientCampaignQuery.isFetching} onClick={() => { void Promise.allSettled([relationshipQuery.refetch(), clientCampaignQuery.refetch()]); }} className="mt-2 min-h-11 underline disabled:opacity-50">{webT("common.tryAgain")}</button></div> : null}
       <DashboardHero
         badge={t("agencyDash.badge")}
         title={t("agencyDash.title")}
@@ -99,7 +101,7 @@ const AgencyDashboard = () => {
           { label: primaryLabel, onClick: () => openSection(primaryTab), icon: Building2 },
           ...[
             { value: "clients", label: "Open client portfolio", icon: Briefcase },
-            { value: "activations", label: "Review client activations", icon: Sparkles },
+            { value: "activations", label: localizedText("reliability.review-client-activations.f3a0be9"), icon: Sparkles },
             { value: "impact", label: "Review client impact", icon: TrendingUp },
           ].filter((item) => item.value !== primaryTab).map((item) => ({ label: item.label, icon: item.icon, onClick: () => openSection(item.value) })),
         ]}
@@ -238,7 +240,7 @@ const AgencyDashboard = () => {
                           if (client.type === "merchant") setActiveRole("merchant");
                         }}
                       >
-                        {relationship.status === "active" ? "Open account" : "Awaiting access"}
+                        {relationship.status === "active" ? localizedText("reliability.open-account.779dadc") : localizedText("reliability.awaiting-access.6c48dfb")}
                         <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                       <Button

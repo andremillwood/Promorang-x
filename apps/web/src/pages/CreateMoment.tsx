@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { BrandImage } from "@/components/media/BrandImage";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useEffect, useState } from "react";
@@ -46,6 +47,7 @@ const categories = [
 
 
 export function CreateMoment() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -413,7 +415,7 @@ export function CreateMoment() {
                 <div className="space-y-2 border-t border-white/10 pt-5">
                   <div className="flex items-center justify-between gap-3">
                     <Label className="text-xs font-bold text-white/80">Optional cover image</Label>
-                    <span className="text-[10px] text-white/45">No photo? We’ll match an illustrative category image.</span>
+                    <span className="text-[10px] text-white/45">{localizedText("reliability.no-photo-we-ll-match.e843e52")}</span>
                   </div>
                   <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-white/20 bg-white/[0.02] p-3 text-xs font-semibold text-white/65 hover:bg-white/5">
                     <Upload className="h-4 w-4 text-primary" /> Upload your own artwork

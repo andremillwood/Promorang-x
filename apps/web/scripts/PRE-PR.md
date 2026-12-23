@@ -1,0 +1,22 @@
+# Web build pre-PR verification
+
+Use Node 20 and Chrome or Chromium. From the repository root:
+
+```sh
+npm ci --legacy-peer-deps
+npm run verify:pre-pr --workspace apps/web
+```
+
+Run this after reconciling with current main and before pushing a web branch.
+It stops on the first failing gate: audit, mobile/PWA, localization,
+continuity, Find-or-Ask, production build and browser verification.
+Use `PROMORANG_PREVIEW_PORT` if port 4173 is occupied.
+Fix failures locally before opening or updating a PR.
+
+Resolve new user-facing text through the existing locale catalog in English,
+Latin-American Spanish and Brazilian Portuguese; preserve interpolation,
+pluralization, assistive text and SEO metadata. Use
+`npm run i18n:report --workspace apps/web` to inspect inherited debt. Never
+write a new baseline to pass a change. Audit changes require positive and
+negative regression cases. The baseline is a migration backlog, not a
+certification of full localization.

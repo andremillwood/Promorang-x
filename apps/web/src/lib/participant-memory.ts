@@ -1,3 +1,4 @@
+import { translate as localizedText } from "@/i18n/I18nContext";
 export type RetainedMemory = {
   id: string; title?: string | null; description?: string | null; rarity?: string | null;
   issued_at?: string | null; moment_id?: string | null; collection_key?: string | null;
@@ -12,9 +13,9 @@ export function memoryArtwork(memory: RetainedMemory, moments: Array<{id: string
 export function memoryProvenance(memory: RetainedMemory) {
   const attribution = memory.mission_attribution;
   return [
-    {label: "You moved it", at: attribution?.first_engaged_at},
-    {label: "You joined", at: attribution?.joined_at},
-    {label: "Participation verified", at: attribution?.verified_at},
-    {label: "Piece added to your Vault", at: memory.issued_at},
+    {label: localizedText("reliability.you-moved-it.58a1645"), at: attribution?.first_engaged_at},
+    {label: localizedText("reliability.you-joined.9794517"), at: attribution?.joined_at},
+    {label: localizedText("reliability.participation-verified.f2e50d5"), at: attribution?.verified_at},
+    {label: localizedText("reliability.piece-added-to-your-vault.a55e19b"), at: memory.issued_at},
   ].filter((event): event is {label: string; at: string} => Boolean(event.at && Number.isFinite(Date.parse(event.at))));
 }
