@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
@@ -10,6 +11,7 @@ export function MerchantVenueStudio({
 }: {
   onOpenMoments?: () => void;
 }) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { data: venues = [], isLoading, error, isFetching, refetch } = useMerchantVenues();
 
@@ -22,9 +24,9 @@ export function MerchantVenueStudio({
               <Store className="h-4 w-4" />
               Merchant · Places
             </div>
-            <h2 className="font-sans mt-3 text-2xl font-black text-white sm:text-3xl">Your locations</h2>
+            <h2 className="font-sans mt-3 text-2xl font-black text-white sm:text-3xl">{localizedText("reliability.your-locations.47588e9")}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/55">
-              Manage locations and create events at your venues.
+              {localizedText("reliability.manage-locations-and-create-events.eda5178")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -44,14 +46,14 @@ export function MerchantVenueStudio({
         </div>
       ) : error ? (
         <div role="alert" className="rounded-sm border border-red-500/20 bg-red-500/[.05] p-6 text-sm text-red-200">
-          <p>Locations could not be loaded.</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+          <p>{localizedText("reliability.locations-could-not-be-loaded.b9827da")}</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>{localizedText("release.18")}</Button>
         </div>
       ) : venues.length === 0 ? (
         <div className="rounded-sm  bg-white/[.02] p-9 text-center">
           <Building className="mx-auto h-9 w-9 text-white/25" />
           <h3 className="font-sans mt-4 text-xl font-black text-white">No managed places recorded yet.</h3>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/45">
-            Add a location to attach offers and events to your venue.
+            {localizedText("reliability.add-a-location-to-attach.53d4fa1")}
           </p>
           <Button asChild className="mt-5 rounded-sm bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
             <Link to="/dashboard/venues/add">Add your first location</Link>
@@ -108,7 +110,7 @@ export function MerchantVenueStudio({
                   <div className="flex flex-wrap gap-2 border-t border-white/8 pt-4">
                     {onOpenMoments ? (
                       <Button type="button" variant="outline" onClick={onOpenMoments} className="rounded-sm border-white/10 bg-white/[.03] text-white">
-                        Create an event
+                        {localizedText("compression.hostCta")}
                       </Button>
                     ) : null}
                     <Button asChild variant="outline" className="rounded-sm border-white/10 bg-white/[.03] text-white">

@@ -1,3 +1,5 @@
+import {useCommercialCopy} from "../lib/useCommercialCopy";
+import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/hero-moments.jpg";
 import { commercialText } from "@/i18n/commercial-presentation";
@@ -21,6 +23,7 @@ function signalState(votesRemaining: number, closeness: "unlocking" | "warming" 
 }
 
 export default function SolutionsHub() {
+  const copy = useCommercialCopy();
   const { t } = useI18n();
   const sectors = [
   { icon: Store, title: t("commercial.places.merchants.139"), copy: t("commercial.visits.quiet.periods.product.movement.and.repeat.business.140"), href: "/for-merchants" },
@@ -44,6 +47,7 @@ export default function SolutionsHub() {
             <h1 className="mt-5 max-w-5xl font-serif text-[clamp(1.75rem,8vw,2.25rem)] font-bold leading-[.92] tracking-[-.055em] sm:text-7xl">{t("compression.businessTitle")}</h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-white/60">{t("compression.businessCopy")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#business-tools" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-bold text-black">{copy("Start selling or collecting leads")}</a>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")}<ArrowRight className="h-4 w-4" /></Link>
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black"><Compass className="h-4 w-4" /> {t("commercial.show.me.what.people.want.151")}</Link>
             </div>
@@ -51,6 +55,7 @@ export default function SolutionsHub() {
 
         </div>
       </section>
+      <CommercialRoutes />
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-16 sm:px-6 md:py-24">
         <div className="mx-auto max-w-6xl">
@@ -120,3 +125,4 @@ export default function SolutionsHub() {
     </main>
   );
 }
+

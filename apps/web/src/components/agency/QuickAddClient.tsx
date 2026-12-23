@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -44,6 +45,7 @@ export function QuickAddClient({
   onSuccess,
   trigger,
 }: QuickAddClientProps) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { toast } = useToast();
   const { activeOrgId, refreshWorkspaceContext } = useAuth();
@@ -153,7 +155,7 @@ export function QuickAddClient({
         {trigger || (
           <Button variant="outline" className="gap-2 border-primary/20 bg-primary/5 hover:border-primary/50">
             <Plus className="h-4 w-4" />
-            {mode === "agency" ? "Add client" : "Connect agency"}
+            {mode === "agency" ? localizedText("reliability.add-client.92feab8") : localizedText("reliability.connect-agency.7db58a9")}
           </Button>
         )}
       </DialogTrigger>
@@ -307,7 +309,7 @@ export function QuickAddClient({
               disabled={createRelationship.isPending || (workflow === "existing" ? !canSubmitExisting : !canSubmitCreate)}
             >
               {createRelationship.isPending ? (
-                <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Saving connection…</span>
+                <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />{localizedText("reliability.saving-connection.2d15012")}</span>
               ) : (
                 <span className="flex items-center gap-2">
                   {mode === "agency" ? "Save client connection" : "Save agency connection"}
@@ -336,7 +338,7 @@ export function QuickAddClient({
             </div>
           ) : null}
 
-          {relationshipQuery.isError && workflow === "existing" ? <div role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm"><p>Accounts could not be loaded.</p><Button type="button" variant="outline" className="mt-3" disabled={relationshipQuery.isFetching} onClick={() => void relationshipQuery.refetch()}>Try again</Button></div> : null}
+          {relationshipQuery.isError && workflow === "existing" ? <div role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm"><p>{localizedText("reliability.accounts-could-not-be-loaded.498f2ed")}</p><Button type="button" variant="outline" className="mt-3" disabled={relationshipQuery.isFetching} onClick={() => void relationshipQuery.refetch()}>{localizedText("release.18")}</Button></div> : null}
 
         </form>
       </DialogContent>

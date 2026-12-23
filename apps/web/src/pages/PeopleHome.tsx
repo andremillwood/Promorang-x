@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
 import { BrandImage } from "@/components/media/BrandImage";
 import { SaveButton } from "@/components/SaveButton";
@@ -98,6 +99,7 @@ const stakeholderStages: Record<string, { kicker: string; title: string; cardLin
 const imageForMoment = (moment: { image_url?: string | null; image?: string | null; banner_image_url?: string | null } | null) => moment?.image_url || moment?.image || moment?.banner_image_url || null;
 
 export default function PeopleHome() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const [operatorGuideOpen, setOperatorGuideOpen] = useState(operatorGuideStartsOpen);
   const { t, locale } = useI18n();
@@ -221,7 +223,7 @@ export default function PeopleHome() {
         )}
       >
         <PromoCardActivity />
-        <nav className="participant-category-rail" aria-label="Explore by interest">{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
+        <nav className="participant-category-rail" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
         {home.isError ? <p role="status" className="text-sm text-amber-200">{t("compression.refreshError")}</p> : null}
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">
@@ -241,7 +243,7 @@ export default function PeopleHome() {
                   <div className="relative flex flex-1 flex-col justify-end pt-36">
                     <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" className="dashboard-image absolute inset-0 h-full w-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
-                    <div className="relative p-5 sm:p-6"><p className={`text-[9px] font-black uppercase tracking-[.18em] ${moment.lifecycle === "live" ? "text-emerald-300" : "text-[#ff8a57]"}`}>{momentLifecycleLabel(moment.lifecycle)}</p><h3 className="mt-2 font-serif text-3xl font-bold leading-[.95] tracking-[-.04em] text-white">{moment.title}</h3><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/45"><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{new Date(moment.starts_at).toLocaleString(locale, { timeZone: "America/Jamaica", weekday: "short", hour: "numeric", minute: "2-digit" })}</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span></div><span className="participant-context-action">See Moment <ArrowRight size={16} aria-hidden="true" /></span></div>
+                    <div className="relative p-5 sm:p-6"><p className={`text-[9px] font-black uppercase tracking-[.18em] ${moment.lifecycle === "live" ? "text-emerald-300" : "text-[#ff8a57]"}`}>{momentLifecycleLabel(moment.lifecycle)}</p><h3 className="mt-2 font-serif text-3xl font-bold leading-[.95] tracking-[-.04em] text-white">{moment.title}</h3><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/45"><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{new Date(moment.starts_at).toLocaleString(locale, { timeZone: "America/Jamaica", weekday: "short", hour: "numeric", minute: "2-digit" })}</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span></div><span className="participant-context-action">{localizedText("reliability.see-moment.c55ad4d")}{" "}<ArrowRight size={16} aria-hidden="true" /></span></div>
                   </div>
                 </Link><div className="participant-card-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${moment.slug || moment.id}`} /></div></div>
               ))}</div>
@@ -251,7 +253,7 @@ export default function PeopleHome() {
 
         <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty={liveMoments.length === 0} /></div>
 
-        <section className="participant-wants" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity} wants</h2><Link to="/demand" className="pr-world-link">See all <ArrowRight size={16} /></Link></div><p className="participant-section-copy">Help make it happen. Add your support to something you want in your city.</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
+        <section className="participant-wants" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
 
         <section className="member-kept">
           <div className="pr-world-object-grid mt-4">

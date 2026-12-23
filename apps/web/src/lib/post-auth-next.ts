@@ -4,6 +4,9 @@ export const POST_AUTH_NEXT_KEY = "promorang_post_auth_next";
 
 const COMMERCIAL_PREFIXES = [
   "/business",
+  "/merchant/acquisition",
+  "/dashboard/products/add",
+  "/promopush",
   "/propose",
   "/create",
   "/hosting",
@@ -84,6 +87,14 @@ export function isCommercialNext(next?: string | null): boolean {
 export function roleFromNext(next?: string | null): Exclude<PostAuthRole, null | undefined> | null {
   const value = sanitizePostAuthNext(next);
   if (!value) return null;
+  const [route, query] = value.split("?");
+  if (route === "/merchant/acquisition") {
+    const kind = new URLSearchParams(query).get("kind") || "";
+    return ["paid","ticket","gate","rsvp"].includes(kind) ? "host" : "merchant";
+  }
+  if (route === "/dashboard/products/add") return "merchant";
+  if (route === "/promopush/creator") return "creator";
+  if (route === "/promopush/promoter") return "promoter";
   const inferred = inferStakeholderRoleFromPath(value);
   if (inferred && inferred !== "admin" && inferred !== "promoter" && inferred !== "marketing") {
     return inferred;
@@ -137,3 +148,4 @@ export function authPathForReturn(returnTo: string, extras?: Record<string, stri
   }
   return `/auth?${params.toString()}`;
 }
+

@@ -1,7 +1,7 @@
 import { trackGrowthEvent } from "@/lib/marketing-attribution";
 
 export function acquisitionJourney(path: string, search = ""): "commercial" | "participant" {
-  const commercial = ["/business", "/pricing", "/for-brands", "/for-communities", "/for-merchants", "/create/campaign", "/dashboard/campaigns", "/dashboard/proposals"];
+  const commercial = ["/solutions", "/organizer", "/merchant/acquisition", "/dashboard/products/add", "/business", "/pricing", "/for-brands", "/for-communities", "/for-merchants", "/create/campaign", "/dashboard/campaigns", "/dashboard/proposals"];
   if (path === "/promopush") return "commercial";
   if (commercial.some(route => path === route || path.startsWith(`${route}/`))) return "commercial";
   if (path === "/auth") {
@@ -32,3 +32,4 @@ export function trackBusinessStep(attempt: string, event: BusinessEvent, step: B
     entityId: attempt, idempotencyKey: key, properties: { step, navigator_event: event },
   });
 }
+

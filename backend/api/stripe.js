@@ -247,7 +247,9 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     }
 
     try {
-        await stripeService.logWebhookEvent(event);
+        if (await require('../services/commercialJm').live().event(event)) return res.json({received:true});
+    if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
+    await stripeService.logWebhookEvent(event);
         await stripeService.processWebhookEvent(event);
         res.json({ received: true });
     } catch (error) {
@@ -257,4 +259,36 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     }
 });
 
+router.get('/ticket-billing', async (_req,res)=>{
+    try {
+        const {live,rates}=require('../services/ticketBilling');
+        const ready=await live().status();
+        res.set('Cache-Control','public, s-maxage=120');
+        res.json({currency:'JMD',platformBps:rates.fee,promoterBps:rates.commission,packJmd:rates.pack/100,...ready});
+    } catch {
+        res.status(503).json({error:'Stripe status unavailable'});
+    }
+});
+router.post('/ticket-billing', requireAuth, async (req,res)=>{
+    res.set('Cache-Control','no-store');
+    try {
+        const result=await require('../services/ticketBilling').live().action(req.user.id,req.body);
+        res.json(result);
+    } catch(e) {
+        console.warn('Ticket billing',e.code || e.type || 'unavailable');
+        res.status(409).json({error:e.message==='Recipient not ready'||e.message==='Organizer onboarding required'
+          ? 'Payout setup is incomplete. Contact the organizer before paying.'
+          : 'Billing unavailable. Check account eligibility and refresh before retrying.'});
+    }
+});
+router.post('/commercial-jm', requireAuth, async (req,res)=>{
+    res.set('Cache-Control','no-store');
+    try {
+        res.json(await require('../services/commercialJm').live().action(req.user.id,req.body));
+    } catch(e) {
+        const forbidden = ['Forbidden','Owner required'].includes(e.message);
+        res.status(forbidden ? 403 : 409).json({error:forbidden ? 'access' : 'unconfirmed'});
+    }
+});
 module.exports = router;
+

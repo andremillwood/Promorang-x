@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useEffect, useRef, useState } from "react";
@@ -77,6 +78,7 @@ function issuanceForPerk(perk: CardPerk) {
 }
 
 export default function MyPromoCard() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t } = useI18n();
   const { user, profile, activeRole } = useAuth();
@@ -154,8 +156,8 @@ export default function MyPromoCard() {
     <ExperienceShell
       className="promocard-page [&_.pr-world-header]:pb-5 [&_.pr-world-header]:pt-5 sm:[&_.pr-world-header]:pb-8 sm:[&_.pr-world-header]:pt-8 [&_.pr-world-display]:text-[clamp(2.35rem,12vw,4.5rem)] [&_.pr-world-display]:leading-[.92]"
       eyebrow="YOUR PROMOCARD"
-      title="Your PromoCard"
-      description="Your access, ready for your next move."
+      title={localizedText("web.yourPromoCard")}
+      description={localizedText("reliability.your-access-ready-for-your.c11ee0e")}
       backTo="/dashboard"
       actions={data ? (
         <button type="button" aria-label={t("card.refreshAria")} disabled={card.isFetching} onClick={() => void card.refetch()} className="inline-flex min-h-10 items-center gap-2 self-start text-xs font-bold uppercase tracking-[0.14em] text-white/40 disabled:opacity-50">
@@ -173,12 +175,12 @@ export default function MyPromoCard() {
           <PromoCardActivity history />
           <section className="grid min-w-0 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,.75fr)] lg:items-center">
             <div className="min-w-0">
-              <section data-pm="hero" className="participant-identity" aria-label="Your participant identity">
+              <section data-pm="hero" className="participant-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
                 <div className="participant-identity-top"><span>PROMORANG</span><Radio size={22} aria-hidden="true" /></div>
-                <div><h2>{holder === "there" ? "Your PromoCard" : holder}</h2>{aim ? <p>{copy.title}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || "Your participation. Your access."}</p></div>
+                <div><h2>{holder === "there" ? localizedText("web.yourPromoCard") : holder}</h2>{aim ? <p>{copy.title}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || localizedText("reliability.your-participation-your-access.c16d165")}</p></div>
                 {profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl ? <img src={profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl} alt="" /> : null}
               </section>
-              <details className="participant-credential"><summary>Present your access card</summary>
+              <details className="participant-credential"><summary>{localizedText("reliability.present-your-access-card.70ad07f")}</summary>
             <PromoCardFace
               className="min-w-0 max-w-none"
               model={face}
@@ -219,7 +221,7 @@ export default function MyPromoCard() {
                   return <article key={perk.id} className="border-b border-white/10 py-3"><h3 className="font-bold text-white">{perk.title}</h3>{issuance ? <OfferIssuancePass issuance={issuance as OfferIssuance} /> : canShowCode(perk) ? <button type="button" aria-label={`Show code for ${perk.title}`} onClick={(event) => openPerk(perk, event.currentTarget)} className="min-h-11 text-primary">Show code →</button> : <p className="mt-2 text-xs">{perk.redemption?.recorded ? webT("perk.alreadyUsed") : "No presentable code"}</p>}</article>;
                 })}</div> : null}
           </section>
-          <details className="participant-economy-details"><summary>Points, Keys & participation</summary>
+          <details className="participant-economy-details"><summary>{localizedText("reliability.points-keys-participation.6836319")}</summary>
           <ParticipationEconomy
             variant="card"
             points={Number(data?.points || 0)}
@@ -229,7 +231,7 @@ export default function MyPromoCard() {
 
           </details>
 
-          <details className="participant-card-context"><summary>Watching & your Scene</summary>
+          <details className="participant-card-context"><summary>{localizedText("reliability.watching-your-scene.d9bda05")}</summary>
           <PromoCardWatchShelf />
 
           <section className="border-t border-white/10 pt-9">
@@ -273,7 +275,7 @@ export default function MyPromoCard() {
 
           {stake.role !== "participant" ? <StakeholderPutInPass role={stake.role} /> : null}
 
-          <Link to={to("/vault")} className="participant-open-vault"><span><strong>My Vault</strong><span>Your Pieces, participation and access history.</span></span><ArrowRight size={20} aria-hidden="true" /></Link>
+          <Link to={to("/vault")} className="participant-open-vault"><span><strong>{localizedText("reliability.my-vault.0576b8c")}</strong><span>{localizedText("reliability.your-pieces-participation-and-access.b93da3a")}</span></span><ArrowRight size={20} aria-hidden="true" /></Link>
 
           <details className="border-t border-white/10 pt-6 text-white/55">
             <summary className="cursor-pointer py-3 text-xs font-black uppercase tracking-[0.18em] text-white/40">Card controls & history</summary>

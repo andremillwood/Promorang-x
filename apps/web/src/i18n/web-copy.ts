@@ -1,5 +1,7 @@
+import { reliabilityEn, reliabilityEs, reliabilityPtBR } from "./reliability-copy";
 /** Web UI copy. Keep all supported languages and interpolation tokens in sync. */
 export const webEn = {
+  ...reliabilityEn,
   "web.allMoments": "All Moments",
   "web.keepPlace": "Keep your place in this Moment.",
   "web.accessPerk": "Access / perk",
@@ -563,6 +565,7 @@ export const webEn = {
 };
 
 export const webEs: Record<keyof typeof webEn, string> = {
+  ...reliabilityEs,
   "web.allMoments": "Todos los Moments",
   "web.keepPlace": "Guarda tu lugar en este Moment.",
   "web.accessPerk": "Acceso / beneficio",
@@ -1126,6 +1129,7 @@ export const webEs: Record<keyof typeof webEn, string> = {
 };
 
 export const webPtBR: Record<keyof typeof webEn, string> = {
+  ...reliabilityPtBR,
   "web.allMoments": "Todos os Moments",
   "web.keepPlace": "Guarde seu lugar neste Moment.",
   "web.accessPerk": "Acesso / benefício",

@@ -63,6 +63,7 @@ const SaveAndWin = lazy(() => import("./pages/SaveAndWin"));
 const VenueReportTeaser = lazy(() => import("./pages/VenueReportTeaser"));
 const Hosting = lazy(() => import("./pages/Hosting"));
 const Join = lazy(() => import("./pages/Join"));
+const CommercialBilling = lazy(() => import("./pages/CommercialBilling"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const MembershipCheckout = lazy(() => import("./pages/MembershipCheckout"));
 const BillingResult = lazy(() => import("./pages/BillingResult"));
@@ -205,6 +206,7 @@ const MidasHostPortal = lazy(() => import("./pages/MidasHostPortal"));
 const MidasWeekendCampaign = lazy(() => import("./pages/MidasWeekendCampaign"));
 const MidasBrandSponsorshipProposal = lazy(() => import("./pages/MidasBrandSponsorshipProposal"));
 const StewardDashboard = lazy(() => import("./pages/StewardDashboard"));
+const Acquisition = lazy(() => import("./pages/Acquisition"));
 const MerchantActionStudio = lazy(() => import("./pages/MerchantActionStudio"));
 const ActivatedReferralsDashboard = lazy(() => import("./pages/ActivatedReferralsDashboard"));
 const StaffScanner = lazy(() => import("./pages/StaffScanner"));
@@ -308,6 +310,9 @@ const App = () => (
                     <Route path="/action/:slug" element={<ActionDetail />} />
                     <Route path="/steward/dashboard" element={<ProtectedRoute><StewardDashboard /></ProtectedRoute>} />
                     <Route path="/merchant/actions" element={<ProtectedRoute><MerchantActionStudio /></ProtectedRoute>} />
+                    <Route path="/merchant/acquisition" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
+                    <Route path="/participate/:offer" element={<Acquisition />} />
+                    <Route path="/my-requests" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
                     <Route path="/referrals/activated" element={<ProtectedRoute><ActivatedReferralsDashboard /></ProtectedRoute>} />
                     <Route path="/scenes/:slug" element={<CommunityDetail />} />
                     <Route path="/communities" element={<Navigate to="/scenes" replace />} />
@@ -317,6 +322,7 @@ const App = () => (
                     <Route path="/economy" element={<EconomyConcept />} />
                     <Route path="/economy/:concept" element={<EconomyConcept />} />
                     <Route path="/venue-report/:id" element={<VenueReportTeaser />} />
+                    <Route path="/business/billing" element={<ProtectedRoute><CommercialBilling /></ProtectedRoute>} />
                     <Route path="/pricing" element={<Pricing />} />
                     <Route path="/nodes" element={<SaveAndWin />} />
                     <Route path="/save-and-win" element={<SaveAndWin />} />
@@ -567,3 +573,4 @@ const App = () => (
 );
 
 export default App;
+

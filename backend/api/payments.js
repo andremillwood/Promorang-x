@@ -414,6 +414,8 @@ async function stripeWebhook(req, res) {
   }
 
   try {
+    if (await require('../services/commercialJm').live().event(event)) return res.json({received:true});
+    if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
     switch (event.type) {
       case 'checkout.session.async_payment_succeeded':
       case 'checkout.session.completed': {
@@ -772,3 +774,4 @@ module.exports = {
   router,
   stripeWebhook,
 };
+

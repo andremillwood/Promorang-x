@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo } from "react";
@@ -19,6 +20,7 @@ type ClientCampaign = {
 };
 
 export function AgencyManagedResultPack() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { agencyClients, setActiveOrgId, setActiveRole } = useAuth();
   const brandClients = useMemo(() => agencyClients.filter((client) => client.type === "brand"), [agencyClients]);
@@ -44,7 +46,7 @@ export function AgencyManagedResultPack() {
   }
 
   if (campaignsQuery.error) {
-    return <div role="alert" className="rounded-sm border border-destructive/30 p-5 text-sm"><p>Client results could not be loaded.</p><Button variant="outline" className="mt-3" disabled={campaignsQuery.isFetching} onClick={() => void campaignsQuery.refetch()}>Try again</Button></div>;
+    return <div role="alert" className="rounded-sm border border-destructive/30 p-5 text-sm"><p>{localizedText("reliability.client-results-could-not-be.c4c46ee")}</p><Button variant="outline" className="mt-3" disabled={campaignsQuery.isFetching} onClick={() => void campaignsQuery.refetch()}>{localizedText("release.18")}</Button></div>;
   }
 
   const campaigns = campaignsQuery.data || [];
@@ -58,8 +60,8 @@ export function AgencyManagedResultPack() {
         <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">Managed result pack</p>
         <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="font-sans text-2xl font-semibold tracking-tight">Client results</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Campaign activity across connected brand accounts. Redemptions count customer actions; they do not measure sales or return on investment.</p>
+            <h2 className="font-sans text-2xl font-semibold tracking-tight">{localizedText("reliability.client-results.4211739")}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{localizedText("reliability.campaign-activity-across-connected-brand.d925d80")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline">{brandClients.length} brand client{brandClients.length === 1 ? "" : "s"}</Badge>
@@ -79,7 +81,7 @@ export function AgencyManagedResultPack() {
       </div>
 
       {agencyClients.length === 0 ? (
-        <div className="rounded-sm  p-8 text-center text-sm text-muted-foreground">Connect a client to review their campaign results here.</div>
+        <div className="rounded-sm  p-8 text-center text-sm text-muted-foreground">{localizedText("reliability.connect-a-client-to-review.deee5a6")}</div>
       ) : (
         <div className="space-y-3">
           {agencyClients.map((client) => {
@@ -101,7 +103,7 @@ export function AgencyManagedResultPack() {
                 </div>
 
                 {isVenue ? (
-                  <div className="mt-5 rounded-sm  bg-muted/20 p-4 text-sm leading-6 text-muted-foreground">Venue results are available in the client’s Merchant workspace. Open it to review validations, orders and receipts.</div>
+                  <div className="mt-5 rounded-sm  bg-muted/20 p-4 text-sm leading-6 text-muted-foreground">{localizedText("reliability.venue-results-are-available-in.86c38c6")}</div>
                 ) : (
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
                     <div className="rounded-sm bg-muted/30 p-4"><p className="text-2xl font-semibold tabular-nums">{clientCampaigns.filter((c) => c.is_active).length}</p><p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">{webT("commercial.active")}</p></div>

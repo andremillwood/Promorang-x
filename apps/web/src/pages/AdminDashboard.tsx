@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useEffect, useState, useMemo } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -169,6 +170,7 @@ const ADMIN_NAV_GROUPS: Array<{ label: string; items: AdminNavItem[] }> = [
 ];
 
 const AdminDashboard = () => {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t, formatNumber } = useI18n();
   const { user, loading: authLoading } = useAuth();
@@ -383,7 +385,7 @@ const AdminDashboard = () => {
             </TabsContent>
 
             <TabsContent value="leads" className="mt-0">
-              <a href="/admin/merchants" className="inline-block mb-5 bg-orange-400 text-black font-bold px-4 py-3">External merchants ↗</a>
+              <a href="/admin/merchants" className="inline-block mb-5 bg-orange-400 text-black font-bold px-4 py-3">{localizedText("reliability.external-merchants.d7a2cad")}</a>
               <AdminLeadsCRM />
             </TabsContent>
 

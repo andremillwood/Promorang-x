@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -57,6 +58,7 @@ const guidance: Record<string, string> = {
     "Record campaign costs, confirmed sales, customer feedback and the next experiment. Avoid personal customer data.",
 };
 function Concept({ p }: { p: Proposal }) {
+  const localizedText = useLocalizedText();
   return (
     <>
       <ReturnCard
@@ -64,7 +66,7 @@ function Concept({ p }: { p: Proposal }) {
         title={p.perk}
         terms={p.terms}
         finish="Promorang"
-        label="PROPOSAL ONLY"
+        label={localizedText("reliability.proposal-only.ef97ff6")}
       />
       <p>
         {p.goal} · {p.terms}
@@ -97,27 +99,26 @@ function Copy({ value, label }: { value: string; label: string }) {
   );
 }
 function Outcomes({ o }: { o: Results }) {
+  const localizedText = useLocalizedText();
   return (
     <section>
-      <h3>Campaign results</h3>
+      <h3>{localizedText("reliability.campaign-results.de42483")}</h3>
       <p>
-        {o.claims} claims · {o.redeemed} redeemed · {o.repeaters} customers
-        redeemed across multiple offers
+        {o.claims}{" "}{localizedText("reliability.claims.f7b0649")}{" "}{o.redeemed}{" "}{localizedText("reliability.redeemed.42e7e5f")}{" "}{o.repeaters}{" "}{localizedText("reliability.customers-redeemed-across-multiple-offers.0f07a23")}
       </p>
       {o.channels?.map((c) => (
         <div key={c.channel}>
-          {c.channel} · {c.redeemed} of {c.claims} redeemed
+          {c.channel} · {c.redeemed}{" "}{localizedText("web.of")}{" "}{c.claims}{" "}{localizedText("reliability.redeemed.ef22ec5")}
         </div>
       ))}
       <small>
-        Channel comes from the claim link. A redemption confirms use, not
-        revenue or incremental sales.
+        {localizedText("reliability.channel-comes-from-the-claim.721b0d7")}
       </small>
       {o.campaigns?.map((c) => (
         <article key={c.id}>
           <strong>{c.title}</strong> ·{" "}
-          {new Date(c.end).getTime() < Date.now() ? "ended" : c.status} ·{" "}
-          {c.reserved} reserved · {c.redeemed} redeemed
+          {new Date(c.end).getTime() < Date.now() ? localizedText("reliability.ended.286ba91") : c.status} ·{" "}
+          {c.reserved}{" "}{localizedText("reliability.reserved.436cde0")}{" "}{c.redeemed}{" "}{localizedText("reliability.redeemed.ef22ec5")}
           {c.status === "active" && new Date(c.end).getTime() > Date.now() && (
             <div className="mg-actions">
               {["community", "social", "store", "referral"].map((ch) => (
@@ -135,6 +136,7 @@ function Outcomes({ o }: { o: Results }) {
   );
 }
 function Portal({ id }: { id: string }) {
+  const localizedText = useLocalizedText();
   const { user } = useAuth(),
     client = useQueryClient(),
     key = ["pilot", user?.id, id];
@@ -159,7 +161,7 @@ function Portal({ id }: { id: string }) {
   });
   const p = read.data;
   if (read.isError || !p)
-    return <p>{read.error?.message || "Opening your invitation…"}</p>;
+    return <p>{read.error?.message || localizedText("reliability.opening-your-invitation.98ecc8d")}</p>;
   function begin() {
     sessionStorage.setItem(
       "promorang.pitch",
@@ -177,23 +179,20 @@ function Portal({ id }: { id: string }) {
   }
   return (
     <div className="mg-partner">
-      <small>PRIVATE PILOT · {p.city}</small>
+      <small>{localizedText("reliability.private-pilot.b022261")}{" "}{p.city}</small>
       <h1>{p.name}</h1>
       {p.stage === "suppressed" ? (
-        <p>Invitation declined. Outreach has stopped.</p>
+        <p>{localizedText("reliability.invitation-declined-outreach-has-stopped.c9031cf")}</p>
       ) : (
         <>
           <Concept p={p} />
           <p>
-            Seven-day pilot. You set the final quantity and terms. Only
-            activating a saved draft makes an offer public. No automatic
-            subscription.
+            {localizedText("reliability.seven-day-pilot-you-set.613e59f")}
           </p>
           {p.stage === "invited" && (
             <>
               <label>
-                Your role and a public business reference we can verify. Do not
-                include passwords or private documents.
+                {localizedText("reliability.your-role-and-a-public.90a8b29")}
                 <textarea
                   maxLength={800}
                   value={note}
@@ -205,19 +204,19 @@ function Portal({ id }: { id: string }) {
                 disabled={note.trim().length < 12 || act.isPending}
                 onClick={() => act.mutate("request")}
               >
-                Request ownership review
+                {localizedText("reliability.request-ownership-review.73dd143")}
               </button>
             </>
           )}
           {p.stage === "requested" && (
-            <p>Ownership review pending. Return to this link after approval.</p>
+            <p>{localizedText("reliability.ownership-review-pending-return-to.8234bf2")}</p>
           )}
           {["requested", "invited"].includes(p.stage) && (
             <button
               disabled={act.isPending}
               onClick={() => act.mutate("decline")}
             >
-              Decline and stop outreach
+              {localizedText("reliability.decline-and-stop-outreach.2cf3acf")}
             </button>
           )}
           {p.stage === "approved" && (
@@ -226,17 +225,17 @@ function Portal({ id }: { id: string }) {
               disabled={act.isPending}
               onClick={() => act.mutate("accept")}
             >
-              Accept pilot and review draft
+              {localizedText("reliability.accept-pilot-and-review-draft.a696c51")}
             </button>
           )}
           {p.stage === "accepted" && (
             <>
               <button className="mg-primary" onClick={begin}>
-                {p.outcomes.launches ? "Plan another offer" : "Prepare a draft"}
+                {p.outcomes.launches ? localizedText("reliability.plan-another-offer.68c535a") : localizedText("reliability.prepare-a-draft.a0cd7fd")}
               </button>{" "}
-              <Link to="/offers/promocard">Manage offers</Link>
+              <Link to="/offers/promocard">{localizedText("reliability.manage-offers.7a8329b")}</Link>
               <Outcomes o={p.outcomes} />
-              <Link to="/offers?tab=redeem">Validate a customer code</Link>
+              <Link to="/offers?tab=redeem">{localizedText("reliability.validate-a-customer-code.c14ae67")}</Link>
             </>
           )}
         </>
@@ -254,6 +253,7 @@ function Editor({
   rows: Prospect[];
   done: (id: string) => void;
 }) {
+  const localizedText = useLocalizedText();
   const actions = p ? choices(p) : ["add"];
   const [action, set] = useState(actions[0]);
   const client = useQueryClient();
@@ -269,7 +269,7 @@ function Editor({
       done(id);
     },
   });
-  if (!actions.length) return <p>Outreach suppressed</p>;
+  if (!actions.length) return <p>{localizedText("reliability.outreach-suppressed.6c40164")}</p>;
   const field = (
     key: string,
     label: string,
@@ -291,10 +291,10 @@ function Editor({
   );
   return (
     <section>
-      <h3>{p ? "Update opportunity" : "New external business"}</h3>
+      <h3>{p ? localizedText("reliability.update-opportunity.300b3fd") : localizedText("reliability.new-external-business.51dcd77")}</h3>
       {p && (
         <select
-          aria-label="Action"
+          aria-label={localizedText("event.action")}
           value={action}
           onChange={(e) => {
             set(e.target.value);
@@ -324,7 +324,7 @@ function Editor({
           <>
             {field("name", "Business name", "", 60)}
             <label>
-              Market
+              {localizedText("commercial.market.72")}
               <select name="city">
                 {["Kingston", "Mandeville", "Falmouth"].map((c) => (
                   <option key={c}>{c}</option>
@@ -343,9 +343,9 @@ function Editor({
               false,
             )}
             <label>
-              Introduced by
+              {localizedText("reliability.introduced-by.d0033be")}
               <select name="referrer">
-                <option value="">No partner</option>
+                <option value="">{localizedText("reliability.no-partner.b89398e")}</option>
                 {rows
                   .filter((r) => r.stage === "accepted")
                   .map((r) => (
@@ -383,18 +383,17 @@ function Editor({
         )}
         {!["assign", "proposal"].includes(action) && (
           <label>
-            Notes
+            {localizedText("reliability.notes.858893d")}
             <textarea required maxLength={1600} name="note" />
           </label>
         )}
         {["approve", "payment", "renew", "invite", "suppress"].includes(action) && (
           <label>
-            <input type="checkbox" required /> I confirm this action and the
-            supporting evidence.
+            <input type="checkbox" required />{" "}{localizedText("reliability.i-confirm-this-action-and.38d7e03")}
           </label>
         )}
         <button className="mg-primary" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : labels[action]}
+          {save.isPending ? localizedText("askMarket.saving") : labels[action]}
         </button>
         <p role="alert">{save.error?.message}</p>
       </form>
@@ -402,6 +401,7 @@ function Editor({
   );
 }
 function Desk() {
+  const localizedText = useLocalizedText();
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ["external-pipeline", user?.id],
@@ -465,23 +465,22 @@ function Desk() {
     );
   }
   if (query.isError || query.isLoading)
-    return <p>{query.error?.message || "Loading external merchants…"}</p>;
+    return <p>{query.error?.message || localizedText("reliability.loading-external-merchants.d3fd460")}</p>;
   const related = p ? neighbors(p, rows) : [];
   return (
     <>
-      <Link to="/admin?tab=leads">← Leads & CRM</Link>
+      <Link to="/admin?tab=leads">{localizedText("reliability.leads-crm.d1a85a9")}</Link>
       <div className="mg-head">
-        <h1>External merchants</h1>
-        <button onClick={() => pick("add")}>+ Add prospect</button>
+        <h1>{localizedText("reliability.external-merchants.2ef65bd")}</h1>
+        <button onClick={() => pick("add")}>{localizedText("reliability.add-prospect.3510f06")}</button>
       </div>
       <p>
-        Private workspace · Confirm each listing and obtain permission before
-        sending a proposal. Messages are never sent automatically.
+        {localizedText("reliability.private-workspace-confirm-each-listing.5c0aeeb")}
       </p>
       <div className="mg-filters">
         <input
-          placeholder="Find a business or task"
-          aria-label="Search"
+          placeholder={localizedText("reliability.find-a-business-or-task.b7a8adb")}
+          aria-label={localizedText("headerSearch.triggerShort")}
           value={term}
           onChange={(e) => {
             search(e.target.value);
@@ -523,11 +522,10 @@ function Desk() {
         ))}
       </div>
       <small>
-        Filtered cohort · ¹ Same customer using two or more distinct offers at
-        one merchant. J$ entries are staff-recorded receipts.
+        {localizedText("reliability.filtered-cohort-same-customer-using.7a9147f")}
       </small>
       <div className="mg-grid">
-        <nav aria-label="External prospects">
+        <nav aria-label={localizedText("reliability.external-prospects.543a886")}>
           {filtered.map((r) => (
             <button
               key={r.id}
@@ -538,11 +536,11 @@ function Desk() {
                 {r.city} · P{r.priority} · {r.stage}
               </small>
               <b>{r.name}</b>
-              <span>{r.task || "Closed"}</span>
+              <span>{r.task || localizedText("reliability.closed.c7bca27")}</span>
               <small>{when(r.next_at)}</small>
             </button>
           ))}
-          {!filtered.length && <p>No matching businesses</p>}
+          {!filtered.length && <p>{localizedText("reliability.no-matching-businesses.9ced7a3")}</p>}
         </nav>
         <div data-pm="panel" id="mg-detail" key={id + revision}>
           {id === "add" ? (
@@ -557,19 +555,18 @@ function Desk() {
                 <p>
                   {p.addr} ·{" "}
                   <a target="_blank" rel="noreferrer" href={p.url}>
-                    Source
+                    {localizedText("receipt.source")}
                   </a>
                 </p>
                 {p.stage !== "suppressed" && (
                   <p>
-                    Ask for the {p.contact} ·{" "}
+                    {localizedText("reliability.ask-for-the.4eea611")}{" "}{p.contact} ·{" "}
                     <a href={"tel:" + p.phone}>{p.phone}</a>
                   </p>
                 )}
                 {p.venues?.map((v) => (
                   <p key={v.name}>
-                    Possible existing place · {v.name} ({v.city}). Check before
-                    creating a duplicate.
+                    {localizedText("reliability.possible-existing-place.cdab6e9")}{" "}{v.name} ({v.city}{localizedText("reliability.check-before-creating-a-duplicate.4c2a9f7")}
                   </p>
                 ))}
                 {p.stage !== "suppressed" && (
@@ -591,11 +588,11 @@ function Desk() {
                           location.assign("/promocard-preview.html?concept=1");
                         }}
                       >
-                        Export pitch image
+                        {localizedText("reliability.export-pitch-image.1fe0b45")}
                       </button>
                       {["qualified", "contacted"].includes(p.stage) && (
                         <Copy
-                          label="Copy permission request"
+                          label={localizedText("reliability.copy-permission-request.4a9d640")}
                           value={pitch(p)}
                         />
                       )}
@@ -604,16 +601,16 @@ function Desk() {
                 )}
                 {p.email && (
                   <section>
-                    <h3>Private invitation</h3>
+                    <h3>{localizedText("reliability.private-invitation.630e9d7")}</h3>
                     <p>
-                      {p.email} · {p.claimant ? "Requested" : "Prepared"} ·{" "}
+                      {p.email} · {p.claimant ? localizedText("reliability.requested.6ec13f9") : localizedText("reliability.prepared.41ec97c")} ·{" "}
                       {when(p.expires)}
                     </p>
                     <p>{p.evidence}</p>
                     {p.stage === "invited" &&
                       new Date(p.expires!).getTime() > Date.now() && (
                         <Copy
-                          label="Copy invitation"
+                          label={localizedText("promorangCrewPage.copyInvitation")}
                           value={
                             "Review the proposed " +
                             p.name +
@@ -636,10 +633,10 @@ function Desk() {
                 />
                 {p.org && <Outcomes o={p} />}
                 <section>
-                  <h3>Merchant network</h3>
+                  <h3>{localizedText("reliability.merchant-network.e043ae8")}</h3>
                   <p>
                     {p.name} → {p.city} → {p.sector} · {p.referrals}{" "}
-                    introductions
+                    {localizedText("reliability.introductions.ca2c307")}
                   </p>
                   {rows
                     .filter(
@@ -647,12 +644,11 @@ function Desk() {
                     )
                     .map((x) => (
                       <button key={x.id} onClick={() => pick(x.id)}>
-                        {x.id === p.referred_by ? "From" : "To"} · {x.name}
+                        {x.id === p.referred_by ? localizedText("reliability.from.4c5e434") : localizedText("reliability.to.00c870c")} · {x.name}
                       </button>
                     ))}
                   <p>
-                    Potential partners in {p.city} across other sectors. These
-                    are suggestions, not confirmed relationships.
+                    {localizedText("reliability.potential-partners-in.7bce43d")}{" "}{p.city}{" "}{localizedText("reliability.across-other-sectors-these-are.cfe7a92")}
                   </p>
                   {related.map((x) => (
                     <button key={x.id} onClick={() => pick(x.id)}>
@@ -661,7 +657,7 @@ function Desk() {
                   ))}
                 </section>
                 <section>
-                  <h3>Activity</h3>
+                  <h3>{localizedText("activity.eyebrow")}</h3>
                   {p.timeline?.map((h) => (
                     <article key={h.id}>
                       <strong>{labels[h.action] || h.action}</strong> ·{" "}

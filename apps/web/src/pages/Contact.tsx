@@ -1,3 +1,4 @@
+import { contactSubject } from "../lib/commercial";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +14,13 @@ const ContactPage = () => {
     const [submitted, setSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
+    const inquiry = contactSubject(window.location.search);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
         email: "",
-        topic: "general",
-        subject: "",
+        topic: inquiry ? "partnership" : "general",
+        subject: inquiry,
         message: "",
     });
 
@@ -241,3 +243,4 @@ const ContactPage = () => {
 };
 
 export default ContactPage;
+

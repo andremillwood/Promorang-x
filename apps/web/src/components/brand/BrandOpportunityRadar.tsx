@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo, useState } from "react";
@@ -9,6 +10,7 @@ import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { momentLifecycleLabel } from "@/services/moment-feed";
 
 export function BrandOpportunityRadar() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const feed = useCanonicalMomentFeed();
   const [activeCategory, setActiveCategory] = useState("all");
@@ -23,10 +25,10 @@ export function BrandOpportunityRadar() {
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-sans text-2xl font-black text-white">Events to sponsor</h2>
+              <h2 className="font-sans text-2xl font-black text-white">{localizedText("reliability.events-to-sponsor.c45fed9")}</h2>
 
             </div>
-            <p className="mt-1 text-xs text-white/60">Browse events ready for sponsorship and build a linked activation.</p>
+            <p className="mt-1 text-xs text-white/60">{localizedText("reliability.browse-events-ready-for-sponsorship.db39328")}</p>
           </div>
         </div>
         <div className="rounded-sm  bg-white/[0.04] px-4 py-3 text-right">
@@ -45,14 +47,14 @@ export function BrandOpportunityRadar() {
       ) : feed.isError ? (
         <div role="alert" className="rounded-sm border border-amber-500/25 bg-amber-500/5 p-8 text-center">
           <h3 className="font-sans text-lg font-black text-white">Current inventory could not be verified</h3>
-          <p className="mt-2 text-sm text-white/55">Try loading the event list again.</p>
+          <p className="mt-2 text-sm text-white/55">{localizedText("reliability.try-loading-the-event-list.48a69a6")}</p>
           <Button variant="outline" className="mt-5" disabled={feed.isFetching} onClick={() => feed.refetch()}>{webT("release.18")}</Button>
         </div>
       ) : opportunities.length === 0 ? (
         <div className="rounded-sm  bg-white/[0.03] p-8 text-center">
           <Calendar className="mx-auto h-8 w-8 text-primary" />
-          <h3 className="font-sans mt-4 text-lg font-black text-white">No events match this filter</h3>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-white/55">Choose another category or check the public calendar for upcoming events.</p>
+          <h3 className="font-sans mt-4 text-lg font-black text-white">{localizedText("reliability.no-events-match-this-filter.2b9c8f4")}</h3>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-white/55">{localizedText("reliability.choose-another-category-or-check.9e41579")}</p>
           <Button asChild variant="outline" className="mt-5"><Link to="/discover/moments">Review the public calendar</Link></Button>
         </div>
       ) : (
