@@ -13,7 +13,10 @@ vi.mock("@/hooks/useMoments",()=>({useHostedMoments:()=>query()}));
 vi.mock("@/hooks/useRoleSuccessProgress",()=>({useRoleSuccessProgress:()=>query()}));
 vi.mock("@/hooks/useCampaigns",()=>({useBrandCampaigns:()=>query()}));
 vi.mock("@/hooks/useSponsorships",()=>({useHostSponsorshipRequests:()=>query(),useRespondToSponsorship:()=>({mutate:state.mutate})}));
-vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({t:(key:string)=>key})}));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"),useI18n:()=>({t:(key:string)=>key}) };
+});
 beforeEach(()=>{state.error=false;state.data=undefined;state.retry.mockClear();state.mutate.mockClear();});
 describe('deeper role recovery',()=>{
  for(const [label,Component] of [['earnings',CreatorEarningsTab],['standing',CreatorReputationDeck],['sponsorships',HostSponsorshipRequests]] as const){

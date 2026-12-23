@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useCommercialCopy } from "../lib/useCommercialCopy";
 import { summarizeCards } from "../lib/commercial";
 import { useState } from "react";
@@ -50,6 +51,7 @@ export function Pay({
   data: object;
   done?: (r: Reply) => void;
 }) {
+  const localizedText = useLocalizedText();
   const [busy, set] = useState(false),
     [msg, say] = useState("");
   return (
@@ -75,7 +77,7 @@ export function Pay({
           }
         }}
       >
-        {busy ? "Checking…" : label}
+        {busy ? localizedText("promorangPresentsPage.checking") : label}
       </Button>
       {msg && <p role="alert">{msg}</p>}
     </div>
@@ -90,6 +92,7 @@ export function PayoutSetup({
   actor?: string;
   expand?: boolean;
 }) {
+  const localizedText = useLocalizedText();
   const [country, set] = useState("");
   const profile = useQuery({
     queryKey: ["payout", org, actor],
@@ -110,32 +113,31 @@ export function PayoutSetup({
   return (
     <details className={style} open={expand && !p?.ready}>
       <summary className="cursor-pointer font-semibold">
-        {org ? "Organizer" : "Promoter"} payouts ·{" "}
-        {p?.ready ? "Connected" : "Stripe setup"}
+        {org ? localizedText("reliability.organizer.3d78e60") : localizedText("web.promoter")}{" "}{localizedText("reliability.payouts.ceca1a6")}{" "}
+        {p?.ready ? localizedText("reliability.connected.7ac1bd2") : localizedText("reliability.stripe-setup.5857fc5")}
       </summary>
       {profile.error && (
         <p>
-          Only the organization owner can set up business payouts. Check your
-          access or try again.
+          {localizedText("reliability.only-the-organization-owner-can.8e6b6c8")}
         </p>
       )}
       {p && !p.ready && (
         <>
           {!p.recipient && (
             <label>
-              Legal account country (two letters)
+              {localizedText("reliability.legal-account-country-two-letters.2a0d23d")}
               <input
                 className="block border rounded p-2 bg-background"
                 value={country}
                 placeholder="JM"
+                autoComplete="country"
                 maxLength={2}
                 onChange={(e) => set(e.target.value.toUpperCase())}
               />
             </label>
           )}
           <p>
-            Stripe verifies identity, bank details and country eligibility. Use
-            your actual registered country.
+            {localizedText("reliability.stripe-verifies-identity-bank-details.93aef7c")}
           </p>
           {eligibility.data?.listed === false && (
             <p role="status">
@@ -151,7 +153,7 @@ export function PayoutSetup({
             (/^[A-Z]{2}$/.test(country) &&
               eligibility.data?.listed !== false)) && (
             <Pay
-              label="Continue to Stripe"
+              label={localizedText("reliability.continue-to-stripe.ee71a17")}
               data={{ op: "onboard", country, org }}
             />
           )}
@@ -160,7 +162,7 @@ export function PayoutSetup({
       {p?.ready && (
         <p>
           {org
-            ? "Card proceeds go to your Stripe account."
+            ? localizedText("reliability.card-proceeds-go-to-your.819d005")
             : "Share this promoter ID with the organizer to request a commission link. " +
               p.recipient}
         </p>
@@ -169,6 +171,7 @@ export function PayoutSetup({
   );
 }
 export function BillingReturn({ actor }: { actor?: string }) {
+  const localizedText = useLocalizedText();
   const bill = new URLSearchParams(location.search).get("billing");
   const status = useQuery({
     queryKey: ["billing-return", bill, actor],
@@ -180,9 +183,9 @@ export function BillingReturn({ actor }: { actor?: string }) {
   return (
     <div className={style} role="status">
       {status.isFetching
-        ? "Verifying checkout…"
+        ? localizedText("reliability.verifying-checkout.a1f7742")
         : status.error
-          ? "Unable to confirm. Refresh before retrying."
+          ? localizedText("reliability.unable-to-confirm-refresh-before.6322d68")
           : (
               {
                 paid: "Payment confirmed",
@@ -193,7 +196,7 @@ export function BillingReturn({ actor }: { actor?: string }) {
               } as Record<string, string>
             )[status.data?.status || ""]}
       <a className="block underline" href={location.pathname}>
-        Refresh records
+        {localizedText("reliability.refresh-records.efb8150")}
       </a>
     </div>
   );
@@ -211,6 +214,7 @@ export function Revenue({
   capacity: number;
   onLink: (id: string) => void;
 }) {
+  const localizedText = useLocalizedText();
   const copy = useCommercialCopy();
   const [recipient, set] = useState("");
   const q = useQuery({
@@ -227,24 +231,22 @@ export function Revenue({
       {kind === "ticket" ? (
         <>
           <p>
-            First 100 passes free per offer. Each additional block costs
-            J$1,000. Capacity increases after payment.
+            {localizedText("reliability.first-100-passes-free-per.edc91d5")}
           </p>
           {capacity <= 4900 && (
             <Pay
               data={{ op: "pack", offer }}
-              label="Add 100 passes · J$1,000"
+              label={localizedText("reliability.add-100-passes-j-1.163f9da")}
             />
           )}
         </>
       ) : (
         <>
           <p>
-            Card sales carry a 3% platform fee. Approving a commission link
-            allocates another 5% of eligible sales to the named promoter.
+            {localizedText("reliability.card-sales-carry-a-3.cf56819")}
           </p>
           <label>
-            Promoter ID
+            {localizedText("reliability.promoter-id.964e9b3")}
             <input
               value={recipient}
               onChange={(e) => set(e.target.value.trim())}
@@ -253,7 +255,7 @@ export function Revenue({
           </label>
           {recipient && (
             <Pay
-              label="Authorize 5% and select link"
+              label={localizedText("reliability.authorize-5-and-select-link.a59a5c1")}
               data={{ op: "link", recipient, offer }}
               done={(r) => {
                 if (typeof r.result === "string") {
@@ -285,7 +287,7 @@ export function Revenue({
         </>
       )}
       {q.isLoading && <p>{copy("Checking payments…")}</p>}
-      {q.error && <p>Settlement records unavailable</p>}
+      {q.error && <p>{localizedText("reliability.settlement-records-unavailable.66d9ff3")}</p>}
       {q.isSuccess && kind === "ticket" && (
         <p>
           {copy("Paid pass blocks ·")} {money(totals.blocks)}
@@ -297,16 +299,15 @@ export function Revenue({
         </p>
       )}
       <details>
-        <summary>Payment records ({bills.length})</summary>
+        <summary>{localizedText("reliability.payment-records.d739eb2")}{bills.length})</summary>
         {bills.map((b, i) => (
           <p key={i}>
-            {b.pack ? "Pass block" : b.request.slice(0, 8)} · {money(b.gross)} ·{" "}
+            {b.pack ? localizedText("reliability.pass-block.dc25d4c") : b.request.slice(0, 8)} · {money(b.gross)} ·{" "}
             {b.status}
           </p>
         ))}
         <p>
-          Settled means transferred to Stripe balances or credited pass
-          capacity. Bank arrival follows the recipient’s payout schedule.
+          {localizedText("reliability.settled-means-transferred-to-stripe.daf4920")}
         </p>
       </details>
     </div>

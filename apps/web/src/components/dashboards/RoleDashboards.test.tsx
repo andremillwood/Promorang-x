@@ -8,7 +8,10 @@ import MerchantDashboard from "./MerchantDashboardV2";
 import BrandDashboard from "./BrandDashboardV2";
 import AgencyDashboard from "./AgencyDashboard";
 const state = vi.hoisted(() => ({ campaigns: [] as Array<{id:string;is_active:boolean;redemptions:number} > | undefined, error:false, retry:vi.fn() }));
-vi.mock("@/i18n/I18nContext", () => ({ useI18n: () => ({ t: (key: keyof typeof translations.en) => translations.en[key] || key }) }));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"), useI18n: () => ({ t: (key: keyof typeof translations.en) => translations.en[key] || key }) };
+});
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user:{id:"qa"}, profile:{display_name:"Test brand"}, organizations:[],agencyClients:[],roles:[] }) }));
 vi.mock("@/hooks/useCampaigns", () => ({ useBrandCampaigns: () => ({ data:state.campaigns,isLoading:false,isError:state.error,refetch:state.retry }), useBrandStats: () => ({}) }));
 vi.mock("@/hooks/useMoments", () => ({ useHostedMoments: () => ({data:[],isLoading:false}) }));

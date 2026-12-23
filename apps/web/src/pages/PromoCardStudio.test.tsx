@@ -16,9 +16,11 @@ vi.mock("@/contexts/MarketContext", () => ({
     city: { id: "kingston", name: "Kingston", countryCode: "JM" },
   }),
 }));
-vi.mock("@/i18n/I18nContext", () => ({
-  useI18n: () => ({ locale: state.locale }),
-}));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, actual.normalizeLocale(state.locale)),
+  useI18n: () => ({ locale: state.locale }) };
+});
 vi.mock("@/components/offers/ReturnCard", () => ({ ReturnCard: () => null }));
 vi.mock("@/hooks/useOffers", () => ({
   useOwnerOffers: () => ({ data: [] }),
