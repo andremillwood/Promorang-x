@@ -29,6 +29,6 @@ jobs:
       - name: Install
         run: npm ci --legacy-peer-deps
       - name: Test administrative navigation and role projection
-        run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts
+        run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx
       - name: Compile web
         run: npm run build --workspace apps/web
