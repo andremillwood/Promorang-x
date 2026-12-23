@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { FormEvent, useEffect, useState } from "react";
 import { AlertTriangle, BadgeCheck, KeyRound, ReceiptText, ShieldCheck, Wifi, WifiOff } from "lucide-react";
@@ -12,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRedeemOffer } from "@/hooks/useOffers";
 
 export function MerchantScannerStation({ venueName = "Merchant station" }: { venueName?: string }) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { toast } = useToast();
   const redeem = useRedeemOffer();
@@ -67,9 +69,9 @@ export function MerchantScannerStation({ venueName = "Merchant station" }: { ven
             <div className="flex items-start gap-3">
               <PromorangSemanticMark kind="proof" size={42} />
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">Redemptions</p>
-                <h2 className="mt-1 font-sans text-2xl font-semibold tracking-tight">Validate a redemption</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">Scan a PromoCard QR or enter its code to record a use. Validation does not confirm a purchase or fulfillment.</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">{localizedText("merchants.redemptions")}</p>
+                <h2 className="mt-1 font-sans text-2xl font-semibold tracking-tight">{localizedText("reliability.validate-a-redemption.3c7815b")}</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">{localizedText("reliability.scan-a-promocard-qr-or.41d79ad")}</p>
               </div>
             </div>
             <span className={`inline-flex min-h-9 items-center gap-2 self-start border px-3 text-[10px] font-black uppercase tracking-[0.14em] ${online ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-amber-500/25 bg-amber-500/10 text-amber-300"}`}>
@@ -162,7 +164,7 @@ export function MerchantScannerStation({ venueName = "Merchant station" }: { ven
           <ShieldCheck className="mt-0.5 h-4 w-4 text-emerald-300" />
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">Fulfillment queue</p>
-            <p className="mt-1 text-sm text-white/50">Review validated offers that still need fulfillment.</p>
+            <p className="mt-1 text-sm text-white/50">{localizedText("reliability.review-validated-offers-that-still.9c96fdf")}</p>
           </div>
         </div>
         <OfferFulfillmentQueue />

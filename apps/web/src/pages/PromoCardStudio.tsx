@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
 import { ALL_CITY_HUBS } from "@/lib/city-hubs";
 import { useEffect } from "react";
@@ -41,6 +42,7 @@ const field =
 const button =
   "inline-block min-h-11 px-4 py-3 font-bold rounded bg-orange-400 text-black disabled:opacity-50";
 export default function PromoCardStudio() {
+  const localizedText = useLocalizedText();
   const { locale } = useI18n();
   const copy = studioCopy(locale);
   const { user, roles, organizations } = useAuth();
@@ -190,7 +192,7 @@ export default function PromoCardStudio() {
             className="block underline mb-4"
             to={"/business/pilot/" + p.id}
           >
-            {p.name} · Pilot results and distribution links
+            {p.name}{" "}{localizedText("reliability.pilot-results-and-distribution-links.13ae0f6")}
           </Link>
         ))}
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">

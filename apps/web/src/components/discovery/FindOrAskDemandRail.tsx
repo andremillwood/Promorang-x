@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,6 +14,7 @@ function normalize(value: string) {
 }
 
 export function FindOrAskDemandRail({ city, query, showEmpty = false }: { city?: string; query?: string; showEmpty?: boolean }) {
+  const localizedText = useLocalizedText();
   const { user } = useAuth();
   const { t, formatNumber, formatDate } = useI18n();
   const demand = useFindOrAskDiscoveries(city);
@@ -28,7 +30,7 @@ export function FindOrAskDemandRail({ city, query, showEmpty = false }: { city?:
 
   if (!rows.length) {
     if (!showEmpty) return null;
-    return <div className="participant-demand-empty" role="status">{demand.isLoading ? <p>Loading what your city wants…</p> : demand.isError ? <><p>Wants couldn’t load.</p><button type="button" disabled={demand.isFetching} onClick={() => void demand.refetch()}>Try again</button></> : <><p>No open Wants here yet. Search for what you have in mind, then ask your city if it’s missing.</p><Link to="/demand?ask=1">Ask {city || "your city"} <Radio size={16} /></Link></>}</div>;
+    return <div className="participant-demand-empty" role="status">{demand.isLoading ? <p>{localizedText("reliability.loading-what-your-city-wants.f172a13")}</p> : demand.isError ? <><p>{localizedText("reliability.wants-couldn-t-load.65815f6")}</p><button type="button" disabled={demand.isFetching} onClick={() => void demand.refetch()}>{localizedText("release.18")}</button></> : <><p>{localizedText("reliability.no-open-wants-here-yet.153a52d")}</p><Link to="/demand?ask=1">{localizedText("publicHome.navAsk")}{" "}{city || localizedText("reliability.your-city.4de7a2e")} <Radio size={16} /></Link></>}</div>;
   }
 
   const addSupport = async (id: string) => {
@@ -80,11 +82,12 @@ export function FindOrAskDemandRail({ city, query, showEmpty = false }: { city?:
 }
 
 function PublishedWantAnswer({discoveryId}: {discoveryId: string}) {
+  const localizedText = useLocalizedText();
  const outcomes = useFindOrAskOutcomes(discoveryId);
  const answers = (outcomes.data || []).filter((row) => row.verification_status === "verified");
  const destinations: Record<string,string> = {moment:"/moments/",offer:"/offers/",place:"/venues/",content:"/content-drops/"};
  return <>{answers.map((answer) => {
   const href = answer.canonical_object_url && /^\/(moments|offers|venues|drop|content-drops)\/[^\s]+$/.test(answer.canonical_object_url) ? answer.canonical_object_url : destinations[answer.canonical_object_type] && answer.canonical_object_id ? `${destinations[answer.canonical_object_type]}${encodeURIComponent(answer.canonical_object_id)}` : null;
-  return href ? <Link key={answer.id} className="participant-want-answer" to={href}><Check size={17} aria-hidden="true" /><span><strong>It’s been answered</strong><span>{answer.source_label || "See the published response"}</span></span></Link> : null;
+  return href ? <Link key={answer.id} className="participant-want-answer" to={href}><Check size={17} aria-hidden="true" /><span><strong>{localizedText("reliability.it-s-been-answered.05a60d5")}</strong><span>{answer.source_label || localizedText("reliability.see-the-published-response.e03689f")}</span></span></Link> : null;
  })}</>;
 }

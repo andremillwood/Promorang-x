@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
 import { ArrowRight, FileText, RadioTower, WandSparkles } from "lucide-react";
@@ -9,6 +10,7 @@ type CreatorReleaseWorkspaceBridgeProps = {
 };
 
 export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWorkspaceBridgeProps) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const opportunitiesQuery = useContentDrops("active");
   const mineQuery = useMyContentDrops("all");
@@ -33,8 +35,8 @@ export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWo
     return (
       <section className="rounded-sm border border-red-500/20 bg-red-500/5 p-6 text-white">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-300">Release workspace unavailable</p>
-        <h3 className="mt-2 text-xl font-black">Releases could not be loaded.</h3>
-        <p className="mt-2 text-sm text-white/55">Try loading your release workspace again.</p>
+        <h3 className="mt-2 text-xl font-black">{localizedText("reliability.releases-could-not-be-loaded.44c9bbc")}</h3>
+        <p className="mt-2 text-sm text-white/55">{localizedText("reliability.try-loading-your-release-workspace.e127138")}</p>
         <Button type="button" variant="outline" disabled={opportunitiesQuery.isFetching || mineQuery.isFetching} onClick={() => { void Promise.allSettled([opportunitiesQuery.refetch(), mineQuery.refetch()]); }} className="mt-4">{webT("common.tryAgain")}</Button>
       </section>
     );
@@ -45,9 +47,9 @@ export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWo
       <section className="space-y-5 rounded-sm  bg-white/[.025] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-300">Release opportunities</p>
-            <h2 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-white">Find your next release.</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">Choose a published release, review its requirements and submit your work.</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-300">{localizedText("reliability.release-opportunities.99775e2")}</p>
+            <h2 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-white">{localizedText("reliability.find-your-next-release.4270aea")}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">{localizedText("reliability.choose-a-published-release-review.97dcf88")}</p>
           </div>
           <Button asChild variant="outline" className="rounded-sm border-white/20 text-white hover:bg-white/10"><Link to="/content-drops?role=creator">Open full opportunity desk <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
         </div>
@@ -80,8 +82,8 @@ export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWo
         ) : (
           <div className="rounded-sm  p-7 text-center text-white">
             <FileText className="mx-auto h-6 w-6 text-purple-300" />
-            <h3 className="mt-3 text-xl font-black">No release opportunities yet.</h3>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/50">Published release opportunities will appear here. You can also create your own release.</p>
+            <h3 className="mt-3 text-xl font-black">{localizedText("reliability.no-release-opportunities-yet.77921b4")}</h3>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/50">{localizedText("reliability.published-release-opportunities-will-appear.92d8731")}</p>
           </div>
         )}
       </section>

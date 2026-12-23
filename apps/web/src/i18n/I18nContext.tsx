@@ -145,3 +145,7 @@ export const useI18n = () => {
   return context;
 };
 
+
+// Components subscribe to the provider when mounted; standalone rendering and
+// pure fixtures resolve the same catalog through the existing locale selector.
+export const useLocalizedText = (): I18nValue["t"] => useContext(I18nContext)?.t ?? translate;
