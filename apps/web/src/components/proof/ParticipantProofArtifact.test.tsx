@@ -25,7 +25,8 @@ describe("participant proof decision", () => {
   it("links approval to retained history without claiming a reward was issued", () => {
     show("verified");
     expect(container.querySelector("h2")).toHaveTextContent("You were part of this");
-    expect(container.querySelector("a")).toHaveAttribute("href", "/vault");
+    expect(container.querySelector('a[href="/vault"]')).toBeInTheDocument();
+    expect(container.querySelector('a[href="/card#use-this"]')).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent("Reward unlocked");
   });
   it("gives rejected proof a recovery path", () => {

@@ -126,13 +126,49 @@ for (const [path, [title, description]] of Object.entries(staticCopy)) {
     ] : [],
   });
 }
-// Retain public historical records and campaign links without advertising closed participation.
-for (const path of ["/aftrhrs", "/campaigns/aftrhrs", "/moments/aftrhrs"]) {
-  add({ path, title: "AftrHrs — Past event", description: "AftrHrs is no longer running. New RSVPs and pass claims are closed.", image: "/og/aftrhrs.jpg", noindex: true,
-    canonicalPath: path === "/campaigns/aftrhrs" ? "/aftrhrs" : path,
-    schema: webSchema(path, "AftrHrs — Past event", "New RSVPs and pass claims are closed."),
-    links: [{ path: "/discover/moments", title: "Browse current events" }],
-  });
+// Retain the archived share preview and cancelled-event schema without indexing closed participation.
+const AFTRHRS_OG = "/og/aftrhrs.jpg";
+const aftrHrsShare = {
+  title: "AftrHrs — Past event",
+  description: "AftrHrs is no longer running. New RSVPs and pass claims are closed.",
+  image: AFTRHRS_OG,
+  imageAlt: "AftrHrs at Sea Deck",
+  imageType: "image/jpeg",
+  imageWidth: 941,
+  imageHeight: 1672,
+  type: "Event",
+  location: "Sea Deck, Orchid Village, 20 Barbican Road, Kingston",
+};
+const aftrHrsSchema = (path) => ({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: "AftrHrs at Sea Deck",
+  description: aftrHrsShare.description,
+  image: [absolute(AFTRHRS_OG)],
+  startDate: "2026-09-11T22:00:00-05:00",
+  eventStatus: "https://schema.org/EventCancelled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: "Sea Deck",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Orchid Village, 20 Barbican Road",
+      addressLocality: "Kingston",
+      addressCountry: "JM",
+    },
+  },
+  url: `${site}${path}`,
+  organizer: { "@type": "Organization", name: "PROMORANG", url: site },
+});
+const aftrHrsPages = [
+  { path: "/aftrhrs", ...aftrHrsShare, schema: aftrHrsSchema("/aftrhrs") },
+  { path: "/campaigns/aftrhrs", ...aftrHrsShare, canonicalPath: "/aftrhrs", schema: aftrHrsSchema("/aftrhrs") },
+  { path: "/moments/aftrhrs", ...aftrHrsShare, schema: aftrHrsSchema("/moments/aftrhrs") },
+];
+
+for (const page of aftrHrsPages) {
+  add({ ...page, noindex: true, links: [{ path: "/discover/moments", title: "Browse current events" }] });
 }
 add({ path: "/proposals/arla-pro", title: "PROMORANG × ARLA PRO — Commercial Proposal", description: "Commercial proposal for consumer discovery and sampling.", noindex: true, schema: webSchema("/proposals/arla-pro", "Commercial proposal", "Commercial proposal") });
 
@@ -303,8 +339,11 @@ function inject(page, locale) {
     `<link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}">`,
     !page.noindex ? alternateLinks(page.path) : "",
     rel("og:type", page.type === "Event" ? "article" : "website", "property"),
-    rel("og:site_name", "Promorang", "property"), rel("og:url", canonical, "property"), rel("og:title", pageTitle, "property"), rel("og:description", description, "property"), rel("og:image", image, "property"), rel("og:image:alt", pageTitle, "property"),
-    rel("twitter:site", "@promorang"), rel("twitter:card", "summary_large_image"), rel("twitter:title", pageTitle), rel("twitter:description", description), rel("twitter:image", image), rel("twitter:image:alt", pageTitle),
+    rel("og:site_name", "Promorang", "property"), rel("og:url", canonical, "property"), rel("og:title", pageTitle, "property"), rel("og:description", description, "property"), rel("og:image", image, "property"), rel("og:image:alt", page.imageAlt || pageTitle, "property"),
+    page.imageType ? rel("og:image:type", page.imageType, "property") : "",
+    page.imageWidth ? rel("og:image:width", page.imageWidth, "property") : "",
+    page.imageHeight ? rel("og:image:height", page.imageHeight, "property") : "",
+    rel("twitter:site", "@promorang"), rel("twitter:card", "summary_large_image"), rel("twitter:title", pageTitle), rel("twitter:description", description), rel("twitter:image", image), rel("twitter:image:alt", page.imageAlt || pageTitle),
     `<script data-rh="true" type="application/ld+json">${JSON.stringify(page.schema).replace(/</g, "\\u003c")}</script>`,
   ].join("\n");
   const renderLinks = items => items?.length ? `<ul>${items.map(item => `<li><a href="${escapeHtml(localizedPath(item.path, locale))}">${escapeHtml(item.title)}</a></li>`).join("")}</ul>` : "";

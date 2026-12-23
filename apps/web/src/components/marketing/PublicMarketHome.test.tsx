@@ -17,7 +17,10 @@ vi.mock("@/hooks/useScenes", () => ({ useScenes: () => ({ data: inventory.scenes
 vi.mock("@/hooks/useDiscoveryDemand", () => ({ useDiscoveryDemand: () => ({ inbox: { questions: [] }, isLoading: false }) }));
 vi.mock("@/components/discovery/FindOrAskEntry", () => ({ FindOrAskEntry: () => <input aria-label="Find or ask" /> }));
 vi.mock("@/components/promorang/SignatureObjects", () => ({ PromoCardFace: () => null }));
-vi.mock("@/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "en", t: (key: keyof typeof translations.en, vars: Record<string, string> = {}) => translations.en[key].replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name) }) }));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"), useI18n: () => ({ locale: "en", t: (key: keyof typeof translations.en, vars: Record<string, string> = {}) => translations.en[key].replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name) }) };
+});
 
 beforeEach(() => { inventory.scenes = []; inventory.moments = []; inventory.error = false; });
 beforeAll(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));

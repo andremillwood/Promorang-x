@@ -12,7 +12,10 @@ vi.mock("@/hooks/usePeopleExperience", () => ({ useExperienceActions: () => ({ i
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock("@/components/SEO", () => ({ default: () => null }));
 vi.mock("@/components/culture/CultureCards", () => ({ MobileBottomNav: () => null }));
-vi.mock("@/i18n/I18nContext", () => ({ useI18n: () => ({ t: (key: string) => key, formatNumber: String, formatDate: String }) }));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"), useI18n: () => ({ t: (key: string) => key, formatNumber: String, formatDate: String }) };
+});
 vi.mock("@/lib/marketing-attribution", () => ({ trackGrowthEvent: mocks.track }));
 afterEach(cleanup);
 beforeEach(() => { vi.clearAllMocks(); mocks.membership = null; });
