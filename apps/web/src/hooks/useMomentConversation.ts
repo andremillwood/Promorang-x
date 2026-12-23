@@ -105,9 +105,9 @@ export function useMomentConversation(momentId: string | null, userId?: string) 
       const userIds = [...new Set(rows.map((row) => row.user_id))];
       const commentIds = rows.map((row) => row.id);
       const [profileResult, reactionResult] = await Promise.all([
-        operationalSupabase.from("profiles").select("user_id,full_name,avatar_url").in("user_id", userIds),
+        operationalSupabase.from("profiles").select("user_id,full_name:display_name,avatar_url").in("user_id", userIds),
         operationalSupabase
-          .from("reactions")
+          .from("moment_reactions")
           .select("user_id,entity_id,reaction_type")
           .eq("entity_type", "comment")
           .in("entity_id", commentIds),
