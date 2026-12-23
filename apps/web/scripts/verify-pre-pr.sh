@@ -9,6 +9,9 @@ npm run test:i18n --workspace apps/web
 npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/public-object-continuity.test.ts src/lib/resumable-intent.test.ts
 npm run test --workspace packages/shared -- --maxWorkers=1 --minWorkers=1 tests/find-or-ask.test.ts
 npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/discovery-signal.test.ts src/lib/find-or-ask-routing.test.ts src/lib/find-or-ask-stakeholder.test.ts src/lib/find-or-ask-origin.test.ts src/lib/find-or-ask-journey.integration.test.ts src/i18n/i18n.test.ts
+
+# Catch fixture and component regressions beyond the focused CI gates.
+npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1
 npm run build --workspace apps/web
 port="${PROMORANG_PREVIEW_PORT:-4173}"
 log="$(mktemp)"

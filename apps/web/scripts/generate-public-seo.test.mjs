@@ -70,6 +70,21 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
     assert.ok(thin.includes("noindex, follow"));
     const proposal = await file("proposals/arla-pro/index.html");
     assert.ok(proposal.includes("noindex, follow"));
+    for (const path of ["/aftrhrs", "/campaigns/aftrhrs", "/moments/aftrhrs"]) {
+      assert.ok(!sitemap.includes(path));
+      const archive = await file(path.slice(1) + "/index.html");
+      assert.ok(archive.includes("noindex, follow"));
+      assert.ok(archive.includes('property="og:image" content="https://www.promorang.co/og/aftrhrs.jpg"'));
+      assert.ok(archive.includes('property="og:image:width" content="941"'));
+      assert.ok(archive.includes('property="og:image:height" content="1672"'));
+      assert.ok(archive.includes('property="og:image:alt" content="AftrHrs at Sea Deck"'));
+      const archivedSchema = JSON.parse(archive.match(/<script data-rh="true" type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+      assert.equal(archivedSchema["@type"], "Event");
+      assert.equal(archivedSchema.eventStatus, "https://schema.org/EventCancelled");
+      const canonicalPath = path === "/campaigns/aftrhrs" ? "/aftrhrs" : path;
+      assert.equal(archivedSchema.url, "https://www.promorang.co" + canonicalPath);
+      assert.ok(archive.includes('rel="canonical" href="https://www.promorang.co' + canonicalPath + '"'));
+    }
     const spa = await file("spa.html");
     assert.ok(!spa.includes("data-public-seo-snapshot"));
     assert.ok(!spa.includes('rel="canonical"'));
