@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import type { ReactNode } from "react";
 import { RoleWorkspaceTabs } from "@/components/dashboard/RoleWorkspaceTabs";
 import { DashboardHero } from "@/components/dashboard/DashboardSurface";
@@ -33,6 +34,7 @@ import BrandIntelligenceConsole from "@/components/brand/BrandIntelligenceConsol
 import { BusinessOutcomeEntry } from "@/components/business/BusinessOutcomeEntry";
 
 export function BrandDashboardV2() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { user, organizations, activeOrgId, profile, agencyClients } = useAuth();
   const { data: campaigns, isLoading: campaignsLoading, isError: campaignsError, isFetching: campaignsFetching, refetch: retryCampaigns } = useBrandCampaigns();
@@ -49,7 +51,7 @@ export function BrandDashboardV2() {
   const isNewBrandWorkspace = !campaignsLoading && (campaigns?.length || 0) === 0;
 
   if (campaignsError && !campaigns) {
-    return <section className="rounded-sm  p-6" role="status"><h1 className="font-sans text-2xl font-semibold">{activeBrandName}</h1><p className="mt-3 text-sm text-white/70">Campaigns are unavailable. Try loading this workspace again.</p><Button className="mt-4" disabled={campaignsFetching} onClick={() => void retryCampaigns()}>{webT(campaignsFetching ? "common.tryingAgain" : "common.tryAgain")}</Button></section>;
+    return <section className="rounded-sm  p-6" role="status"><h1 className="font-sans text-2xl font-semibold">{activeBrandName}</h1><p className="mt-3 text-sm text-white/70">{localizedText("reliability.campaigns-are-unavailable-try-loading.8e78960")}</p><Button className="mt-4" disabled={campaignsFetching} onClick={() => void retryCampaigns()}>{webT(campaignsFetching ? "common.tryingAgain" : "common.tryAgain")}</Button></section>;
   }
 
   let starterGuide: ReactNode = null;
@@ -59,7 +61,7 @@ export function BrandDashboardV2() {
 
     starterGuide = (
       <div className="min-w-0 space-y-6 pb-16 text-white">
-        <p className="text-sm text-white/65">Suggested pilot target: 50 attributable customer actions.</p>
+        <p className="text-sm text-white/65">{localizedText("reliability.suggested-pilot-target-50-attributable.7ae7b7b")}</p>
         <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
           <div className="rounded-sm  bg-card/70 p-5 sm:p-6">
             <div className="flex items-start gap-3">
@@ -102,7 +104,7 @@ export function BrandDashboardV2() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild className="rounded-sm font-black">
                 <Link to="/create/campaign">
-                  Create the pilot
+                  {localizedText("reliability.create-the-pilot.a6f7067")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -134,7 +136,7 @@ export function BrandDashboardV2() {
         </section>
 
         <details className="rounded-sm  bg-card/70 p-5 sm:p-6">
-          <summary className="min-h-11 cursor-pointer text-sm font-semibold">How to review your first result</summary>
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">{localizedText("reliability.how-to-review-your-first.8277974")}</summary>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">The reason to use Promorang</p>
@@ -164,12 +166,12 @@ export function BrandDashboardV2() {
 
   return (
     <div data-role-workspace="brand" className="dark min-w-0 space-y-6 pb-16 text-white">
-      <DashboardHero badge={isManagedClient ? `Managed by ${managingAgency?.name || "your agency"}` : "Brand workspace"} title={activeBrandName} description="Launch campaigns, review customer actions and manage your budget." actions={isNewBrandWorkspace ? [] : [{ label: "New activation", href: "/create/campaign", icon: Plus }, { label: "Budget", href: "/wallet", icon: Coins }]} stats={[{label: "Active campaigns", value: String(activeCampaigns.length), helper: "Currently active", icon: Megaphone}, {label: "Recorded redemptions", value: String(totalRedemptions), helper: "Across your campaigns", icon: Coins}]} isLoading={campaignsLoading} />
+      <DashboardHero badge={isManagedClient ? `Managed by ${managingAgency?.name || "your agency"}` : "Brand workspace"} title={activeBrandName} description={localizedText("reliability.launch-campaigns-review-customer-actions.445a7d5")} actions={isNewBrandWorkspace ? [] : [{ label: localizedText("reliability.new-activation.4d7bd5b"), href: "/create/campaign", icon: Plus }, { label: localizedText("reliability.budget.8b7b2a5"), href: "/wallet", icon: Coins }]} stats={[{label: localizedText("brandDash.activeCampaigns"), value: String(activeCampaigns.length), helper: localizedText("reliability.currently-active.784f083"), icon: Megaphone}, {label: localizedText("reliability.recorded-redemptions.1c9638f"), value: String(totalRedemptions), helper: localizedText("reliability.across-your-campaigns.dba1eae"), icon: Coins}]} isLoading={campaignsLoading} />
 
       <div className="grid gap-6">
         <div className="min-w-0">
           <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-            <RoleWorkspaceTabs label="Brand workspace" items={[
+            <RoleWorkspaceTabs label={localizedText("reliability.brand-workspace.8f8f1a1")} items={[
           { id: "demand", label: "Demand signals", icon: Vote, hint: "What people are asking for" },
           { id: "campaigns", label: webT("adminDash.activations"), icon: Megaphone, hint: "Campaigns and budget" },
           { id: "opportunities", label: webT("people.opportunities"), icon: Target, hint: "Places and moments to activate" },
@@ -186,7 +188,7 @@ export function BrandDashboardV2() {
           </Tabs>
         </div>
       </div>
-      <details className="rounded-sm  p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Plan a business outcome</summary><div className="mt-4"><BusinessOutcomeEntry role="brand" /></div></details>
+      <details className="rounded-sm  p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{localizedText("reliability.plan-a-business-outcome.6a0c725")}</summary><div className="mt-4"><BusinessOutcomeEntry role="brand" /></div></details>
     </div>
   );
 }

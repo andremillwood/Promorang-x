@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { DollarSign, Check, X, Clock, MessageSquare, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ const statusColors: Record<string, string> = {
 };
 
 export function HostSponsorshipRequests() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { data: requests, isLoading, isError, isFetching, refetch } = useHostSponsorshipRequests();
   const respond = useRespondToSponsorship();
@@ -54,7 +56,7 @@ export function HostSponsorshipRequests() {
     );
   }
 
-  if (isError) return <div role="alert" className="rounded-sm border border-destructive/30 p-5"><p>Sponsorship requests could not be loaded.</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>Try again</Button></div>;
+  if (isError) return <div role="alert" className="rounded-sm border border-destructive/30 p-5"><p>{localizedText("reliability.sponsorship-requests-could-not-be.72e4055")}</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>{localizedText("release.18")}</Button></div>;
 
   if (!requests || requests.length === 0) {
     return (
@@ -62,7 +64,7 @@ export function HostSponsorshipRequests() {
         <DollarSign className="mx-auto h-10 w-10 text-white/25" />
         <h3 className="mt-4 text-lg font-black text-white">No sponsorship requests yet.</h3>
         <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/45">
-          Brand offers for your events will appear here with their review and funding status.
+          {localizedText("reliability.brand-offers-for-your-events.f86aa51")}
         </p>
       </div>
     );
@@ -75,7 +77,7 @@ export function HostSponsorshipRequests() {
         <section className="min-w-0">
           <div className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-emerald-500" />
-              <h3 className="font-sans text-xl font-bold text-foreground">Funded requests</h3>
+              <h3 className="font-sans text-xl font-bold text-foreground">{localizedText("reliability.funded-requests.0dd19db")}</h3>
           </div>
           <div className="grid gap-4">
             {requests.filter(r => r.status === "funded").map(request => (
@@ -88,9 +90,9 @@ export function HostSponsorshipRequests() {
                         <div>
                            <Badge className="bg-emerald-500 text-white mb-2 shadow-glow-emerald">Funded request</Badge>
                            <h4 className="break-words font-sans text-xl font-semibold">
-                              {request.moment?.title || "Event details unavailable"}
+                              {request.moment?.title || localizedText("reliability.event-details-unavailable.6291a27")}
                            </h4>
-                           <p className="text-sm text-foreground/60 font-medium">{request.brand_profile?.full_name || `Brand ${request.brand_id.slice(0, 8)}`}</p>
+                           <p className="text-sm text-foreground/60 font-medium">{request.brand_profile?.full_name || localizedText("reliability.brand-value0.5735cb8", { value0: String(request.brand_id.slice(0, 8)) })}</p>
                         </div>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                            <div>
@@ -116,7 +118,7 @@ export function HostSponsorshipRequests() {
       {pendingRequests.length > 0 && (
         <div>
           <h3 className="font-sans font-semibold text-foreground mb-4">
-            Pending requests ({pendingRequests.length})
+            {localizedText("reliability.pending-requests.9ded7c3")}{pendingRequests.length})
           </h3>
           <div className="space-y-4">
             {pendingRequests.map((request) => (
@@ -130,7 +132,7 @@ export function HostSponsorshipRequests() {
                       {request.brand_profile?.full_name || `${webT("rewards.brand")} ${request.brand_id.slice(0, 8)}`}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {request.moment?.title || `Event ${request.moment_id.slice(0, 8)}`}
+                      {request.moment?.title || localizedText("reliability.event-value0.3de8394", { value0: String(request.moment_id.slice(0, 8)) })}
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
@@ -176,7 +178,7 @@ export function HostSponsorshipRequests() {
                     className="h-auto min-h-11 flex-1 whitespace-normal"
                   >
                     <Check className="w-4 h-4 mr-1" />
-                    {respond.isPending ? "Saving…" : "Accept"}
+                    {respond.isPending ? localizedText("askMarket.saving") : localizedText("reliability.accept.57e531a")}
                   </Button>
 
                   <Dialog open={activeRequestId === request.id} onOpenChange={(open) => { setActiveRequestId(open ? request.id : null); if (!open) setResponseMessage(""); }}>
@@ -188,24 +190,24 @@ export function HostSponsorshipRequests() {
                         className="h-auto min-h-11 flex-1 whitespace-normal"
                       >
                         <MessageSquare className="w-4 h-4 mr-1" />
-                        Accept with message
+                        {localizedText("reliability.accept-with-message.cb2d20e")}
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Accept sponsorship</DialogTitle>
+                        <DialogTitle>{localizedText("reliability.accept-sponsorship.8f5ed11")}</DialogTitle>
                         <DialogDescription>
-                          Add a message to your acceptance. This accepts the offer; it does not send a counteroffer.
+                          {localizedText("reliability.add-a-message-to-your.482b420")}
                         </DialogDescription>
                       </DialogHeader>
                       <Textarea
-                        aria-label="Message to sponsor"
-                        placeholder="Add a message…"
+                        aria-label={localizedText("reliability.message-to-sponsor.1f56077")}
+                        placeholder={localizedText("reliability.add-a-message.a6be140")}
                         value={responseMessage}
                         onChange={(e) => setResponseMessage(e.target.value)}
                         className="min-h-[100px]"
                       />
-                      {respond.isError ? <p role="alert" className="text-sm text-destructive">Your response was not saved. Try again.</p> : null}
+                      {respond.isError ? <p role="alert" className="text-sm text-destructive">{localizedText("reliability.your-response-was-not-saved.95e62e1")}</p> : null}
                       <DialogFooter>
                         <Button
                           variant="outline"
@@ -220,7 +222,7 @@ export function HostSponsorshipRequests() {
                           onClick={() => handleRespond(request.id, "accepted", responseMessage)}
                           disabled={respond.isPending}
                         >
-                          {respond.isPending ? "Accepting…" : "Accept with message"}
+                          {respond.isPending ? localizedText("reliability.accepting.518c5d2") : localizedText("reliability.accept-with-message.cb2d20e")}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -231,7 +233,7 @@ export function HostSponsorshipRequests() {
                     variant="outline"
                     onClick={() => handleRespond(request.id, "declined")}
                     disabled={respond.isPending}
-                    aria-label="Decline sponsorship"
+                    aria-label={localizedText("reliability.decline-sponsorship.12fd307")}
                     className="min-h-11 text-destructive hover:text-destructive"
                   >
                     <X className="w-4 h-4" />
@@ -245,7 +247,7 @@ export function HostSponsorshipRequests() {
 
       {/* All Requests History */}
       <div>
-        <h3 className="font-sans font-semibold text-foreground mb-4">Request history</h3>
+        <h3 className="font-sans font-semibold text-foreground mb-4">{localizedText("reliability.request-history.27dcca5")}</h3>
         <div className="space-y-3">
           {requests.map((request) => (
             <div

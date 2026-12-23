@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -39,6 +40,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { RELEASE_KIND_META, releaseConsequenceHrefs, releaseFromDrop, releasePaysForAction } from "@promorang/shared";
 
 export default function ContentDropDetail() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t, formatNumber } = useI18n();
   const { id } = useParams();
@@ -266,8 +268,8 @@ export default function ContentDropDetail() {
                     </div>
                   ))}
                 </div>
-                {recordAction.isError ? <p role="alert" className="text-sm text-red-200">The original opened, but your contribution could not be recorded. Open it again to retry.</p> : null}
-                {recordAction.isPending ? <p role="status" className="text-sm text-white/60">Recording contribution…</p> : null}
+                {recordAction.isError ? <p role="alert" className="text-sm text-red-200">{localizedText("reliability.the-original-opened-but-your.5503220")}</p> : null}
+                {recordAction.isPending ? <p role="status" className="text-sm text-white/60">{localizedText("reliability.recording-contribution.6c34712")}</p> : null}
                 {primary?.target_url && (
                   <Button asChild className="justify-between">
                     <a href={primary.target_url} target="_blank" rel="noreferrer" onClick={() => session?.access_token && record("click")}>

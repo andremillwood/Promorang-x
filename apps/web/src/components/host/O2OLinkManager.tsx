@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -42,6 +43,7 @@ type O2OLinkManagerProps = {
 };
 
 export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManagerProps) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { session } = useAuth();
   const { toast } = useToast();
@@ -131,15 +133,15 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
     <section className="space-y-8">
       <div className="max-w-3xl">
         <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">Choose where the story leads</p>
-        <h3 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-foreground">Link a story to an event</h3>
+        <h3 className="mt-2 font-sans text-2xl font-semibold tracking-tight text-foreground">{localizedText("reliability.link-a-story-to-an.4e80a38")}</h3>
         <p className="mt-4 text-sm leading-7 text-muted-foreground">
-          Choose a published story, its event and the actions you want to track.
+          {localizedText("reliability.choose-a-published-story-its.ee4206f")}
         </p>
       </div>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
         <div className="min-w-0 rounded-sm  bg-card p-4 sm:p-6">
-          {optionsQuery.isError ? <div role="alert" className="text-sm"><p>Stories and events could not be loaded.</p><Button variant="outline" className="mt-3" disabled={optionsQuery.isFetching} onClick={() => void optionsQuery.refetch()}>Try again</Button></div> : optionsQuery.isLoading ? (
+          {optionsQuery.isError ? <div role="alert" className="text-sm"><p>{localizedText("reliability.stories-and-events-could-not.ad673b2")}</p><Button variant="outline" className="mt-3" disabled={optionsQuery.isFetching} onClick={() => void optionsQuery.refetch()}>{localizedText("release.18")}</Button></div> : optionsQuery.isLoading ? (
             <div className="space-y-6">
               <Skeleton className="h-10 w-full rounded-sm" />
               <Skeleton className="h-10 w-full rounded-sm" />
@@ -148,7 +150,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
           ) : (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="o2o-story">Published story</Label>
+                <Label htmlFor="o2o-story">{localizedText("reliability.published-story.47d2151")}</Label>
                 <Select value={contentId} onValueChange={setContentId}>
                   <SelectTrigger id="o2o-story" className="h-12 rounded-sm">
                     <SelectValue placeholder="Choose a published story" />
@@ -164,7 +166,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="o2o-moment">Event</Label>
+                <Label htmlFor="o2o-moment">{localizedText("publicHome.moment")}</Label>
                 <Select value={momentId} onValueChange={setMomentId}>
                   <SelectTrigger id="o2o-moment" className="h-12 rounded-sm">
                     <SelectValue placeholder="Choose a Moment" />
@@ -194,7 +196,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="o2o-unlock">Benefit after verification</Label>
+                <Label htmlFor="o2o-unlock">{localizedText("reliability.benefit-after-verification.0629c15")}</Label>
                 <Input id="o2o-unlock" className="h-12 rounded-sm" value={unlockSummary} onChange={(e) => setUnlockSummary(e.target.value)} placeholder="Founder access, a return invitation, status, or a saved memory..." />
               </div>
 
@@ -204,7 +206,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
                 disabled={!contentId || !momentId || !selectedActions.length || createLink.isPending || optionsQuery.isError}
               >
                 <Link2 className="mr-2 h-4 w-4" />
-                {createLink.isPending ? "Connecting…" : "Connect story"} <ArrowRight className="ml-2 h-4 w-4" />
+                {createLink.isPending ? localizedText("reliability.connecting.069d988") : localizedText("reliability.connect-story.4d48f3b")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           )}
@@ -234,7 +236,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
             <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">Stories already in motion</p>
           </div>
           <div className="mt-5 space-y-3">
-            {linksQuery.isError ? <div role="alert" className="text-sm"><p>Linked stories could not be loaded.</p><Button variant="outline" className="mt-3" disabled={linksQuery.isFetching} onClick={() => void linksQuery.refetch()}>Try again</Button></div> : linksQuery.isLoading ? (
+            {linksQuery.isError ? <div role="alert" className="text-sm"><p>{localizedText("reliability.linked-stories-could-not-be.a36b487")}</p><Button variant="outline" className="mt-3" disabled={linksQuery.isFetching} onClick={() => void linksQuery.refetch()}>{localizedText("release.18")}</Button></div> : linksQuery.isLoading ? (
               Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-20 rounded-sm" />)
             ) : (linkedItems.length ? (
               linkedItems.map((item) => (
@@ -252,7 +254,7 @@ export function O2OLinkManager({ initialContentId, onLinkCreated }: O2OLinkManag
               ))
             ) : (
               <div className="rounded-sm  p-4 text-sm text-muted-foreground">
-                No linked stories yet. Choose a story and event to start tracking activity.
+                {localizedText("reliability.no-linked-stories-yet-choose.5d7bac0")}
               </div>
             ))}
           </div>

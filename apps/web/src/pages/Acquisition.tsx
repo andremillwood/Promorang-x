@@ -1,3 +1,4 @@
+import { useLocalizedText, translate as localizedText } from "@/i18n/I18nContext";
 import { useCommercialCopy } from "../lib/useCommercialCopy";
 import { trackGrowthEvent } from "../lib/marketing-attribution";
 import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
@@ -46,10 +47,10 @@ async function run<T>(op: string, d: object) {
   if (error)
     throw new Error(
       error.code === "23505"
-        ? "Receipt or payment reference already used"
+        ? localizedText("reliability.receipt-or-payment-reference-already.ab6dd09")
         : error.code === "P0001"
           ? error.message
-          : "Unable to process this request. Check the fields and try again.",
+          : localizedText("reliability.unable-to-process-this-request.bf3d5ed"),
     );
   return data as T;
 }
@@ -77,6 +78,7 @@ function input(
   );
 }
 export default function Acquisition() {
+  const localizedText = useLocalizedText();
   const { session } = useAuth();
   const { offer } = useParams();
   const [params] = useSearchParams();
@@ -90,7 +92,7 @@ export default function Acquisition() {
           Promorang
         </p>
         <h1 className="mt-3 text-3xl font-bold">
-          {offer ? "Offer details" : "Customer acquisition"}
+          {offer ? localizedText("reliability.offer-details.555eb34") : localizedText("reliability.customer-acquisition.3363d09")}
         </h1>
       </header>
       <BillingReturn actor={session?.user.id} />
@@ -112,6 +114,7 @@ function Desk({
   offer?: string;
   intent: string;
 }) {
+  const localizedText = useLocalizedText();
   const copy = useCommercialCopy();
   const [org, setOrg] = useState("");
   const [selected, setSelected] = useState("");
@@ -241,7 +244,7 @@ function Desk({
           {business && (
             <>
               <label>
-                Business
+                {localizedText("activatePage.businessTag")}
                 <select
                   className={field}
                   value={business}
@@ -284,11 +287,11 @@ function Desk({
                 open={!published && (!!intent || !f)}
               >
                 <summary className="cursor-pointer font-bold">
-                  Create an offer
+                  {localizedText("reliability.create-an-offer.9e6c4d3")}
                 </summary>
                 <form onSubmit={submit("create")}>
                   <label>
-                    Customer action
+                    {localizedText("reliability.customer-action.663be7e")}
                     <select
                       className={field}
                       name="kind"
@@ -318,7 +321,7 @@ function Desk({
                   )}
                   {kind === "paid" && (
                     <label>
-                      Ticket price in JMD
+                      {localizedText("reliability.ticket-price-in-jmd.74893ac")}
                       <input
                         className={field}
                         type="number"
@@ -338,7 +341,7 @@ function Desk({
                     </>
                   )}
                   <label>
-                    Terms, dates, benefit and fulfilment instructions
+                    {localizedText("reliability.terms-dates-benefit-and-fulfilment.2494336")}
                     <textarea
                       className={field}
                       name="terms"
@@ -348,7 +351,7 @@ function Desk({
                     />
                   </label>
                   <label>
-                    Maximum claims or requests
+                    {localizedText("reliability.maximum-claims-or-requests.122bc8a")}
                     <input
                       className={field}
                       type="number"
@@ -364,12 +367,12 @@ function Desk({
                     "Claim deadline (local time)",
                     "datetime-local",
                   )}
-                  <Button disabled={busy}>Publish offer</Button>
+                  <Button disabled={busy}>{localizedText("reliability.publish-offer.59cdc62")}</Button>
                 </form>
               </details>
               {!!list.data?.length && (
                 <label>
-                  Manage offer
+                  {localizedText("reliability.manage-offer.14ec458")}
                   <select
                     className={field}
                     value={f?.id}
@@ -390,8 +393,8 @@ function Desk({
           )}
         </>
       )}
-      {(list.isLoading || businesses.isLoading) && <p>Loading…</p>}
-      {offer && list.isSuccess && !f && <p>Offer unavailable.</p>}
+      {(list.isLoading || businesses.isLoading) && <p>{localizedText("reliability.loading.a5b7f75")}</p>}
+      {offer && list.isSuccess && !f && <p>{localizedText("reliability.offer-unavailable.50c0751")}</p>}
       {f && (
         <section className={panel} key={f.id}>
           <p className="font-semibold text-orange-600">
@@ -400,26 +403,23 @@ function Desk({
           <h2 className="text-2xl font-bold">{f.title}</h2>
           {f.kind === "paid" && (
             <p>
-              J${f.price_jmd.toLocaleString()} per ticket. Reserve first, then
-              select Pay by card below. The QR ticket is issued after Stripe
-              confirms payment. For direct payments wait for the organizer to
-              accept and verify funds.
+              J${f.price_jmd.toLocaleString()}{" "}{localizedText("reliability.per-ticket-reserve-first-then.dafa864")}
             </p>
           )}
           {!offer && f.kind === "paid" && (
             <p>
-              Confirmed collections J$
+              {localizedText("reliability.confirmed-collections-j.5ee1855")}
               {rows
                 .reduce((n, x) => n + Number(x.value_jmd || 0), 0)
                 .toLocaleString()}{" "}
-              · {rows.filter((x) => x.state === "issued").length} awaiting entry
+              · {rows.filter((x) => x.state === "issued").length}{" "}{localizedText("reliability.awaiting-entry.8066797")}
             </p>
           )}
           <p>
             {f.brand} {f.sku}
           </p>
           <p className="whitespace-pre-wrap">{f.terms}</p>
-          <p>Claims close {new Date(f.ends).toLocaleString()}</p>
+          <p>{localizedText("reliability.claims-close.97ab263")}{" "}{new Date(f.ends).toLocaleString()}</p>
           {!offer && (
             <>
               {["paid", "ticket"].includes(f.kind) && (
@@ -433,12 +433,12 @@ function Desk({
                 />
               )}
               <label>
-                Distribution source
+                {localizedText("reliability.distribution-source.13998eb")}
                 <input
                   className={field}
                   value={source}
                   maxLength={60}
-                  placeholder="e.g. crew-01"
+                  placeholder={localizedText("reliability.e-g-crew-01.023ecaf")}
                   onChange={(e) => setSource(e.target.value)}
                 />
               </label>
@@ -452,32 +452,32 @@ function Desk({
                 }
                 className="font-semibold text-orange-600"
               >
-                Share via WhatsApp ↗
+                {localizedText("reliability.share-via-whatsapp.3f71a00")}
               </a>
               <p>
-                {active.length} / {f.capacity} claimed or requested ·{" "}
-                {complete.length} completed ·{" "}
+                {active.length} / {f.capacity}{" "}{localizedText("reliability.claimed-or-requested.b44298e")}{" "}
+                {complete.length}{" "}{localizedText("reliability.completed.24ee2ad")}{" "}
                 {complete.length -
                   new Set(complete.map((x) => x.customer)).size}{" "}
-                repeat completions
+                {localizedText("reliability.repeat-completions.248df7f")}
               </p>
               <p>
-                Reported value J$
+                {localizedText("reliability.reported-value-j.7399934")}
                 {complete
                   .reduce((sum, x) => sum + Number(x.value_jmd || 0), 0)
                   .toLocaleString()}
               </p>
               <details>
-                <summary>Results by referral link</summary>
+                <summary>{localizedText("reliability.results-by-referral-link.dcf4a3b")}</summary>
                 {Array.from(sources, ([name, stats]) => (
                   <p key={name}>
-                    {name} · {stats.completed} completed / {stats.total}{" "}
-                    submitted
+                    {name} · {stats.completed}{" "}{localizedText("reliability.completed.6839433")}{" "}{stats.total}{" "}
+                    {localizedText("reliability.submitted.ad29b91")}
                   </p>
                 ))}
               </details>
               <Button variant="outline" onClick={() => entries.refetch()}>
-                Refresh inbox
+                {localizedText("reliability.refresh-inbox.5341ad6")}
               </Button>
               {!f.closed && (
                 <Button
@@ -488,7 +488,7 @@ function Desk({
                     save("close", {})
                   }
                 >
-                  Stop claims
+                  {localizedText("reliability.stop-claims.9466cb9")}
                 </Button>
               )}
               {(pass || f.kind === "paid") && (
@@ -497,14 +497,14 @@ function Desk({
                     "code",
                     "Scan QR with a keyboard scanner or paste credential",
                   )}
-                  <Button disabled={busy}>Redeem once</Button>
+                  <Button disabled={busy}>{localizedText("reliability.redeem-once.5353bac")}</Button>
                 </form>
               )}
             </>
           )}
           {offer &&
             (f.closed || Date.parse(f.ends) <= Date.now() ? (
-              <p>Closed to new requests.</p>
+              <p>{localizedText("reliability.closed-to-new-requests.1041058")}</p>
             ) : !actor ? (
               <a
                 className="underline"
@@ -513,7 +513,7 @@ function Desk({
                   encodeURIComponent(location.pathname + location.search)
                 }
               >
-                Sign in to continue
+                {localizedText("reliability.sign-in-to-continue.21dee02")}
               </a>
             ) : (
               entries.isSuccess &&
@@ -531,7 +531,7 @@ function Desk({
                         ? input("departure", "Departure date", "date")
                         : input("slot", "Local time at venue", "time")}
                       <label>
-                        Party size
+                        {localizedText("reliability.party-size.bf0fcaa")}
                         <input
                           className={field}
                           type="number"
@@ -553,8 +553,7 @@ function Desk({
                     )}
                   {!pass && (
                     <p>
-                      Subject to business review. No payment or guaranteed
-                      admission.
+                      {localizedText("reliability.subject-to-business-review-no.c2f2e00")}
                     </p>
                   )}
                   <label className="block">
@@ -564,8 +563,7 @@ function Desk({
                       value="yes"
                       required
                     />{" "}
-                    I agree to share my details with {f.business} for this
-                    request and related follow-up.
+                    {localizedText("reliability.i-agree-to-share-my.8a3ef4f")}{" "}{f.business}{" "}{localizedText("reliability.for-this-request-and-related.4fcd966")}
                   </label>
                   <Button disabled={busy}>{actions[f.kind]}</Button>
                 </form>
@@ -590,7 +588,7 @@ function Desk({
                 <>
                   <QRCodeSVG value={x.credential} size={190} marginSize={4} />
                   <code className="break-all">{x.credential}</code>
-                  <p>Keep this pass private. Save this page to return.</p>
+                  <p>{localizedText("reliability.keep-this-pass-private-save.50c6dd4")}</p>
                 </>
               )}
               {!offer && ["pending", "accepted"].includes(x.state) && (
@@ -626,10 +624,10 @@ function Desk({
                     )}
                   <Button disabled={busy}>
                     {x.state === "pending"
-                      ? "Accept request"
+                      ? localizedText("reliability.accept-request.7680604")
                       : f.kind === "paid"
-                        ? "Confirm funds received and issue ticket"
-                        : "Confirm completion"}
+                        ? localizedText("reliability.confirm-funds-received-and-issue.982584d")
+                        : localizedText("reliability.confirm-completion.5543247")}
                   </Button>
                   <Button
                     type="button"
@@ -639,7 +637,7 @@ function Desk({
                       save("review", { request: x.id, state: "declined" })
                     }
                   >
-                    Decline
+                    {localizedText("reliability.decline.30341aa")}
                   </Button>
                 </form>
               )}
@@ -652,6 +650,7 @@ function Desk({
 }
 
 function Wallet({ actor }: { actor?: string }) {
+  const localizedText = useLocalizedText();
   const items = useQuery({
     queryKey: ["acquisition-wallet", actor],
     enabled: !!actor,
@@ -669,18 +668,18 @@ function Wallet({ actor }: { actor?: string }) {
   });
   return (
     <main className="mx-auto max-w-2xl p-6 space-y-4">
-      <a href="/vault">← Vault</a>
-      <h1 className="text-3xl font-bold">Tickets and requests</h1>
+      <a href="/vault">{localizedText("reliability.vault.4cd4148")}</a>
+      <h1 className="text-3xl font-bold">{localizedText("reliability.tickets-and-requests.4753975")}</h1>
       <PayoutSetup
         actor={actor}
         expand={
           new URLSearchParams(location.search).get("setup") === "promoter"
         }
       />
-      {items.isLoading && <p>Loading…</p>}
+      {items.isLoading && <p>{localizedText("reliability.loading.a5b7f75")}</p>}
       {items.error && <p role="alert">{items.error.message}</p>}
       {items.data?.length === 0 && (
-        <p>Your claims and bookings will appear here.</p>
+        <p>{localizedText("reliability.your-claims-and-bookings-will.97af95b")}</p>
       )}
       {items.data?.map((x) => (
         <a

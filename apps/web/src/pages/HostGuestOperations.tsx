@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -40,6 +41,7 @@ async function api(path: string, options?: RequestInit) {
 }
 
 export default function HostGuestOperations() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { momentId = "" } = useParams();
   const [search, setSearch] = useState("");
@@ -157,7 +159,7 @@ export default function HostGuestOperations() {
   return (
     <main className="dark text-foreground min-h-screen bg-[radial-gradient(circle_at_86%_0%,rgba(255,106,0,.10),transparent_26%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background)))] px-4 py-7 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-7xl">
-        {query.isError ? <div role="alert" className="mb-4 rounded-xl border border-destructive/30 p-4 text-sm"><p>The guest list could not refresh. Showing the last loaded records.</p><Button variant="outline" className="mt-3" disabled={query.isFetching} onClick={() => void query.refetch()}>Try again</Button></div> : null}
+        {query.isError ? <div role="alert" className="mb-4 rounded-xl border border-destructive/30 p-4 text-sm"><p>{localizedText("reliability.the-guest-list-could-not.4916871")}</p><Button variant="outline" className="mt-3" disabled={query.isFetching} onClick={() => void query.refetch()}>{localizedText("release.18")}</Button></div> : null}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to="/dashboard?view=studio&tab=moments" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.16em] text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Host workspace
@@ -266,7 +268,7 @@ export default function HostGuestOperations() {
               </div>
               <div className="relative sm:w-72">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input aria-label="Search guests" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, group or code" className="pl-9" />
+                <Input aria-label={localizedText("reliability.search-guests.7802547")} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, group or code" className="pl-9" />
               </div>
             </div>
 

@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState } from "react";
@@ -39,6 +40,7 @@ type MomentumProofSubmission = {
 };
 
 export const HostProofReviewPanel = () => {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { session } = useAuth();
   const { toast } = useToast();
@@ -113,7 +115,7 @@ export const HostProofReviewPanel = () => {
         <div className="flex flex-col gap-6 border-b border-dashed border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-3xl">
 
-            <h3 className="font-sans text-2xl font-semibold tracking-tight">Review participation proof</h3>
+            <h3 className="font-sans text-2xl font-semibold tracking-tight">{localizedText("reliability.review-participation-proof.07a2d31")}</h3>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Submission is a claim. Approval is a recorded verification decision. Rejection requires a reason and remains part of the history.</p>
           </div>
           <div className="flex gap-7 border-l border-border pl-5">
@@ -127,7 +129,7 @@ export const HostProofReviewPanel = () => {
       </section>
 
       {loadError ? (
-        <div role="alert" className="rounded-sm border border-destructive/30 p-4 text-sm"><p>Proof submissions could not be loaded.</p><Button variant="outline" className="mt-3" disabled={pendingQuery.isFetching || historyQuery.isFetching} onClick={() => void Promise.allSettled([pendingQuery.refetch(), historyQuery.refetch()])}>Try again</Button></div>
+        <div role="alert" className="rounded-sm border border-destructive/30 p-4 text-sm"><p>{localizedText("reliability.proof-submissions-could-not-be.b7e4b9e")}</p><Button variant="outline" className="mt-3" disabled={pendingQuery.isFetching || historyQuery.isFetching} onClick={() => void Promise.allSettled([pendingQuery.refetch(), historyQuery.refetch()])}>{localizedText("release.18")}</Button></div>
       ) : loading ? (
         <div className="space-y-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-none" />)}</div>
       ) : (

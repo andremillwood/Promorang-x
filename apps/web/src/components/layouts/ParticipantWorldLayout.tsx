@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/PromoCardPresence";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
@@ -44,12 +45,13 @@ const roleLabels: Partial<Record<WorkspaceRole, { label: string; icon: typeof Us
 };
 
 export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { city } = useMarket();
   const navItems = [
     { label: webT("hostDash.today"), to: "/today", icon: Home },
     { label: webT("drops.discover"), to: "/discover", icon: Compass },
-    { label: "Ask / Post", to: "/demand?ask=1", icon: Plus },
+    { label: localizedText("reliability.ask-post.095c997"), to: "/demand?ask=1", icon: Plus },
     { label: webT("publicHome.navCard"), to: "/card", icon: CreditCard },
     { label: webT("how.layer3Link3"), to: "/vault", icon: Vault },
   ];
@@ -106,7 +108,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
             <span className="participant-wordmark text-lg font-bold tracking-tight">PROMORANG</span>
           </NavLink>
 
-          <NavLink to="/discover" className="participant-city" aria-label={`Explore ${city.name}`}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
+          <NavLink to="/discover" className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
             {navItems.map(({ label, to, icon: Icon }) => (
               <NavLink
@@ -214,7 +216,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
                 <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-stone-500">Your account</DropdownMenuLabel>
                 <DropdownMenuItem asChild><NavLink to="/profile" className="flex items-center gap-2.5"><UserRound className="h-4 w-4" />{webT("how.merchantStep1Badge")}</NavLink></DropdownMenuItem>
-                <DropdownMenuItem asChild><NavLink to="/activity" className="flex items-center gap-2.5"><Bell className="h-4 w-4" />Activity</NavLink></DropdownMenuItem>
+                <DropdownMenuItem asChild><NavLink to="/activity" className="flex items-center gap-2.5"><Bell className="h-4 w-4" />{localizedText("activity.eyebrow")}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/promoshare" className="flex items-center gap-2.5"><Ticket className="h-4 w-4 text-violet-400" /><span><strong className="block font-semibold">PromoShare entries</strong><span className="block text-[10px] text-stone-500">Draws, eligibility and activity</span></span></NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/growth/referrals" className="flex items-center gap-2.5"><UserRoundPlus className="h-4 w-4 text-orange-400" /><span><strong className="block font-semibold">Invite &amp; earn</strong><span className="block text-[10px] text-stone-500">Referral links and commissions</span></span></NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/vault" className="flex items-center gap-2.5"><Archive className="h-4 w-4" />{webT("how.layer3Link3")}</NavLink></DropdownMenuItem>
