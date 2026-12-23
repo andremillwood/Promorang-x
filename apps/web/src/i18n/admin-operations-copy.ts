@@ -138,6 +138,8 @@ const entries: Record<string, readonly [string, string]> = {
   "Page": ["Página", "Página"],
   "Lead update failed": ["No se pudo actualizar el prospecto", "Falha ao atualizar lead"],
   "Business Outcome Brief": ["Resumen de resultados comerciales", "Resumo de resultados comerciais"],
+  "Estimated pipeline value": ["Valor estimado del pipeline", "Valor estimado do pipeline"],
+  "Realized revenue": ["Ingresos realizados", "Receita realizada"],
   "Lead detail unavailable": ["Detalles del prospecto no disponibles", "Detalhes do lead indisponíveis"],
   "Verify source data": ["Verificar datos de origen", "Verificar dados de origem"],
   "Open": ["Abrir", "Abrir"],
