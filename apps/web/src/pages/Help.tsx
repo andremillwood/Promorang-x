@@ -177,7 +177,7 @@ export default function HelpCenter() {
           <h1 className="mt-3 max-w-4xl font-serif text-5xl font-bold leading-[.94] tracking-[-.055em] sm:text-7xl">Find your way around PROMORANG.</h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base">PROMORANG helps you understand what you found, what people want, what opened up, and what happened next.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/guides" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">Practical guides by role <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/guides" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("knowledge.practical")} <ArrowRight className="h-4 w-4" /></Link>
             <Link to="/what-is-promorang" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("web.whatIs")} <ArrowRight className="h-4 w-4" /></Link>
             <Link to="/how-it-works" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-black text-white">See the full journey</Link>
           </div>
@@ -186,7 +186,7 @@ export default function HelpCenter() {
         <section className="grid gap-4 border-b border-white/10 py-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <label className="flex min-h-12 items-center gap-3 rounded-full border border-white/12 bg-white/[0.04] px-5">
             <Search className="h-4 w-4 text-primary" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search help centre" placeholder="Search Discovery, PromoCard, attendance, demand…" className="w-full bg-transparent text-sm outline-none placeholder:text-white/25" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={webT("knowledge.searchHelp")} placeholder="Search Discovery, PromoCard, attendance, demand…" className="w-full bg-transparent text-sm outline-none placeholder:text-white/25" />
           </label>
           <div className="flex flex-wrap gap-2">
             {categories.map((item) => {
