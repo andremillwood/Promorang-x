@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { RoleWorkspaceTabs } from "@/components/dashboard/RoleWorkspaceTabs";
 import { DashboardHero } from "@/components/dashboard/DashboardSurface";
 import { useRoleWorkspaceTab } from "@/hooks/useRoleWorkspaceTab";
@@ -14,6 +15,7 @@ import HostSponsorshipConsole from "@/components/host/HostSponsorshipConsole";
 import HostImpactYieldConsole from "@/components/host/HostImpactYieldConsole";
 
 export function HostDashboardV2() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { data: hostedMoments, isLoading: momentsLoading, isError: momentsError } = useHostedMoments();
   const { activeTab, setActiveTab: handleTabChange } = useRoleWorkspaceTab("moments", ["demand", "moments", "pulse", "review", "sponsorships", "impact"]);
@@ -37,11 +39,11 @@ export function HostDashboardV2() {
 
   return (
     <div data-role-workspace="host" className="dark min-w-0 space-y-6 pb-16 text-white">
-      <DashboardHero badge="Host workspace" title="Manage your next event." description="Create experiences, operate arrivals and review participation." actions={[]} />
-      <p className="text-sm text-white/65" role="status">{momentsLoading ? webT("common.loading") : momentsError ? "Event count unavailable" : `${momentCount} ${momentCount === 1 ? "Moment" : "Moments"}`}</p>
+      <DashboardHero badge="Host workspace" title={localizedText("reliability.manage-your-next-event.bd8b6db")} description={localizedText("reliability.create-experiences-operate-arrivals-and.ffb89cc")} actions={[]} />
+      <p className="text-sm text-white/65" role="status">{momentsLoading ? webT("common.loading") : momentsError ? localizedText("reliability.event-count-unavailable.714cb94") : localizedText(momentCount === 1 ? "reliability.host.momentCount.one" : "reliability.host.momentCount.other", { count: momentCount })}</p>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <RoleWorkspaceTabs label="Host workspace" items={tabs} />
+        <RoleWorkspaceTabs label={localizedText("reliability.host-workspace.330754a")} items={tabs} />
         <TabsContent value="demand" className="mt-0"><DiscoveryDemandInbox role="host" /></TabsContent>
         <TabsContent value="moments" className="mt-0"><HostMomentsStagingConsole /></TabsContent>
         <TabsContent value="pulse" className="mt-0"><HostDoorBoardLauncher /></TabsContent>

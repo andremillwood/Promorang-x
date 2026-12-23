@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { CheckCircle2, Clock, Coins, Hourglass, PieChart, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -36,6 +37,7 @@ function statusLabel(status: string) {
 }
 
 export function CreatorEarningsTab() {
+  const localizedText = useLocalizedText();
   const profileQuery = useCreatorEconomicProfile();
   const { data: profile, isLoading: profileLoading } = profileQuery;
   const summaryQuery = useCreatorEarningsSummary();
@@ -46,7 +48,7 @@ export function CreatorEarningsTab() {
   const { data: recentEarnings, isLoading: recentLoading } = recentQuery;
 
   const queries = [profileQuery, summaryQuery, sourceQuery, recentQuery];
-  if (queries.some((query) => query.isError)) return <div role="alert" className="rounded-sm border border-destructive/30 p-5"><p>Earnings could not be loaded.</p><Button variant="outline" className="mt-3" disabled={queries.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(queries.map((query) => query.refetch()))}>Try again</Button></div>;
+  if (queries.some((query) => query.isError)) return <div role="alert" className="rounded-sm border border-destructive/30 p-5"><p>{localizedText("reliability.earnings-could-not-be-loaded.8da76d2")}</p><Button variant="outline" className="mt-3" disabled={queries.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(queries.map((query) => query.refetch()))}>{localizedText("release.18")}</Button></div>;
 
   const isLoading = profileLoading || summaryLoading || sourceLoading || recentLoading;
   if (isLoading) {
@@ -62,8 +64,8 @@ export function CreatorEarningsTab() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Ledger state</p>
-          <h3 className="font-sans mt-2 text-2xl font-black text-foreground">Creator earnings</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Review pending, approved and settled earnings. Ledger settlement does not confirm an external payout.</p>
+          <h3 className="font-sans mt-2 text-2xl font-black text-foreground">{localizedText("reliability.creator-earnings.a0268c1")}</h3>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{localizedText("reliability.review-pending-approved-and-settled.1d78366")}</p>
         </div>
         {tierInfo ? <Badge variant="outline"><Sparkles className="mr-1 h-3.5 w-3.5" />{tierInfo.name} · {tierInfo.share} configured share</Badge> : null}
       </div>

@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
 import { ArrowRight, Inbox, Radio, Search, Users } from "lucide-react";
@@ -31,6 +32,7 @@ function responseHref(baseHref: string, demandId: string, want: string, city: st
 }
 
 export function MarketOpportunityInbox({ role, sceneId }: { role: DemandRole; sceneId?: string }) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { city, country } = useMarket();
   const { inbox, isLoading } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id, sceneId);
@@ -43,8 +45,8 @@ export function MarketOpportunityInbox({ role, sceneId }: { role: DemandRole; sc
       <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,.65fr)] lg:items-end">
         <div>
           <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-primary">{sceneId ? "Scene demand" : "Market pulse"} · {inbox.city}</p>
-          <h2 className="mt-2 font-sans text-2xl font-semibold tracking-tight">What people are asking for</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/50">Review local requests and respond with an offer, event or activation you can deliver.</p>
+          <h2 className="mt-2 font-sans text-2xl font-semibold tracking-tight">{localizedText("reliability.what-people-are-asking-for.6b30c35")}</h2>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/50">{localizedText("reliability.review-local-requests-and-respond.bfeb7c2")}</p>
         </div>
         <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.03] p-5">
           <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/35">What people are leaning toward</p>
@@ -59,7 +61,7 @@ export function MarketOpportunityInbox({ role, sceneId }: { role: DemandRole; sc
       <section>
         <div className="mb-5 border-b border-white/10 pb-4">
           <p className="font-mono text-[10px] font-black uppercase tracking-[0.18em] text-primary">Still looking</p>
-          <h3 className="mt-2 font-sans text-xl font-semibold">Unanswered requests</h3>
+          <h3 className="mt-2 font-sans text-xl font-semibold">{localizedText("reliability.unanswered-requests.60138b9")}</h3>
         </div>
         {inbox.misses.length ? <div className="grid gap-3 sm:grid-cols-2">{inbox.misses.map((ask) => (
           <article key={ask.query} className="rounded-[1.4rem] border border-white/10 bg-white/[0.025] p-5">
@@ -67,13 +69,13 @@ export function MarketOpportunityInbox({ role, sceneId }: { role: DemandRole; sc
             <p className="mt-4 break-words font-sans text-lg font-semibold">“{ask.query}”</p>
             <p className="mt-2 text-xs leading-5 text-white/40">Asked for {ask.count} time{ask.count === 1 ? "" : "s"}. No live want matches it yet.</p>
           </article>
-        ))}</div> : <div className="rounded-[1.4rem] border border-dashed border-white/10 p-6"><Inbox className="h-5 w-5 text-primary" /><p className="mt-3 break-words font-sans text-lg font-semibold">No unanswered requests.</p></div>}
+        ))}</div> : <div className="rounded-[1.4rem] border border-dashed border-white/10 p-6"><Inbox className="h-5 w-5 text-primary" /><p className="mt-3 break-words font-sans text-lg font-semibold">{localizedText("reliability.no-unanswered-requests.3bb2efe")}</p></div>}
       </section>
 
       <section>
         <div className="mb-5 border-b border-white/10 pb-4">
           <p className="font-mono text-[10px] font-black uppercase tracking-[0.18em] text-primary">People are gathering around</p>
-          <h3 className="mt-2 font-sans text-xl font-semibold">Open requests</h3>
+          <h3 className="mt-2 font-sans text-xl font-semibold">{localizedText("reliability.open-requests.9599ae5")}</h3>
         </div>
         {inbox.questions.length ? <div className="space-y-4">{inbox.questions.map((question) => {
           const href = discoverPathHref(question.poll.question);
@@ -98,7 +100,7 @@ export function MarketOpportunityInbox({ role, sceneId }: { role: DemandRole; sc
               </div>
             </article>
           );
-        })}</div> : <div className="rounded-[1.4rem] border border-dashed border-white/10 p-6"><Users className="h-5 w-5 text-primary" /><p className="mt-3 break-words font-sans text-lg font-semibold">No open requests yet.</p><p className="mt-2 text-sm text-white/40">When people start leaning the same way, it will show up here.</p></div>}
+        })}</div> : <div className="rounded-[1.4rem] border border-dashed border-white/10 p-6"><Users className="h-5 w-5 text-primary" /><p className="mt-3 break-words font-sans text-lg font-semibold">{localizedText("reliability.no-open-requests-yet.c004f96")}</p><p className="mt-2 text-sm text-white/40">When people start leaning the same way, it will show up here.</p></div>}
       </section>
     </div>
   );

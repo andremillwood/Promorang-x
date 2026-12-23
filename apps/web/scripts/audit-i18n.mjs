@@ -23,6 +23,33 @@ export function isDisplayExpression(node) {
   return false;
 }
 
+// Identifier names, calls and catalog keys inside interpolations are not
+// literal copy. Still detect raw prose in values rendered by the template.
+function templateContainsCopy(node) {
+  function visibleLiteral(expression) {
+    if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return /[A-Za-z]{2}/.test(expression.text) && !invariant.test(expression.text);
+    if (ts.isTemplateExpression(expression)) return templateContainsCopy(expression);
+    if (ts.isParenthesizedExpression(expression)) return visibleLiteral(expression.expression);
+    if (ts.isConditionalExpression(expression)) return visibleLiteral(expression.whenTrue) || visibleLiteral(expression.whenFalse);
+    if (ts.isBinaryExpression(expression) && [ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.PlusToken].includes(expression.operatorToken.kind)) return visibleLiteral(expression.left) || visibleLiteral(expression.right);
+    return false;
+  }
+  return [node.head, ...node.templateSpans.map(span => span.literal)].some(part => /[A-Za-z]{2}/.test(part.text))
+    || node.templateSpans.some(span => visibleLiteral(span.expression));
+}
+
+// ISO country codes in explicitly declared native country code inputs are
+// data, not translated labels.
+function isCountryCodePlaceholder(node) {
+  if (!ts.isStringLiteral(node) || !/^[A-Z]{2}$/.test(node.text) || !ts.isJsxAttribute(node.parent) || node.parent.name.getText() !== 'placeholder') return false;
+  const attrs = node.parent.parent;
+  if (!ts.isJsxAttributes(attrs) || attrs.parent.tagName.getText() !== 'input') return false;
+  const get = name => attrs.properties.find(attr => ts.isJsxAttribute(attr) && attr.name.getText() === name)?.initializer;
+  const autocomplete = get('autoComplete'), max = get('maxLength');
+  return autocomplete && ts.isStringLiteral(autocomplete) && autocomplete.text === 'country'
+    && max && ts.isJsxExpression(max) && max.expression && ts.isNumericLiteral(max.expression) && max.expression.text === '2';
+}
+
 export function inspectSource(text, filename = 'example.tsx') {
   const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true);
   const issues = [];
@@ -31,7 +58,7 @@ export function inspectSource(text, filename = 'example.tsx') {
     if (ts.isJsxText(node)) { value = node.text.replace(/\s+/g, ' ').trim(); kind = 'jsx'; }
     else if (ts.isStringLiteral(node) && ts.isJsxAttribute(node.parent) && displayAttributes.test(node.parent.name.text)) { value = node.text; kind = 'attribute'; }
     else if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node)) && isDisplayExpression(node)) { value = ts.isTemplateExpression(node) ? node.getText(source) : node.text; kind = 'expression'; }
-    if (value && /[A-Za-z]{2}/.test(value) && !invariant.test(value)) {
+    if (value && /[A-Za-z]{2}/.test(value) && !invariant.test(value) && (!ts.isTemplateExpression(node) || templateContainsCopy(node)) && !isCountryCodePlaceholder(node)) {
       const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
       issues.push({ kind, value, line });
     }

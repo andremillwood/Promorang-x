@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMarket } from "@/contexts/MarketContext";
@@ -9,12 +10,13 @@ import { MarketOpportunityInbox } from "@/components/market/MarketOpportunityInb
 import { resolveDemandRole } from "@/lib/discovery-demand";
 
 export default function DemandInbox() {
+  const localizedText = useLocalizedText();
   const { activeRole } = useAuth();
   const role = resolveDemandRole(activeRole);
   const { city } = useMarket();
   const [params] = useSearchParams();
   useEffect(() => { if (params.get("ask") === "1") document.getElementById("find-or-ask-home")?.focus(); }, [params]);
-  if (!activeRole || activeRole === "participant") return <ExperienceShell title={`${city.name} wants`} description="What would you love to see in your city? Move an idea, or add your own." backTo="/today"><section id="ask-city" className="participant-wants"><FindOrAskEntry source="home" city={city.name} /><div className="mt-8"><FindOrAskDemandRail city={city.name} showEmpty /></div></section></ExperienceShell>;
+  if (!activeRole || activeRole === "participant") return <ExperienceShell title={localizedText("reliability.value0-wants.0339581", { value0: String(city.name) })} description={localizedText("reliability.what-would-you-love-to.01d2c1b")} backTo="/today"><section id="ask-city" className="participant-wants"><FindOrAskEntry source="home" city={city.name} /><div className="mt-8"><FindOrAskDemandRail city={city.name} showEmpty /></div></section></ExperienceShell>;
 
   return (
     <ExperienceShell
