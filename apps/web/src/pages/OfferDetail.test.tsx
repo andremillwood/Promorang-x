@@ -3,7 +3,10 @@ import {MemoryRouter,Routes,Route} from "react-router-dom";
 import {describe,it,expect,vi,beforeEach} from "vitest";
 import OfferDetail from "./OfferDetail";
 const {state,claim}=vi.hoisted(()=>({state:{owned:true,used:false,expired:false},claim:vi.fn()}));
-vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({t:(key:string)=>key,locale:"en"})}));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"),useI18n:()=>({t:(key:string)=>key,locale:"en"}) };
+});
 vi.mock("@tanstack/react-query",()=>({useQueryClient:()=>({invalidateQueries:vi.fn()}),useQuery:({queryKey}:{queryKey:string[]})=>queryKey[0]==="offer"?{data:{id:"offer-1",title:"Coffee",description:"Real offer terms",system:"unified",status:"active",quantity_total:20,end_date:state.expired?"2020-01-01":null},isLoading:false,isError:false}:{data:null}}));
 vi.mock("@/hooks/usePeopleExperience",()=>({useMyPromoCard:()=>({data:{perks:state.owned?[{id:"claim-1",offerId:"offer-1",title:"Coffee",fulfillmentState:state.used?"redeemed":"claimed",fulfillmentType:"code",redemptionCode:"PRIVATE",redemption:{recorded:state.used}}]:[]}})}));
 vi.mock("@/hooks/useCommerceActions",()=>({useCommerceActions:()=>({busy:false,claim})}));

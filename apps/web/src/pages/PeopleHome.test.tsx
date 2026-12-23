@@ -20,9 +20,10 @@ vi.mock("@/components/discovery/FindOrAskDemandRail", () => ({ FindOrAskDemandRa
 vi.mock("@/components/SaveButton", () => ({ SaveButton: () => null }));
 vi.mock("@/components/feed/ParticipationFeed", () => ({ ParticipationFeed: () => null }));
 vi.mock("@/components/discovery/FindOrAskEntry", () => ({ FindOrAskEntry: () => <input aria-label="Find or ask" /> }));
-vi.mock("@/i18n/I18nContext", () => {
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
   const t = (key: keyof typeof translations.en, vars: Record<string, string> = {}) => (translations.en[key] || key).replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name);
-  return { useI18n: () => ({ t, locale: "en" }), translate: t };
+  return { ...actual, useI18n: () => ({ t, locale: "en" }), translate: t, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en") };
 });
 vi.mock("@/components/promorang/SignatureObjects", () => ({ PromoCardFace: () => null, TicketPass: () => null, PaperReceipt: () => null }));
 vi.mock("@/components/people/ExperienceShell", () => ({
