@@ -19,7 +19,7 @@ export function deslugifySegment(value: string | null | undefined) {
 
 export function getSiteUrl(path = "") {
   if (typeof window !== "undefined" && window.location?.origin) {
-    return `${window.location.origin}${path}`;
+    return `${["promorang.co", "www.promorang.co"].includes(window.location.hostname) ? DEFAULT_SITE_URL : window.location.origin}${path}`;
   }
 
   return `${DEFAULT_SITE_URL}${path}`;
@@ -34,7 +34,7 @@ export function buildBrandPath(brand: { id: string; slug?: string | null }) {
 }
 
 export function buildVenuePath(venue: { id: string; slug?: string | null }) {
-  return `/venues/${venue.slug || venue.id}`;
+  return `/venues/${venue.slug === "ac-marriot-hotel-ff1b2ea5" ? "ac-marriott-hotel-3e96489d" : venue.slug || venue.id}`;
 }
 
 export function buildLocationPath(countrySlug: string, citySlug?: string | null) {

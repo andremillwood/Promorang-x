@@ -1,3 +1,4 @@
+import SEO from "@/components/SEO";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { StoreBenefits } from "@/components/commerce/StoreBenefits";
 import { useEffect, useState } from 'react';
@@ -75,6 +76,7 @@ export default function CommerceDetail() {
   if (!x) {
     return (
       <div className="mx-auto max-w-3xl p-10 text-center">
+        <SEO title="Listing unavailable" description="Browse other local products and services." noindex />
         <h1 className="text-3xl font-black">{t("commerce.unavailable")}</h1>
         <Button asChild className="mt-5"><Link to="/shop">{t("commerce.back")}</Link></Button>
       </div>
@@ -157,6 +159,7 @@ export default function CommerceDetail() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <SEO title={[x.name, x.merchant_name].filter(Boolean).join(" — ")} description={x.description || "Explore this listing on Promorang."} image={x.image_url || undefined} noindex={isSample || !x.is_active || !x.merchant_user_id || !x.description} />
       <Link to="/shop" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" />{t("commerce.shop")}
       </Link>

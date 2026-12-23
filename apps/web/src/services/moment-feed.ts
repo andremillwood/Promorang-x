@@ -13,6 +13,11 @@ export interface CanonicalMoment {
   venue_name?: string | null;
   venue_id?: string | null;
   venue_slug?: string | null;
+  city?: string | null;
+  country?: string | null;
+  banner_image_url?: string | null;
+  schedule_precision?: string | null;
+  moment_mode?: string | null;
   scene_id?: string | null;
   scene_slug?: string | null;
   scene_title?: string | null;

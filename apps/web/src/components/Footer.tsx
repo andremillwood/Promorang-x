@@ -6,12 +6,14 @@ import { useI18n } from "@/i18n/I18nContext";
 
 const footerLinks = {
   discover: [
-    { label: "Moments", href: "/explore/moments" },
+    { label: "Moments", href: "/discover/moments" },
     { label: "Scenes", href: "/scenes" },
     { label: "Discover", href: "/discover" },
-    { label: "Content", href: "/explore/content" },
+    { label: "Content", href: "/discover/content" },
     { label: "Rewards", href: "/explore/rewards" },
-    { label: "Venues", href: "/explore/venues" },
+    { label: "Venues", href: "/discover/venues" },
+    { label: "Explore Jamaica", href: "/locations/jamaica" },
+    { label: "Explore Kingston", href: "/locations/jamaica/kingston" },
     { label: "Genesis Season", href: "/pioneers" },
   ],
   how: [
@@ -33,7 +35,8 @@ const footerLinks = {
     { label: "For Brands", href: "/for-brands" },
     { label: "For Creators", href: "/for-creators" },
     { label: "For Merchants", href: "/for-merchants" },
-    { label: "For Hosts", href: "/for-communities" },
+    { label: "Event Organizers", href: "/hosting" },
+    { label: "For Communities", href: "/for-communities" },
     { label: "For Agencies", href: "/for-agencies" },
     { label: "For Enterprise", href: "/for-enterprise" },
     { label: "For Causes & Non-Profits", href: "/for-causes" },

@@ -1,3 +1,4 @@
+import SEO from "@/components/SEO";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Home, Compass, ArrowLeft } from "lucide-react";
@@ -9,6 +10,7 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4 relative overflow-hidden">
+      <SEO title="Page not found" description="The requested page is unavailable. Explore Promorang instead." noindex />
       {/* Ambient Background Washes */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-64 -mt-64 pointer-events-none opacity-50" />
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px] -ml-48 -mb-48 pointer-events-none opacity-50" />

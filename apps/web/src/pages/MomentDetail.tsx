@@ -756,6 +756,7 @@ const SignedInMomentDetail = () => {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-white flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-md">
+          <SEO title="Event not found" description="Browse current events." noindex />
           <h1 className="text-3xl font-extrabold tracking-tight">Event Not Found</h1>
           <p className="text-white/60 text-sm">This event link may be expired or invalid.</p>
           <Button asChild className="rounded-full bg-[#ff5500] text-white hover:bg-[#e04b00] px-6">
@@ -796,7 +797,7 @@ const SignedInMomentDetail = () => {
         image={bannerImage || undefined}
         type="article"
         url={getSiteUrl(`/moments/${moment.slug || moment.id}`)}
-        schema={generateEventSchema(moment)}
+        schema={generateEventSchema({ ...moment, starts_at: displayStartsAt, ends_at: displayEndsAt })}
       />
 
       {/* Cinematic Hero Header */}

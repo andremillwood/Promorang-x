@@ -1,6 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { useI18n } from '@/i18n/I18nContext';
-import { localizePath } from '@/i18n/locale-routing';
+import { localizePath, localeFromPath } from '@/i18n/locale-routing';
 import type { Locale } from '@/i18n/translations';
 
 interface SEOProps {
@@ -32,15 +31,24 @@ export default function SEO({
     schema,
     noindex = false,
 }: SEOProps) {
-    const { locale } = useI18n();
+    const site = 'https://www.promorang.co';
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const locale: Locale = localeFromPath(pathname) || 'en';
     const siteTitle = title === 'Promorang' ? title : `${title} | Promorang`;
     const sourceUrl = url || (typeof window !== 'undefined' ? window.location.href : undefined);
-    const parsedUrl = sourceUrl ? new URL(sourceUrl) : null;
+    let parsedUrl: URL | null = null;
+    try { parsedUrl = new URL(sourceUrl || pathname, site); } catch { /* Invalid input has no canonical. */ }
+    const absoluteImage = (() => {
+        try {
+            const candidate = new URL(image || '/og-image.png', site);
+            return ['http:', 'https:'].includes(candidate.protocol) ? candidate.href : site + '/og-image.png';
+        } catch { return site + '/og-image.png'; }
+    })();
     const localizedUrl = parsedUrl
-        ? `${parsedUrl.origin}${localizePath(parsedUrl.pathname, locale)}`
+        ? `${site}${localizePath(parsedUrl.pathname, locale)}`
         : undefined;
     const alternateUrl = (targetLocale: Locale) => parsedUrl
-        ? `${parsedUrl.origin}${localizePath(parsedUrl.pathname, targetLocale)}`
+        ? `${site}${localizePath(parsedUrl.pathname, targetLocale)}`
         : undefined;
     const openGraphLocales: Record<Locale, string> = { en: 'en_US', 'es-419': 'es_419', 'pt-BR': 'pt_BR' };
 
@@ -49,21 +57,21 @@ export default function SEO({
             {/* Standard metadata tags */}
             <title>{siteTitle}</title>
             <meta name='description' content={description} />
-            <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+            <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
             <meta property="og:site_name" content={name} />
             {localizedUrl && <link rel="canonical" href={localizedUrl} />}
-            {alternateUrl('en') && <link rel="alternate" hrefLang="x-default" href={alternateUrl('en')} />}
-            {alternateUrl('en') && <link rel="alternate" hrefLang="en" href={alternateUrl('en')} />}
-            {alternateUrl('es-419') && <link rel="alternate" hrefLang="es-419" href={alternateUrl('es-419')} />}
-            {alternateUrl('pt-BR') && <link rel="alternate" hrefLang="pt-BR" href={alternateUrl('pt-BR')} />}
+            {!noindex && alternateUrl('en') && <link rel="alternate" hrefLang="x-default" href={alternateUrl('en')} />}
+            {!noindex && alternateUrl('en') && <link rel="alternate" hrefLang="en" href={alternateUrl('en')} />}
+            {!noindex && alternateUrl('es-419') && <link rel="alternate" hrefLang="es-419" href={alternateUrl('es-419')} />}
+            {!noindex && alternateUrl('pt-BR') && <link rel="alternate" hrefLang="pt-BR" href={alternateUrl('pt-BR')} />}
 
             {/* Open Graph tags */}
             <meta property="og:type" content={type} />
             <meta property="og:locale" content={openGraphLocales[locale]} />
             <meta property="og:title" content={title} />
             <meta property="og:description" content={description} />
-            {image && <meta property="og:image" content={image} />}
-            {image && <meta property="og:image:secure_url" content={image} />}
+            {absoluteImage && <meta property="og:image" content={absoluteImage} />}
+            {absoluteImage && <meta property="og:image:secure_url" content={absoluteImage} />}
             {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
             {image && imageType && <meta property="og:image:type" content={imageType} />}
             {image && imageWidth ? <meta property="og:image:width" content={String(imageWidth)} /> : null}
@@ -76,7 +84,7 @@ export default function SEO({
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content={title} />
             <meta name="twitter:description" content={description} />
-            {image && <meta name="twitter:image" content={image} />}
+            {absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
             {image && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
             {/* Structured Data (JSON-LD) */}

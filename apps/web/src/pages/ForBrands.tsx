@@ -36,7 +36,7 @@ export default function ForBrands() {
 
   return (
     <main className="marketing-story min-h-screen overflow-x-clip bg-[#070707] text-white">
-      <SEO title={t("commercial.promorang.for.brands.start.with.the.customer.movement.50")} description={t("commercial.choose.the.customer.action.your.brand.needs.get.51")} />
+      <SEO title={typeof window !== "undefined" && !/^\/(es|pt-br)(\/|$)/.test(window.location.pathname) ? "Brand activations, product sampling and sponsorships" : t("commercial.promorang.for.brands.start.with.the.customer.movement.50")} description={t("commercial.choose.the.customer.action.your.brand.needs.get.51")} />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--panorama relative overflow-hidden border-b border-white/10 px-5 pb-16 pt-28 sm:px-6 md:pb-24 md:pt-36">
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />

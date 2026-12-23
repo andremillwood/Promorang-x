@@ -167,9 +167,10 @@ export default function LocationArchive() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
       <SEO
-        title={`Moments in ${pageTitle}`}
-        description={`Browse moments, venue activity, and linked creator content in ${pageTitle}.`}
+        title={`Events, places & things to do in ${pageTitle}`}
+        description={`Find events, explore local places and discover experiences and communities in ${pageTitle}.`}
         url={canonicalUrl}
+        noindex={!isLoading && schemaItems.length < 3}
         schema={generateLocationCollectionSchema(pageTitle, canonicalUrl, schemaItems)}
       />
 

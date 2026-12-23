@@ -196,12 +196,13 @@ export default function VenueProfile() {
   const discoveries = discoveryQuery.data || [];
   const merchantsAtVenue = Array.from(new Map(commerceListings.filter((listing) => listing.merchant_user_id).map((listing) => [listing.merchant_user_id, listing])).values()).slice(0, 4);
   const enrichmentOpportunities = enrichmentQuery.data || [];
-  const isLoading = venueQuery.isLoading || momentsQuery.isLoading || contentQuery.isLoading || commerceQuery.isLoading || discoveryQuery.isLoading;
+  const isLoading = venueQuery.isLoading;
 
 
   if (!isLoading && !venue) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <SEO title="Venue not found" description="Discover other local places." noindex />
         <h1 className="text-3xl font-black uppercase tracking-[-0.04em] text-foreground">{t("venueProfile.notFound")}</h1>
         <p className="mt-3 text-muted-foreground">{t("venueProfile.notFoundCopy")}</p>
         <Button asChild variant="hero" className="mt-6">
@@ -215,9 +216,10 @@ export default function VenueProfile() {
     <main className="marketing-cinematic public-object-page min-h-screen bg-[#050505] text-white">
       {venue && (
         <SEO
-          title={venue.name}
+          title={[venue.name, [venue.city, venue.country].filter(Boolean).join(", ")].filter(Boolean).join(" in ")}
           description={venue.description || t("venueProfile.seoCopy", { name: venue.name })}
-          url={getSiteUrl(`/venues/${slug}`)}
+          url={getSiteUrl(`/venues/${venue.slug || venue.id}`)}
+          noindex={!Boolean(venue.address && venue.country && (venue.city || venue.description))}
           schema={{
             "@context": "https://schema.org",
             "@type": "Place",
