@@ -6,7 +6,7 @@ const root = new URL('../../../', import.meta.url);
 const read = p => readFile(new URL(p,root), 'utf8');
 const schema = await read('supabase/migrations/202604180002_creator_economics.sql');
 const engine = await read('supabase/migrations/202604180003_revenue_sharing_engine.sql');
-const migration = await read('supabase/migrations/20261224145916_contain_creator_economics.sql');
+const migration = await read('supabase/migrations/20261224150211_contain_creator_economics.sql');
 const A='10000000-0000-4000-8000-000000000001';
 const B='10000000-0000-4000-8000-000000000002';
 const ATTR='20000000-0000-4000-8000-000000000001';
