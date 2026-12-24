@@ -31,3 +31,6 @@
   .marketplace-clarity *, .marketplace-clarity *::before, .marketplace-clarity *::after { transition: none !important; animation: none !important; }
 }
 .marketplace-price { max-width: 42%; flex-shrink: 0; overflow-wrap: anywhere; text-align: right; }
+/* Shared desktop input styles otherwise reduce height below the touch target. */
+.marketplace-clarity .marketplace-heading input[type="search"] { min-height: 48px; }
+.marketplace-clarity .marketplace-heading input[type="search"]::placeholder { color: #b7c0cb; opacity: 1; }

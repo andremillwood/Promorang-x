@@ -117,3 +117,19 @@
   .business-clarity .clarity-intake-progress > li[aria-current="step"] { grid-column: span 2; }
   .business-clarity .clarity-nav-intake .clarity-intake-progress { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
+
+/* The setup headline is on paper; use the deeper orange ink variant. */
+.business-clarity .marketing-legacy-hero > div > p:first-child { color: #914118; }
+.marketing-story.business-clarity > details {
+  max-width: none;
+  background: #f4eee2;
+  border-bottom: 1px solid #d8cdbb;
+  color: #25251f;
+  padding: 0 clamp(20px, 2.4vw, 32px);
+}
+.marketing-story.business-clarity > details > summary {
+  color: #914118;
+  display: list-item;
+  min-height: 44px;
+  padding-block: 12px;
+}
