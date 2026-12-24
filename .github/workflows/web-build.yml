@@ -8,6 +8,10 @@ on:
       - "packages/ui-tokens/**"
       - "supabase/migrations/**"
       - "tests/public-commerce-directory.test.mjs"
+
+      - "tests/acquisition*.mjs"
+      - "tests/ticket-billing.mjs"
+      - "tests/commercial-jm.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/web-build.yml"
@@ -33,6 +37,13 @@ jobs:
 
       - name: Test anonymous public commerce access
         run: npm run test:db:commerce
+
+      - name: Test acquisition growth and payment isolation
+        run: |
+          node tests/acquisition.mjs
+          node tests/ticket-billing.mjs
+          node tests/commercial-jm.mjs
+          node tests/acquisition-ui.mjs
 
       - name: Test mobile navigation and PWA
         run: npm run test:pwa --workspace apps/web

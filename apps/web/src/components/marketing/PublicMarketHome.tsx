@@ -1,3 +1,4 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import { BrandImage } from "@/components/media/BrandImage";
 import foodPhoto from "@/assets/moments/cooking-class.jpg";
 import musicPhoto from "@/assets/moments/jazz-night.jpg";
@@ -45,7 +46,7 @@ function momentHref(moment: CanonicalMoment) {
 
 function momentDate(moment: CanonicalMoment, locale: string) {
   if (!moment.starts_at) return null;
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(moment.starts_at));
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: moment.recurrence_timezone || moment.timezone || undefined, timeZoneName: "short" }).format(new Date(moment.starts_at));
 }
 
 function MomentTile({ moment, locale, labels }: { moment: CanonicalMoment; locale: string; labels: { live: string; soon: string; upcoming: string; moment: string; going: string; open: string } }) {
@@ -72,6 +73,7 @@ function MomentTile({ moment, locale, labels }: { moment: CanonicalMoment; local
 }
 
 export default function PublicMarketHome() {
+  const growthT = useGrowthText();
   const { t, locale } = useI18n();
   const { user } = useAuth();
   const { city, country } = useMarket();
@@ -81,7 +83,7 @@ export default function PublicMarketHome() {
   const { data: discoveries = [], isLoading: discoveriesLoading, isError: discoveriesError, refetch: retryDiscoveries } = useDiscoveries({ city: cityFilter, limit: 12 });
   const { data: scenes = [] } = useScenes({ city: cityFilter, country: country.slug || "jamaica", limit: 8 });
   const { inbox } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
-  const moments = useMemo(() => (momentFeed?.moments || []).filter((moment) => moment.lifecycle !== "recently_ended").filter((moment) => matchesCityHub({ location: moment.location, venue_name: moment.venue_name }, city)).sort((a, b) => Number(b.lifecycle === "live") - Number(a.lifecycle === "live") || Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0, 10), [momentFeed?.moments, city]);
+  const moments = useMemo(() => (momentFeed?.moments || []).filter((moment) => moment.lifecycle !== "recently_ended").filter((moment) => matchesCityHub(moment, city)).sort((a, b) => Number(b.lifecycle === "live") - Number(a.lifecycle === "live") || Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0, 10), [momentFeed?.moments, city]);
   const wants = useMemo(() => inbox.questions.slice(0, 8), [inbox.questions]);
   const hasInventory = moments.length + discoveries.length > 0;
   const inventoryLoading = momentsLoading || discoveriesLoading;
@@ -91,6 +93,7 @@ export default function PublicMarketHome() {
   return (
     <main className="promorang-discovery-home min-h-screen min-w-0 bg-[#111511] pb-0 text-white selection:bg-orange-500 selection:text-black md:pb-0">
       <HomeIntroduction market={marketName} opportunities={<HomeOpportunities market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />}>
+      <nav aria-label={growthT("growth.quick-actions")} className="mx-auto flex max-w-[1360px] flex-wrap gap-5 px-5 py-4 text-sm font-semibold"><Link className="text-orange-300" to="/opportunities">{growthT("growth.tickets-bookings-offers")}</Link><Link to="/my-requests">{growthT("growth.my-requests")}</Link><Link to="/my-distribution">{growthT("growth.promote")}</Link></nav>
       <section id="ask" className="home-category-guide scroll-mt-32">
         <div className="mx-auto max-w-[1360px]">
           <div>

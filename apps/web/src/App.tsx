@@ -312,6 +312,9 @@ const App = () => (
                     <Route path="/steward/dashboard" element={<ProtectedRoute><StewardDashboard /></ProtectedRoute>} />
                     <Route path="/merchant/actions" element={<ProtectedRoute><MerchantActionStudio /></ProtectedRoute>} />
                     <Route path="/merchant/acquisition" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
+                    <Route path="/opportunities" element={<Acquisition />} />
+                    <Route path="/my-distribution" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
+                    <Route path="/sponsor-opportunities" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
                     <Route path="/participate/:offer" element={<Acquisition />} />
                     <Route path="/my-requests" element={<ProtectedRoute><Acquisition /></ProtectedRoute>} />
                     <Route path="/referrals/activated" element={<ProtectedRoute><ActivatedReferralsDashboard /></ProtectedRoute>} />
@@ -345,7 +348,7 @@ const App = () => (
                     <Route path="/rsvp/:momentId" element={<GuestRsvp />} />
                     <Route path="/guest-pass/:token" element={<GuestPass />} />
                     <Route path="/host/moments/:momentId/guests" element={<ProtectedRoute><HostGuestOperations /></ProtectedRoute>} />
-                    <Route path="/join/participant" element={<Navigate to="/auth?mode=signup&role=participant&next=/home" replace />} />
+                    <Route path="/join/participant" element={<Navigate to="/opportunities" replace />} />
                     <Route path="/join/venue" element={<Navigate to="/for-merchants" replace />} />
                     <Route path="/hosting" element={<Hosting />} />
                     <Route path="/host" element={<Navigate to="/hosting" replace />} />

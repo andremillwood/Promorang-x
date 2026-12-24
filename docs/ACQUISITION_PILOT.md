@@ -1,5 +1,7 @@
 # PROMORANG acquisition pilot
 
+See [growth operations](GROWTH_OPERATIONS.md) for the second migration, approved partner links, sponsor reporting and in-app follow-up. Free-form source labels remain unsuitable for compensation.
+
 ## Release and rollback
 
 Based on f6e1521. Apply the patch from the repository root with git apply. Apply supabase/migrations/202612220001_acquisition.sql in staging before releasing the web routes. Requires existing organizations, organization_members, Supabase Auth and the browser Supabase client. Regenerate database types after migration. Run the web build and test with two separate signed-in accounts and an unrelated organization. Verify active organization management is restricted to authorized businesses. Do not publish until public offer terms, privacy notice, contact retention, deletion, abuse controls and staff access have been reviewed. To suspend writes revoke execute on public.acquisition_action(text,jsonb) from anon and authenticated and roll back the web changes. Preserve the private tables for reconciliation.

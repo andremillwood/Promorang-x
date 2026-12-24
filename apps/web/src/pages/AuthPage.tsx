@@ -56,6 +56,7 @@ const AuthPage = () => {
   const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
   const nextFromState = fromState ? `${fromState.pathname || ""}${fromState.search || ""}${fromState.hash || ""}` : "";
   const nextPath = searchParams.get("next") || nextFromState;
+  const returnOffer = nextPath?.startsWith("/participate/") ? sanitizePostAuthNext(nextPath) : null;
   const hostReturn = isCommercialNext(nextPath);
   const selectedPlan = searchParams.get("plan");
   const selectedSku = searchParams.get("sku");
@@ -292,7 +293,7 @@ const AuthPage = () => {
         <div className="w-full max-w-md">
           {/* Back to Home */}
           <Link
-            to={nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? "/aftrhrs" : "/"}
+            to={returnOffer ? returnOffer : nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? "/aftrhrs" : "/"}
             className="inline-flex min-h-11 items-center gap-2 text-sm text-[#6d645a] transition-colors mb-4 sm:mb-8"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -304,10 +305,10 @@ const AuthPage = () => {
 
           {/* Header */}
           <h1 className="font-serif text-[2.35rem] leading-none font-black text-[#171512] mb-3 sm:text-3xl">
-            {aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
+            {returnOffer ? t("growth.confirm-your-identity") : aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
           </h1>
           <p className="text-[#6d645a] leading-6 mb-7">
-            {aftrHrsAuth
+            {returnOffer ? t("growth.return-to-your-selected-offer-after-signing-in-review-y") : aftrHrsAuth
               ? AFTRHRS_COPY.authBody
               : mode === "login"
               ? hasBusinessIntent && selectedRole === "brand"

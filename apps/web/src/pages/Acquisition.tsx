@@ -1,14 +1,17 @@
 import { useI18n, useLocalizedText, translate as localizedText } from "@/i18n/I18nContext";
 import { useCommercialCopy } from "../lib/useCommercialCopy";
-import { trackGrowthEvent } from "../lib/marketing-attribution";
+import { trackGrowthEvent } from "@/lib/marketing-attribution";
 import { Pay, PayoutSetup, BillingReturn, Revenue } from "./TicketBilling";
 import { requestedKind, actions as supportedActions } from "../lib/commercial";
 import { useSearchParams } from "react-router-dom";
+import { Sponsors, PartnerDesk, ParticipantNext, Board, Portfolio, StartAction, actions as growthActions } from "./Growth";
+import { supabase } from "@/integrations/supabase/client";
+import { stripLocalePrefix } from "@/i18n/locale-routing";
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { supabase } from "@/integrations/supabase/client";
+
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 const actions: Record<string, string> = supportedActions;
@@ -25,6 +28,10 @@ type Offer = {
   closed: boolean;
   price_jmd: number;
   capacity: number;
+  listed: boolean;
+  moment_id?: string;
+  remaining: number;
+  following: boolean;
 };
 type Entry = {
   id: string;
@@ -72,6 +79,11 @@ function input(
         name={name}
         type={type}
         maxLength={maxLength}
+        defaultValue={
+          ["arrival", "departure", "slot"].includes(name)
+            ? new URLSearchParams(location.search).get(name) || ""
+            : undefined
+        }
         required={required}
       />
     </label>
@@ -83,7 +95,11 @@ export default function Acquisition() {
   const { offer } = useParams();
   const [params] = useSearchParams();
   const intent = offer ? "" : requestedKind(params.toString());
-  if (location.pathname.replace(/\/$/, "") === "/my-requests")
+  const path = stripLocalePrefix(location.pathname).replace(/\/$/, "");
+  if (path === "/sponsor-opportunities") return <Sponsors actor={session?.user.id} />;
+  if (path === "/opportunities") return <Board />;
+  if (path === "/my-distribution") return <Portfolio actor={session?.user.id} />;
+  if (path === "/my-requests")
     return <Wallet actor={session?.user.id} />;
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-10">
@@ -124,6 +140,7 @@ function Desk({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [source, setSource] = useState("");
+  const [paidReferral, setPaidReferral] = useState("");
   const businesses = useQuery({
     queryKey: ["businesses", actor],
     enabled: !!actor && !offer,
@@ -157,9 +174,20 @@ function Desk({
         org: business,
         ...d,
       });
+      if (op === "submit" && offer)
+        void trackGrowthEvent({
+          eventName: "acquisition_submitted",
+          stage: "captured",
+          journey: "participant",
+          entityType: "acquisition_offer",
+          entityId: offer,
+          idempotencyKey: "request-" + result.id,
+          properties: { kind: f?.kind },
+        });
       form?.reset();
       if (op === "create") {
         setSource("");
+        setPaidReferral("");
         setSelected(result.id);
         void trackGrowthEvent({
           eventName: "cta_clicked",
@@ -174,7 +202,10 @@ function Desk({
         setKind(intent || "ticket");
       }
       if (op === "create" || op === "close") await list.refetch();
-      else await entries.refetch();
+      else {
+        await entries.refetch();
+        if (offer) await list.refetch();
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -189,8 +220,13 @@ function Desk({
       if (op === "create")
         data.ends = new Date(String(data.ends)).toISOString();
       if (op === "submit")
+        data.partner =
+          new URLSearchParams(location.search).get("partner") || "";
+      if (op === "submit")
         data.source = (
-          new URLSearchParams(location.search).get("ref") || "direct"
+          new URLSearchParams(location.search).get("ref") ||
+          new URLSearchParams(location.search).get("channel") ||
+          "direct"
         ).slice(0, 60);
       void save(op, data, form);
     };
@@ -208,7 +244,7 @@ function Desk({
     location.origin +
     "/participate/" +
     f?.id +
-    "?ref=" +
+    (paidReferral ? "?ref=" + encodeURIComponent(paidReferral) + "&channel=" : "?channel=") +
     encodeURIComponent(source || "direct");
   const problem =
     error ||
@@ -223,10 +259,14 @@ function Desk({
           className="sticky top-16 z-10 rounded-xl bg-red-100 p-4 text-red-900"
         >
           {problem}
+          {offer && location.search.includes("partner=") && (
+            <a className="block underline" href={"/participate/" + offer}>{localizedText("growth.open-without-partner-attribution")}</a>
+          )}
         </div>
       )}
       {!offer && (
         <>
+          <a className="block underline" href="/sponsor-opportunities">{localizedText("growth.sponsorship-proposals-and-results")}</a>
           {businesses.data?.length === 0 && (
             <p>
               {copy(
@@ -241,6 +281,7 @@ function Desk({
                   "Include your organization name and the email you use to sign in.",
                 )}
               </span>
+              <a href="/business/start" className="block underline">{localizedText("growth.start-business-goal")}</a>
             </p>
           )}
           {business && (
@@ -252,6 +293,7 @@ function Desk({
                   value={business}
                   onChange={(e) => {
                     setSource("");
+                    setPaidReferral("");
                     setOrg(e.target.value);
                     setPublished(false);
                     setSelected("");
@@ -271,7 +313,7 @@ function Desk({
                 {copy("Manage fees, sponsor listings and reports")}
               </a>
               <PayoutSetup
-                key={business}
+                key={"payout-"+business}
                 org={business}
                 actor={actor}
                 expand={intent === "paid" && !published}
@@ -284,7 +326,7 @@ function Desk({
                 </p>
               )}
               <details
-                key={business}
+                key={"editor-"+business}
                 className={panel}
                 open={!published && (!!intent || !f)}
               >
@@ -380,12 +422,13 @@ function Desk({
                     value={f?.id}
                     onChange={(e) => (
                       setSource(""),
+                      setPaidReferral(""),
                       setSelected(e.target.value)
                     )}
                   >
                     {list.data.map((x) => (
                       <option key={x.id} value={x.id}>
-                        {x.title} · {actions[x.kind]}
+                        {x.title} · {localizedText(growthActions[x.kind] as import("@/i18n/translations").TranslationKey)}
                       </option>
                     ))}
                   </select>
@@ -421,19 +464,26 @@ function Desk({
             {f.brand} {f.sku}
           </p>
           <p className="whitespace-pre-wrap">{f.terms}</p>
+          {offer && f.remaining != null && <p>{localizedText("growth.remaining", {count:f.remaining})}</p>}
           <p>{localizedText("reliability.claims-close.97ab263")}{" "}{new Date(f.ends).toLocaleString()}</p>
           {!offer && (
             <>
               {["paid", "ticket"].includes(f.kind) && (
                 <Revenue
-                  key={f.id}
+                  key={"payments-"+f.id}
                   actor={actor}
                   kind={f.kind}
                   capacity={f.capacity}
                   offer={f.id}
-                  onLink={setSource}
+                  onLink={setPaidReferral}
                 />
               )}
+              <PartnerDesk
+                key={"partners-"+f.id}
+                item={f}
+                actor={actor}
+                refresh={() => void list.refetch()}
+              />
               <label>
                 {localizedText("reliability.distribution-source.13998eb")}
                 <input
@@ -505,18 +555,10 @@ function Desk({
             </>
           )}
           {offer &&
-            (f.closed || Date.parse(f.ends) <= Date.now() ? (
-              <p>{localizedText("reliability.closed-to-new-requests.1041058")}</p>
+            (f.remaining === 0 || f.closed || Date.parse(f.ends) <= Date.now() ? (
+              <p>{localizedText("reliability.closed-to-new-requests.1041058")}{" "}<a href="/opportunities" className="underline">{localizedText("growth.find-another-offer")}</a></p>
             ) : !actor ? (
-              <a
-                className="underline"
-                href={
-                  "/auth?next=" +
-                  encodeURIComponent(location.pathname + location.search)
-                }
-              >
-                {localizedText("reliability.sign-in-to-continue.21dee02")}
-              </a>
+              <StartAction kind={f.kind} offer={f.id} />
             ) : (
               entries.isSuccess &&
               !active.some(
@@ -567,14 +609,31 @@ function Desk({
                     />{" "}
                     {localizedText("reliability.i-agree-to-share-my.8a3ef4f")}{" "}{f.business}{" "}{localizedText("reliability.for-this-request-and-related.4fcd966")}
                   </label>
-                  <Button disabled={busy}>{actions[f.kind]}</Button>
+                  <Button disabled={busy}>{localizedText(growthActions[f.kind] as import("@/i18n/translations").TranslationKey)}</Button>
                 </form>
               )
             ))}
+
           {rows.map((x) => (
             <article className="space-y-2 border-t py-4 break-words" key={x.id}>
-              <strong className="uppercase">{x.state}</strong> ·{" "}
-              {new Date(x.submitted).toLocaleString()}
+              {!offer && <small className="block">{localizedText("growth.request")} {x.id}</small>}
+              <strong role="status">
+                {offer
+                  ? (
+                      {
+                        issued: localizedText("growth.issued"),
+                        pending: localizedText("growth.request-pending"),
+                        accepted:
+                          f.kind === "paid"
+                            ? localizedText("growth.request-payment")
+                            : localizedText("growth.request-accepted"),
+                        completed: localizedText("growth.completed"),
+                        declined: localizedText("growth.declined"),
+                      } as Record<string, string>
+                    )[x.state] || x.state
+                  : localizedText(("growth." + x.state) as import("@/i18n/translations").TranslationKey)}
+              </strong>{" "}
+              · {new Date(x.submitted).toLocaleString()}
               <p>
                 {x.contact} · {x.details} {x.proof} {x.reference} · {x.source}
               </p>
@@ -645,6 +704,13 @@ function Desk({
               )}
             </article>
           ))}
+          {offer && actor && (
+            <ParticipantNext
+              item={f}
+              active={active.length > 0}
+              refresh={() => void list.refetch()}
+            />
+          )}
         </section>
       )}
     </>
@@ -678,6 +744,7 @@ function Wallet({ actor }: { actor?: string }) {
           new URLSearchParams(location.search).get("setup") === "promoter"
         }
       />
+      <Board following />
       {items.isLoading && <p>{localizedText("reliability.loading.a5b7f75")}</p>}
       {items.error && <p role="alert">{items.error.message}</p>}
       {items.data?.length === 0 && (

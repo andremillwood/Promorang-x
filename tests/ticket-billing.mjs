@@ -44,6 +44,8 @@ await db.exec("create role service_role");
 await db.exec(
   readFileSync("supabase/migrations/202612220002_ticket_checkout.sql", "utf8"),
 );
+await db.exec("create table public.moments(id uuid primary key,organization_id uuid, is_active boolean,visibility text)");
+await db.exec(readFileSync("supabase/migrations/20261224145835_acquisition_distribution_growth.sql", "utf8"));
 async function api(op, d) {
   await db.exec("set role service_role");
   return (
@@ -124,9 +126,15 @@ const recipient = (await api("register", { actor: other, account: "promoter" }))
   .id;
 const source = (await svc.action(owner, { op: "link", offer, recipient }))
   .result;
+await call(owner, "publish", { offer, listed: "yes" });
+await call(other, "apply", { offer, label: "Community partner" });
+const distributionLink = (await call(owner, "partners", { offer }))[0].id;
+assert.notEqual(distributionLink, source);
+await call(owner, "approve", { offer, link: distributionLink, rate: 250 });
 const request = (
   await call(customer, "submit", {
     offer,
+    partner: distributionLink,
     contact: "5551234",
     consent: "yes",
     source,
@@ -158,6 +166,12 @@ assert.deepEqual(
 const bill = (await svc.action(owner, { op: "summary", offer })).result[0];
 assert.equal(bill.fee, 6000);
 assert.equal(bill.commission, 10000);
+const requestRecord = (await call(customer, "mine", { offer }))[0];
+assert.equal(requestRecord.source, source);
+assert.equal(requestRecord.distribution_link_id, distributionLink);
+assert.equal((await call(other, "portfolio"))[0].credit, 0);
+assert.equal(transfers.length, 2); // Reviewed distribution credits do not initiate transfers.
+
 assert.equal(bill.status, "settled");
 await svc.event({
   type: "charge.refunded",

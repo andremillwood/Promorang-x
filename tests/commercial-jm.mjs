@@ -50,6 +50,8 @@ await db.exec(
 await db.exec(
   readFileSync("supabase/migrations/202612220003_commercial.sql", "utf8"),
 );
+await db.exec("create table public.moments(id uuid primary key,organization_id uuid, is_active boolean,visibility text)");
+await db.exec(readFileSync("supabase/migrations/20261224145835_acquisition_distribution_growth.sql", "utf8"));
 await db.query(
   "insert into public.user_roles values ($1,'master_admin',null)",
   [other],

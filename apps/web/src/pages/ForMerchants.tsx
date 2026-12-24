@@ -1,3 +1,4 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import {useCommercialCopy} from "../lib/useCommercialCopy";
 import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import { PilotPreview } from "@/components/merchant/PilotPreview";
@@ -30,6 +31,7 @@ const merchantOutcomeIds = ["bring-people-in", "quiet-period", "move-this", "bri
 const merchantProgrammeIds = ["first-50", "quiet-hours", "move-this", "bring-them-back", "what-do-they-want"];
 
 export default function ForMerchants() {
+  const growthT = useGrowthText();
   const copy = useCommercialCopy();
   const { t, locale } = useI18n();
   const { user } = useAuth();
@@ -57,6 +59,7 @@ export default function ForMerchants() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{t("compression.merchantIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#business-tools" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-bold text-black">{copy("Bookings, leads & products")}</a>
+              <Link to="/merchant/acquisition" className="inline-flex min-h-12 items-center font-semibold text-white underline">{growthT("growth.open-acquisition-desk")}</Link>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-emerald-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")} <ArrowRight className="h-4 w-4" /></Link>
               {locale.startsWith("en") && <a href="/promocard-preview.html" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{studioCopy(locale)("PromoCard Studio")}</a>}
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{t("compression.seeDemand")}</Link>

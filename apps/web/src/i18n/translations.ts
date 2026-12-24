@@ -1,4 +1,5 @@
 import { activationEn, activationEs, activationPtBR } from "./activation-copy";
+import { growthEn, growthEs, growthPtBR } from "./growth-copy";
 import { webEn, webEs, webPtBR } from "./web-copy";
 import { releaseEn, releaseEs, releasePtBR } from "./release-copy";
 import { commercialEn, commercialEs, commercialPtBR } from "./commercial-copy";
@@ -15993,10 +15994,10 @@ const ptBR: Record<CoreTranslationKey, string> = {
   "dashboard.accountSettings": "Configurações da conta",
 };
 
-export type TranslationKey = keyof typeof webEn | CoreTranslationKey | keyof typeof moreEn | keyof typeof commercialEn | keyof typeof funnelEn | keyof typeof releaseEn | keyof typeof activationEn;
+export type TranslationKey = keyof typeof growthEn | keyof typeof webEn | CoreTranslationKey | keyof typeof moreEn | keyof typeof commercialEn | keyof typeof funnelEn | keyof typeof releaseEn | keyof typeof activationEn;
 
 export const translations: Record<Locale, Record<TranslationKey, string>> = {
-  en: { ...en, ...moreEn, ...commercialEn, ...funnelEn, ...releaseEn, ...webEn, ...activationEn },
-  "es-419": { ...es, ...moreEs, ...commercialEs, ...funnelEs, ...releaseEs, ...webEs, ...activationEs },
-  "pt-BR": { ...ptBR, ...morePtBR, ...commercialPtBR, ...funnelPtBR, ...releasePtBR, ...webPtBR, ...activationPtBR },
+  en: { ...en, ...moreEn, ...commercialEn, ...funnelEn, ...releaseEn, ...webEn, ...activationEn, ...growthEn },
+  "es-419": { ...es, ...moreEs, ...commercialEs, ...funnelEs, ...releaseEs, ...webEs, ...activationEs, ...growthEs },
+  "pt-BR": { ...ptBR, ...morePtBR, ...commercialPtBR, ...funnelPtBR, ...releasePtBR, ...webPtBR, ...activationPtBR, ...growthPtBR },
 };
