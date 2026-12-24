@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 const {PGlite}=await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
-const migration=readFileSync(new URL('../../../supabase/migrations/20261224150900_reconcile_account_deletion_requests.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../../../supabase/migrations/20261224154338_reconcile_account_deletion_requests.sql',import.meta.url),'utf8');
 const verified='11111111-1111-4111-8111-111111111111';
 const unverified='22222222-2222-4222-8222-222222222222';
 test('request-only intake deduplicates scoped receipts and enforces service backend and verified identity',async()=>{
