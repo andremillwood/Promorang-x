@@ -44,7 +44,8 @@ async function getUserRoles(userId) {
   const { data: roleRecords, error: roleError } = await supabase
     .from('user_roles')
     .select('role')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .is('revoked_at', null);
 
   if (roleError) {
     console.warn('[Auth] Failed to fetch user_roles:', roleError.message);
