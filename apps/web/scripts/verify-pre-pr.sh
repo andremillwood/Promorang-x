@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 npm run i18n:audit --workspace apps/web
+npm run test:db:commerce
 npm run test:pwa --workspace apps/web
 npm run test:seo --workspace apps/web
 npm run test:i18n --workspace apps/web

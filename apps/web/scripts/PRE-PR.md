@@ -24,3 +24,5 @@ certification of full localization.
 When mocking localization, preserve module exports and resolve new text through
 the real catalog for the fixture locale. Do not replace missing translations
 with passing placeholder assertions.
+
+The public commerce regression runs the actual view migration on PostgreSQL 17 via PGlite. It checks the original anonymous permission failure, output contract, invoker security, and private inventory/identity isolation. Run it with `npm run test:db:commerce`. Do not widen table grants to repair public view failures. Migration application is a separately authorized release step.
