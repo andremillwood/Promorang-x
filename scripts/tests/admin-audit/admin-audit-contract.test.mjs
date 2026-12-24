@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 const {PGlite} = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
-const migration=readFileSync(new URL('../../../supabase/migrations/20261224150600_reconcile_admin_audit_contract.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../../../supabase/migrations/20261224153736_reconcile_admin_audit_contract.sql',import.meta.url),'utf8');
 const member='11111111-1111-4111-8111-111111111111';
 const admin='22222222-2222-4222-8222-222222222222';
 const revoked='33333333-3333-4333-8333-333333333333';
