@@ -6,6 +6,11 @@ const { requireAuth } = require('../middleware/auth');
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+// Database error details can contain account identifiers and request text.
+const safeErrorCode = (error) => typeof error?.code === 'string' && /^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(error.code)
+  ? error.code
+  : 'UNKNOWN';
+
 async function createDeletionRequest({ userId = null, email, source, reason = null }) {
   const { data, error } = await supabase.rpc('submit_account_deletion_request', {
     p_user_id: userId,
@@ -34,10 +39,10 @@ router.post('/account-deletion-requests/authenticated', requireAuth, async (req,
     return res.status(202).json({
       success: true,
       request,
-      message: 'Your account deletion request has been received. We will complete it within 30 days unless legal retention requirements apply.',
+      message: 'Your deletion request has been received for review. Your account has not yet been deleted. Our published guidance says verified requests are normally completed within 30 days, subject to legal retention requirements.',
     });
   } catch (error) {
-    console.error('Authenticated deletion request failed:', error);
+    console.error('Authenticated deletion request failed:', { code: safeErrorCode(error) });
     return res.status(500).json({ error: 'Could not submit the deletion request' });
   }
 });
@@ -55,7 +60,7 @@ router.post('/account-deletion-requests', async (req, res) => {
       message: 'Your request has been received. We may contact you at this address to verify account ownership.',
     });
   } catch (error) {
-    console.error('Public deletion request failed:', error);
+    console.error('Public deletion request failed:', { code: safeErrorCode(error) });
     return res.status(500).json({ error: 'Could not submit the deletion request' });
   }
 });

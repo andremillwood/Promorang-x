@@ -28,11 +28,30 @@ test('authenticated request requires verified auth account and only maps actor f
  expect(supabase.rpc).not.toHaveBeenCalled();
  const result=await request(app).post('/account-deletion-requests/authenticated').set('Authorization','verified').send({email:'other@example.invalid',user_id:'someoneElse',status:'completed',reason:'r'});
  expect(result.status).toBe(202); expect(result.body.request).toEqual(receipt);
+ expect(result.body.message).toContain('has not yet been deleted');
+ expect(result.body.message).toContain('published guidance');
+ expect(result.body.message).not.toContain('We will complete');
  expect(supabase.rpc).toHaveBeenCalledWith('submit_account_deletion_request',{p_user_id:mockActor,p_email:'member@example.invalid',p_source:'mobile',p_reason:'r'});
 });
-test('persistence failure is never acknowledged as success',async()=>{
- jest.spyOn(console,'error').mockImplementation(()=>{});
- supabase.rpc.mockReturnValue({single:jest.fn().mockResolvedValue({data:null,error:{code:'XX001'}})});
+test('persistence failure is never acknowledged or exposes details in public route logs',async()=>{
+ const log=jest.spyOn(console,'error').mockImplementation(()=>{});
+ const privateError={code:'XX001',message:'synthetic-person@example.invalid',details:'sensitive reason',hint:'sensitive hint'};
+ supabase.rpc.mockReturnValue({single:jest.fn().mockResolvedValue({data:null,error:privateError})});
  const result=await request(app).post('/account-deletion-requests').send({email:'a@example.invalid'});
  expect(result.status).toBe(500); expect(result.body.success).toBeUndefined();
+ expect(log).toHaveBeenCalledWith('Public deletion request failed:',{code:'XX001'});
+ expect(JSON.stringify(log.mock.calls)).not.toContain('synthetic-person');
+ expect(JSON.stringify(log.mock.calls)).not.toContain('sensitive');
+ log.mockRestore();
+});
+test('authenticated failure never logs an arbitrary error code, email or reason',async()=>{
+ const log=jest.spyOn(console,'error').mockImplementation(()=>{});
+ const privateError={code:'member@example.invalid',message:'private reason'};
+ supabase.rpc.mockReturnValue({single:jest.fn().mockResolvedValue({data:null,error:privateError})});
+ const result=await request(app).post('/account-deletion-requests/authenticated').set('Authorization','verified').send({reason:'private reason'});
+ expect(result.status).toBe(500); expect(result.body.success).toBeUndefined();
+ expect(log).toHaveBeenCalledWith('Authenticated deletion request failed:',{code:'UNKNOWN'});
+ expect(JSON.stringify(log.mock.calls)).not.toContain('example.invalid');
+ expect(JSON.stringify(log.mock.calls)).not.toContain('private reason');
+ log.mockRestore();
 });
