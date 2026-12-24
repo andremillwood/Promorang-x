@@ -27,6 +27,7 @@ async function withDb(run) {
     await db.exec(migration);
     await db.query("INSERT INTO auth.users(id) VALUES($1),($2),($3)", [OWNER, RIVAL, ADMIN]);
     await db.query("INSERT INTO public.users(id,role) VALUES($1,'user'),($2,'user'),($3,'admin')", [OWNER, RIVAL, ADMIN]);
+    await db.query("INSERT INTO public.user_roles(user_id,role) VALUES($1,'admin')", [ADMIN]);
     await db.query("INSERT INTO inventory_sources(id,source_key,name,source_type,attribution_text) VALUES($1,'official-test','Official Test Calendar','official_directory','Official Test Calendar')", [SOURCE]);
     await db.query("INSERT INTO inventory_import_batches(id,source_id) VALUES($1,$2)", [BATCH, SOURCE]);
     await db.query("INSERT INTO event_publication_policies(source_id,market_key,country_code,country_name,state,allowed_timezones,enabled) VALUES($1,'new-york','US','United States','New York',ARRAY['America/New_York'],true)", [SOURCE]);
@@ -230,4 +231,21 @@ test('venue claim review rejects a state mismatch and publication rejects an own
   await assert.rejects(publish(db,await stage(db,{title:'Second verified event'})),/Conflicting venue claim representations/);
   assert.equal((await one(db,'SELECT count(*)::int AS n FROM venue_profiles WHERE id=$1',[id])).n,0);
   assert.equal((await one(db,'SELECT count(*)::int AS n FROM moments')).n,1);
+}));
+
+test('self-edited profile role is not administrator authority for listing claims', () => withDb(async db => {
+  const id=await publish(db,await stage(db));
+  await user(db,OWNER);
+  const claim=await request(db,'moment',id);
+  await user(db,RIVAL);
+  const spoof=await db.query("UPDATE public.users SET role='admin' WHERE id=$1 RETURNING role",[RIVAL]);
+  assert.equal(spoof.rows[0].role,'admin'); // mirrors profile self-update privilege on live DB
+  assert.equal((await db.query('SELECT * FROM imported_listing_claims')).rows.length,0);
+  await assert.rejects(db.query('SELECT * FROM public.admin_list_imported_listing_claims()'),/Admin access required/);
+  await assert.rejects(review(db,claim),/Admin access required/);
+  await user(db,ADMIN);
+  assert.equal((await db.query('SELECT * FROM public.admin_list_imported_listing_claims()')).rows.length,1);
+  await review(db,claim);
+  await system(db);
+  assert.equal((await one(db,'SELECT host_id FROM moments WHERE id=$1',[id])).host_id,OWNER);
 }));
