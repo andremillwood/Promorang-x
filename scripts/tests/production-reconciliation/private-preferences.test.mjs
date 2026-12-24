@@ -28,7 +28,7 @@ const runAs = async (role, user, body) => {
   try { return await body(); } finally { await db.exec('reset role'); }
 };
 const query = (q, params = []) => db.query(q, params);
-const sql = await readFile(new URL('../../reconciliation/p1_private_preferences.sql', import.meta.url), 'utf8');
+const sql = await readFile(new URL('../../../supabase/migrations/20261224151141_restore_private_participant_preferences.sql', import.meta.url), 'utf8');
 
 await db.exec(bootstrap);
 await db.exec(sql);
