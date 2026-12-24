@@ -11,6 +11,7 @@ import { MomentValuePath } from "@/components/moments/MomentValuePath";
 import { ContentProvenanceBadge } from "@/components/content/ContentProvenance";
 import { resolveMomentOccurrence, getMomentStatus } from "@/lib/moment-recurrence";
 import { useI18n } from "@/i18n/I18nContext";
+import { importedListingCopy } from "@/i18n/imported-listing-copy";
 
 type Moment = Tables<"moments"> & {
   slug?: string | null;
@@ -114,7 +115,11 @@ export function MomentCard({
   className
 }: MomentCardProps) {
   const { t: webT } = useI18n();
-  const { t, formatDate, formatNumber } = useI18n();
+  const { t, formatDate, formatNumber, locale } = useI18n();
+  // A source-discovered event is not a verified Promorang participation path.
+  // Match the public detail page: do not infer entry, check-in, proof, marks,
+  // rewards or availability from the listing itself.
+  const isImportedListing = moment.content_origin === "imported" || moment.content_origin === "scraped";
   const [isHovered, setIsHovered] = useState(false);
   const [isSaved, setIsSaved] = useState(moment.is_saved || false);
 
@@ -160,8 +165,8 @@ export function MomentCard({
   const spotsLeft = moment.max_participants
     ? moment.max_participants - (moment.participant_count || 0)
     : null;
-  const isAlmostFull = spotsLeft !== null && spotsLeft <= 5;
-  const isHot = (moment.participant_count || 0) > 10;
+  const isAlmostFull = !isImportedListing && spotsLeft !== null && spotsLeft <= 5;
+  const isHot = !isImportedListing && (moment.participant_count || 0) > 10;
 
   const gradient = categoryGradients[moment.category] || "from-primary/20 to-accent/30";
   const emoji = categoryEmojis[moment.category] || "✨";
@@ -281,7 +286,7 @@ export function MomentCard({
               {t("momentCard.trending")}
             </span>
           )}
-          {moment.reward && (
+          {!isImportedListing && moment.reward && (
             <span className="max-w-[13rem] truncate px-2.5 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full shadow-md">
               {moment.reward}
             </span>
@@ -302,7 +307,7 @@ export function MomentCard({
             {(moment.category || "General").charAt(0).toUpperCase() + (moment.category || "General").slice(1)}
           </span>
           <span className="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-white backdrop-blur-sm">
-            {isExampleMoment ? "Learn pattern" : "Join path"}
+            {isImportedListing ? t("momentCard.viewDetails") : isExampleMoment ? "Learn pattern" : "Join path"}
           </span>
         </div>
       </div>
@@ -368,18 +373,22 @@ export function MomentCard({
           </div>
         </div>
 
-        <MomentValuePath
-          className="mt-4"
-          steps={[
-            { label: actionLabel },
-            { label: moment.proof_type || webT("promoPushLandingPage.step3Title") },
-            { label: unlockLabel },
-          ]}
-        />
+        {isImportedListing ? (
+          <p className="mt-4 text-xs text-muted-foreground">{importedListingCopy[locale].eventSourceCopy}</p>
+        ) : (
+          <MomentValuePath
+            className="mt-4"
+            steps={[
+              { label: actionLabel },
+              { label: moment.proof_type || webT("promoPushLandingPage.step3Title") },
+              { label: unlockLabel },
+            ]}
+          />
+        )}
 
         {/* Footer */}
         <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
-          <div className="flex items-center gap-2">
+          {isImportedListing ? <span /> : <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Users className="h-3.5 w-3.5" />
             </span>
@@ -390,7 +399,7 @@ export function MomentCard({
                   : t("momentCard.peopleJoining", { count: formatNumber(moment.participant_count) })
                 : t("momentCard.firstToJoin")}
             </div>
-          </div>
+          </div>}
 
           <div className="flex items-center gap-1.5">
             <span className={cn(
@@ -399,7 +408,7 @@ export function MomentCard({
                 ? "bg-zinc-800 text-zinc-300 group-hover:bg-zinc-700 group-hover:text-white"
                 : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
             )}>
-              {isPast ? "View Recap & Proof" : t("momentCard.viewDetails")}
+              {isPast && !isImportedListing ? "View Recap & Proof" : t("momentCard.viewDetails")}
             </span>
           </div>
         </div>
