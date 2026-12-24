@@ -11,6 +11,17 @@ $$;
 GRANT USAGE ON SCHEMA public,auth TO anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon,authenticated,service_role;
 CREATE TABLE public.users(id uuid PRIMARY KEY REFERENCES auth.users(id),role text DEFAULT 'user');
+-- Match production: a user may update their profile, but only canonical user_roles govern administration.
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, UPDATE ON public.users TO authenticated;
+CREATE POLICY users_self_read ON public.users FOR SELECT TO authenticated USING (id=auth.uid());
+CREATE POLICY users_update_self ON public.users FOR UPDATE TO authenticated USING (id=auth.uid()) WITH CHECK (id=auth.uid());
+CREATE TABLE public.user_roles(user_id uuid REFERENCES auth.users(id),role text NOT NULL,PRIMARY KEY(user_id,role));
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.user_roles TO authenticated;
+CREATE FUNCTION public.check_is_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
+ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role IN ('admin','master_admin'));
+$$;
 CREATE TABLE public.organizations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text,slug text);
 CREATE FUNCTION public.is_claimable_page_admin(p_user_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS(SELECT 1 FROM public.users WHERE id=p_user_id AND role='admin'); $$;
@@ -89,7 +100,7 @@ ALTER TABLE public.venues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pre_populated_venues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.venue_profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY moments_read_policy ON public.moments FOR SELECT USING(true);
-CREATE POLICY moments_final_manage ON public.moments FOR ALL USING(host_id=auth.uid() OR public.is_claimable_page_admin(auth.uid()));
+CREATE POLICY moments_final_manage ON public.moments FOR ALL USING(host_id=auth.uid() OR public.check_is_admin());
 CREATE POLICY moments_organizer_policy ON public.moments FOR ALL USING(organizer_id=auth.uid());
 CREATE POLICY "Users can claim unclaimed moments" ON public.moments FOR UPDATE
  USING(claim_status='unclaimed') WITH CHECK(claim_status='claimed' AND claimed_by=auth.uid());
