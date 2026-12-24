@@ -29,6 +29,7 @@ Check the commercial desk and workspace creation, all role routes, email/Google
 sign-in, explicit guest/AFTRHRS returns, responsive mobile flow and locales.
 The admin summary requires the existing backend /funnels service deployment.
 Run the localization audit without changing the baseline or disabling it.
+The normal pre-PR verification and Web Build run `node tests/stakeholder-activation-db.mjs` against a synthetic PG17 schema; it checks authenticated owner-only intent and receipts, denies revoked roles, and verifies distinct real outcomes and service-only aggregate access.
 Do not apply the migration or deploy to production before the release gates.
 
 The native flow now collects country optionally and requires the same server

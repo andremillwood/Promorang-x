@@ -14,7 +14,7 @@ await db.exec("create role service_role");
 await db.exec(readFileSync("supabase/migrations/202612220002_ticket_checkout.sql", "utf8"));
 await db.exec("create table public.user_roles(user_id uuid,role text,revoked_at timestamptz); create table public.commerce_orders(currency text,platform_fee numeric,payment_status text)");
 await db.exec(readFileSync("supabase/migrations/202612220003_commercial.sql", "utf8"));
-await db.exec(readFileSync("supabase/migrations/20261224145835_acquisition_distribution_growth.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20261224152915_acquisition_distribution_growth.sql", "utf8"));
 const [org, owner, customer, other] = Array.from({ length: 4 }, () =>
   crypto.randomUUID(),
 );

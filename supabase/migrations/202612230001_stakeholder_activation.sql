@@ -23,7 +23,7 @@ returns void language plpgsql security definer set search_path=pg_catalog as $$
 declare a uuid:=auth.uid();
 begin
  if a is null then raise exception 'Authentication required'; end if;
- if p_role<>'participant' and not exists(select 1 from public.user_roles r where r.user_id=a and r.role::text=p_role) then raise exception 'Workspace role required'; end if;
+ if p_role<>'participant' and not exists(select 1 from public.user_roles r where r.user_id=a and r.role::text=p_role and r.revoked_at is null) then raise exception 'Workspace role required'; end if;
  insert into promorang_internal.stakeholder_activation_intents(user_id,role,objective,source)
  values(a,p_role,p_objective,p_source)
  on conflict(user_id,role,objective) do update set resumed_at=now();

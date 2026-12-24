@@ -12,6 +12,7 @@ on:
       - "tests/acquisition*.mjs"
       - "tests/ticket-billing.mjs"
       - "tests/commercial-jm.mjs"
+      - "tests/stakeholder-activation-db.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/web-build.yml"
@@ -44,6 +45,9 @@ jobs:
           node tests/ticket-billing.mjs
           node tests/commercial-jm.mjs
           node tests/acquisition-ui.mjs
+
+      - name: Test stakeholder activation database contract
+        run: node tests/stakeholder-activation-db.mjs
 
       - name: Test mobile navigation and PWA
         run: npm run test:pwa --workspace apps/web

@@ -45,7 +45,7 @@ await db.exec(
   readFileSync("supabase/migrations/202612220002_ticket_checkout.sql", "utf8"),
 );
 await db.exec("create table public.moments(id uuid primary key,organization_id uuid, is_active boolean,visibility text)");
-await db.exec(readFileSync("supabase/migrations/20261224145835_acquisition_distribution_growth.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20261224152915_acquisition_distribution_growth.sql", "utf8"));
 async function api(op, d) {
   await db.exec("set role service_role");
   return (

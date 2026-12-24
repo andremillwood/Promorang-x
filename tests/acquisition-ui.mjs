@@ -12,7 +12,7 @@ create function auth.uid() returns uuid language sql as $$select nullif(current_
 create table organizations(id uuid primary key,name text,status text);
 create table organization_members(organization_id uuid,user_id uuid,role text);
 create table moments(id uuid primary key,organization_id uuid,is_active boolean,visibility text);`);
-for (const name of ["202612220001_acquisition", "202612220002_ticket_checkout", "20261224145835_acquisition_distribution_growth"])
+for (const name of ["202612220001_acquisition", "202612220002_ticket_checkout", "20261224152915_acquisition_distribution_growth"])
   await db.exec(readFileSync("supabase/migrations/" + name + ".sql", "utf8"));
 const [org, manager, buyer] = Array.from({ length: 3 }, () =>
   crypto.randomUUID(),

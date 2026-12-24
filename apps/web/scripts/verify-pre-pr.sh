@@ -15,6 +15,7 @@ node tests/acquisition.mjs
 node tests/ticket-billing.mjs
 node tests/commercial-jm.mjs
 node tests/acquisition-ui.mjs
+node tests/stakeholder-activation-db.mjs
 npm run test:pwa --workspace apps/web
 npm run test:seo --workspace apps/web
 npm run test:i18n --workspace apps/web
