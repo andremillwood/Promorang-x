@@ -6,6 +6,8 @@ import { peopleExperienceApi } from "@/services/peopleExperience";
 import { DISCOVERY_POLLS } from "@/data/discoveriesData";
 import { matchPollForAim, resolveStoredPromoCardAim, writePromoCardAim } from "@/lib/promocard-aim";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { useI18n } from "@/i18n/I18nContext";
 
 export function usePromoCardAim(serverAim?: string | null) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +29,7 @@ export function usePromoCardAim(serverAim?: string | null) {
 
 export function useApplyPromoCardAim(serverAim?: string | null) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const { aim, chooseAim } = usePromoCardAim(serverAim);
   const queryClient = useQueryClient();
   const applied = useRef<string | null>(null);
@@ -43,7 +46,10 @@ export function useApplyPromoCardAim(serverAim?: string | null) {
       .then(() => {
         queryClient.invalidateQueries({ queryKey: ["experience-card"] });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (applied.current === key) applied.current = null;
+        toast.error(t("progress.saveFailed"));
+      });
     if (!poll) return;
 
     void peopleExperienceApi
@@ -62,7 +68,7 @@ export function useApplyPromoCardAim(serverAim?: string | null) {
       .catch(() => {
         applied.current = null;
       });
-  }, [aim, queryClient, user]);
+  }, [aim, queryClient, t, user]);
 
   return { aim, chooseAim };
 }
