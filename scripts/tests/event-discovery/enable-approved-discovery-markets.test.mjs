@@ -48,6 +48,7 @@ async function withDb(run) {
     await db.query("INSERT INTO inventory_sources(source_key,name,source_type,metadata) VALUES('unrelated-directory','Unrelated directory','official_directory','{\"keep\":true}')");
     await db.query('INSERT INTO auth.users(id) VALUES($1),($2)', [OWNER,ADMIN]);
     await db.query("INSERT INTO public.users(id,role) VALUES($1,'user'),($2,'admin')", [OWNER,ADMIN]);
+    await db.query("INSERT INTO public.user_roles(user_id,role) VALUES($1,'admin')", [ADMIN]);
     const venueId=randomUUID();
     await db.query("INSERT INTO venues(id,owner_id,claimed_by,venue_name,venue_slug,address,city,state,country,claim_status) VALUES($1,$2,$2,'Owner Curated Hall','owner-curated-hall','1 Owner Avenue','New York','New York','United States','claimed')",[venueId,OWNER]);
     await db.query("INSERT INTO pre_populated_venues(id,venue_name,venue_slug,address,city,state,country,is_claimed,claimed_by,source_url) VALUES($1,'Owner Curated Hall','owner-curated-hall','1 Owner Avenue','New York','New York','United States',true,$2,'https://venue.example/owner')",[venueId,OWNER]);
