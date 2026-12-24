@@ -575,13 +575,19 @@ const serializeFeedItem = (item, intent) => {
     };
 };
 
-const feedOwnerId = (item) => item.creator_id
-    || item.owner_user_id
-    || item.user_id
-    || item.host_id
-    || item.relayer_user_id
-    || item.content_items?.creator_id
-    || null;
+const feedOwnerIds = (item) => [
+    item.creator_id,
+    item.owner_user_id,
+    item.user_id,
+    item.host_id,
+    item.organizer_id,
+    item.merchant_user_id,
+    item.relayer_user_id,
+    item.content_items?.creator_id,
+].filter(Boolean);
+
+const isUuid = (value) => typeof value === 'string'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
 const resolveRankingProfile = (user) => {
     const rawRole = (user?.user_type || user?.role || '').toLowerCase();
@@ -839,8 +845,14 @@ router.get('/for-you', requireAuth, async (req, res) => {
         const [{ userPrefs, userContext, userInteractions }, candidates, blocksResult] = await Promise.all([
             buildUserContext(userId),
             fetchFeedCandidates(userId),
-            supabaseAdmin.from('user_blocks').select('blocked_user_id').eq('blocker_user_id', userId).catch(() => ({ data: [] })),
+            supabaseAdmin.from('user_blocks').select('blocked_id').eq('blocker_id', userId),
         ]);
+
+        // Safety-critical: never show the personalized feed unfiltered when
+        // the member's block list could not be read.
+        if (blocksResult.error || !Array.isArray(blocksResult.data)) {
+            throw new Error('Personalized feed block list unavailable');
+        }
 
         let feedItems = [];
 
@@ -951,11 +963,10 @@ router.get('/for-you', requireAuth, async (req, res) => {
             }));
         }
 
-        const blockedUserIds = new Set((blocksResult.data || []).map((row) => String(row.blocked_user_id)));
-        const visibleItems = feedItems.filter((item) => {
-            const ownerId = feedOwnerId(item);
-            return !ownerId || !blockedUserIds.has(String(ownerId));
-        });
+        const blockedUserIds = new Set(blocksResult.data.map((row) => String(row.blocked_id)));
+        const visibleItems = feedItems.filter((item) =>
+            !feedOwnerIds(item).some((ownerId) => blockedUserIds.has(String(ownerId)))
+        );
         const diversifiedItems = diversifyFeedItems(visibleItems);
         const numericOffset = parseInt(offset, 10);
         const numericLimit = parseInt(limit, 10);
@@ -1002,8 +1013,11 @@ router.post('/report', requireAuth, async (req, res) => {
         const { target_type, target_id, reported_user_id = null, reason, details = null } = req.body || {};
         const allowedTypes = new Set(['moment', 'content', 'product', 'offer', 'piece', 'user']);
         const allowedReasons = new Set(['spam', 'harassment', 'hate', 'nudity', 'violence', 'dangerous', 'fraud', 'intellectual_property', 'other']);
-        if (!allowedTypes.has(target_type) || !target_id || !allowedReasons.has(reason)) {
-            return res.status(422).json({ error: 'Choose a valid report reason' });
+        if (!allowedTypes.has(target_type)
+            || typeof target_id !== 'string' || !target_id.trim() || target_id.length > 300
+            || !allowedReasons.has(reason)
+            || (reported_user_id !== null && !isUuid(reported_user_id))) {
+            return res.status(422).json({ error: 'Choose a valid report target and reason' });
         }
         const { error } = await supabaseAdmin.from('content_reports').insert({
             reporter_user_id: req.user.id,
@@ -1024,14 +1038,14 @@ router.post('/report', requireAuth, async (req, res) => {
 
 router.post('/block', requireAuth, async (req, res) => {
     try {
-        const blockedUserId = String(req.body?.blocked_user_id || '');
-        if (!blockedUserId || blockedUserId === req.user.id) {
+        const blockedUserId = req.body?.blocked_user_id;
+        if (!isUuid(blockedUserId) || blockedUserId.toLowerCase() === req.user.id.toLowerCase()) {
             return res.status(422).json({ error: 'Choose another user to block' });
         }
         const { error } = await supabaseAdmin.from('user_blocks').upsert({
-            blocker_user_id: req.user.id,
-            blocked_user_id: blockedUserId,
-        }, { onConflict: 'blocker_user_id,blocked_user_id' });
+            blocker_id: req.user.id,
+            blocked_id: blockedUserId,
+        }, { onConflict: 'blocker_id,blocked_id', ignoreDuplicates: true });
         if (error) throw error;
         return res.status(201).json({ success: true });
     } catch (error) {

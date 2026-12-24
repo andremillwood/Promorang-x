@@ -39,3 +39,17 @@ existing brand funding receipts; exact cross-client attribution and standalone
 content-drop conversions need separate authoritative adapters. Full pre-auth
 cohort attribution, automated consent-based recovery and net-revenue attribution
 are follow-ups; no outreach or payment is triggered by goal selection.
+
+### Production migration reconciliation — 2026-12-24
+
+The approved migration is recorded in the production Supabase ledger as
+`20261224154554_stakeholder_activation.sql`. It supersedes the provisional
+`202612230001_stakeholder_activation.sql` filename: do not replay the old
+filename. The deployed and repository SQL match byte-for-byte (9,903 bytes).
+Production verification confirmed all 68 referenced dependency columns exist;
+anonymous and authenticated roles cannot directly read/write the private intents
+table or call private helpers. Authenticated users may call only their own
+activation RPCs; the summary RPC requires the service role. A read without
+identity returned no rows, and the service summary returned no groups (empty
+initial state). No real user intents, payments or commercial outcomes were created
+during verification.
