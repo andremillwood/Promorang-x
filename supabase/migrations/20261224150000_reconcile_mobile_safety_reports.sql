@@ -27,7 +27,8 @@ ALTER TABLE public.content_reports ENABLE ROW LEVEL SECURITY;
 -- submitted by others or supply moderation fields. The existing backend
 -- may create and process reports with the service role.
 REVOKE ALL ON TABLE public.content_reports FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON TABLE public.content_reports TO authenticated;
+GRANT SELECT (id, reporter_user_id, target_type, target_id, reported_user_id, reason, details, status, source, created_at)
+  ON TABLE public.content_reports TO authenticated;
 GRANT INSERT (reporter_user_id, target_type, target_id, reported_user_id, reason, details)
   ON TABLE public.content_reports TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.content_reports TO service_role;

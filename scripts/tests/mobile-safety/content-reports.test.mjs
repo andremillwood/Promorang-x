@@ -37,6 +37,7 @@ test('restores report contract while preserving canonical block relation and pri
     assert.deepEqual(seen.rows,[{reporter_user_id:a,status:'pending',target_id:'first'}]);
     await assert.rejects(db.query(`INSERT INTO public.content_reports(reporter_user_id,target_type,target_id,reason) VALUES ('${b}','moment','forged','spam')`),/row-level security/);
     await assert.rejects(db.query(`INSERT INTO public.content_reports(reporter_user_id,target_type,target_id,reason,status) VALUES ('${a}','moment','forged','spam','actioned')`),/permission denied/);
+    await assert.rejects(db.query('SELECT reviewed_by,resolution_notes FROM public.content_reports'),/permission denied/);
     await assert.rejects(db.query(`UPDATE public.content_reports SET status='dismissed' WHERE reporter_user_id='${a}'`),/permission denied/);
     await assert.rejects(db.query(`DELETE FROM public.content_reports WHERE reporter_user_id='${a}'`),/permission denied/);
     await db.exec('RESET ROLE; SET ROLE service_role');
