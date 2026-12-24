@@ -1,5 +1,5 @@
 -- Verified event publication and reviewed ownership of sourced listings.
--- Draft only. Generate the final migration name with the Supabase CLI.
+-- Rollout requires explicit approval; canonical role table is the only admin authority.
 -- Existing email-directed page_ownership_claims are deliberately unchanged.
 
 CREATE SCHEMA IF NOT EXISTS app_private;
@@ -92,7 +92,7 @@ GRANT SELECT ON public.imported_listing_claims TO authenticated;
 GRANT ALL ON public.imported_listing_claims TO service_role;
 CREATE POLICY imported_listing_claims_private_read ON public.imported_listing_claims
   FOR SELECT TO authenticated
-  USING (claimant_id = (SELECT auth.uid()) OR public.is_claimable_page_admin((SELECT auth.uid())));
+  USING (claimant_id = (SELECT auth.uid()) OR public.check_is_admin());
 
 -- An unclaimed listing is an invitation to request review, not permission to
 -- assign ownership by directly updating the public row.
@@ -206,7 +206,7 @@ RETURNS TABLE (id uuid,entity_type text,entity_id uuid,display_name text,status 
   claimant_note text,evidence_url text,created_at timestamptz,review_note text,claimant_id uuid)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
-  IF NOT public.is_claimable_page_admin(auth.uid()) THEN RAISE EXCEPTION 'Admin access required' USING ERRCODE='42501'; END IF;
+  IF NOT public.check_is_admin() THEN RAISE EXCEPTION 'Admin access required' USING ERRCODE='42501'; END IF;
   RETURN QUERY SELECT c.id,c.entity_type,c.entity_id,c.display_name,c.status,c.claimant_note,c.evidence_url,c.created_at,c.review_note,c.claimant_id
     FROM public.imported_listing_claims c ORDER BY (c.status='requested') DESC,c.created_at;
 END $$;
@@ -221,7 +221,7 @@ DECLARE
   v_pre public.pre_populated_venues%ROWTYPE; v_venue public.venues%ROWTYPE;
   v_target jsonb; v_slug text;
 BEGIN
-  IF NOT public.is_claimable_page_admin(v_admin) THEN RAISE EXCEPTION 'Admin access required' USING ERRCODE='42501'; END IF;
+  IF NOT public.check_is_admin() THEN RAISE EXCEPTION 'Admin access required' USING ERRCODE='42501'; END IF;
   IF p_decision IS NULL OR p_decision NOT IN ('approved','rejected') OR length(trim(coalesce(p_review_note,''))) NOT BETWEEN 10 AND 4000 THEN
     RAISE EXCEPTION 'Use approved or rejected and record a review note of 10 to 4000 characters' USING ERRCODE='22023';
   END IF;
