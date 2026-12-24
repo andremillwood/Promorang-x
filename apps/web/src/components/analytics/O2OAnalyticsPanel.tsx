@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ interface O2OAnalyticsPanelProps {
 }
 
 export function O2OAnalyticsPanel({ audience }: O2OAnalyticsPanelProps) {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { session } = useAuth();
 
@@ -46,7 +48,7 @@ export function O2OAnalyticsPanel({ audience }: O2OAnalyticsPanelProps) {
   if (query.error) {
     return (
       <div role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm">
-        <p>Attribution activity could not be loaded.</p><Button variant="outline" className="mt-3" disabled={query.isFetching} onClick={() => void query.refetch()}>Try again</Button>
+        <p>{localizedText("reliability.attribution-activity-could-not-be.3b697b6")}</p><Button variant="outline" className="mt-3" disabled={query.isFetching} onClick={() => void query.refetch()}>{localizedText("release.18")}</Button>
       </div>
     );
   }
@@ -58,7 +60,7 @@ export function O2OAnalyticsPanel({ audience }: O2OAnalyticsPanelProps) {
     <div className="space-y-6">
       <div>
         <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary/80">{webT("forCreators.attributionBadge")}</p>
-        <h3 className="mt-2 font-sans text-xl font-bold text-foreground">Linked activity</h3>
+        <h3 className="mt-2 font-sans text-xl font-bold text-foreground">{localizedText("reliability.linked-activity.80af8a3")}</h3>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

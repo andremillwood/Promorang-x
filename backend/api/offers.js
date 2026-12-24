@@ -40,7 +40,7 @@ router.patch('/:id', async (req, res) => {
 });
 
 router.post('/:id/claim', async (req, res) => {
-  try { return ok(res, await offerService.directClaim(req.user.id, req.params.id), 201); } catch (error) { return fail(res, error); }
+  try { return ok(res, await offerService.directClaim(req.user.id, req.params.id, req.query.via), 201); } catch (error) { return fail(res, error); }
 });
 
 router.post('/issuances/:id/claim', async (req, res) => {

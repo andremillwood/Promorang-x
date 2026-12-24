@@ -10,6 +10,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
+import { operationalSupabase } from "@/integrations/supabase/operational";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { ImageGallery } from "@/components/ImageGallery";
@@ -450,7 +451,7 @@ const SignedInMomentDetail = () => {
         try {
           const { data: collabData } = await (supabase as any)
             .from("moment_collaborators")
-            .select("*")
+            .select("id,moment_id,user_id,name,stage_name,role_type,avatar_url,status,custom_promo_code")
             .eq("moment_id", momentData.id);
 
           if (collabData && collabData.length > 0) {
@@ -462,8 +463,8 @@ const SignedInMomentDetail = () => {
                 stageName: c.stage_name,
                 roleType: c.role_type,
                 avatarUrl: c.avatar_url,
-                splitPercentage: Number(c.split_percentage) || 0,
-                bountyFeeAmount: Number(c.bounty_fee_amount) || 0,
+                splitPercentage: 0,
+                bountyFeeAmount: 0,
                 customPromoCode: c.custom_promo_code,
               }))
             );
@@ -476,9 +477,9 @@ const SignedInMomentDetail = () => {
       if (momentData.host_id && UUID_PATTERN.test(momentData.host_id)) {
         try {
           const [{ data: profileData }, { data: hostMoments, count: hostedCount }] = await Promise.all([
-            supabase
+            operationalSupabase
               .from("profiles")
-              .select("full_name, avatar_url, created_at")
+              .select("full_name:display_name, avatar_url, created_at")
               .eq("user_id", momentData.host_id)
               .maybeSingle(),
             supabase

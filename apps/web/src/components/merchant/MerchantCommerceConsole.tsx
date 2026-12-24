@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -89,6 +90,7 @@ const DIRECT_METHODS = [
 ] as const;
 
 export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { onOpenProducts?: () => void; onOpenValidation?: () => void }) {
+  const localizedText = useLocalizedText();
   const { t: webT, formatNumber } = useWebI18n();
   const { session } = useAuth();
   const { toast } = useToast();
@@ -274,24 +276,25 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
   const isLoading = salesQuery.isLoading || receiptsQuery.isLoading;
 
   const reads = [salesQuery, receiptsQuery, liveOpsQuery, merchantPaymentOrders, directMethods, casesQuery];
-  if (reads.some((query) => query.isError)) return <section role="alert" className="rounded-sm border border-destructive/30 p-5"><h2 className="text-xl font-semibold">Orders could not be loaded.</h2><p className="mt-2 text-sm text-muted-foreground">Refresh the order queue before confirming payments or fulfillment.</p><Button variant="outline" className="mt-3" disabled={reads.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(reads.map((query) => query.refetch()))}>Try again</Button></section>;
+  if (reads.some((query) => query.isError)) return <section role="alert" className="rounded-sm border border-destructive/30 p-5"><h2 className="text-xl font-semibold">{localizedText("reliability.orders-could-not-be-loaded.db57347")}</h2><p className="mt-2 text-sm text-muted-foreground">{localizedText("reliability.refresh-the-order-queue-before.760d958")}</p><Button variant="outline" className="mt-3" disabled={reads.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(reads.map((query) => query.refetch()))}>{localizedText("release.18")}</Button></section>;
 
   return (
     <section className="space-y-4">
+      <Link className="block font-semibold text-orange-500" to="/merchant/acquisition">{localizedText("reliability.manage-tickets-bookings-leads-and.68ddc72")}</Link>
       <Dialog open={Boolean(receiptDecision)} onOpenChange={(open) => { if (!open && !updateReceiptStatus.isPending) setReceiptDecision(null); }}>
         <DialogContent onEscapeKeyDown={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }} onPointerDownOutside={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }}>
-          <DialogHeader><DialogTitle className="pr-8 font-sans">{receiptDecision?.status === "refunded" ? "Record refund" : "Cancel receipt"}</DialogTitle><DialogDescription>This changes the receipt status for {receiptDecision ? receiptLabel(receiptDecision.receipt, webT) : "this order"}. Confirm only when this reflects what happened.</DialogDescription></DialogHeader>
-          {updateReceiptStatus.isError ? <p role="alert" className="text-sm text-destructive">The receipt was not updated. Try again.</p> : null}
-          <DialogFooter><Button variant="outline" disabled={updateReceiptStatus.isPending} onClick={() => setReceiptDecision(null)}>Keep receipt</Button><Button variant="destructive" disabled={updateReceiptStatus.isPending} onClick={() => { if (receiptDecision) updateReceiptStatus.mutate({id:receiptDecision.receipt.id,status:receiptDecision.status,note:"Merchant confirmed the receipt status change."}); }}>{updateReceiptStatus.isPending ? "Saving…" : "Confirm status change"}</Button></DialogFooter>
+          <DialogHeader><DialogTitle className="pr-8 font-sans">{receiptDecision?.status === "refunded" ? localizedText("reliability.record-refund.fafdeab") : localizedText("reliability.cancel-receipt.e0861af")}</DialogTitle><DialogDescription>{localizedText("reliability.this-changes-the-receipt-status.a3cb328")}{" "}{receiptDecision ? receiptLabel(receiptDecision.receipt, webT) : localizedText("reliability.this-order.dabdb7b")}{localizedText("reliability.confirm-only-when-this-reflects.9bd36a6")}</DialogDescription></DialogHeader>
+          {updateReceiptStatus.isError ? <p role="alert" className="text-sm text-destructive">{localizedText("reliability.the-receipt-was-not-updated.9c167ba")}</p> : null}
+          <DialogFooter><Button variant="outline" disabled={updateReceiptStatus.isPending} onClick={() => setReceiptDecision(null)}>{localizedText("reliability.keep-receipt.b35cede")}</Button><Button variant="destructive" disabled={updateReceiptStatus.isPending} onClick={() => { if (receiptDecision) updateReceiptStatus.mutate({id:receiptDecision.receipt.id,status:receiptDecision.status,note:"Merchant confirmed the receipt status change."}); }}>{updateReceiptStatus.isPending ? localizedText("askMarket.saving") : localizedText("reliability.confirm-status-change.e8709a7")}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={Boolean(paymentOrder)} onOpenChange={(open) => { if (!open && !confirmMerchantPayment.isPending) setPaymentOrder(null); }}>
         <DialogContent onEscapeKeyDown={(event) => { if (confirmMerchantPayment.isPending) event.preventDefault(); }} onPointerDownOutside={(event) => { if (confirmMerchantPayment.isPending) event.preventDefault(); }}>
-          <DialogHeader><DialogTitle className="pr-8 font-sans">Confirm payment received</DialogTitle><DialogDescription>Check your own payment records before confirming {paymentOrder ? money(paymentOrder.total_amount,paymentOrder.currency) : "this payment"}. This records the payment; it does not collect money.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle className="pr-8 font-sans">{localizedText("reliability.confirm-payment-received.e27bad1")}</DialogTitle><DialogDescription>{localizedText("reliability.check-your-own-payment-records.f686469")}{" "}{paymentOrder ? money(paymentOrder.total_amount,paymentOrder.currency) : localizedText("reliability.this-payment.179a563")}{localizedText("reliability.this-records-the-payment-it.c4b9b9b")}</DialogDescription></DialogHeader>
           <form onSubmit={(event) => { event.preventDefault(); if (paymentOrder && paymentReference.trim() && !confirmMerchantPayment.isPending) confirmMerchantPayment.mutate({orderId:paymentOrder.id,reference:paymentReference.trim()}); }} className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="merchant-payment-reference">Payment reference</Label><Input id="merchant-payment-reference" value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} required disabled={confirmMerchantPayment.isPending} className="min-h-11 text-base" /></div>
-            {confirmMerchantPayment.isError ? <p role="alert" className="text-sm text-destructive">Payment was not confirmed. Your reference is still here. Try again.</p> : null}
-            <DialogFooter><Button type="button" variant="outline" disabled={confirmMerchantPayment.isPending} onClick={() => setPaymentOrder(null)}>Cancel</Button><Button type="submit" disabled={!paymentReference.trim() || confirmMerchantPayment.isPending}>{confirmMerchantPayment.isPending ? "Confirming…" : "Confirm payment"}</Button></DialogFooter>
+            <div className="space-y-2"><Label htmlFor="merchant-payment-reference">{localizedText("reliability.payment-reference.8c8d20d")}</Label><Input id="merchant-payment-reference" value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} required disabled={confirmMerchantPayment.isPending} className="min-h-11 text-base" /></div>
+            {confirmMerchantPayment.isError ? <p role="alert" className="text-sm text-destructive">{localizedText("reliability.payment-was-not-confirmed-your.dbd90f2")}</p> : null}
+            <DialogFooter><Button type="button" variant="outline" disabled={confirmMerchantPayment.isPending} onClick={() => setPaymentOrder(null)}>{localizedText("saved.cancel")}</Button><Button type="submit" disabled={!paymentReference.trim() || confirmMerchantPayment.isPending}>{confirmMerchantPayment.isPending ? localizedText("reliability.confirming.7b75080") : localizedText("reliability.confirm-payment.f2eeefd")}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

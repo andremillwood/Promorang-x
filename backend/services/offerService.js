@@ -199,12 +199,13 @@ async function issueForEvent({ userId, channel, event, sourceId, sourceEventId, 
   return issued;
 }
 
-async function directClaim(userId, offerId) {
+async function directClaim(userId, offerId, via) {
+  const channel = ['community', 'social', 'store', 'referral'].includes(via) ? via : null;
   const { data: issuance, error } = await supabase.rpc('claim_offer_atomic', {
     p_user_id: userId,
     p_offer_id: offerId,
     p_source_event_id: `direct:${offerId}:${userId}`,
-    p_metadata: {},
+    p_metadata: channel ? { growth_source: channel } : {},
   });
   if (error) throw error;
   const { data: offer, error: offerError } = await supabase.from('offers').select('*').eq('id', offerId).single();

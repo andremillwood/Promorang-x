@@ -8,7 +8,7 @@ import test from 'node:test';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const baseline = await readFile(new URL('./baseline.sql', import.meta.url), 'utf8');
 const oldViews = await readFile(new URL('./baseline-views.sql', import.meta.url), 'utf8');
-const migration = await readFile(process.env.EVENT_MIGRATION_PATH || new URL('../../../supabase/migrations/20261120113704_public_event_discovery_and_claims.sql', import.meta.url), 'utf8');
+const migration = await readFile(process.env.EVENT_MIGRATION_PATH || new URL('../../../supabase/migrations/20261224144049_public_event_discovery_and_claims.sql', import.meta.url), 'utf8');
 const SOURCE = '10000000-0000-4000-8000-000000000001';
 const BATCH = '10000000-0000-4000-8000-000000000002';
 const OWNER = '20000000-0000-4000-8000-000000000001';

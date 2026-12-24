@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, MapPin, Radio, TicketCheck } from "lucide-react";
@@ -18,6 +19,7 @@ function formatMomentTime(value?: string | null) {
 }
 
 export default function HostDoorBoardLauncher() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { data: moments = [], isLoading, isError, isFetching, refetch } = useHostedMoments();
   const ordered = [...moments].sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
@@ -29,7 +31,7 @@ export default function HostDoorBoardLauncher() {
   if (isLoading) {
     return (
       <section className="rounded-sm  bg-white/[0.025] p-6">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Door Board</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">{localizedText("reliability.door-board.e6c9180")}</p>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
           {[0, 1].map((item) => <div key={item} className="h-36 animate-pulse rounded-sm bg-white/[0.04]" />)}
         </div>
@@ -42,7 +44,7 @@ export default function HostDoorBoardLauncher() {
       <section className="rounded-sm border border-red-500/20 bg-red-500/5 p-6">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-300">Door Board unavailable</p>
         <h3 className="font-sans mt-2 text-xl font-black text-white">Hosted Moments could not be loaded.</h3>
-        <p className="mt-2 text-sm text-white/55">Try loading your events again before opening arrivals.</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+        <p className="mt-2 text-sm text-white/55">{localizedText("reliability.try-loading-your-events-again.b2fc0f5")}</p><Button variant="outline" className="mt-3" disabled={isFetching} onClick={() => void refetch()}>{localizedText("release.18")}</Button>
       </section>
     );
   }
@@ -55,7 +57,7 @@ export default function HostDoorBoardLauncher() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">No active door</p>
             <h3 className="font-sans mt-2 text-2xl font-black text-white">Choose or create a Moment before opening arrivals.</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">Create an event to manage its guest arrivals here.</p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">{localizedText("reliability.create-an-event-to-manage.5a25092")}</p>
             <Button asChild className="mt-5 rounded-sm bg-primary font-semibold text-primary-foreground hover:bg-primary/90"><Link to="/create/moment">{webT("how.creatorStep1Cta")}</Link></Button>
           </div>
         </div>
@@ -67,9 +69,9 @@ export default function HostDoorBoardLauncher() {
     <section className="space-y-5 rounded-sm  bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Door Board</p>
-          <h2 className="font-sans mt-2 text-2xl font-black text-white">Guest arrivals</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">Choose an event to record arrivals. RSVPs and checked-in guests are counted separately.</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">{localizedText("reliability.door-board.e6c9180")}</p>
+          <h2 className="font-sans mt-2 text-2xl font-black text-white">{localizedText("reliability.guest-arrivals.05151a7")}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">{localizedText("reliability.choose-an-event-to-record.f73e0cf")}</p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full  bg-white/[0.04] px-3 py-2 text-[10px] font-black uppercase tracking-[0.15em] text-white/50"><Radio className="h-3.5 w-3.5 text-amber-300" /> {relevant.length} operational {relevant.length === 1 ? webT("promoShare.typeMoment") : webT("findOrAsk.moments")}</span>
       </div>

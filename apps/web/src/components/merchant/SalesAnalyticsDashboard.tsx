@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState, useEffect, useCallback } from "react";
@@ -39,6 +40,7 @@ interface CustomerInsights {
 }
 
 const SalesAnalyticsDashboard = () => {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
     const { session } = useAuth();
     const [timeRange, setTimeRange] = useState("30");
@@ -122,7 +124,7 @@ const SalesAnalyticsDashboard = () => {
         return (
             <div role="alert" className="rounded-2xl border border-red-500/25 bg-red-500/[.06] p-6">
                 <p className="text-sm font-black text-red-200">Sales analytics could not be loaded.</p>
-                <Button variant="outline" className="mt-3" onClick={() => void fetchAnalytics()}>Try again</Button>
+                <Button variant="outline" className="mt-3" onClick={() => void fetchAnalytics()}>{localizedText("release.18")}</Button>
             </div>
         );
     }
@@ -131,12 +133,12 @@ const SalesAnalyticsDashboard = () => {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                    <h2 className="font-sans break-words text-2xl font-bold tabular-nums text-foreground">Sales analytics</h2>
-                    <p className="text-muted-foreground">Sales and customer activity for the selected period.</p>
+                    <h2 className="font-sans break-words text-2xl font-bold tabular-nums text-foreground">{localizedText("reliability.sales-analytics.56442d0")}</h2>
+                    <p className="text-muted-foreground">{localizedText("reliability.sales-and-customer-activity-for.b37900c")}</p>
                 </div>
 
                 <Select value={timeRange} onValueChange={setTimeRange}>
-                    <SelectTrigger aria-label="Sales reporting period" className="min-h-11 w-full sm:w-[180px]">
+                    <SelectTrigger aria-label={localizedText("reliability.sales-reporting-period.112b215")} className="min-h-11 w-full sm:w-[180px]">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -208,7 +210,7 @@ const SalesAnalyticsDashboard = () => {
             {/* Sales Chart */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-sans">Sales over time</CardTitle>
+                    <CardTitle className="font-sans">{localizedText("reliability.sales-over-time.9376505")}</CardTitle>
                     <CardDescription>Daily sales and revenue trends</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -247,7 +249,7 @@ const SalesAnalyticsDashboard = () => {
             {/* Top Products */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-sans">Top-selling products</CardTitle>
+                    <CardTitle className="font-sans">{localizedText("reliability.top-selling-products.a9bed8d")}</CardTitle>
                     <CardDescription>Your best performers</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -281,7 +283,7 @@ const SalesAnalyticsDashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-sans">Customer activity</CardTitle>
+                        <CardTitle className="font-sans">{localizedText("reliability.customer-activity.c237cd5")}</CardTitle>
                         <CardDescription>Understanding your customers</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -302,7 +304,7 @@ const SalesAnalyticsDashboard = () => {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-sans">Redemption status</CardTitle>
+                        <CardTitle className="font-sans">{localizedText("reliability.redemption-status.b8b9a30")}</CardTitle>
                         <CardDescription>Track redemption activity</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">

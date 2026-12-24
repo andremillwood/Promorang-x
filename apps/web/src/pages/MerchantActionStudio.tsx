@@ -1,3 +1,4 @@
+import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import React, { useState } from "react";
 import { 
@@ -21,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export default function MerchantActionStudio() {
+  const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
@@ -102,6 +104,7 @@ export default function MerchantActionStudio() {
               </span>
             </div>
             <h1 className="text-2xl md:text-4xl font-black text-white">Merchant Action Studio</h1>
+            <a className="text-orange-400 underline" href="/merchant/acquisition">{localizedText("reliability.tickets-bookings-leads-and-retail.b0f4746")}</a>
             <p className="text-slate-400 text-xs md:text-sm mt-1">
               Turn your store visits, receipts, and table-tent QR codes into customer activation engines.
             </p>

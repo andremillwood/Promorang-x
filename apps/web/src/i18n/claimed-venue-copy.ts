@@ -55,4 +55,3 @@ export const claimedVenueCopy: Record<Locale, EditorCopy> = {
     failed: "Não foi possível concluir a atualização. Tente novamente.",
   },
 };
-

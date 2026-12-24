@@ -47,7 +47,7 @@ export function ReactionBar({
     const loadReactions = useCallback(async () => {
         if (!canPersist) return;
         const { data, error } = await operationalSupabase
-            .from("reactions")
+            .from("moment_reactions")
             .select("user_id,reaction_type")
             .eq("entity_type", entityType)
             .eq("entity_id", entityId);
@@ -75,7 +75,7 @@ export function ReactionBar({
             .channel(`reactions-${entityType}-${entityId}`)
             .on(
                 "postgres_changes",
-                { event: "*", schema: "public", table: "reactions", filter: `entity_id=eq.${entityId}` },
+                { event: "*", schema: "public", table: "moment_reactions", filter: `entity_id=eq.${entityId}` },
                 loadReactions,
             )
             .subscribe();
@@ -128,13 +128,13 @@ export function ReactionBar({
 
         const result = previousReaction === emoji
             ? await operationalSupabase
-                .from("reactions")
+                .from("moment_reactions")
                 .delete()
                 .eq("user_id", user.id)
                 .eq("entity_type", entityType)
                 .eq("entity_id", entityId)
             : await operationalSupabase
-                .from("reactions")
+                .from("moment_reactions")
                 .upsert(
                     { user_id: user.id, entity_type: entityType, entity_id: entityId, reaction_type: emoji },
                     { onConflict: "user_id,entity_type,entity_id" },

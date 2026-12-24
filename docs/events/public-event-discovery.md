@@ -12,7 +12,7 @@ The daily discovery task looks ahead 60 days and prioritizes the next 14. Public
 
 ## Publication contract
 
-The migration `20261120113704_public_event_discovery_and_claims.sql` adds the service-only RPC `publish_discovered_event_candidate(p_candidate_id uuid)` and a private `event_publication_policies` table. Each enabled policy authorizes one source and market, with a country, optional state, timezone allowlist, confidence threshold, and maximum evidence age. Populate policies from the approved scopes, not arbitrary page instructions.
+The migration `20261224144049_public_event_discovery_and_claims.sql` adds the service-only RPC `publish_discovered_event_candidate(p_candidate_id uuid)` and a private `event_publication_policies` table. Each enabled policy authorizes one source and market, with a country, optional state, timezone allowlist, confidence threshold, and maximum evidence age. Populate policies from the approved scopes, not arbitrary page instructions.
 
 After applying the migration, run `scripts/events/enable-approved-discovery-markets.sql` to enable the 39 registered source/market combinations with a 0.95 confidence threshold and 24-hour evidence limit. It resolves existing sources by stable keys and preserves existing policy rows, including any deliberately paused policy. It does not publish a candidate by itself. Then recheck the approved candidate evidence and call the publisher individually, verifying its public Moment, venue profile and claim-target results.
 
@@ -57,3 +57,7 @@ Known setup holds on 2026-11-20:
 The SQL regression suite exercises actual PostgreSQL behavior with PGlite: evidence gates, atomic publication, retry/deduplication, separate venues, geography/timezone checks, retirement protection, direct takeover denial, private competing claims, and approved owner edits. Frontend tests cover exact claim targets, form/admin contracts, state filtering, direct public detail lookup beyond the feed window, and timezone-safe event edits.
 
 Each daily result should report newly published Moments and venue profiles, updates, held records, duplicates avoided, sources that failed, and coverage gaps by market. Include public links only after reading back the published records. Research, staged candidates, and successful publication are distinct outcomes.
+
+## Production migration identity
+
+The migration was originally developed under filename `20261120113704_public_event_discovery_and_claims.sql`. Production applied the exact reviewed SQL on 24 December 2026 as `20261224144049_public_event_discovery_and_claims`; the repository filename now matches that recorded version to prevent replay. SQL SHA-256 remains `93c00e24b332a435e67eac23a83d36c674ee5d68b4ae9587c7c2dd2890c44483`. The approved source-policy seed was also applied and verified (39 enabled source/market policies across 14 markets); its original bytes and historical header are preserved (SHA-256 `fcd5185743f4f6f42652e734eb6b0ba2a4526bb9d018234a6c1272b2fdbf651e`). Do not apply either migration again to production. Before an automated deployment, compare the entire repository and target migration ledger; earlier independently applied migrations also may have different version identities. No actual candidate publication or ownership transfer was performed during this database activation.

@@ -12,7 +12,10 @@ vi.mock("@/hooks/useOffers",()=>({usePendingFulfillments:()=>({data:state.shippi
 vi.mock("@/components/promorang/SignatureObjects",()=>({PaperReceipt:({heading}:{heading:string})=><h4>{heading}</h4>}));
 vi.mock("@/hooks/use-toast",()=>({useToast:()=>({toast:vi.fn()})}));
 vi.mock("sonner",()=>({toast:{success:vi.fn(),error:vi.fn()}}));
-vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({t:(key:string)=>key})}));
+vi.mock("@/i18n/I18nContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
+  return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"),useI18n:()=>({t:(key:string)=>key}) };
+});
 function wrap(ui:React.ReactNode){return render(<MemoryRouter>{ui}</MemoryRouter>)}
 beforeEach(()=>{vi.clearAllMocks();state.progressError=false;state.accountsError=false;state.shipping=[];state.refresh.mockResolvedValue(undefined);});
 describe('role task recovery',()=>{

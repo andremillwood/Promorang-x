@@ -6,7 +6,7 @@ import test from 'node:test';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
 const baseline = await readFile(new URL('./baseline.sql', import.meta.url), 'utf8');
 const oldViews = await readFile(new URL('./baseline-views.sql', import.meta.url), 'utf8');
-const migration = await readFile(new URL('../../../supabase/migrations/20261120113704_public_event_discovery_and_claims.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../../../supabase/migrations/20261224144049_public_event_discovery_and_claims.sql', import.meta.url), 'utf8');
 const seed = await readFile(new URL('../../events/enable-approved-discovery-markets.sql', import.meta.url), 'utf8');
 const scopeConfig = JSON.parse(await readFile(new URL('../../../data/events/discovery-policy.json', import.meta.url), 'utf8'));
 
