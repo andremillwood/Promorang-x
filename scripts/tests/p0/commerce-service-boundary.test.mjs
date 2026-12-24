@@ -5,7 +5,7 @@ const {PGlite}=await import(process.env.PGLITE_MODULE || '@electric-sql/pglite')
 const read = p => readFile(new URL('../../../'+p,import.meta.url),'utf8');
 const base = await read('supabase/migrations/202607280008_payment_commerce_hardening.sql');
 const direct = await read('supabase/migrations/202607280009_merchant_direct_commerce.sql');
-const migration = await read('supabase/migrations/20261224150359_contain_commerce_service_boundary.sql');
+const migration = await read('supabase/migrations/20261224151049_contain_commerce_service_boundary.sql');
 const BUYER='10000000-0000-4000-8000-000000000001';
 const MERCHANT='10000000-0000-4000-8000-000000000002';
 const OTHER='10000000-0000-4000-8000-000000000003';
