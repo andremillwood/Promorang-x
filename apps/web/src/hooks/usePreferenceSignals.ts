@@ -1,21 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { useI18n } from "@/i18n/I18nContext";
 
 export type PreferenceSignalType = "more_like_this" | "not_for_me" | "motivation";
 
-export type PreferenceSignal = {
-  id: string;
-  user_id: string;
-  object_type: string;
-  object_key: string;
-  label?: string | null;
-  signal_type: PreferenceSignalType;
-  source_surface?: string | null;
-  metadata?: Record<string, unknown> | null;
-  created_at: string;
-  updated_at: string;
-};
+type PreferenceSignalRow = Database["public"]["Tables"]["participant_preference_signals"]["Row"];
+export type PreferenceSignal = Omit<PreferenceSignalRow, "signal_type"> & { signal_type: PreferenceSignalType };
+
+function hasKnownSignal(row: PreferenceSignalRow): row is PreferenceSignal {
+  return ["more_like_this", "not_for_me", "motivation"].includes(row.signal_type);
+}
+
 
 export function usePreferenceSignals() {
   const { user } = useAuth();
@@ -23,13 +20,13 @@ export function usePreferenceSignals() {
     queryKey: ["preference-signals", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("participant_preference_signals")
         .select("*")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false });
       if (error) throw error;
-      return (data || []) as PreferenceSignal[];
+      return (data || []).filter(hasKnownSignal);
     },
   });
 }
@@ -37,6 +34,7 @@ export function usePreferenceSignals() {
 export function useRecordPreferenceSignal() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   return useMutation({
     mutationFn: async (input: {
@@ -45,10 +43,10 @@ export function useRecordPreferenceSignal() {
       label?: string;
       signalType: PreferenceSignalType;
       sourceSurface: string;
-      metadata?: Record<string, unknown>;
+      metadata?: Json;
     }) => {
       if (!user) return null;
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("participant_preference_signals")
         .upsert({
           user_id: user.id,
@@ -63,8 +61,13 @@ export function useRecordPreferenceSignal() {
         .select()
         .single();
       if (error) throw error;
-      return data as PreferenceSignal;
+      if (!data || !hasKnownSignal(data)) throw new Error(t("progress.saveFailed"));
+      return data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["preference-signals"] }),
+    // Local taste choices stay recoverable; expose the durable write failure
+    // without logging private labels or signal content.
+    onError: (error) => console.warn("[preference-signals] Save failed",
+      error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "unknown"),
   });
 }

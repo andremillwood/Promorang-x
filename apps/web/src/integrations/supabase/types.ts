@@ -56,6 +56,63 @@ export type Database = {
           }
         ]
       }
+      participant_preference_signals: {
+        Row: {
+          created_at: string
+          id: string
+          label: string | null
+          metadata: Json
+          object_key: string
+          object_type: string
+          signal_type: string
+          source_surface: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label?: string | null
+          metadata?: Json
+          object_key: string
+          object_type: string
+          signal_type: string
+          source_surface?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string | null
+          metadata?: Json
+          object_key?: string
+          object_type?: string
+          signal_type?: string
+          source_surface?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      promocard_member_aims: {
+        Row: {
+          aim: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          aim: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          aim?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           created_at: string

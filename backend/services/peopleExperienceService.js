@@ -1111,6 +1111,11 @@ function createPeopleExperienceService(db = defaultDb) {
         : null,
     }));
 
+    // Aim is optional personalization; do not block verified card access when
+    // the store is unavailable, but record the failed durable read.
+    if (storedAim?.error) {
+      console.warn('[people-experience] PromoCard aim read failed', storedAim.error.code || 'unknown');
+    }
     const inferredAim = resolvePromoCardAim(options.aim)
       || resolvePromoCardAim(storedAim?.data?.aim)
       || inferPromoCardAimFromText((discoverUnlocks?.data || []).find((row) => row.query_raw)?.query_raw);
@@ -1904,11 +1909,16 @@ function createPeopleExperienceService(db = defaultDb) {
       metadata: { kind: 'discover_card_unlock', poll_id: payload.pollId, perk_title: perkTitle },
     });
     if (aim) {
-      await maybe(db.from('promocard_member_aims').upsert({
+      const aimWrite = await maybe(db.from('promocard_member_aims').upsert({
         user_id: userId,
         aim: aim.id,
         updated_at: new Date().toISOString(),
       }));
+      // The unlock is already committed; never report it as a failed claim
+      // because this separate optional personalization write failed.
+      if (aimWrite?.error) {
+        console.warn('[people-experience] PromoCard unlock aim write failed', aimWrite.error.code || 'unknown');
+      }
     }
     return {
       id: saved.id,
@@ -1927,7 +1937,13 @@ function createPeopleExperienceService(db = defaultDb) {
       aim: aim.id,
       updated_at: new Date().toISOString(),
     }).select('aim').maybeSingle());
-    return { aim: saved.data?.aim || aim.id, label: aim.label };
+    // An explicit save may only report success when the DB returned the
+    // persisted value. The old fallback reported success on missing relations.
+    if (saved?.error || saved?.data?.aim !== aim.id) {
+      console.warn('[people-experience] PromoCard aim write failed', saved?.error?.code || 'no durable result');
+      throw new Error('Could not save your PromoCard aim. Please try again.');
+    }
+    return { aim: saved.data.aim, label: aim.label };
   }
 
   function foundWordsKey(value) {
