@@ -68,26 +68,6 @@ const MOCK_UPGRADE_COSTS = {
   super: {}
 };
 
-const createDemoUserForecast = (userId, overrides = {}) => ({
-  id: `demo-user-forecast-${Date.now()}`,
-  forecast_id: overrides.forecast_id || 101,
-  prediction_amount: overrides.prediction_amount ?? 50,
-  prediction_side: overrides.prediction_side || 'over',
-  potential_payout: overrides.potential_payout ?? 95,
-  actual_payout: overrides.actual_payout ?? null,
-  status: overrides.status || 'active',
-  forecast_type: overrides.forecast_type || 'views',
-  target_value: overrides.target_value ?? 15000,
-  current_value: overrides.current_value ?? 9200,
-  platform: overrides.platform || 'instagram',
-  content_url: overrides.content_url || 'https://instagram.com/p/demo123',
-  expires_at: overrides.expires_at || new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
-  forecast_status: overrides.forecast_status || 'active',
-  result: overrides.result || null,
-  creator_name: overrides.creator_name || 'Demo Creator',
-  created_at: overrides.created_at || new Date().toISOString(),
-});
-
 const createDemoCreatedForecast = (userId, overrides = {}) => ({
   id: overrides.id || 201,
   creator_id: userId,
@@ -1128,43 +1108,36 @@ router.post('/become-advertiser', async (req, res) => {
 
 // Forecast participation for current user
 router.get('/forecasts', async (req, res) => {
+  const unavailable = () => res.status(503).json({
+    success: false,
+    code: 'FORECAST_PARTICIPATION_UNAVAILABLE',
+    error: 'Forecast participation records are temporarily unavailable'
+  });
+
   try {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(400).json({ success: false, error: 'User context missing' });
     }
 
-    if (supabase) {
-      const { data, error } = await supabase
-        .from('user_forecasts')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(50);
+    if (!supabase) return unavailable();
 
-      if (!error && data) {
-        return res.json(data);
-      }
+    const { data, error } = await supabase
+      .from('user_forecasts')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(50);
 
-      if (error && error.code !== 'PGRST116') {
-        console.error('Database error fetching user forecasts:', error);
-      }
+    if (error || !Array.isArray(data)) {
+      console.error('Database error fetching user forecasts:', error?.code || 'invalid response');
+      return unavailable();
     }
 
-    return res.json([
-      createDemoUserForecast(userId),
-      createDemoUserForecast(userId, {
-        forecast_id: 102,
-        prediction_amount: 30,
-        potential_payout: 54,
-        platform: 'tiktok',
-        content_url: 'https://tiktok.com/@demo/video/123456',
-        expires_at: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
-      }),
-    ]);
+    return res.json(data);
   } catch (error) {
-    console.error('Error fetching user forecasts:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch user forecasts' });
+    console.error('Error fetching user forecasts:', error?.code || 'request failed');
+    return unavailable();
   }
 });
 
