@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 const {PGlite} = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
-const migration=readFileSync(new URL('../../../supabase/migrations/20261224150000_reconcile_mobile_safety_reports.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../../../supabase/migrations/20261224153356_reconcile_mobile_safety_reports.sql',import.meta.url),'utf8');
 const a='11111111-1111-4111-8111-111111111111';
 const b='22222222-2222-4222-8222-222222222222';
 
