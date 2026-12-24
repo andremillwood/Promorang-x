@@ -24,7 +24,7 @@ test('canonical guards preserve active roles and reject recorded revocations', a
         ('00000000-0000-0000-0000-000000000006','creator',null),
         ('00000000-0000-0000-0000-000000000006','master_admin','2026-12-23');
     `);
-    await db.exec(await readFile(new URL('../../../supabase/migrations/20261224150840_honor_canonical_role_revocations.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../../../supabase/migrations/20261224153256_honor_canonical_role_revocations.sql', import.meta.url), 'utf8'));
     await db.exec('set role authenticated');
     for (const [suffix, role, admin, master, active] of [
       [1,'admin',true,false,true], [2,'master_admin',true,true,true],
