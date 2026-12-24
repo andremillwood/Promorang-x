@@ -35,6 +35,8 @@ for (const key of [
   "MutationObserver",
 ])
   globalThis[key] = dom.window[key];
+// Node 20 has no global navigator; newer Node versions may expose a read-only one.
+Object.defineProperty(globalThis, "navigator", { configurable: true, value: dom.window.navigator });
 const require = createRequire(import.meta.url);
 const React = require("react");
 const {

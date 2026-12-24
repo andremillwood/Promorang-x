@@ -2,6 +2,12 @@
 # Same hard gates as Web Build; no remote jobs or production writes.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
+# Match the Web Build runtime; a newer local Node can mask missing browser globals.
+node_major="$(node -p 'process.versions.node.split(".")[0]')"
+if [[ "$node_major" != "20" ]]; then
+  echo "Web Build uses Node 20; pre-PR verification found Node $(node -p 'process.versions.node'). Switch to Node 20 and retry." >&2
+  exit 1
+fi
 npm run i18n:audit --workspace apps/web
 npm run test:db:commerce
 
