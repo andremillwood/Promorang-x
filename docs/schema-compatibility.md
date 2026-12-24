@@ -22,14 +22,14 @@ finding active. Comments, strings that are not call arguments, and ordinary
 Array/Buffer/typed-array `.from()` calls are not treated as database calls.
 
 Literal relation and RPC calls, root select/filter and object-literal write
-columns, static named RPC arguments, storage buckets, Edge Function calls,
+columns, distinct read/write operation contracts, static named RPC arguments, storage buckets, Edge Function calls,
 Realtime subscriptions and relationship projections are distinct contracts.
 Dynamic targets/columns, computed payloads, unresolved receiver types,
 embedded joins/aliases and unparsed filter expressions are explicitly reported
 for manual review, not assumed to be public tables. This is lexical analysis,
 not full type or data-flow analysis; query builders stored and modified across
 different statements, indirect REST calls, complex PostgREST expressions,
-computed relationships, other schemas/clients and externally owned systems
+computed relationships, explicit schemas outside the declared catalog coverage, other clients and externally owned systems
 need their own reviews. Code in generated or external packages is outside the
 scanner. Source-only results are never proof of runtime availability.
 
@@ -55,14 +55,14 @@ scanner. Source-only results are never proof of runtime availability.
      --out /private/path/schema-audit.json
    ```
 
-   The full report is written to the private path and only a compact count
+   The full report is written to the private path (permission 0600) and only a compact count
    summary is printed. Do **not** attach the full live report to a public GitHub
    issue/PR, check it into the repository, or upload it as a public CI artifact.
    Both catalog and report contain potentially security-sensitive metadata.
    `--strict` returns nonzero for structural metadata mismatches; during the
    historical backlog, use the report to prioritize and independently verify
    fixes, not to indiscriminately apply migrations. On a fully reconciled
-   release the strict result must pass along with the actual API/role tests.
+   release the strict result must use a catalog no older than 24 hours and pass along with the actual API/role tests.
 3. Treat `missing_relation`, `missing_column`, `missing_rpc`,
    `rpc_signature_mismatch` and optional missing bucket/Edge Function signals
    as leads requiring owner/caller validation. A missing parent can create
@@ -86,7 +86,7 @@ fixtures, validates the immutable historical register, then compares the
 candidate and exact PR base SHA for newly introduced caller contracts. A new
 reference must have a specific, dated `reviewedContracts` entry with the
 exact key printed by the failing check (file, kind, schema, target, member).
-No unresolved original relation can receive a new caller even with a generic
+No unresolved original public relation can receive a new caller or operation even with a generic
 review record. A title or a compilation pass alone is insufficient.
 
 Use one of:

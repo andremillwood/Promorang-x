@@ -4,6 +4,7 @@
 -- bodies, cron command text, API keys, row counts or environment values are read.
 SELECT jsonb_build_object(
   'formatVersion', 1,
+  'schemas', jsonb_build_array('public'),
   'capturedAt', to_jsonb(clock_timestamp()),
   'relations', coalesce((
     SELECT jsonb_agg(jsonb_build_object(

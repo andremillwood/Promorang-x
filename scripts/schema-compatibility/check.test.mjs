@@ -120,11 +120,21 @@ test('real Git delta gate passes inherited mismatch; fails new caller and histor
     write('backend/api/a.js',"\n\n db.from('missing_table').select('id')");git(['add','.']);git(['commit','-qm','line shift']);
     assert.equal(run(base).code,0);
     write('backend/api/b.js',"db.from('missing_table').select('id'); supabase.rpc('new_rpc',{arg:1})");git(['add','.']);git(['commit','-qm','new references']);
-    const fail=run(base);assert.equal(fail.code,1);assert.equal(fail.out.historicalBlocked.length,2);assert.equal(fail.out.unreviewed.length,4);
+    const fail=run(base);assert.equal(fail.code,1);assert.equal(fail.out.historicalBlocked.length,3);assert.equal(fail.out.unreviewed.length,5);
     // A generic review record cannot release an unresolved historical caller.
     register.reviewedContracts=fail.out.unreviewed.map(x=>({key:x.key,method:'live_catalog',reference:'synthetic-fixture',checkedAt:'2026-12-24T14:00:00Z',test:'fixture-only'}));write('docs/schema-reconciliation-register.json',JSON.stringify(register));git(['add','.']);git(['commit','-qm','candidate review']);
-    assert.equal(run(base).out.historicalBlocked.length,2);assert.equal(run(base).out.unreviewed.length,0);
+    assert.equal(run(base).out.historicalBlocked.length,3);assert.equal(run(base).out.unreviewed.length,0);
     write('docs/moment-schema-audit-20261223.md',audit+'\n');git(['add','.']);git(['commit','-qm','audit mutation']);
     const imm=run(base);assert.equal(imm.code,2);assert.match(imm.stderr,/Historical Moment audit is immutable/);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('write operation is a distinct contract and uncovered explicit schema stays manual',()=>{
+  const before=scan("db.from('orders').select('id')");
+  const after=scan("db.from('orders').select('id'); db.from('orders').update({id:'same'})");
+  assert.ok(changedContracts(before,after).some(x=>x.kind==='operation'&&x.member==='update'));
+  const results=compareCatalog(scan("supabase.schema('inventory').from('stock').select('id')"),catalog);
+  assert.ok(results.every(x=>x.result==='manual_review'));
+  const covered=compareCatalog(scan("supabase.schema('inventory').from('stock').select('id')"),{...catalog,schemas:['public','inventory']});
+  assert.ok(covered.some(x=>x.result==='missing_relation'));
 });

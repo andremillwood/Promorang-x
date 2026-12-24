@@ -9,6 +9,7 @@ const scopes = /^(?:apps\/[^/]+\/|backend\/|packages\/[^/]+\/|src\/|supabase\/fu
 const excluded = /(?:^|\/)(?:node_modules|dist|build|coverage|__tests__|__mocks__|fixtures|tests?|migrations|migrations_backup)(?:\/|$)|\.(?:test|spec|d)\.[cm]?[jt]sx?$/;
 const scalarFilters = new Set(['eq','neq','gt','gte','lt','lte','like','ilike','is','in','contains','containedBy','rangeGt','rangeGte','rangeLt','rangeLte','rangeAdjacent','overlaps','textSearch','filter','not','order']);
 const writes = new Set(['insert','update','upsert','match']);
+const operations = new Set(['select','insert','update','upsert','delete']);
 const norm = node => {
   while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node))) node = node.expression;
   return node;
@@ -158,6 +159,7 @@ export function scanSource(file,content) {
             } else {
               add(node,'relation',scope);
               for(const c of chainAfter(node)){
+                if(operations.has(c.method))add(c.node,'operation',{...scope,member:c.method});
                 if(c.method==='select'){
                   if(c.args.length===0)continue;
                   const selected=literal(c.args[0]);
@@ -210,11 +212,11 @@ function schemaData(catalog) {
     if(typeof row.name!=='string'||!Array.isArray(row.args))throw new Error('Invalid catalog function record');
     const key=stable([row.schema??'public',row.name]);if(!rpc.has(key))rpc.set(key,[]);rpc.get(key).push(row.args);
   }
-  return {relation,rpc,buckets:Array.isArray(catalog.buckets)?new Set(catalog.buckets):null,edge:Array.isArray(catalog.edgeFunctions)?new Set(catalog.edgeFunctions):null,
+  return {relation,rpc,coveredSchemas:new Set(Array.isArray(catalog.schemas)?catalog.schemas:['public']),buckets:Array.isArray(catalog.buckets)?new Set(catalog.buckets):null,edge:Array.isArray(catalog.edgeFunctions)?new Set(catalog.edgeFunctions):null,
     foreignKeys:Array.isArray(catalog.foreignKeys)?catalog.foreignKeys:null,realtime:Array.isArray(catalog.realtimeRelations)?new Set(catalog.realtimeRelations.map(x=>relationKey(x.schema,x.name))):null};
 }
 export function compareCatalog(records,catalog){
-  const {relation,rpc,buckets,edge,foreignKeys,realtime}=schemaData(catalog);const findings=[];
+  const {relation,rpc,buckets,edge,foreignKeys,realtime,coveredSchemas}=schemaData(catalog);const findings=[];
   const unique=new Map();
   for(const record of records){
     const key=contractKey(record);
@@ -225,6 +227,8 @@ export function compareCatalog(records,catalog){
     let result='verified_metadata',reason='';
     const k=stable([item.schema??'public',item.name]);
     if(item.kind==='dynamic'||item.confidence==='ambiguous') {result='manual_review';reason=item.kind==='dynamic'?'Dynamic expression requires route and runtime contract review.':'Receiver type cannot be established by lexical AST.';}
+    else if(!['bucket','edge'].includes(item.kind)&&!coveredSchemas.has(item.schema??'public')){result='manual_review';reason='Target schema is outside the declared catalog coverage.';}
+    else if(item.kind==='operation'){result='manual_review';reason='Verify actual operation, role permissions, RLS and state transitions; table metadata alone is insufficient.';}
     else if(item.kind==='embed'){
       // Direct FK evidence is useful but does not prove PostgREST relationship selection,
       // alias, disambiguating hint or nested projection columns. Never report a confirmed miss.
@@ -345,7 +349,7 @@ function runPrGate(root,base,register){
   }
   const changed=changedContracts(old,next),reviews=new Set(register.reviewedContracts.map(r=>r.key));
   const unresolved=new Set(register.findings.filter(f=>f.original===true&&!['resolved','verified_operational','retired','intentional_external'].includes(f.status)).map(f=>f.relation));
-  const historicalBlocked=changed.filter(r=>['relation','column','realtime'].includes(r.kind)&&unresolved.has(r.name));
+  const historicalBlocked=changed.filter(r=>['relation','column','realtime','operation'].includes(r.kind)&&r.schema==='public'&&r.confidence!=='ambiguous'&&unresolved.has(r.name));
   const unreviewed=changed.filter(r=>!reviews.has(contractKey(r)));
   return {newContracts:changed.length,historicalBlocked:historicalBlocked.map(r=>({...r,key:contractKey(r)})),unreviewed:unreviewed.map(r=>({...r,key:contractKey(r)}))};
 }
@@ -379,9 +383,11 @@ function run(){
     output={capturedAt:catalog.capturedAt,relationCount:catalog.relations.length,functionSignatureCount:catalog.functions.length,sourceOccurrences:records.length,distinctCallerContracts:findings.length,byResult,distinctStructuralContracts:uniqueStructural.size,
       originalPresence:original.map(o=>({...o,present:catalog.relations.some(r=>(r.schema??'public')==='public'&&r.name===o.relation)})),
       migrationDrift:drift,generatedTypeDrift:types,findings};
-    fail=arg.strict&&structural.length>0;
+    const age=Date.now()-Date.parse(catalog.capturedAt);
+    output.catalogFreshForStrict=age>=-300_000&&age<=86_400_000;
+    fail=arg.strict&&(structural.length>0||!output.catalogFreshForStrict);
   }else throw new Error(usage());
-  if(arg.out){fs.writeFileSync(path.resolve(arg.out),JSON.stringify(output,null,2)+'\n',{mode:0o600});const summary={...output};delete summary.references;delete summary.findings;if(summary.migrationDrift)summary.migrationDrift={canonicalCount:summary.migrationDrift.canonicalCount,historicalCount:summary.migrationDrift.historicalCount,ledgerCount:summary.migrationDrift.ledgerCount,repoOnly:summary.migrationDrift.repoOnly.length,ledgerOnly:summary.migrationDrift.ledgerOnly.length,probableRenames:summary.migrationDrift.probableRenames.length,duplicateVersions:summary.migrationDrift.duplicateVersions.length};if(summary.generatedTypeDrift)for(const k of Object.keys(summary.generatedTypeDrift))if(Array.isArray(summary.generatedTypeDrift[k]))summary.generatedTypeDrift[k]=summary.generatedTypeDrift[k].length;delete summary.originalPresence;console.log(JSON.stringify(summary,null,2));}else console.log(JSON.stringify(output,null,2));
+  if(arg.out){fs.writeFileSync(path.resolve(arg.out),JSON.stringify(output,null,2)+'\n',{mode:0o600});fs.chmodSync(path.resolve(arg.out),0o600);const summary={...output};delete summary.references;delete summary.findings;if(summary.migrationDrift)summary.migrationDrift={canonicalCount:summary.migrationDrift.canonicalCount,historicalCount:summary.migrationDrift.historicalCount,ledgerCount:summary.migrationDrift.ledgerCount,repoOnly:summary.migrationDrift.repoOnly.length,ledgerOnly:summary.migrationDrift.ledgerOnly.length,probableRenames:summary.migrationDrift.probableRenames.length,duplicateVersions:summary.migrationDrift.duplicateVersions.length};if(summary.generatedTypeDrift)for(const k of Object.keys(summary.generatedTypeDrift))if(Array.isArray(summary.generatedTypeDrift[k]))summary.generatedTypeDrift[k]=summary.generatedTypeDrift[k].length;delete summary.originalPresence;console.log(JSON.stringify(summary,null,2));}else console.log(JSON.stringify(output,null,2));
   if(fail)process.exitCode=1;
 }
 if(import.meta.url===pathToFileURL(process.argv[1]??'').href){try{run();}catch(err){console.error(err.message);process.exitCode=2;}}
