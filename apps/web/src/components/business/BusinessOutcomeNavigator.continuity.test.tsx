@@ -17,7 +17,10 @@ const mount = (path = "/business/start") => render(<QueryClientProvider client={
 it("keeps abandoned anonymous notes local and restores the completed merchant brief through auth and refresh", async () => {
  const fetcher=vi.spyOn(globalThis,"fetch");
  let view=mount();
+ expect(screen.getByRole("list",{name:"Plan progress"}).querySelector('[aria-current="step"]')).toHaveTextContent("Goal");
  fireEvent.click(screen.getByRole("button",{name:new RegExp(BUSINESS_OUTCOMES[0].title)}));
+ expect(screen.getByRole("list",{name:"Plan progress"}).querySelector('[aria-current="step"]')).toHaveTextContent("Business type");
+ expect(document.activeElement).toBe(screen.getByRole("heading",{name:/what kind of business/i}));
  const merchant = BUSINESS_TYPES.find(b=>b.id==='place') || BUSINESS_TYPES[0];
  fireEvent.click(screen.getByRole("button",{name:new RegExp(merchant.title)}));
  fireEvent.click(screen.getByRole("button",{name:SUCCESS_ACTIONS[0].title}));

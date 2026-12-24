@@ -59,6 +59,9 @@ jobs:
             src/lib/find-or-ask-journey.integration.test.ts \
             src/i18n/i18n.test.ts
 
+      - name: Test commercial interface clarity
+        run: npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1 src/pages/MarketplaceClarity.test.tsx src/pages/ForMerchantsClarity.test.tsx src/components/business/CommercialClarity.test.tsx src/components/business/BusinessOutcomeNavigator.continuity.test.tsx src/i18n/interface-clarity-copy.test.ts
+
       - name: Build web
         run: npm run build --workspace apps/web
 
@@ -81,3 +84,4 @@ jobs:
             exit 1
           fi
           node apps/web/scripts/verify-find-or-ask-browser.mjs
+          node apps/web/scripts/verify-interface-clarity-browser.mjs

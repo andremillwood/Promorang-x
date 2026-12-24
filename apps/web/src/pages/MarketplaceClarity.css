@@ -1,0 +1,33 @@
+.marketplace-clarity { color: #fff8ec; }
+.marketplace-clarity :where(a,button):focus-visible { outline: 3px solid #ffad70; outline-offset: 4px; }
+.marketplace-clarity .market-category { color: #dedbd6; border-bottom: 2px solid transparent; }
+.marketplace-clarity .market-category[aria-current="page"] { border-color: #ff7c32; color: #ffbc8a; }
+.marketplace-clarity .market-category:hover { color: #fff8ec; text-decoration: underline; text-underline-offset: 4px; }
+.marketplace-clarity .market-bag { min-width: 44px; }
+.marketplace-clarity .marketplace-results { min-height: 240px; }
+.marketplace-clarity .marketplace-state {
+  border-bottom: 1px solid #ffffff30;
+  display: grid; align-content: center; justify-items: start;
+  min-height: 220px; gap: 12px; padding: 20px 6px;
+}
+.marketplace-state > h2 { font-size: clamp(22px,3vw,30px); font-weight: 650; line-height: 1.2; }
+.marketplace-state > p { max-width: 36rem; color: #dad5cf; font-size: 15px; line-height: 1.6; }
+.marketplace-listing { position: relative; display: flex; flex-direction: column; min-width:0; border-bottom: 1px solid #ffffff28; }
+.marketplace-interactive:hover h2 { color: #ffb47e; }
+.marketplace-listing-link { text-underline-offset: 4px; }
+.marketplace-listing-link::after { content: ""; position: absolute; inset: 0; }
+.marketplace-interactive:has(.marketplace-listing-link:focus-visible) { outline: 3px solid #ffad70; outline-offset: 4px; }
+.marketplace-listing-link:focus-visible { outline: none; text-decoration: underline; }
+.marketplace-nested { position: relative; z-index: 1; }
+.marketplace-skeleton { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #ffffff28; }
+.marketplace-skeleton > div { background: #ffffff0d; }
+.marketplace-skeleton > div:first-child { aspect-ratio: 4 / 3; }
+.marketplace-skeleton > div:nth-child(2) { width: 78%; height: 24px; }
+.marketplace-skeleton > div:nth-child(3) { width: 95%; height: 48px; }
+@media(max-width: 640px) {
+  .marketplace-clarity .marketplace-state { min-height: 190px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .marketplace-clarity *, .marketplace-clarity *::before, .marketplace-clarity *::after { transition: none !important; animation: none !important; }
+}
+.marketplace-price { max-width: 42%; flex-shrink: 0; overflow-wrap: anywhere; text-align: right; }

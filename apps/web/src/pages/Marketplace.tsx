@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Store, ShoppingBag, MapPin, Search, ArrowRight, Sparkles, Eye, RefreshCw } from "lucide-react";
+import { Store, ShoppingBag, MapPin, Search, ArrowRight, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import type { Tables } from "@/integrations/supabase/types";
-import { ValueOutcomeChips, type ValueOutcome } from "@/components/economy/ValueOutcomes";
 import { commerceCategorySlug, isSampleCommerceListing } from "@/lib/commerce-provenance";
 import { useI18n } from "@/i18n/I18nContext";
+import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
+import "./MarketplaceClarity.css";
 
 export type CommerceListing = Tables<"view_public_commerce_directory">;
 
@@ -110,6 +110,7 @@ export const KINGSTON_EXPERIENCE_LISTINGS: CommerceListing[] = [
 
 const Marketplace = () => {
     const { t, locale } = useI18n();
+    const clarity = interfaceClarityCopy(locale);
     const { category: categoryParam } = useParams();
     const [searchQuery, setSearchQuery] = useState("");
     const [showSamples, setShowSamples] = useState(false);
@@ -141,7 +142,13 @@ const Marketplace = () => {
             : [];
         const values = new Set([...dbValues, ...sampleValues]);
 
-        return ["All", "Products", "Services", ...Array.from(values).slice(0, 8)];
+        const seen = new Set<string>();
+        return ["All", "Products", "Services", ...Array.from(values).slice(0, 8)].filter((value) => {
+            const slug = commerceCategorySlug(value);
+            if (seen.has(slug)) return false;
+            seen.add(slug);
+            return true;
+        });
     }, [commerceQuery.data, showSamples]);
 
     const realListings = useMemo(() => {
@@ -151,7 +158,8 @@ const Marketplace = () => {
         const dbSamples = (commerceQuery.data || []).filter(isSampleCommerceListing);
         return dbSamples.length > 0 ? dbSamples : KINGSTON_EXPERIENCE_LISTINGS;
     }, [commerceQuery.data]);
-    const sourceListings = realListings.length > 0 ? realListings : (showSamples ? sampleListings : []);
+    const sampleMode = realListings.length === 0 && showSamples;
+    const sourceListings = realListings.length > 0 ? realListings : (sampleMode ? sampleListings : []);
 
     const listings = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
@@ -192,174 +200,130 @@ const Marketplace = () => {
         }).format(listing.price);
     };
 
-    const getListingOutcomes = (listing: CommerceListing): ValueOutcome[] => {
-        const outcomes: ValueOutcome[] = [];
-        if (listing.is_redeemable_with_points) outcomes.push({ kind: "reward", label: "Points eligible", detail: "This listing can be redeemed using Points when available." });
-        if (listing.booking_url || listing.listing_kind === "service") outcomes.push({ kind: "access", label: listing.booking_url ? "Bookable" : "Service access" });
-        return outcomes;
+    const listingCategory = (category: string) => {
+        const slug = commerceCategorySlug(category);
+        return slug === "all" ? t("market.all") : slug === "products" ? t("market.products") : slug === "services" ? t("market.services") : slug === "physical" ? clarity.physical : category;
     };
 
     return (
-        <main className="dark min-h-screen bg-[#080808] text-white">
-          <div className="mx-auto max-w-[1440px] space-y-6 px-4 pb-16 pt-6 sm:space-y-8 sm:px-6 lg:px-8">
-            {/* Search & Filter Header */}
-            <div className="min-w-0 rounded-[1.5rem] border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.2),transparent_32%),linear-gradient(135deg,rgba(10,10,10,0.98),rgba(20,20,20,0.94))] p-4 shadow-2xl sm:rounded-[2rem] sm:p-5 md:p-8">
-                <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-5">
-                    <div className="min-w-0">
-                        <p className="mb-3 max-w-full text-xs font-bold uppercase leading-5 tracking-wide text-orange-300">
-                            <Store className="mb-0.5 mr-1 inline-block h-3.5 w-3.5 align-text-bottom" />
-                            {t("market.eyebrow")}
-                        </p>
-                        <Link to="/shop/cart" className="mb-4 inline-flex min-h-11 items-center text-sm font-bold text-orange-300">{t("shopEntry.bag")} →</Link>
-                        <h1 className="max-w-3xl font-sans text-[1.85rem] font-black uppercase leading-[1.12] tracking-[-0.02em] text-white sm:text-4xl sm:leading-[0.95] sm:tracking-[-0.04em] md:text-6xl md:leading-[0.9] md:tracking-[-0.055em]">
-                            {t("market.title")}
-                        </h1>
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:mt-4 sm:leading-7 md:text-base">
-                            {t("market.copy")}
-                        </p>
-                    </div>
-
-
+        <main className="dark marketplace-clarity min-h-screen bg-[#080808] text-white">
+          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+            <header className="marketplace-heading border-b border-white/15 pb-5">
+              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                <div className="min-w-0">
+                  <h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">{t("market.title")}</h1>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">{t("market.copy")}</p>
                 </div>
-
-                <div className="mt-5 flex w-full min-w-0 gap-3 sm:mt-6 md:max-w-xl">
-                    <div className="relative min-w-0 flex-1 md:w-80">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                        <Input
-                            type="search"
-                            enterKeyHint="search"
-                            placeholder={t("market.search")}
-                            aria-label={t("market.search")}
-                            className="min-h-12 rounded-xl border-white/25 bg-[#181818] pl-10 text-base text-white placeholder:text-slate-400 focus-visible:ring-orange-300"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-
+                <Link to="/shop/cart" className="market-bag inline-flex min-h-11 items-center gap-2 font-semibold text-orange-300 underline underline-offset-4">
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />{t("shopEntry.bag")}
+                </Link>
+              </div>
+              <div className="mt-5 flex min-w-0 max-w-2xl flex-wrap items-center gap-2 sm:flex-nowrap">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-300" aria-hidden="true" />
+                  <Input
+                    type="search" enterKeyHint="search" placeholder={clarity.shopSearch} aria-label={clarity.shopSearch}
+                    className="min-h-12 rounded-sm border-white/25 bg-[#181818] pl-10 text-base text-white placeholder:text-slate-400 focus-visible:ring-orange-300"
+                    value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                  />
                 </div>
-            </div>
-
-            <p className="max-w-3xl text-sm leading-7 text-slate-300">{t("shopEntry.account")}</p>
-
-            {/* Categories / Tags */}
-            <nav aria-label="Shop categories" className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                {categories.map((cat) => (
-                    <Link
-                        key={cat}
-                        aria-current={activeCategory === commerceCategorySlug(cat) || (cat === "All" && activeCategory === "all") ? "page" : undefined}
-                        to={cat === "All" ? "/shop" : `/shop/category/${commerceCategorySlug(cat)}`}
-                        className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold transition ${activeCategory === commerceCategorySlug(cat) || (cat === "All" && activeCategory === "all") ? "border-orange-300 bg-orange-300 text-black" : "border-white/25 bg-[#181818] text-slate-200 hover:border-orange-300 hover:text-white"}`}
-                    >
-                        {cat === "All" ? t("market.all") : cat === "Products" ? t("market.products") : cat === "Services" ? t("market.services") : cat}
-                    </Link>
-                ))}
+                {searchQuery && <button type="button" className="min-h-11 px-3 text-sm text-orange-300 underline underline-offset-4" onClick={() => setSearchQuery("")}>{clarity.clearSearch}</button>}
+              </div>
+            </header>
+            <nav aria-label={clarity.shopCategories} className="marketplace-filters flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/15 py-2">
+              {categories.map((cat) => {
+                const slug = commerceCategorySlug(cat);
+                return <Link key={slug} aria-current={activeCategory === slug ? "page" : undefined}
+                    to={slug === "all" ? "/shop" : `/shop/category/${slug}`}
+                    className="market-category inline-flex min-h-11 items-center px-2 py-2 text-sm font-semibold">
+                    {listingCategory(cat)}
+                </Link>;
+              })}
             </nav>
 
-            {commerceQuery.error ? (
-                <section className="rounded-3xl border border-red-500/20 bg-red-500/[0.06] px-6 py-10 text-center">
-                    <ShoppingBag className="mx-auto h-10 w-10 text-red-200" />
-                    <h2 className="mt-4 text-2xl font-black text-white">We couldn’t load the marketplace right now.</h2>
-                    <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-300">{t("release.58")}</p>
-                    <Button type="button" variant="outline" className="mt-6 rounded-full border-white/15 bg-black/20 text-white" onClick={() => commerceQuery.refetch()}>
-                        <RefreshCw className="mr-2 h-4 w-4" />{t("release.18")}
-                    </Button>
+            <div className="marketplace-results mt-6" aria-busy={commerceQuery.isLoading}>
+              {commerceQuery.isLoading ? (
+                <div role="status" aria-label={clarity.loadingListings} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 6 }).map((_, i) => <div key={i} aria-hidden="true" className="marketplace-skeleton"><div/><div/><div/></div>)}
+                </div>
+              ) : commerceQuery.error ? (
+                <section role="alert" className="marketplace-state">
+                  <h2>{clarity.shopError}</h2>
+                  <p>{t("release.58")}</p>
+                  <Button type="button" variant="outline" className="min-h-11 rounded-sm border-white/25 bg-[#181818] text-white" onClick={() => void commerceQuery.refetch()}>
+                    <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />{t("release.18")}
+                  </Button>
                 </section>
-            ) : realListings.length === 0 && !commerceQuery.isLoading ? (
-                <section className="rounded-3xl border border-dashed border-white/15 bg-white/[0.025] px-6 py-10 text-center">
-                    <ShoppingBag className="mx-auto h-10 w-10 text-primary" />
-                    <h2 className="mt-4 text-2xl font-black text-white">Nothing here right now.</h2>
-                    <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-300">{t("release.59")}</p>
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                        <Link to="/for-merchants">
-                            <Button variant="hero" className="rounded-full">Claim a Merchant Profile <ArrowRight className="ml-2 h-4 w-4" /></Button>
-                        </Link>
-                        {sampleListings.length ? (
-                            <Button type="button" variant="outline" className="rounded-full" onClick={() => setShowSamples((value) => !value)}>
-                                {showSamples ? t("market.hideSamples") : t("market.showSamples")}
-                            </Button>
-                        ) : null}
-                    </div>
+              ) : realListings.length === 0 && !sampleMode ? (
+                <section role="status" className="marketplace-state">
+                  <h2>{clarity.shopEmpty}</h2>
+                  <p>{t("market.noInventoryCopy")}</p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Link className="inline-flex min-h-11 items-center gap-2 text-orange-300 underline underline-offset-4" to="/for-merchants">{clarity.merchantProfile}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                    {sampleListings.length > 0 && <Button type="button" variant="outline" className="min-h-11 rounded-sm" onClick={() => setShowSamples(true)}>{t("market.showSamples")}</Button>}
+                  </div>
                 </section>
-            ) : null}
-
-            {showSamples && realListings.length === 0 ? <div className="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3 text-sm text-amber-100"><span><strong>{t("market.sample")}.</strong> {t("market.sampleNotice")}</span><Button size="sm" variant="ghost" onClick={() => setShowSamples(false)}>{t("market.hideSamples")}</Button></div> : null}
-
-            {/* Product Grid */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {commerceQuery.isLoading ? (
-                    Array.from({ length: 8 }).map((_, i) => (
-                        <div key={i} className="bg-[#181818] rounded-2xl p-4 border border-white/15 animate-pulse h-80" />
-                    ))
-                ) : commerceQuery.error ? null : listings.length === 0 ? (
-                    <div className="col-span-full py-20 text-center">
-                        <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                        <h3 className="text-lg font-semibold">{t("market.noResults")}</h3>
-                        <p className="text-slate-300">{t("market.noResultsCopy")}</p>
+              ) : (
+                <>
+                  {sampleMode && (
+                    <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-amber-400/35 bg-amber-400/[0.055] px-4 py-3 text-sm text-amber-100">
+                      <span><strong>{t("market.sample")}.</strong> {t("market.sampleNotice")}</span>
+                      <button type="button" className="min-h-11 text-sm font-semibold underline underline-offset-4" onClick={() => setShowSamples(false)}>{t("market.hideSamples")}</button>
                     </div>
-                ) : (
-                    listings.map((listing) => (
-                        <article key={listing.listing_id} className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#121212] transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_70px_rgba(0,0,0,.35)]">
-                            {/* Product Image */}
-                            <Link to={`/shop/${encodeURIComponent(listing.listing_id || "")}`} className="relative block aspect-[4/3] overflow-hidden bg-white/[0.05]">
-                                {listing.image_url ? (
-                                    <img src={listing.image_url} alt={listing.name || "Marketplace listing"} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                        <ShoppingBag className="w-12 h-12 opacity-20" />
-                                    </div>
-                                )}
-
-                                {listing.is_redeemable_with_points && (
-                                    <div className="absolute top-3 left-3 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
-                                        <Sparkles className="w-3 h-3 text-amber-400" /> {t("market.points")}
-                                    </div>
-                                )}
-                                <div className="absolute right-3 top-3 rounded-full bg-background/90 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-foreground">
-                                    {isSampleCommerceListing(listing) ? `${t("market.sample")} · ` : ""}{listing.listing_kind === "service" ? t("market.service") : t("market.product")}
-                                </div>
-                            </Link>
-
-                            {/* Product Info */}
-                            <div className="p-5 flex-1 flex flex-col">
-                                <div className="mb-2">
-                                    <div className="flex items-center gap-1 text-xs text-slate-300 tracking-wide mb-2">
-                                        <MapPin className="w-3 h-3" /> {listing.venue_name || listing.merchant_name || t("market.localMerchant")}
-                                    </div>
-                                    <Link to={`/shop/${encodeURIComponent(listing.listing_id || "")}`}><h3 className="font-serif text-2xl font-bold leading-tight text-white transition-colors group-hover:text-primary">{listing.name}</h3></Link>
-                                </div>
-
-                                <p className="text-sm leading-6 text-slate-300 line-clamp-3 mb-4 flex-1">
-                                    {listing.description || t("market.fallback")}
-                                </p>
-
-                                <ValueOutcomeChips outcomes={getListingOutcomes(listing)} className="mb-3 [&>span]:text-xs [&_span]:opacity-100" />
-
-                                <div className="mb-3 flex flex-wrap gap-2">
-                                    {listing.category ? <Link to={`/shop/category/${commerceCategorySlug(listing.category)}`} className="rounded-full border border-white/25 px-3 py-1 text-xs text-slate-200 hover:border-orange-300">{listing.category}</Link> : null}
-                                    {listing.fulfillment_mode ? <Badge variant="secondary" className="bg-white/10 text-xs text-slate-200 capitalize">{String(listing.fulfillment_mode).replace(/_/g, " ")}</Badge> : null}
-                                </div>
-
-                                {listing.merchant_user_id ? <Link to={`/storefront/${encodeURIComponent(listing.merchant_user_id)}`} className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300"><Store className="h-4 w-4" />{t("shopEntry.store")} · {listing.merchant_name || t("market.localMerchant")}</Link> : null}
-                                <Button className="w-full justify-between rounded-xl" variant="hero" asChild><Link to={`/shop/${encodeURIComponent(listing.listing_id || "")}`}><span className="flex items-center gap-2"><Eye className="h-4 w-4" />{t("market.details")}</span><span className="font-bold">{formatPrice(listing)}</span></Link></Button>
+                  )}
+                  {listings.length === 0 ? (
+                    <section role="status" className="marketplace-state">
+                      <h2>{t("market.noResults")}</h2>
+                      <p>{t("market.noResultsCopy")}</p>
+                      {searchQuery && <button type="button" className="min-h-11 text-sm font-semibold text-orange-300 underline" onClick={() => setSearchQuery("")}>{clarity.clearSearch}</button>}
+                    </section>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      {listings.map((listing) => {
+                        const sample = sampleMode || isSampleCommerceListing(listing);
+                        const href = `/shop/${encodeURIComponent(listing.listing_id || "")}`;
+                        return (
+                          <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive"}`}>
+                            <div className="relative aspect-[4/3] overflow-hidden bg-white/[0.05]">
+                              {listing.image_url ? <img src={listing.image_url} alt={listing.name || ""} loading="lazy" decoding="async" className="h-full w-full object-cover"/> : (
+                                <div className="flex h-full w-full items-center justify-center text-slate-400"><ShoppingBag className="h-12 w-12" aria-hidden="true"/></div>
+                              )}
+                              {sample && <span className="absolute left-3 top-3 bg-amber-100 px-2 py-1 text-xs font-bold text-black">{t("market.sample")}</span>}
                             </div>
-                        </article>
-                    ))
-                )}
+                            <div className="flex min-w-0 flex-1 flex-col gap-2 px-2 pb-4 pt-3">
+                              <div className="flex items-start gap-1 text-xs text-slate-300"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true"/>{listing.venue_name || listing.merchant_name || t("market.localMerchant")}</div>
+                              <div className="flex items-start justify-between gap-3">
+                                <h2 className="min-w-0 font-sans text-lg font-bold leading-snug">
+                                  {sample ? (listing.name || t("market.sample")) : <Link to={href} className="marketplace-listing-link">{listing.name || clarity.shopDetails}</Link>}
+                                </h2>
+                                <span className="marketplace-price font-bold text-orange-200">{sample && <small className="block text-xs font-normal text-slate-300">{clarity.samplePrice}</small>}{formatPrice(listing)}</span>
+                              </div>
+                              <p className="line-clamp-3 flex-1 text-sm leading-6 text-slate-300">{listing.description || t("market.fallback")}</p>
+                              <p className="flex flex-wrap gap-x-2 text-xs text-slate-200">
+                                <span>{listing.listing_kind === "service" ? t("market.service") : t("market.product")}</span>
+                                {listing.fulfillment_mode && <span className="capitalize">{String(listing.fulfillment_mode).replace(/_/g, " ")}</span>}
+                                {!sample && listing.is_redeemable_with_points && <span title={clarity.pointsTerms} className="font-semibold text-amber-200">{clarity.pointsEligible}</span>}
+                                {!sample && (listing.booking_url || listing.listing_kind === "service") && <span className="font-semibold text-orange-200">{listing.booking_url ? clarity.bookable : clarity.serviceAccess}</span>}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-3">
+                                {listing.category && (sample ? <span className="text-xs text-slate-300">{listingCategory(listing.category)}</span> : <Link to={`/shop/category/${commerceCategorySlug(listing.category)}`} className="marketplace-nested inline-flex min-h-11 items-center text-xs text-slate-200 underline underline-offset-2">{listingCategory(listing.category)}</Link>)}
+                                {!sample && listing.merchant_user_id && <Link to={`/storefront/${encodeURIComponent(listing.merchant_user_id)}`} className="marketplace-nested inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300 underline underline-offset-2"><Store className="h-4 w-4" aria-hidden="true"/>{t("shopEntry.store")} · {listing.merchant_name || t("market.localMerchant")}</Link>}
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
-            {/* Value Prop Banner */}
-            <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-primary/10 to-accent/10 p-5 sm:p-8">
-                <div className="relative z-10 max-w-2xl min-w-0">
-                    <h2 className="mb-2 text-balance font-sans text-2xl font-black uppercase leading-tight tracking-[-0.03em] sm:text-3xl sm:leading-none sm:tracking-[-0.04em]">{t("market.valueTitle")}</h2>
-                    <p className="text-pretty text-sm text-slate-300">{t("market.valueCopy")}</p>
-                    <Button variant="link" className="mt-4 min-h-11 p-0 text-orange-300">
-                        {t("market.learnRanks")} <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                </div>
-                <div className="absolute top-1/2 right-8 -translate-y-1/2 opacity-10">
-                    <Sparkles className="w-32 h-32" />
-                </div>
-            </div>
+            <section className="mt-10 border-t border-white/15 py-6">
+                <h2 className="text-xl font-semibold text-white">{clarity.rewardsTitle}</h2>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">{t("shopEntry.account")}</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("market.valueCopy")}</p>
+            </section>
           </div>
         </main>
     );

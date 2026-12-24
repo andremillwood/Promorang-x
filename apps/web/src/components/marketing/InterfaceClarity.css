@@ -1,0 +1,119 @@
+/* Scoped commercial surfaces. Keep photography, tangible PromoCards and the
+   existing black/cream/orange brand. No shared card/badge reset. */
+.marketing-story.merchant-entry-clarity .marketing-legacy-hero {
+  min-height: 475px;
+  padding-block: clamp(48px, 6vw, 82px);
+}
+.merchant-entry-clarity .marketing-legacy-hero .clarity-primary {
+  background: var(--story-orange);
+  color: #21170d;
+  padding-inline: 20px;
+}
+.merchant-entry-clarity .marketing-legacy-hero .clarity-secondary {
+  color: #fff8ec;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  padding-inline: 8px;
+}
+.merchant-entry-clarity .marketing-legacy-hero .clarity-primary:hover { background: #ffa769; }
+.merchant-entry-clarity .merchant-demand-slot { min-height: 240px; }
+.merchant-entry-clarity .merchant-demand-slot > [role="status"] { min-height: 224px; }
+.merchant-entry-clarity .merchant-demand-slot .clarity-empty-demand { min-height: 224px; align-content: center; }
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row,
+.business-clarity .marketing-outcome-navigator .marketing-outcome-row {
+  grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) 24px;
+  min-height: 76px;
+  gap: 20px;
+  padding: 14px 12px;
+}
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > h3,
+.business-clarity .marketing-outcome-navigator .marketing-outcome-row > h3 {
+  font-family: "Promorang Space", "DM Sans", sans-serif;
+  font-size: clamp(17px, 1.7vw, 22px);
+}
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > p,
+.business-clarity .marketing-outcome-navigator .marketing-outcome-row > p {
+  color: #514838;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: normal;
+}
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row:hover,
+.business-clarity .marketing-outcome-navigator .marketing-outcome-row:hover {
+  background: #e9dfce;
+}
+.marketing-story.business-clarity .marketing-legacy-hero {
+  min-height: 0;
+  padding-block: 28px;
+  border-bottom: 1px solid #d8cdbb;
+}
+.business-clarity .marketing-legacy-hero h1 {
+  margin-top: 10px;
+  font-size: clamp(32px, 4vw, 52px);
+}
+.business-clarity .marketing-legacy-hero h1+p { margin-top: 12px; }
+.business-clarity .marketing-legacy-hero .clarity-merchant-utilities {
+  margin-top: 12px;
+  display:flex; flex-wrap:wrap; gap: 12px 20px;
+}
+.business-clarity .clarity-nav-intake { padding-block: 24px 40px; }
+.business-clarity .clarity-nav-intake .clarity-intake-progress {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  gap: 10px;
+  color: #594f41;
+}
+.business-clarity .clarity-intake-progress > li {
+  border-bottom: 2px solid #d3c7b4;
+  padding: 0 3px 9px;
+  min-width: 0;
+  font-size: 13px;
+}
+.business-clarity .clarity-intake-progress > li[aria-current="step"] {
+  border-bottom-color: #b44b15;
+  color: #25251f;
+  font-weight: 700;
+}
+.business-clarity .clarity-intake-progress > li > span { display: inline-block; margin-inline-end: 4px; }
+.business-clarity .marketing-content-section--paper .marketing-outcome-navigator button.clarity-choice {
+  border-radius: 0;
+  border-bottom: 1px solid #d8cdbb;
+  min-height: 60px;
+  background: transparent;
+  color: #25251f;
+}
+.business-clarity .marketing-content-section--paper .marketing-outcome-navigator button.clarity-choice:hover { background: #e9dfce; }
+.business-clarity .clarity-step-choices { display: grid; gap: 0 30px; }
+.business-clarity .clarity-choice > p { color: #514838; }
+.business-clarity .marketing-outcome-navigator [data-step-heading]:focus { outline: 0; }
+.business-clarity .marketing-outcome-navigator button.clarity-back { min-height: 44px; margin-bottom: 10px; color: #6a412a; }
+.business-clarity .marketing-outcome-navigator .clarity-plan-step { border-bottom: 1px solid #d8cdbb; }
+@media (max-width: 767px) {
+  .marketing-story.merchant-entry-clarity .marketing-legacy-hero {
+    min-height: 0;
+    padding-block: 40px 176px;
+  }
+  .merchant-entry-clarity .marketing-legacy-hero .marketing-legacy-photo { height: 160px; }
+  .merchant-entry-clarity .marketing-legacy-hero::before { background: linear-gradient(0deg, transparent 112px, #1b1c16 178px); }
+  .merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row,
+  .business-clarity .marketing-outcome-navigator .marketing-outcome-row {
+    grid-template-columns: minmax(0,1fr) 24px;
+    gap: 6px 10px;
+    min-height: 72px;
+  }
+  .merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > h3,
+  .business-clarity .marketing-outcome-navigator .marketing-outcome-row > h3 { grid-column: 1; grid-row: 1; }
+  .merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > p,
+  .business-clarity .marketing-outcome-navigator .marketing-outcome-row > p { grid-column: 1; grid-row: 2; }
+  .merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > svg,
+  .business-clarity .marketing-outcome-navigator .marketing-outcome-row > svg { grid-column: 2; grid-row: 1 / span 2; }
+  .business-clarity .clarity-intake-progress { gap: 4px; }
+  .business-clarity .clarity-intake-progress > li { font-size: 11px; }
+  .business-clarity .clarity-intake-progress > li:not([aria-current="step"]) > b { display:none; }
+  .business-clarity .clarity-intake-progress > li[aria-current="step"] { grid-column: span 2; }
+  .business-clarity .clarity-nav-intake .clarity-intake-progress { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
