@@ -15,6 +15,7 @@ import { useCommerceActions } from '@/hooks/useCommerceActions';
 import { commerceCategorySlug, isSampleCommerceListing } from '@/lib/commerce-provenance';
 import { KINGSTON_EXPERIENCE_LISTINGS } from '@/pages/Marketplace';
 import { useI18n } from '@/i18n/I18nContext';
+import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
 
 import { addCartItem, rememberCommerceReferral } from '@/lib/commerce-cart';
 import { CommerceShareLink } from '@/components/commerce/CommerceShareLink';
@@ -46,21 +47,23 @@ export default function CommerceDetail() {
 
       if (data) return data;
 
-      // Fallback 1: Lookup in curated Kingston Experience & Dining Listings
+      if (error) throw error;
+
+      // Explicit preview-only fallback; never used to replace a failed database read.
       const curatedMatch = KINGSTON_EXPERIENCE_LISTINGS.find(
         item => item.listing_id === decodedId || item.source_id === decodedId
       );
       if (curatedMatch) return curatedMatch;
 
-      if (error && error.code !== 'PGRST116') throw error;
       return null;
     },
   });
 
+  const sampleListing = Boolean(q.data && isSampleCommerceListing(q.data));
   const sourceId = String(q.data?.source_id || '');
   const merchantMethods = useQuery({
     queryKey: ['merchant-payment-options', sourceId],
-    enabled: Boolean(sourceId),
+    enabled: Boolean(sourceId) && !sampleListing,
     queryFn: async () => {
       const session = await supabase.auth.getSession();
       const response = await fetch(`${API_BASE_URL}/commerce/merchant-payment-options/${encodeURIComponent(sourceId)}`, {
@@ -90,7 +93,25 @@ export default function CommerceDetail() {
     ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount)
     : t("commerce.askMerchant");
   const canCheckout = amount > 0 && currency.toUpperCase() === 'USD';
-  const isSample = isSampleCommerceListing(x);
+  const isSample = sampleListing;
+  if (isSample) {
+    // No transaction, claim, save, merchant lookup or external booking controls
+    // should be rendered for an illustrative listing even on a direct URL.
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <SEO title={t("commerce.sampleTitle")} description={t("commerce.sampleCopy")} noindex />
+        <Link to="/shop" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />{t("commerce.back")}
+        </Link>
+        <p role="status" className="mt-4 border-y border-amber-400/35 py-3">
+          <strong>{t("commerce.sampleTitle")}</strong> {t("commerce.sampleCopy")}
+        </p>
+        <h1 className="mt-6 text-3xl font-bold">{x.name}</h1>
+        <p className="mt-3 text-sm">{x.description || t("commerce.fallback")}</p>
+        <p className="mt-4 text-sm"><span>{interfaceClarityCopy(locale).samplePrice}</span>: {price}</p>
+      </main>
+    );
+  }
   const reserveForMerchantPayment = async () => {
     if (!selectedMerchantMethod) return;
     setCheckoutBusy(true);

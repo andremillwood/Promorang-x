@@ -1,4 +1,5 @@
 export type CommerceProvenanceFields = {
+  preview_only?: boolean | null;
   listing_id?: string | null;
   source_id?: string | null;
   name?: string | null;
@@ -10,7 +11,19 @@ export type CommerceProvenanceFields = {
   sku?: string | null;
 };
 
+// Exact legacy illustrative aliases. A copied row must not become purchasable
+// merely because the example name has no "sample" token.
+const ILLUSTRATIVE_LISTING_IDS = new Set([
+  "devon-house-tasting-passport", "devon-house-passport",
+  "fat-wednesday-vip-pack", "fat-wednesday-pack",
+  "blue-mountain-coffee-flight", "blue-mountain-flight",
+  "downtown-artwalk-reggae-pass", "artwalk-reggae-pass",
+]);
+
 export const isSampleCommerceListing = (listing: CommerceProvenanceFields) => {
+  if (listing.preview_only === true || [listing.listing_id, listing.source_id].some(
+    (id) => typeof id === "string" && ILLUSTRATIVE_LISTING_IDS.has(id.trim().toLowerCase()),
+  )) return true;
   const searchable = [
     listing.listing_id,
     listing.source_id,

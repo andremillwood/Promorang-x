@@ -221,6 +221,7 @@ export function useDiscoveryDemand(cityName: string, countrySlug = "jamaica", ci
     inbox,
     polls,
     isLoading: cityPolls.isLoading || scenePolls.isLoading || intentsQuery.isLoading || unlocksQuery.isLoading || responsesQuery.isLoading,
+    isError: cityPolls.isError || scenePolls.isError || intentsQuery.isError || unlocksQuery.isError || responsesQuery.isError,
     responsesByDemand,
     recordAsk: record.mutateAsync,
   };
