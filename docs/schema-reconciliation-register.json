@@ -1083,6 +1083,21 @@
       "verification": "Live routine definition and unchanged execution privileges verified; migration 20261225180612 recorded, isolated mismatch/mixed/null and matching-currency fixture passed. Ledger-aligned source merged; no actual reservation, payout, or charge tested."
     }
   ],
-  "reviewedContracts": [],
+  "reviewedContracts": [
+    {
+      "key": "[\"backend/api/privacy.js\",\"rpc-args\",\"public\",\"submit_account_deletion_request\",\"p_email,p_reason,p_source,p_user_id\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261224154338_reconcile_account_deletion_requests.sql; https://github.com/andremillwood/Promorang-x/pull/193",
+      "checkedAt": "2026-12-25T19:53:00Z",
+      "test": "Exact applied ledger SQL and service-only function signature verified; backend/tests/unit/accountDeletionRequest.test.js 5/5 and scripts/tests/mobile-safety/account-deletion-requests.test.mjs 1/1 passed on synthetic isolated data; no live submission or deletion."
+    },
+    {
+      "key": "[\"backend/api/privacy.js\",\"rpc\",\"public\",\"submit_account_deletion_request\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261224154338_reconcile_account_deletion_requests.sql; https://github.com/andremillwood/Promorang-x/pull/193",
+      "checkedAt": "2026-12-25T19:53:00Z",
+      "test": "Exact applied ledger SQL and service-only function signature verified; backend/tests/unit/accountDeletionRequest.test.js 5/5 and scripts/tests/mobile-safety/account-deletion-requests.test.mjs 1/1 passed on synthetic isolated data; no live submission or deletion."
+    }
+  ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
 }
