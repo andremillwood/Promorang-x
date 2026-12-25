@@ -383,8 +383,14 @@ async function createSale(productId, userId, saleData) {
     try {
         const { sale_type, amount_paid, points_paid, metadata = {} } = saleData;
 
+        // Reservations have no verified payment and cannot include paid amounts.
+        if (sale_type === 'reservation' && (amount_paid !== 0 || points_paid !== 0)) {
+            throw new Error('Unpaid reservations must have zero payment amounts');
+        }
+
         // Get product details
         const product = await getProductById(productId);
+        if (!product || product.is_active !== true) throw new Error('Product is unavailable');
 
         // Check inventory
         const inventory = product.inventory_count ?? product.inventory_quantity;
