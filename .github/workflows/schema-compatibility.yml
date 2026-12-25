@@ -1,0 +1,47 @@
+name: Schema Compatibility
+
+on:
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'backend/**'
+      - 'packages/**'
+      - 'src/**'
+      - 'supabase/**'
+      - 'database-migrations/**'
+      - 'scripts/schema-compatibility/**'
+      - 'docs/schema-reconciliation-register.json'
+      - 'docs/moment-schema-audit-20261223.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/schema-compatibility.yml'
+
+# Untrusted PRs must never receive a production database credential or catalog.
+permissions:
+  contents: read
+
+jobs:
+  schema-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Test schema scanner and reconciliation register
+        run: |
+          node --test scripts/schema-compatibility/check.test.mjs
+          node scripts/schema-compatibility/check.mjs register
+      - name: Prevent new unreviewed database contracts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/schema-compatibility/check.mjs pr --base "$BASE_SHA"
