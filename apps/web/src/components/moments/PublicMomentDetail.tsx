@@ -52,6 +52,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
 
   const href = `/moments/${moment.slug || moment.id}`;
   const authHref = `/auth?mode=signup&next=${encodeURIComponent(href)}`;
+  const planAuthHref = `/auth?mode=login&next=${encodeURIComponent(href)}`;
   const related = moments.filter((item) => item.id !== moment.id && (item.category === moment.category || (item.location && item.location === moment.location) || (item.venue_name && item.venue_name === moment.venue_name))).slice(0, 4);
   const more = moments.filter((item) => item.id !== moment.id && !related.some((r) => r.id === item.id)).slice(0, 4);
   const hostId = moment.host_id || moment.organizer_id || null;
@@ -99,7 +100,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
             {isImportedListing ? <><ImportedEventSource sourceUrl={moment.external_source_url} />
               {isExternalPlan ? <section className="mt-5 space-y-3" aria-label={planCopy.plan}>
                 <p className="text-xs text-white/65">{planCopy.sourceOnly}</p>
-                {signedIn ? <><SaveButton momentId={moment.id} variant="full" labels={{ save: planCopy.plan, saved: planCopy.saved }} /><Link to="/saved" className="block min-h-11 text-xs font-bold text-orange-300 underline">{planCopy.seePlans}</Link></> : <Link to={authHref} className="inline-flex min-h-11 items-center text-xs font-bold text-orange-300 underline">{planCopy.saveSignIn}</Link>}
+                {signedIn ? <><SaveButton momentId={moment.id} variant="full" labels={{ save: planCopy.plan, saved: planCopy.saved }} /><Link to="/saved" className="block min-h-11 text-xs font-bold text-orange-300 underline">{planCopy.seePlans}</Link></> : <Link to={planAuthHref} className="inline-flex min-h-11 items-center text-xs font-bold text-orange-300 underline">{planCopy.saveSignIn}</Link>}
                 <p className="text-xs text-white/60">{planCopy.planNotice}</p>
                 <button type="button" onClick={() => void copyLink()} className="min-h-11 text-xs font-bold text-orange-300 underline">{planCopy.copyLink}</button>
                 {shareStatus === "copied" ? <p role="status" className="text-xs text-white/65">{planCopy.copied}</p> : shareStatus === "manual" ? <label className="block text-xs text-white/65">{planCopy.copyFallback}<input readOnly value={shareUrl} className="mt-2 w-full border border-white/25 bg-black px-2 py-2" onFocus={e => e.currentTarget.select()} /></label> : null}

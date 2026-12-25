@@ -1,0 +1,41 @@
+[
+  {
+    "source_key": "asaj-negril-wave-runners-2027",
+    "source_url": "https://www.asaj.com.jm/events/2027-negril-wave-runners-open-water-swim",
+    "source_record_id": "2027-negril-wave-runners-open-water-swim",
+    "title": "2027 Negril Wave Runners Open Water Swim",
+    "starts_at": "2027-01-10T07:30:00-05:00",
+    "venue_source_url": "https://www.wavzevents.com/services.html",
+    "venue_name": "Wavz Beach",
+    "venue_address": "Norman Manley Boulevard, Negril, Westmoreland, Jamaica",
+    "city": "Negril",
+    "state": "Westmoreland",
+    "ends_at": null
+  },
+  {
+    "source_key": "holding-on-kiddies-village-2027",
+    "source_url": "https://holdingonbenefitconcert.com/",
+    "source_record_id": "holding-on-kiddies-village-2027-01-17",
+    "title": "Holding On Benefit Concert – Kiddies Village",
+    "starts_at": "2027-01-17T09:00:00-05:00",
+    "venue_source_url": "https://www.wavzevents.com/services.html",
+    "venue_name": "Wavz Beach",
+    "venue_address": "Norman Manley Boulevard, Negril, Westmoreland, Jamaica",
+    "city": "Negril",
+    "state": "Westmoreland",
+    "ends_at": "2027-01-17T18:00:00-05:00"
+  },
+  {
+    "source_key": "omicron-xi-nu-talent-hunt-2027-eventbrite",
+    "source_url": "https://www.eventbrite.com/e/omicron-xi-nu-2027-talent-hunt-youth-performing-visual-arts-showcase-tickets-2005486995590",
+    "source_record_id": "eventbrite-2005486995590",
+    "title": "Omicron Xi Nu 2027 Talent Hunt: Youth Performing & Visual Arts Showcase",
+    "starts_at": "2027-01-09T10:00:00-05:00",
+    "venue_source_url": "https://www.eventbrite.com/e/omicron-xi-nu-2027-talent-hunt-youth-performing-visual-arts-showcase-tickets-2005486995590",
+    "venue_name": "First Dance Studios",
+    "venue_address": "Shop 25, ATL Plaza, Bogue Road, Montego Bay, St James, Jamaica",
+    "city": "Montego Bay",
+    "state": "St James",
+    "ends_at": "2027-01-09T16:00:00-05:00"
+  }
+]

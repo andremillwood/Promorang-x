@@ -29,7 +29,7 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();});
 it("offers external access, sign-in to save, real scene navigation and no invented participation",()=>{
   view();
   expect(screen.getByRole("link",{name:"Event source"}).getAttribute("href")).toBe(fixture.external_source_url);
-  expect(screen.getByRole("link",{name:"Sign in to save to my plans"}).getAttribute("href")).toContain("next=%2Fmoments%2Fsource-event");
+  expect(screen.getByRole("link",{name:"Sign in to save to my plans"}).getAttribute("href")).toBe("/auth?mode=login&next=%2Fmoments%2Fsource-event");
   expect(screen.getByText(/not a ticket, reservation, attendance confirmation or reward/)).toBeTruthy();
   expect(screen.queryByText("JOIN_MUTATION")).toBeNull();
   expect(screen.queryByText("Unsupported reward")).toBeNull();

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';import {readFile} from 'node:fs/promises';
+const {PGlite}=await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222';
+const relations={creator_rewards:'creator_id',growth_ledger:'user_id',dynamic_points_ledger:'user_id'};
+test('own legacy reads remain, all unauthorized ledger access blocked, service operations preserved',async()=>{const db=new PGlite();try{
+ await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema auth; grant usage on schema auth to anon, authenticated, service_role;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('qa.actor',true),'')::uuid$$;");
+ for(const [t,owner] of Object.entries(relations)){await db.exec(`create table public.${t}(id int primary key,${owner} uuid not null,amount numeric);insert into public.${t} values(1,'${a}',7),(2,'${b}',0);grant all on public.${t} to anon,authenticated,service_role;`);}
+ await db.exec(await readFile(new URL('../../../supabase/migrations/20261225215320_contain_legacy_economy_ledger_access.sql',import.meta.url),'utf8'));
+ async function actor(role,id=''){await db.exec('reset role');await db.query("select set_config('qa.actor',$1,false)",[id]);await db.exec(`set role ${role}`);}
+ for(const [role,id] of [['anon',''],['authenticated',a],['authenticated',b],['authenticated','']]){await actor(role,id);for(const t of Object.keys(relations)){const q=`select id from public.${t} order by id`;if(role==='anon'||t==='dynamic_points_ledger')await assert.rejects(db.query(q),/permission denied/);else assert.deepEqual((await db.query(q)).rows,id?[{id:id===a?1:2}]:[]);for(const op of [`insert into public.${t} values(3,'${a}',100)`,`update public.${t} set amount=100`,`delete from public.${t}`,`truncate public.${t}`]) await assert.rejects(db.query(op),/permission denied/);}}
+ await actor('service_role');for(const t of Object.keys(relations)){assert.deepEqual((await db.query(`select id from public.${t} order by id`)).rows,[{id:1},{id:2}]);await db.exec(`insert into public.${t} values(3,'${a}',0);update public.${t} set amount=2 where id=3;delete from public.${t} where id=3;`);assert.deepEqual((await db.query(`select id from public.${t} order by id`)).rows,[{id:1},{id:2}]);}
+}finally{await db.close()}});
