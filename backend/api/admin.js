@@ -353,22 +353,7 @@ router.post('/access-rules/:id/deactivate', async (req, res) => {
  */
 router.get('/kyc/pending', async (req, res) => {
     try {
-        if (!supabase) {
-            return res.json([
-                {
-                    id: 'mock-verif-1',
-                    user_id: 'mock-user-1',
-                    document_type: 'passport',
-                    document_url: 'https://via.placeholder.com/400x300?text=Passport',
-                    created_at: new Date().toISOString(),
-                    user: {
-                        display_name: 'John Doe',
-                        email: 'john@example.com',
-                        avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=John'
-                    }
-                }
-            ]);
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data, error } = await supabase
             .from('kyc_verifications')
@@ -405,9 +390,7 @@ router.post('/kyc/action', async (req, res) => {
             return res.status(400).json({ error: 'Invalid action' });
         }
 
-        if (!supabase) {
-            return res.json({ success: true, message: `Mock ${action} successful` });
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data: verification } = await supabase
             .from('kyc_verifications')
@@ -877,7 +860,7 @@ router.post('/users/role', requireMasterAdmin, async (req, res) => {
     try {
         const { userId, newRole } = req.body;
 
-        if (!supabase) return res.json({ success: true, message: 'Mock role updated' });
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data: targetUser } = await supabase
             .from('users')
@@ -908,27 +891,7 @@ router.post('/users/role', requireMasterAdmin, async (req, res) => {
  */
 router.get('/proofs/pending', async (req, res) => {
     try {
-        if (!supabase) {
-            return res.json([
-                {
-                    id: 'mock-proof-1',
-                    drop_id: '1',
-                    user_id: 'mock-user-1',
-                    status: 'pending',
-                    proof_url: 'https://via.placeholder.com/400x600?text=Receipt+Sample',
-                    submission_text: 'Order #12345',
-                    applied_at: new Date().toISOString(),
-                    user: {
-                        display_name: 'John Doe',
-                        email: 'john@example.com'
-                    },
-                    drop: {
-                        title: 'Summer Fashion Drop',
-                        gem_reward_base: 50
-                    }
-                }
-            ]);
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data, error } = await supabase
             .from('drop_applications')
@@ -973,9 +936,7 @@ router.post('/proofs/:id/review', async (req, res) => {
             return res.status(400).json({ error: 'Invalid action' });
         }
 
-        if (!supabase) {
-            return res.json({ success: true, message: `Mock ${action} successful` });
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const newStatus = action === 'approve' ? 'approved' : 'rejected';
 
@@ -1854,24 +1815,7 @@ router.patch('/commerce/products/:id/moderate', requirePlatformAdmin, async (req
  */
 router.get('/withdrawals/pending', async (req, res) => {
     try {
-        if (!supabase) {
-            return res.json([
-                {
-                    id: 'mock-withdrawal-1',
-                    user_id: 'mock-user-1',
-                    gems_amount: 5000,
-                    usd_value: 50.00,
-                    payment_method: 'paypal',
-                    payment_details: { email: 'john@example.com' },
-                    status: 'pending',
-                    created_at: new Date().toISOString(),
-                    user: {
-                        display_name: 'John Doe',
-                        email: 'john@example.com'
-                    }
-                }
-            ]);
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data, error } = await supabase
             .from('withdrawal_requests')
@@ -1909,9 +1853,7 @@ router.post('/withdrawals/:id/review', async (req, res) => {
             return res.status(400).json({ error: 'Invalid action' });
         }
 
-        if (!supabase) {
-            return res.json({ success: true, message: `Mock withdrawal ${action} successful` });
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const newStatus = action === 'approve' ? 'completed' : 'rejected';
 
@@ -1944,36 +1886,7 @@ router.post('/withdrawals/:id/review', async (req, res) => {
  */
 router.get('/operations/overview', async (req, res) => {
     try {
-        if (!supabase) {
-            return res.json({
-                rewards_24h: { issued_count: 0, unique_users: 0 },
-                gems: {
-                    held_balance: 0,
-                    locked_bonus_balance: 0,
-                    unlock_ready_count: 0,
-                    recent_activity: [],
-                },
-                redemptions: {
-                    pending_requests: 0,
-                    completed_7d: 0,
-                    rejected_7d: 0,
-                    recent_attempts: [],
-                },
-                kyc: await simpleKYCService.getKYCStats(),
-                usage: {
-                    demo_accounts: 0,
-                    live_accounts: 0,
-                    demo_participants_7d: 0,
-                    live_participants_7d: 0,
-                },
-                support: {
-                    open_escalations: 0,
-                    high_priority_open: 0,
-                    oldest_open_hours: 0,
-                    recent_escalations: [],
-                },
-            });
-        }
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const since24h = new Date(Date.now() - (24 * 60 * 60 * 1000)).toISOString();
         const since7d = new Date(Date.now() - (7 * 24 * 60 * 60 * 1000)).toISOString();
@@ -2064,7 +1977,12 @@ router.get('/operations/overview', async (req, res) => {
             simpleKYCService.getKYCStats(),
         ]);
 
-        const rewards = rewardsResult.data || [];
+        const requiredResults = [rewardsResult, recentRewardsResult, gemsActivityResult, withdrawalStatsResult, recentWithdrawalsResult, usersResult, participants7dResult, supportResult];
+        if (requiredResults.some(result => result.error || !Array.isArray(result.data))) {
+            return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
+        }
+
+        const rewards = rewardsResult.data;
         const rewardsUniqueUsers = new Set(rewards.map((row) => row.user_id).filter(Boolean)).size;
 
         const gemsActivity = gemsActivityResult.data || [];
@@ -2183,7 +2101,7 @@ router.get('/operations/overview', async (req, res) => {
         });
     } catch (error) {
         console.error('Admin Operations Overview Error:', error);
-        res.status(500).json({ error: 'Failed to load operations overview' });
+        return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
     }
 });
 
@@ -2307,7 +2225,7 @@ router.get('/economy/health', async (req, res) => {
  */
 router.get('/economy/transactions', async (req, res) => {
     try {
-        if (!supabase) return res.json({ transactions: [], total: 0 });
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const limit = Math.min(parseInt(req.query.limit) || 50, 100);
         const offset = parseInt(req.query.offset) || 0;
@@ -2350,7 +2268,7 @@ router.post('/economy/adjust-balance', async (req, res) => {
             return res.status(400).json({ error: `Invalid currency. Must be one of: ${validCurrencies.join(', ')}` });
         }
 
-        if (!supabase) return res.json({ success: true, message: 'Mock adjustment' });
+        if (!supabase) return res.status(503).json({ success: false, code: 'ADMIN_DATA_UNAVAILABLE', error: 'Administration data is temporarily unavailable' });
 
         const { data: transaction, error: adjustmentError } = await supabase.rpc('post_economy_transaction', {
             p_user_id: user_id,

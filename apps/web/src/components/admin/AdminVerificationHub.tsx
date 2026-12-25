@@ -1,99 +1,53 @@
-import { currentUiLocale } from "@/i18n/geo-locale";
 import { Link } from "react-router-dom";
-import { FileCheck2, History, Scale, ShieldCheck } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { useModerationOverview } from "@/hooks/useAdmin";
+import { useAdminCopy } from "@/i18n/admin-operations-copy";
+import { useI18n } from "@/i18n/I18nContext";
 import { AdminModerationTab } from "@/components/admin/AdminModerationTab";
+import { Button } from "@/components/ui/button";
 
-export function AdminVerificationHub() {
+export function AdminVerificationHub({ platformAdmin = false, auditAvailable = false }: { platformAdmin?: boolean; auditAvailable?: boolean }) {
+  const copy = useAdminCopy();
+  const { formatNumber } = useI18n();
   const moderation = useModerationOverview();
-  const summary = moderation.data?.summary;
-
+  const summary = moderation.isError ? undefined : moderation.data?.summary;
   const metrics = [
-    {
-      label: "Proof claims waiting",
-      value: Number(summary?.pending_proofs || 0),
-      helper: "Submitted proof is still a claim until a review decision is recorded.",
-    },
-    {
-      label: "Content waiting",
-      value: Number(summary?.pending_content || 0),
-      helper: "Content moderation remains separate from attendance and proof verification.",
-    },
-    {
-      label: "Verified check-ins",
-      value: Number(summary?.total_check_ins || 0),
-      helper: "Recorded verified attendance; not purchase or fulfillment.",
-    },
+    { label: "Proof claims waiting", count: summary?.pending_proofs },
+    { label: "Content waiting", count: summary?.pending_content },
+    { label: "Verified check-ins", count: summary?.total_check_ins },
   ];
-
+  const number = (v: number | undefined) => moderation.isLoading ? copy("Loading…") :
+    typeof v === "number" && Number.isFinite(v) ? formatNumber(v) : copy("Unavailable");
   return (
-    <div className="admin-tab-stack" data-admin-trust-surface>
-      <section className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_82%_18%,rgba(255,101,0,.16),transparent_30%),linear-gradient(135deg,#0b0b0c,#11100f)] p-6 sm:p-8 lg:p-10">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-[9px] font-black uppercase tracking-[.22em] text-[#ff7a35]">
-              <ShieldCheck className="h-4 w-4" />
-              Admin · Trust
-            </p>
-            <h2 className="mt-4 text-3xl font-black tracking-[-.04em] text-white sm:text-4xl">
-              Decide what counts. Preserve why.
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-white/48">
-              Trust is the review layer between a submitted claim and a durable platform consequence. Source, claim,
-              decision, reason and downstream outcome remain separately inspectable.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to="/admin?tab=audit" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-4 text-xs font-black text-white/70 hover:bg-white/[.07]">
-              <History className="h-4 w-4" /> Audit ledger
-            </Link>
-            <Link to="/admin?tab=moments" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#ff6500] px-4 text-xs font-black text-black hover:bg-[#ff7a20]">
-              <FileCheck2 className="h-4 w-4" /> Moment records
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-8 grid gap-3 md:grid-cols-3">
-          {metrics.map((metric) => (
-            <div key={metric.label} className="rounded-2xl border border-white/10 bg-black/30 p-5">
-              <p className="text-[9px] font-black uppercase tracking-[.16em] text-white/35">{metric.label}</p>
-              <p className="mt-3 text-4xl font-black text-white">{moderation.isLoading ? "…" : metric.value.toLocaleString(currentUiLocale())}</p>
-              <p className="mt-2 text-xs leading-5 text-white/38">{metric.helper}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-3 lg:grid-cols-4" aria-label="Trust decision chain">
-        {[
-          ["01 · Source", "What evidence or authoritative record exists?"],
-          ["02 · Claim", "What is the participant, host, creator or operator asserting?"],
-          ["03 · Decision", "What did an authorized reviewer actually verify or reject?"],
-          ["04 · Residue", "What reward, memory, payout, Piece or correction was then recorded?"],
-        ].map(([label, copy]) => (
-          <div key={label} className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
-            <p className="text-[9px] font-black uppercase tracking-[.18em] text-[#ff7a35]">{label}</p>
-            <p className="mt-5 text-sm leading-6 text-white/52">{copy}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6 text-foreground" data-admin-trust-surface>
+      <header className="border-b border-border pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#ff7a35]">Live review workspace</p>
-            <h3 className="mt-2 text-2xl font-black text-white sm:text-3xl">Queues, decisions and history.</h3>
+            <h2 className="text-2xl font-semibold tracking-tight">{copy("Verification")}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy("Review evidence, record the decision and retain the reason.")}</p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-white/35">
-            <Scale className="h-4 w-4 text-[#ff7a35]" />
-            Approval ≠ payout · proof submission ≠ attendance
-          </div>
+          <Button type="button" variant="outline" className="min-h-11" disabled={moderation.isFetching} onClick={() => moderation.refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true"/>{copy("Refresh")}
+          </Button>
         </div>
-
+        <p className="mt-3 text-sm text-muted-foreground">{copy("Approval does not establish payment; proof submission does not establish attendance.")}</p>
+      </header>
+      {moderation.isError && <p role="alert" className="border-y border-destructive/30 py-3 text-sm text-destructive">{copy("Verification data unavailable")}</p>}
+      <dl aria-busy={moderation.isLoading} className="grid grid-cols-1 gap-y-2 border-b border-border pb-4 sm:grid-cols-3 sm:gap-6">
+        {metrics.map(metric => <div className="min-w-0 py-2" key={metric.label}>
+          <dt className="text-sm text-muted-foreground">{copy(metric.label)}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums">{number(metric.count)}</dd>
+        </div>)}
+      </dl>
+      <section aria-labelledby="admin-review-queues" className="space-y-3">
+        <h3 id="admin-review-queues" className="text-xl font-semibold">{copy("Review queues")}</h3>
         <AdminModerationTab />
       </section>
+      {platformAdmin && <nav aria-label={copy("Tools")} className="flex flex-wrap gap-x-6 border-t border-border pt-3">
+        <Link to="/admin?tab=moments" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{copy("Moments Directory")}<ArrowRight aria-hidden="true" className="h-4 w-4"/></Link>
+        {auditAvailable && <Link to="/admin?tab=audit" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{copy("Audit ledger (master admin only)")}<ArrowRight aria-hidden="true" className="h-4 w-4"/></Link>}
+      </nav>}
     </div>
   );
 }
-
 export default AdminVerificationHub;

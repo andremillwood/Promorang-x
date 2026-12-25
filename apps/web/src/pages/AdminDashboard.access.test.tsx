@@ -46,7 +46,7 @@ function LocationIndicator() {
   const location = useLocation();
   return <output data-testid="location">{location.pathname + location.search}</output>;
 }
-function show(path = "/admin", role = { platformAdmin: true, moderator: false }, status = 200) {
+function show(path = "/admin", role: { platformAdmin: boolean; moderator: boolean; masterAdmin?: boolean } = { platformAdmin: true, moderator: false }, status = 200) {
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ success: true, ...role }), { status }));
   vi.stubGlobal("fetch", fetcher);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -86,6 +86,20 @@ describe("Admin V2 navigation and server access", () => {
     expect(screen.queryByRole("link", { name: "External merchants" })).not.toBeInTheDocument();
   });
 
+  it("excludes restricted audit when explicit server master capability is false", async () => {
+    show("/admin?tab=audit", { platformAdmin: true, moderator: false, masterAdmin: false });
+    await screen.findByTestId("AdminCommandCenter");
+    expect(screen.getByText("This tool is not available for your current access.")).toHaveAttribute("role","status");
+    const select = screen.getByRole("combobox", { name: "Admin tool" });
+    expect(within(select).getAllByRole("option")).toHaveLength(27);
+    expect(within(select).queryByRole("option", { name: /Audit ledger/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("AdminAuditTab")).not.toBeInTheDocument();
+  });
+  it("retains the explicit restricted audit route for a master administrator", async () => {
+    show("/admin?tab=audit", { platformAdmin: true, moderator: false, masterAdmin: true });
+    await screen.findByTestId("AdminAuditTab");
+    expect(screen.getByRole("option", { name: "Audit ledger (master admin only)" })).toBeInTheDocument();
+  });
   it("does not trust a signed-in user when the server denies access", async () => {
     show("/admin?tab=leads", { platformAdmin: false, moderator: false }, 403);
     await screen.findByText("Public home");

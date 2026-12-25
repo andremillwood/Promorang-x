@@ -21,11 +21,11 @@ async function getJson<T>(url: string, token: string): Promise<T> {
   return payload as T;
 }
 
-export function AdminCommandCenter() {
+export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?: boolean }) {
   const { session, user } = useAuth();
   const copy = useAdminCopy();
   const { formatNumber, formatDate, formatTime } = useI18n();
-  const number = (v: number | undefined | null) => v == null || !Number.isFinite(v) ? copy("Unavailable") : formatNumber(v);
+  const number = (v: number | undefined | null, loading = false) => v == null || !Number.isFinite(v) ? copy(loading ? "Loading…" : "Unavailable") : formatNumber(v);
   const token = session?.access_token || "";
   const merchants = useQuery({
     queryKey: ["external-pipeline", user?.id],
@@ -62,7 +62,10 @@ export function AdminCommandCenter() {
       return result.data;
     },
   });
-  const metric = (name: string) => operating.isError ? undefined : operating.data?.metrics[name]?.count ?? undefined;
+  const metric = (name: string) => {
+    const value = operating.isError ? undefined : operating.data?.metrics[name];
+    return value?.status === "available" ? value.count ?? undefined : undefined;
+  };
   const rows = merchants.isError ? undefined : merchants.data;
   const crmData = crm.isError ? undefined : crm.data;
   const op = operations.isError ? undefined : operations.data;
@@ -81,9 +84,9 @@ export function AdminCommandCenter() {
     { labelKey: "Assign merchant prospects", value: unassigned, href: "/admin/merchants?queue=unassigned", icon: Users },
     { labelKey: "Overdue merchant follow-ups", value: overdue, href: "/admin/merchants?queue=due", icon: Clock },
     { labelKey: "Overdue CRM follow-ups", value: crmData?.overdue, href: "/admin?tab=leads", icon: Target },
-    { labelKey: "Brand and sponsor leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, href: "/admin?tab=leads&stakeholder=brand", icon: Building2 },
-    { labelKey: "Publishable future moments", value: metric("futurePublicMoments"), href: "/admin?tab=moments", icon: Calendar },
-    { labelKey: "Review pending receipts", value: metric("pendingReceipts"), href: "/admin?tab=commerce", icon: CircleDollarSign },
+    { labelKey: "Brand leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, href: "/admin?tab=leads&stakeholder=brand", icon: Building2 },
+    { labelKey: "Future public Moments", value: metric("futurePublicMoments"), href: "/admin?tab=moments", icon: Calendar },
+    { labelKey: "Issued or pending receipts", value: metric("pendingReceipts"), href: "/admin?tab=commerce", icon: CircleDollarSign },
   ];
   const trust = [
     { labelKey: "High-priority support", value: op?.support?.high_priority_open, href: "/admin?tab=support", icon: LifeBuoy },
@@ -118,25 +121,26 @@ export function AdminCommandCenter() {
     { labelKey: "Issued tickets", value: metric("issuedTickets"), href: "/admin?tab=moments" },
     { labelKey: "Recorded allocation entries", value: metric("allocations"), href: "/admin?tab=commerce" },
     { labelKey: "Funding event records", value: metric("fundingEvents"), href: "/admin?tab=commerce" },
-    { labelKey: "Unprocessed payment events", value: metric("unprocessedWebhooks"), href: "/admin?tab=audit" },
+    { labelKey: "Unprocessed payment events", value: metric("unprocessedWebhooks"), href: undefined },
   ];
-  const metricPanel = (title: string, items: typeof market, note?: string) => (
-    <section className="rounded-2xl border border-border bg-card p-5">
+  const metricPanel = (title: string, items: Array<{ labelKey: string; value: number | undefined; href?: string }>, note?: string) => (
+    <section className="border-t border-border pt-5">
       <h2 className="text-lg font-semibold">{copy(title)}</h2>
       {note && <p className="mt-1 text-sm text-muted-foreground">{copy(note)}</p>}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {items.map(item => <Link key={item.labelKey} to={item.href} className="rounded-xl border border-border bg-background p-4 hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary">
-          <p className="text-xs font-medium text-muted-foreground">{copy(item.labelKey)}</p>
-          <p className="mt-2 flex items-center justify-between text-2xl font-semibold tabular-nums">{number(item.value)}<ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" /></p>
-        </Link>)}
+      <div className="mt-3 grid gap-x-5 sm:grid-cols-2 xl:grid-cols-4">
+        {items.map(item => {
+          const content = <><p className="text-sm font-medium text-muted-foreground">{copy(item.labelKey)}</p>
+          <p className="mt-1 flex items-center justify-between text-xl font-semibold tabular-nums">{number(item.value, operating.isLoading)}{item.href && <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />}</p></>;
+          return item.href ? <Link key={item.labelKey} to={item.href} className="min-h-16 border-b border-border py-3 focus-visible:outline focus-visible:outline-primary">{content}</Link> :
+            <div key={item.labelKey} className="min-h-16 border-b border-border py-3">{content}</div>;
+        })}
       </div>
     </section>
   );
   return <div className="space-y-6 text-foreground">
-    <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:p-7">
+    <section className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">{copy("Market operations")}</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{copy("Command centre")}</h2>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">{copy("Today’s work")}</h2>
         {operating.data?.asOf && <p className="mt-2 text-sm text-muted-foreground">{copy("Last updated")} · {formatDate(operating.data.asOf)} {formatTime(operating.data.asOf)}</p>}
       </div>
       <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch(), operating.refetch()]); }} className="min-h-11 border-border bg-transparent text-foreground hover:bg-muted">
@@ -146,7 +150,7 @@ export function AdminCommandCenter() {
     </section>
 
     <section aria-label={copy("Commercial indicators")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {tiles.map(t => <Link key={copy(t.labelKey)} to={t.href} className="group rounded-xl border border-border bg-card p-5 hover:border-[#ff6500]/50 focus-visible:outline focus-visible:outline-[#ffab75]">
+      {tiles.map(t => <Link key={copy(t.labelKey)} to={t.href} className="group min-w-0 border-b border-border px-2 py-3 focus-visible:outline focus-visible:outline-primary">
         <p className="text-sm font-medium text-muted-foreground">{copy(t.labelKey)}</p>
         <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{fetching && t.value == null ? copy("Loading…") : number(t.value)}</p>
         <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">{copy(t.noteKey)}<ArrowRight className="h-4 w-4 shrink-0 text-primary" /></p>
@@ -154,23 +158,23 @@ export function AdminCommandCenter() {
     </section>
 
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <section aria-labelledby="commercial-work" className="rounded-2xl border border-border bg-card p-5">
+      <section aria-labelledby="commercial-work" className="border-t border-border pt-5">
         <h2 id="commercial-work" className="text-lg font-semibold">{copy("Commercial work")}</h2>
         
         <div className="mt-3 divide-y divide-border">
           {queues.map(q => <Link key={copy(q.labelKey)} to={q.href} className="group flex min-h-16 items-center gap-3 py-3 focus-visible:outline focus-visible:outline-[#ffab75]">
             <q.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{copy(q.labelKey)}</p></div>
-            <span className="text-sm font-semibold tabular-nums text-foreground">{number(q.value)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+            <span className="text-sm font-semibold tabular-nums text-foreground">{number(q.value, fetching)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
           </Link>)}
         </div>
       </section>
-      <section aria-labelledby="merchant-flow" className="rounded-2xl border border-border bg-card p-5">
+      <section aria-labelledby="merchant-flow" className="border-t border-border pt-5">
         <h2 id="merchant-flow" className="text-lg font-semibold">{copy("Merchant activation")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{copy("Recorded milestones; not a sequential conversion cohort.")}</p>
         <div className="mt-5 space-y-5">
           {steps.map(s => <div key={copy(s.labelKey)}>
-            <div className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{copy(s.labelKey)}</span><span className="tabular-nums">{number(s.value)}</span></div>
+            <div className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{copy(s.labelKey)}</span><span className="tabular-nums">{number(s.value, merchants.isLoading)}</span></div>
             {rows && s.value != null && <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#ff6500]" style={{ width: (rows.length ? Math.min(100, s.value / rows.length * 100) : 0) + "%" }} /></div>}
           </div>)}
         </div>
@@ -178,19 +182,19 @@ export function AdminCommandCenter() {
       </section>
     </div>
 
-    {metricPanel("Market activity", market)}
-    {metricPanel("Finance and transaction records", finance, "Counts are operational records, not recognized revenue.")}
-    <section aria-labelledby="risk-work" className="rounded-2xl border border-border bg-card p-5">
+    <section aria-labelledby="risk-work" className="border-t border-border pt-5">
       <h2 id="risk-work" className="text-lg font-semibold">{copy("Risk and operational exceptions")}</h2>
       
-      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {trust.map(q => <Link key={q.labelKey} to={q.href} className="flex min-h-16 items-center gap-3 rounded-lg border border-border px-3 py-2 hover:border-[#ff6500]/40">
-          <q.icon className="h-4 w-4 shrink-0 text-primary" /><span className="flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className="text-sm font-semibold tabular-nums">{number(q.value)}</span>
+      <div className="mt-3 grid gap-x-5 sm:grid-cols-2 xl:grid-cols-3">
+        {trust.map(q => <Link key={q.labelKey} to={q.href} className="flex min-h-14 items-center gap-3 border-b border-border py-2 focus-visible:outline focus-visible:outline-primary">
+          <q.icon className="h-4 w-4 shrink-0 text-primary" /><span className="flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className="text-sm font-semibold tabular-nums">{number(q.value, fetching)}</span>
         </Link>)}
       </div>
     </section>
+    {metricPanel("Market activity", market)}
+    {metricPanel("Finance and transaction records", finance, "Counts are operational records, not recognized revenue.")}
     <section aria-label={copy("Tools")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {[{ labelKey: "Campaign planning", href: "/admin?tab=compiler", icon: Target }, { labelKey: "Distribution and broadcast", href: "/admin?tab=promopush", icon: Activity }, { labelKey: "Audit and integrity", href: "/admin?tab=audit", icon: ShieldCheck }].map(t => <Link key={t.labelKey} to={t.href} className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-card px-4 text-sm font-medium hover:border-[#ff6500]/40"><t.icon className="h-4 w-4 text-primary" />{copy(t.labelKey)}<ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link>)}
+      {[{ labelKey: "Campaign planning", href: "/admin?tab=compiler", icon: Target }, { labelKey: "Distribution and broadcast", href: "/admin?tab=promopush", icon: Activity }, { labelKey: "Audit ledger (master admin only)", href: "/admin?tab=audit", icon: ShieldCheck }].filter(t => t.href !== "/admin?tab=audit" || auditAvailable).map(t => <Link key={t.labelKey} to={t.href} className="flex min-h-14 items-center gap-3 border-b border-border py-2 text-sm font-medium focus-visible:outline focus-visible:outline-primary"><t.icon className="h-4 w-4 text-primary" />{copy(t.labelKey)}<ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link>)}
     </section>
   </div>;
 }

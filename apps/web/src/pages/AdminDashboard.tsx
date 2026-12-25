@@ -176,25 +176,27 @@ const AdminDashboard = () => {
       if (!response.ok) throw new Error(String(response.status));
       const payload = await response.json();
       if (payload.success !== true || typeof payload.platformAdmin !== "boolean" || typeof payload.moderator !== "boolean") throw new Error();
-      return { permitted: payload.platformAdmin || payload.moderator, platformAdmin: payload.platformAdmin === true };
+      return { permitted: payload.platformAdmin || payload.moderator, platformAdmin: payload.platformAdmin === true, masterAdmin: typeof payload.masterAdmin === "boolean" ? payload.masterAdmin : undefined };
     },
   });
   const isPlatformAdmin = access.data?.platformAdmin === true;
   const isAdmin = access.data?.permitted === true;
   const defaultTab = isPlatformAdmin ? "command" : "verification-hub";
+  const canOpenRestrictedAudit = isPlatformAdmin && access.data?.masterAdmin !== false;
   const allowedTabs = isPlatformAdmin ? ADMIN_TABS : new Set(["verification-hub", "moderation", "pioneer", "enrichment-review", "event-review", "support"]);
+  const visibleTabs = canOpenRestrictedAudit ? allowedTabs : new Set([...allowedTabs].filter(tab => tab !== "audit"));
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
-  const initialTab = requestedTab && allowedTabs.has(requestedTab) ? requestedTab : defaultTab;
+  const initialTab = requestedTab && visibleTabs.has(requestedTab) ? requestedTab : defaultTab;
   const [activeTab, setActiveTab] = useState(initialTab);
   const [navSearch, setNavSearch] = useState("");
 
   useEffect(() => {
-    setActiveTab(requestedTab && allowedTabs.has(requestedTab) ? requestedTab : defaultTab);
-  }, [requestedTab, isPlatformAdmin]);
+    setActiveTab(requestedTab && visibleTabs.has(requestedTab) ? requestedTab : defaultTab);
+  }, [requestedTab, isPlatformAdmin, canOpenRestrictedAudit]);
 
   const handleTabChange = (value: string) => {
-    if (!allowedTabs.has(value)) return;
+    if (!visibleTabs.has(value)) return;
     setActiveTab(value);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -203,7 +205,7 @@ const AdminDashboard = () => {
     });
   };
 
-  const navGroups = ADMIN_NAV_GROUPS.map(g => ({ ...g, label: copy(g.labelKey), items: g.items.filter(item => allowedTabs.has(item.value)).map(item => ({ ...item, label: copy(item.labelKey) })) })).filter(g => g.items.length);
+  const navGroups = ADMIN_NAV_GROUPS.map(g => ({ ...g, label: copy(g.labelKey), items: g.items.filter(item => visibleTabs.has(item.value)).map(item => ({ ...item, label: copy(item.value === "audit" ? "Audit ledger (master admin only)" : item.labelKey) })) })).filter(g => g.items.length);
   const allNavItems = navGroups.flatMap(g => g.items);
 
   const activeItem = allNavItems.find((item) => item.value === activeTab) || allNavItems[0];
@@ -216,7 +218,7 @@ const AdminDashboard = () => {
 
   if (authLoading || (!!user && !!session && access.isPending)) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div role="status" aria-label={copy("Loading administrative access")} className="flex min-h-[60vh] items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );
@@ -231,14 +233,14 @@ const AdminDashboard = () => {
     <div data-admin-surface className="w-full space-y-6 pb-20 text-foreground animate-in fade-in-50 duration-300">
       <AdminMobileToolSwitch
         groups={navGroups}
-        activeTab={allowedTabs.has(activeTab) ? activeTab : defaultTab}
+        activeTab={visibleTabs.has(activeTab) ? activeTab : defaultTab}
         onChange={handleTabChange}
         search={navSearch}
         onSearch={setNavSearch}
       />
 
       <div className="admin-content-frame pt-4 sm:pt-6">
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <section className="border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">{"PROMORANG"} / {copy("Operations")}</p>
@@ -251,14 +253,14 @@ const AdminDashboard = () => {
                 placeholder={copy("Find an admin tool")} className="h-11 rounded-lg border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground" />
             </div>
           </div>
-          <nav aria-label={copy("Administrative workspaces")} className="mt-6 hidden grid-cols-4 gap-2 lg:grid xl:grid-cols-8">
+          <nav aria-label={copy("Administrative workspaces")} className="mt-4 hidden flex-wrap gap-x-4 gap-y-2 lg:flex">
             {navGroups.map((group) => {
               const Icon = group.items[0].icon;
               const active = group.label === selectedGroup.label;
               return <button key={group.label} type="button" aria-pressed={active}
                 onClick={() => handleTabChange(group.items[0].value)}
-                className={cn("flex min-h-16 flex-col items-start justify-center gap-2 rounded-lg border px-3 text-left text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
-                  active ? "border-[#ff6500]/55 bg-[#ff6500]/10 text-primary" : "border-border text-muted-foreground hover:bg-accent")}>
+                className={cn("flex min-h-11 items-center gap-2 border-b-2 px-2 text-left text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
+                  active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
                 <Icon className="h-4 w-4" aria-hidden="true" />{group.label}
               </button>;
             })}
@@ -287,13 +289,14 @@ const AdminDashboard = () => {
 
       {/* 2. Admin Main Viewport: same canonical frame as the operating header. */}
       <div className="admin-content-frame min-w-0 pb-16 pt-2 sm:pt-4 lg:pt-6">
-        <Tabs value={allowedTabs.has(activeTab) ? activeTab : defaultTab} onValueChange={handleTabChange} className="space-y-8">
+        {requestedTab && !visibleTabs.has(requestedTab) && ADMIN_TABS.has(requestedTab) && <p role="status" className="mb-4 border-y border-border py-3 text-sm text-muted-foreground">{copy("This tool is not available for your current access.")}</p>}
+        <Tabs value={visibleTabs.has(activeTab) ? activeTab : defaultTab} onValueChange={handleTabChange} className="space-y-8">
           <TabsContent value="command" className="mt-0">
-            <AdminCommandCenter />
+            <AdminCommandCenter auditAvailable={canOpenRestrictedAudit} />
           </TabsContent>
 
           <TabsContent value="verification-hub" className="mt-0">
-            <AdminVerificationHub />
+            <AdminVerificationHub platformAdmin={isPlatformAdmin} auditAvailable={canOpenRestrictedAudit} />
             </TabsContent>
 
             <TabsContent value="overview" className="mt-0">
