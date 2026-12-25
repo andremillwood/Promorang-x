@@ -1,3 +1,5 @@
+import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
+import { externalEventPlanCopy } from "@/i18n/external-event-plan-copy";
 import { API_BASE_URL } from "@/lib/api";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useMomentJourney } from "@/hooks/useMomentJourney";
@@ -31,7 +33,8 @@ type ProofRequirement = {
 };
 
 const CheckIn = () => {
-  const { t: webT } = useI18n();
+  const { t: webT, locale } = useI18n();
+  const externalCopy = externalEventPlanCopy[locale];
   const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
@@ -164,6 +167,7 @@ const CheckIn = () => {
   };
 
   const handleGPSVerify = () => {
+    if (!moment || isUnclaimedImportedMoment(moment)) return;
     setLoading(true);
     if (!navigator.geolocation) {
       toast({ title: t("checkIn.toastGpsNotSupported"), description: t("checkIn.toastGpsNotSupportedDesc"), variant: "destructive" });
@@ -208,7 +212,7 @@ const CheckIn = () => {
 
   const handleCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !moment) return;
+    if (!user || !moment || isUnclaimedImportedMoment(moment)) return;
 
     if (requiresCode && !code.trim()) {
       toast({ title: "Code required", description: "This Moment requires a venue or rotating code before proof can be submitted.", variant: "destructive" });
@@ -346,7 +350,16 @@ const CheckIn = () => {
     );
   }
 
-  if (hasJoined === false && !id?.startsWith('m')) {
+  if (moment && isUnclaimedImportedMoment(moment)) {
+    return <main className="participant-world min-h-screen p-8 text-white">
+      <SEO title={externalCopy.checkInUnavailable} description={externalCopy.sourceOnly} noindex />
+      <h1 className="font-serif text-3xl">{externalCopy.checkInUnavailable}</h1>
+      <p className="mt-3 text-sm text-white/65">{externalCopy.sourceOnly}</p>
+      <Link to={`/moments/${id}`} className="mt-5 inline-flex min-h-11 items-center text-orange-300 underline">{externalCopy.returnToPlan}</Link>
+    </main>;
+  }
+
+  if (moment && hasJoined === false && !id?.startsWith('m')) {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-white flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md bg-[#121214] border border-white/10 rounded-3xl p-8 text-center space-y-5">

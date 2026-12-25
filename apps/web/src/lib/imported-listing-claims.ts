@@ -39,3 +39,13 @@ export function safeEvidenceUrl(value: string): string | null {
     return null;
   }
 }
+
+// Imported/scraped listings do not become host-authorized participation
+// simply because an external event exists or a claim was requested.
+export function isUnclaimedImportedMoment(moment: ImportedMomentOwnership): boolean {
+  const external = moment.content_origin === "imported" || moment.content_origin === "scraped";
+  const authorized = moment.ownership_status === "owned"
+    && ["claimed", "verified"].includes(moment.claim_status || "")
+    && Boolean(moment.host_id || moment.organizer_id);
+  return external && !authorized;
+}

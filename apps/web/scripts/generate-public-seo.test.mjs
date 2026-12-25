@@ -103,6 +103,72 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
       assert.equal(archivedSchema.url, "https://www.promorang.co" + canonicalPath);
       assert.ok(archive.includes('rel="canonical" href="https://www.promorang.co' + canonicalPath + '"'));
     }
+    // Localized snapshots qualify only when explicit localized static
+    // content is available. Their visible copy, canonical, OG and schema
+    // must agree. All genuine source pages remain eligible in English.
+    const readSchema = h => JSON.parse(h.match(/<script data-rh="true" type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    assert.equal(locs.length, new Set(locs).size);
+    for (const [prefix, lang, title, detail] of [
+      ["es", "es-419", "Captación de clientes, reservas y prospectos", "Crea ofertas, gestiona reservas y promociona productos a clientes locales."],
+      ["pt-br", "pt-BR", "Aquisição de clientes, reservas e contatos", "Crie ofertas, gerencie reservas e promova produtos para clientes locais."],
+    ]) {
+      const localized = await file(prefix + "/for-merchants/index.html");
+      const canonical = "https://www.promorang.co/" + prefix + "/for-merchants";
+      assert.ok(locs.includes(canonical));
+      assert.ok(localized.includes('<html lang="' + lang + '"'));
+      assert.ok(localized.includes('<h1>' + title + '</h1><p>' + detail + '</p>'));
+      assert.ok(localized.includes('name="description" content="' + detail + '"'));
+      assert.ok(localized.includes('rel="canonical" href="' + canonical + '"'));
+      assert.ok(localized.includes('property="og:url" content="' + canonical + '"'));
+      assert.deepEqual(readSchema(localized), {
+        "@context": "https://schema.org", "@type": "WebPage", url: canonical,
+        name: title, description: detail, inLanguage: lang,
+      });
+      const alternatives = [...localized.matchAll(/hreflang="([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(alternatives, ["en", "es-419", "pt-BR", "x-default"]);
+      const home = await file(prefix + "/index.html");
+      const graph = readSchema(home)["@graph"];
+      const homePath = "https://www.promorang.co/" + prefix + "/";
+      assert.equal(graph.find(x => x["@type"] === "WebPage")["@id"], homePath + "#webpage");
+      assert.equal(graph.find(x => x["@type"] === "Organization")["@id"], "https://www.promorang.co/#organization");
+      assert.equal(graph.find(x => x["@type"] === "WebSite")["@id"], "https://www.promorang.co/#website");
+      // Untranslated events continue rendering and linking to their source
+      // but are not advertised as translated content.
+      const localizedEvent = await file(prefix + "/moments/weekly/index.html");
+      assert.ok(localizedEvent.includes('<html lang="en"'));
+      assert.ok(localizedEvent.includes("Verified event"));
+      assert.ok(localizedEvent.includes('rel="canonical" href="https://www.promorang.co/moments/weekly"'));
+      assert.ok(!localizedEvent.includes('hreflang='));
+      assert.equal(readSchema(localizedEvent)["@id"], "https://www.promorang.co/moments/weekly#event");
+      assert.ok(!locs.includes("https://www.promorang.co/" + prefix + "/moments/weekly"));
+      const localizedVenue = await file(prefix + "/venues/venue-501/index.html");
+      assert.ok(localizedVenue.includes("Address 501"));
+      assert.ok(localizedVenue.includes('rel="canonical" href="https://www.promorang.co/venues/venue-501"'));
+      assert.ok(!locs.includes("https://www.promorang.co/" + prefix + "/venues/venue-501"));
+    }
+    for (const prefix of ["es", "pt-br"]) {
+      for (const path of ["/brands", "/contact", "/shop/category/products", "/shop/category/services"]) {
+        const link = "https://www.promorang.co/" + prefix + path;
+        assert.ok(locs.includes(link));
+        assert.ok((await file(prefix + path + "/index.html")).includes('rel="canonical" href="' + link + '"'));
+      }
+      const help = await file(prefix + "/help/index.html");
+      assert.ok(help.includes('rel="canonical" href="https://www.promorang.co/help"'));
+      assert.ok(!help.includes("hreflang="));
+      assert.ok(!locs.includes("https://www.promorang.co/" + prefix + "/help"));
+      // No assertion of language equivalence for the mixed market narrative.
+      const loc = await file(prefix + "/locations/jamaica/kingston/index.html");
+      assert.ok(loc.includes('rel="canonical" href="https://www.promorang.co/locations/jamaica/kingston"'));
+      assert.ok(!loc.includes("hreflang="));
+    }
+    assert.ok(locs.includes("https://www.promorang.co/moments/weekly"));
+    assert.ok(locs.includes("https://www.promorang.co/venues/venue-501"));
+    assert.ok(!event.includes("hreflang="));
+    assert.ok(!sitemap.includes('href="https://www.promorang.co/es/moments/weekly"'));
+    assert.ok(sitemap.includes('hreflang="es-419" href="https://www.promorang.co/es/for-merchants"/>'));
+    assert.ok((await file("es/discover/venues/index.html")).includes("Venue 0 en Kingston, Jamaica"));
+    assert.ok((await file("pt-br/discover/venues/index.html")).includes("Venue 0 em Kingston, Jamaica"));
     const spa = await file("spa.html");
     assert.ok(!spa.includes("data-public-seo-snapshot"));
     assert.ok(!spa.includes('rel="canonical"'));
@@ -114,3 +180,40 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
   }
 });
 
+
+test("required canonical feed distinguishes a failed dependency from a legitimate empty feed", async () => {
+  const root = await mkdtemp(join(tmpdir(), "promorang-seo-feed-gate-"));
+  const previous = process.cwd(), originalFetch = globalThis.fetch;
+  const env = { ...process.env };
+  try {
+    process.chdir(root);
+    await mkdir("dist");
+    await writeFile("dist/index.html", '<!doctype html><html lang="en"><head><title>Fixture</title></head><body><div id="root"></div></body></html>');
+    await writeFile("dist/sitemap.xml", "previous verified sitemap");
+    process.env.VITE_SUPABASE_URL = "https://database.example";
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "fixture";
+    process.env.PUBLIC_MOMENT_FEED_URL = "https://feed.example/events";
+    process.env.PUBLIC_SEO_REQUIRE_MOMENT_FEED = "true";
+    const moduleUrl = pathToFileURL(join(previous, "scripts/generate-public-seo.mjs")).href;
+    globalThis.fetch = async url => new URL(url).hostname === "feed.example"
+      ? new Response("unavailable", {status: 503})
+      : Response.json([]);
+    await assert.rejects(import(moduleUrl + "?fixture=failed-feed"), /HTTP 503/);
+    assert.equal(await readFile("dist/sitemap.xml", "utf8"), "previous verified sitemap");
+    globalThis.fetch = async url => new URL(url).hostname === "feed.example"
+      ? Response.json({ data: { moments: null } })
+      : Response.json([]);
+    await assert.rejects(import(moduleUrl + "?fixture=invalid-feed"), /Invalid canonical event-feed response/);
+    assert.equal(await readFile("dist/sitemap.xml", "utf8"), "previous verified sitemap");
+    globalThis.fetch = async url => new URL(url).hostname === "feed.example"
+      ? Response.json({ data: { moments: [] } })
+      : Response.json([]);
+    await import(moduleUrl + "?fixture=valid-empty-feed");
+    assert.match(await readFile("dist/sitemap.xml", "utf8"), /<urlset/);
+  } finally {
+    process.chdir(previous); globalThis.fetch = originalFetch;
+    for (const key of Object.keys(process.env)) if (!(key in env)) delete process.env[key];
+    Object.assign(process.env, env);
+    await rm(root, {recursive:true,force:true});
+  }
+});

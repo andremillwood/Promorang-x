@@ -14,6 +14,7 @@ interface SaveButtonProps {
     size?: "sm" | "md" | "lg";
     className?: string;
     onSaved?: (saved: boolean) => void;
+    labels?: { save: string; saved: string };
 }
 
 export function SaveButton({
@@ -23,6 +24,7 @@ export function SaveButton({
     size = "md",
     className,
     onSaved,
+    labels,
 }: SaveButtonProps) {
   const { t: webT } = useWebI18n();
     const { toast } = useToast();
@@ -117,8 +119,8 @@ export function SaveButton({
     }
 
     return (
-        <Button variant={isSaved ? "hero" : "outline"} size={size === "lg" ? "lg" : "sm"} className={cn("gap-2 transition-[color,background-color,border-color,opacity,box-shadow,transform,filter] duration-200", className)} onClick={handleSave} disabled={isLoading}>
-            {showSuccess ? <><Check className="h-4 w-4" />{webT("discoveryDetail.saved")}</> : <><Bookmark className={cn("h-4 w-4", isSaved && "fill-current")} />{isSaved ? webT("discoveryDetail.saved") : webT("discoveryDetail.save")}</>}
+        <Button variant={isSaved ? "hero" : "outline"} size={size === "lg" ? "lg" : "sm"} className={cn("gap-2 transition-[color,background-color,border-color,opacity,box-shadow,transform,filter] duration-200", className)} onClick={handleSave} disabled={isLoading} aria-pressed={isSaved}>
+            {showSuccess ? <><Check className="h-4 w-4" />{labels?.saved || webT("discoveryDetail.saved")}</> : <><Bookmark className={cn("h-4 w-4", isSaved && "fill-current")} />{isSaved ? labels?.saved || webT("discoveryDetail.saved") : labels?.save || webT("discoveryDetail.save")}</>}
         </Button>
     );
 }
