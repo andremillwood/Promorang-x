@@ -1136,6 +1136,57 @@
         "verifiedAt": "2026-12-25T20:12:00Z"
       },
       "verification": "Existing applied ledger source and live aggregate function bodies verified; anonymous raw data access denied. Isolated regression tests fixed labels, distinct recent signed-in accounts, minimum five, day bucket and role boundary. No raw intent data read; this is not full demand journey verification."
+    },
+    {
+      "id": "DBR-089",
+      "original": false,
+      "candidate": false,
+      "relation": "legacy financial tables direct access boundary",
+      "exampleCaller": "authorized server-side history and payment routes",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact applied production migration and catalog readback; isolated synthetic regression",
+        "reference": "supabase/migrations/20261225211302_contain_legacy_financial_table_access.sql",
+        "verifiedAt": "2026-12-25T21:14:00Z"
+      },
+      "verification": "Verified RLS enabled; direct anonymous and authenticated access revoked for four legacy tables; service DML preserved. Synthetic role checks pass; no live financial rows, balance or payment accessed or changed. Not a verification of complete payment journeys."
+    },
+    {
+      "id": "DBR-090",
+      "original": false,
+      "candidate": false,
+      "relation": "revoked legacy administrative role policy boundary",
+      "exampleCaller": "existing administrative RLS",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact applied production migration and catalog readback; isolated synthetic regression",
+        "reference": "supabase/migrations/20261225211332_honor_revoked_roles_in_legacy_policies.sql",
+        "verifiedAt": "2026-12-25T21:14:00Z"
+      },
+      "verification": "Verified eight existing policies honor canonical revoked_at; all remaining tested policies and roles retained. Isolated role/ownership checks passed; no real role assignments changed; separate legacy helpers remain pending."
+    },
+    {
+      "id": "DBR-091",
+      "original": false,
+      "candidate": false,
+      "relation": "legacy wallet and transaction history response integrity",
+      "exampleCaller": "backend/api/users.js",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact deployed source, mounted isolated regression and anonymous production denial",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/204",
+        "verifiedAt": "2026-12-25T21:16:00Z"
+      },
+      "verification": "Four legacy authenticated history aliases no longer return demo financial records. Genuine empty and persisted actor-scoped rows retained, malformed/unavailable replies fail closed. 52 isolated financial tests; production anonymous endpoints 401. No real user records, amount changes or provider settlement tested."
     }
   ],
   "reviewedContracts": [
@@ -1152,6 +1203,13 @@
       "reference": "supabase/migrations/20261224154338_reconcile_account_deletion_requests.sql; https://github.com/andremillwood/Promorang-x/pull/193",
       "checkedAt": "2026-12-25T19:53:00Z",
       "test": "Exact applied ledger SQL and service-only function signature verified; backend/tests/unit/accountDeletionRequest.test.js 5/5 and scripts/tests/mobile-safety/account-deletion-requests.test.mjs 1/1 passed on synthetic isolated data; no live submission or deletion."
+    },
+    {
+      "key": "[\"backend/api/commerce.js\",\"column\",\"public\",\"offers\",\"reward_type\"]",
+      "method": "live_catalog",
+      "reference": "public.offers.reward_type and offer_distributions.offer_id foreign key; approved public reader scope",
+      "checkedAt": "2026-12-25T21:14:00Z",
+      "test": "Confirmed reward_type text NOT NULL and existing public active-offer RLS and join; 26 isolated route/client regressions and public RLS/FK fixture pass, no merchant or customer records accessed."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

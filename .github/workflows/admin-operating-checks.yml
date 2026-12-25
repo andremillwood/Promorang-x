@@ -36,6 +36,12 @@ jobs:
         run: npm exec --workspace backend -- jest --runInBand tests/unit/forecastParticipationBoundary.test.js
       - name: Test truthful financial history responses
         run: npm exec --workspace backend -- jest --runInBand tests/unit/financialHistoryBoundary.test.js
+      - name: Test legacy financial table and revoked-role access boundaries
+        run: node --test scripts/tests/production-reconciliation/legacy-financial-table-boundary.test.mjs scripts/tests/production-reconciliation/legacy-role-policy-boundary.test.mjs
+      - name: Test public store benefits read boundary
+        run: |
+          npm exec --workspace backend -- jest --runInBand tests/unit/publicStoreBenefitsBoundary.test.js tests/unit/publicSupabase.test.js tests/unit/commercePreviewBoundary.test.js tests/unit/publicPreviewBoot.test.js
+          node --test scripts/tests/discovery/store-benefits-public-rls.test.mjs
       - name: Test public named-intent aggregate privacy
         run: node --test scripts/tests/discovery/named-intent-aggregate.test.mjs
       - name: Test administrative navigation and role projection

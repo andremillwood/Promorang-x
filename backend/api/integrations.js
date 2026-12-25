@@ -2,11 +2,14 @@ const express = require('express');
 const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 
-// Initialize Supabase admin client
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
+// A credential-free preview can serve public routes without enabling integrations.
+const supabase = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY
+    ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+    : null;
+router.use((_req, res, next) => {
+    if (!supabase) return res.status(503).json({ error: 'Merchant integrations are unavailable' });
+    return next();
+});
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'https://promorang.co';
 
