@@ -1,3 +1,4 @@
+import { StakeholderActivationProgress } from "./StakeholderActivationProgress";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Compass, CreditCard, Sparkles, X } from "lucide-react";
@@ -60,6 +61,7 @@ export function WelcomeBackBrief() {
             return <Link key={action.href} to={action.href} onClick={() => setRole(null)} className={index === 0 ? "group flex min-h-14 items-center justify-between rounded-xl bg-[#ff6500] px-4 text-sm font-black text-black transition hover:bg-[#ff7a20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" : "group flex min-h-14 items-center justify-between rounded-xl border border-white/14 bg-white/[.04] px-4 text-sm font-bold text-white transition hover:bg-white/[.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6500]"}><span className="flex items-center gap-2"><Icon className="h-4 w-4" />{action.label}</span><ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>;
           })}
         </div>
+      <div className="mt-4"><StakeholderActivationProgress compact /></div>
       </section>
     </div>
   );

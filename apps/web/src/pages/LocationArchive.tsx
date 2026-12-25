@@ -1,7 +1,9 @@
+import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -133,7 +135,14 @@ export default function LocationArchive() {
   const discoveriesQuery = useDiscoveries({ city: cityLabel || undefined, country: countryLabel || undefined, limit: 12 });
   const pollsQuery = useCityDiscoveryPolls(countrySlug, citySlug, 8);
 
-  const moments = momentsQuery.data || [];
+  const currentFeed = useCanonicalMomentFeed();
+  const moments = useMemo(() => {
+    const active = new Map((currentFeed.data?.moments || []).filter(item => item.lifecycle !== "recently_ended").map(item => [item.id, item]));
+    return (momentsQuery.data || []).flatMap(item => {
+      const current = active.get(item.id);
+      return current ? [{ ...item, starts_at: current.starts_at, ends_at: current.ends_at || null }] : [];
+    });
+  }, [momentsQuery.data, currentFeed.data]);
   const content = contentQuery.data || [];
   const venues = venuesQuery.data || [];
   const scenes = scenesQuery.data || [];
@@ -155,7 +164,7 @@ export default function LocationArchive() {
     return Array.from(unique.values()).slice(0, 8);
   }, [moments]);
 
-  const isLoading = momentsQuery.isLoading || contentQuery.isLoading || venuesQuery.isLoading || scenesQuery.isLoading || discoveriesQuery.isLoading || pollsQuery.isLoading;
+  const isLoading = currentFeed.isLoading || momentsQuery.isLoading || contentQuery.isLoading || venuesQuery.isLoading || scenesQuery.isLoading || discoveriesQuery.isLoading || pollsQuery.isLoading;
   const canonicalUrl = getSiteUrl(pagePath);
   const schemaItems = [
     ...scenes.map((item) => ({ title: item.title, url: getSiteUrl(`/scenes/${item.slug}`) })),
@@ -167,9 +176,10 @@ export default function LocationArchive() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
       <SEO
-        title={`Moments in ${pageTitle}`}
-        description={`Browse moments, venue activity, and linked creator content in ${pageTitle}.`}
+        title={seoText("locationTitle", pageTitle)}
+        description={seoText("locationDescription", pageTitle)}
         url={canonicalUrl}
+        noindex={!isLoading && schemaItems.length < 3}
         schema={generateLocationCollectionSchema(pageTitle, canonicalUrl, schemaItems)}
       />
 

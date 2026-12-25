@@ -1,3 +1,4 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import {useCommercialCopy} from "../lib/useCommercialCopy";
 import { CommercialRoutes } from "../components/business/CommercialRoutes";
 import "@/components/marketing/MarketingStory.css";
@@ -8,6 +9,7 @@ import { useMemo } from "react";
 import { ArrowRight, Building2, Eye, Handshake, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { DemandSignalObject } from "@/components/promorang/DemandSignalObject";
@@ -26,6 +28,7 @@ const brandOutcomeIds = ["launch", "try-it", "move-this", "learn-demand", "word-
 const brandProgrammeIds = ["first-50", "try-this", "move-this", "what-do-they-want", "tell-somebody", "bring-them-back"];
 
 export default function ForBrands() {
+  const growthT = useGrowthText();
   const copy = useCommercialCopy();
   const { t } = useI18n();
   const { city, country } = useMarket();
@@ -36,7 +39,7 @@ export default function ForBrands() {
 
   return (
     <main className="marketing-story min-h-screen overflow-x-clip bg-[#070707] text-white">
-      <SEO title={t("commercial.promorang.for.brands.start.with.the.customer.movement.50")} description={t("commercial.choose.the.customer.action.your.brand.needs.get.51")} />
+      <SEO title={seoText("brandsTitle")} description={t("commercial.choose.the.customer.action.your.brand.needs.get.51")} />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--panorama relative overflow-hidden border-b border-white/10 px-5 pb-16 pt-28 sm:px-6 md:pb-24 md:pt-36">
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />
@@ -47,6 +50,7 @@ export default function ForBrands() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{t("compression.brandIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#business-tools" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-bold text-black">{copy("Campaigns & sponsorships")}</a>
+              <Link to="/sponsor-opportunities" className="inline-flex min-h-12 items-center font-semibold text-white underline">{growthT("growth.sponsor-an-opportunity")}</Link>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")} <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{t("compression.seeDemand")}</Link>
             </div>

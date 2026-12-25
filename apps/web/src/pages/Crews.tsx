@@ -123,7 +123,7 @@ export default function Crews() {
           ) : null}
 
           <section>
-            <h2 className="font-serif text-2xl font-bold">{t("crews.people")}</h2>
+            <h2 key={crew.members?.length} data-pm="progress" className="font-serif text-2xl font-bold">{t("crews.people")}</h2>
             <div className="mt-3 space-y-2">
               {crew.members?.map((member: { userId: string; name: string; pathCue?: string | null; pathTitle?: string | null; runRole?: { key: string; title: string; job: string } | null; house?: { key: string; title: string; color?: string } | null }) => (
                 <article key={member.userId} className="rounded-[1.4rem] border border-white/10 px-4 py-4">
@@ -159,7 +159,7 @@ export default function Crews() {
           </section>
 
           <section>
-            <h2 className="font-serif text-2xl font-bold">{presentWorldRunTitle(run?.title)}</h2>
+            <h2 key={run?.objectives?.filter((item: { complete?: boolean }) => item.complete).length} data-pm="progress" className="font-serif text-2xl font-bold">{presentWorldRunTitle(run?.title)}</h2>
             <ol className="mt-3 space-y-2">
               {(run?.objectives || KINGSTON_AFTER_DARK_SLICE.objectives).map((objective: { key: string; title: string; proof: string; complete?: boolean; imageUrl?: string | null }) => (
                 <li key={objective.key} className="overflow-hidden rounded-[1.4rem] border border-white/10">

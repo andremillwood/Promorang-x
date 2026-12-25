@@ -1,5 +1,7 @@
 # 📜 Promorang Product Ethos & Human UX Constitution
 
+**Product decision rule** — Turn distributed attention into measurable participation and commercial outcomes. Every proposal should identify the user, first useful action and evidence of success using the [seven product questions](GROWTH_OPERATIONS.md).
+
 > **Permanent Governance Document**  
 > *This document establishes the inviolable product, design, and psychological principles for Promorang. No development, copy, or UI updates may deviate from this ethos unless substantiated by documented user research, behavioral analytics, or explicit strategic pivots.*
 

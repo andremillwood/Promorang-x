@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { activationChoice } from '@promorang/shared';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -34,16 +35,17 @@ const INTERESTS = [
 ] as const;
 
 export default function OnboardingScreen() {
-  const { user, chooseRole } = useAuth();
+  const { user, chooseRole, activeRole } = useAuth();
   const { markCompleted } = useOnboarding();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(user?.user_metadata?.full_name || user?.user_metadata?.name || '');
   const [city, setCity] = useState('');
-  const [role, setRole] = useState<Exclude<UserRole, 'admin'>>('participant');
+ const [country,setCountry]=useState('');
+  const [role, setRole] = useState<Exclude<UserRole, 'admin'>>(activeRole && activeRole !== 'admin' ? activeRole : 'participant');
   const [interests, setInterests] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  const canContinue = useMemo(() => step === 0 ? name.trim().length >= 2 : step === 1 ? Boolean(role) : interests.length > 0, [step, name, role, interests]);
+  const canContinue = useMemo(() => step === 0 ? name.trim().length >= 2 : step === 1 ? Boolean(role) : true, [step, name, role, interests]);
 
   const toggleInterest = (id: string) => {
     setInterests((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -63,7 +65,7 @@ export default function OnboardingScreen() {
         location: city.trim() || null,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'user_id' });
-      if (profileError) console.warn('[Onboarding] Profile save skipped:', profileError.message);
+      if(profileError)throw profileError;
 
       const { error: preferencesError } = await supabase.rpc('upsert_user_preferences', {
         p_user_id: user.id,
@@ -71,7 +73,7 @@ export default function OnboardingScreen() {
         p_gender: null,
         p_city: city.trim() || null,
         p_state: null,
-        p_country: 'JM',
+        p_country: country.trim() || null,
         p_latitude: null,
         p_longitude: null,
         p_location_radius_km: 25,
@@ -79,10 +81,10 @@ export default function OnboardingScreen() {
         p_lifestyle_tags: [],
         p_preferred_categories: interests,
         p_preferred_times: [],
-        p_notification_enabled: true,
+        p_notification_enabled:false,
         p_email_digest_frequency: 'weekly',
       });
-      if (preferencesError) console.warn('[Onboarding] Preferences save skipped:', preferencesError.message);
+      if(preferencesError)throw preferencesError;
 
       try {
         const { error: authError } = await supabase.auth.updateUser({ data: { full_name: cleanName, name: cleanName } });
@@ -92,7 +94,10 @@ export default function OnboardingScreen() {
       }
 
       await markCompleted();
-      router.replace('/(tabs)');
+ const goal=activationChoice(role);
+ const {error:goalError}=await supabase.rpc('start_stakeholder_activation',{p_role:role,p_objective:goal.id,p_source:'mobile'});
+ if(goalError)console.warn('[Onboarding] Goal tracking unavailable:',goalError.message);
+ router.replace(role==='participant'?'/(tabs)':'/(tabs)/dashboard');
     } catch (error) {
       Alert.alert('Could not finish setup', error instanceof Error ? error.message : 'Please try again.');
     } finally {
@@ -117,6 +122,8 @@ export default function OnboardingScreen() {
           <TextInput autoFocus value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={Colors.gray[600]} style={styles.input} autoCapitalize="words" />
           <Text style={styles.label}>CITY · OPTIONAL</Text>
           <TextInput value={city} onChangeText={setCity} placeholder="Kingston" placeholderTextColor={Colors.gray[600]} style={styles.input} autoCapitalize="words" />
+ <Text style={styles.label}>COUNTRY (OPTIONAL)</Text>
+ <TextInput value={country} onChangeText={setCountry} placeholder="Your country" placeholderTextColor={Colors.gray[600]} style={styles.input} maxLength={80} />
         </>}
 
         {step === 1 && <>
@@ -146,21 +153,10 @@ export default function OnboardingScreen() {
 
       <View style={styles.footer}>
         {step > 0 ? <Pressable accessibilityLabel="Previous onboarding step" onPress={() => setStep((value) => value - 1)} style={styles.back}><Ionicons name="arrow-back" size={21} color={Colors.white} /></Pressable> : <View style={styles.backPlaceholder} />}
-        <Pressable disabled={!canContinue || saving} onPress={() => step < 2 ? setStep((value) => value + 1) : void finish()} style={[styles.continue, (!canContinue || saving) && styles.disabled]}>
-          {saving ? <ActivityIndicator color={Colors.black} /> : <><Text style={styles.continueText}>{step === 2 ? 'Enter Promorang' : 'Continue'}</Text><Ionicons name="arrow-forward" size={19} color={Colors.black} /></>}
+        <Pressable disabled={!canContinue || saving} onPress={() => step===0 || (step===1 && role==='participant') ? setStep(value=>value+1) : void finish()} style={[styles.continue, (!canContinue || saving) && styles.disabled]}>
+          {saving ? <ActivityIndicator color={Colors.black} /> : <><Text style={styles.continueText}>{step===2 || (step===1 && role!=='participant') ? 'Enter Promorang' : 'Continue'}</Text><Ionicons name="arrow-forward" size={19} color={Colors.black} /></>}
         </Pressable>
-        {__DEV__ ? (
-          <Pressable
-            accessibilityLabel="Skip onboarding"
-            onPress={async () => {
-              await markCompleted();
-              router.replace('/(tabs)');
-            }}
-            style={styles.skip}
-          >
-            <Text style={styles.skipText}>Skip</Text>
-          </Pressable>
-        ) : null}
+
       </View>
     </SafeAreaView>
   );

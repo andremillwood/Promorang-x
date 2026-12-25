@@ -1,0 +1,23 @@
+/* Final content remains visible with CSS, motion or scripts disabled. */
+@keyframes participation-arrive {
+  from { opacity: .84; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes participation-change {
+  from { opacity: .74; translate: 0 2px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-participation="motion"] [data-pm] {
+    animation: participation-change var(--pm-time,220ms) cubic-bezier(.16,1,.3,1) 1;
+  }
+  html[data-participation="motion"] [data-pm="hero"] {
+    animation-name: participation-arrive;
+    --pm-time: 320ms;
+  }
+  [data-pm="feedback"] { --pm-time: 180ms; }
+  [data-pm="panel"] { --pm-time: 240ms; }
+  [data-pm="confirmed"] { --pm-time: 280ms; }
+  [data-pm="balance"] { --pm-time: 300ms; }
+  [data-pm="progress"] { --pm-time: 220ms; }
+}

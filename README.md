@@ -1,5 +1,7 @@
 # Promorang
 
+**Product principle** — Turn distributed attention into measurable participation and commercial outcomes. See [the seven product questions and six operating loops](docs/GROWTH_OPERATIONS.md).
+
 Promorang is a multi-surface platform for Moments, verified participation, merchant commerce, sponsorship, rewards, and reusable outcome records.
 
 > 📜 **Guiding Product Constitution**: All architecture, UX, and copy decisions must strictly adhere to the [Product Ethos & Human UX Constitution](docs/PRODUCT_ETHOS_AND_HUMAN_UX.md).

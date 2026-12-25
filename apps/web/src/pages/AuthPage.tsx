@@ -26,39 +26,10 @@ import {
   resolveIntendedStakeholderRole,
 } from "@promorang/shared";
 
-type UserRole = "participant" | "creator" | "host" | "brand" | "merchant" | "agency";
+type UserRole = "participant" | "creator" | "host" | "brand" | "merchant" | "agency" | "promoter";
 
-const roleInfo: Record<UserRole, { icon: typeof Users; title: string; description: string }> = {
-  participant: {
-    icon: Users,
-    title: "Join Moments",
-    description: "Discover and participate in experiences",
-  },
-  creator: {
-    icon: PlayCircle,
-    title: "Create Missions",
-    description: "Publish content and drive real-world unlocks",
-  },
-  host: {
-    icon: Sparkles,
-    title: "Host Moments",
-    description: "Create gatherings and bring people together",
-  },
-  brand: {
-    icon: Building2,
-    title: "For Brands",
-    description: "Reward real participation with your brand",
-  },
-  merchant: {
-    icon: Store,
-    title: "For Venues",
-    description: "Welcome moments to your location",
-  },
-  agency: {
-    icon: Briefcase,
-    title: "For Agencies",
-    description: "Plan and prove client programmes",
-  },
+const roleInfo: Record<UserRole, { icon: typeof Users }> = {
+ participant:{icon:Users},creator:{icon:PlayCircle},host:{icon:Sparkles},brand:{icon:Building2},merchant:{icon:Store},agency:{icon:Briefcase},promoter:{icon:Users},
 };
 
 const AuthPage = () => {
@@ -85,6 +56,7 @@ const AuthPage = () => {
   const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
   const nextFromState = fromState ? `${fromState.pathname || ""}${fromState.search || ""}${fromState.hash || ""}` : "";
   const nextPath = searchParams.get("next") || nextFromState;
+  const returnOffer = nextPath?.startsWith("/participate/") ? sanitizePostAuthNext(nextPath) : null;
   const hostReturn = isCommercialNext(nextPath);
   const selectedPlan = searchParams.get("plan");
   const selectedSku = searchParams.get("sku");
@@ -105,6 +77,7 @@ const AuthPage = () => {
   const aftrHrsAuth = isAftrHrsAuthIntent(commercialIntent, nextPath);
   const unlockAim = aftrHrsAuth ? null : promoCardAimFromNext(nextPath);
   const localizedRoleInfo: Record<UserRole, { title: string; description: string }> = {
+ promoter:{title:t("activation.promoter"),description:t("activation.promoterDesc")},
     participant: { title: t("auth.participant"), description: t("persona.explorerDesc") },
     creator: { title: t("auth.creator"), description: t("persona.creatorDesc") },
     host: { title: t("auth.host"), description: t("persona.mayorDesc") },
@@ -116,8 +89,8 @@ const AuthPage = () => {
   useEffect(() => {
     if (authLoading || !user) return;
     persistPostAuthNext(nextPath);
-    navigate(nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/post-login", { replace: true });
-  }, [authLoading, user, nextPath, navigate]);
+    navigate(aftrHrsAuth ? (sanitizePostAuthNext(nextPath) || AFTRHRS_PATHS.claimReturn) : "/post-login", { replace: true });
+  }, [authLoading, user, nextPath, navigate, aftrHrsAuth]);
 
   useEffect(() => {
     captureGrowthAttribution();
@@ -212,7 +185,7 @@ const AuthPage = () => {
         persistPreferredRole(selectedRole);
         void trackGrowthEvent({
           eventName: "signup_started",
-          journey: selectedRole === "participant" || selectedRole === "creator" ? "participant" : "commercial",
+          journey: ["participant","creator","promoter"].includes(selectedRole) ? "participant" : "commercial",
           stage: "captured",
           properties: { role: selectedRole },
         });
@@ -320,7 +293,7 @@ const AuthPage = () => {
         <div className="w-full max-w-md">
           {/* Back to Home */}
           <Link
-            to={nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? "/aftrhrs" : "/"}
+            to={returnOffer ? returnOffer : nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? "/aftrhrs" : "/"}
             className="inline-flex min-h-11 items-center gap-2 text-sm text-[#6d645a] transition-colors mb-4 sm:mb-8"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -332,10 +305,10 @@ const AuthPage = () => {
 
           {/* Header */}
           <h1 className="font-serif text-[2.35rem] leading-none font-black text-[#171512] mb-3 sm:text-3xl">
-            {aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
+            {returnOffer ? t("growth.confirm-your-identity") : aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
           </h1>
           <p className="text-[#6d645a] leading-6 mb-7">
-            {aftrHrsAuth
+            {returnOffer ? t("growth.return-to-your-selected-offer-after-signing-in-review-y") : aftrHrsAuth
               ? AFTRHRS_COPY.authBody
               : mode === "login"
               ? hasBusinessIntent && selectedRole === "brand"

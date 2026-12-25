@@ -1,6 +1,7 @@
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { Link2, Users, TrendingUp, Copy, Check, Plus, Share2, Gem, Coins } from "lucide-react";
-import { useState } from "react";
+import { trackGrowthEvent } from "@/lib/marketing-attribution";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useReferralCodes, useReferralStats, useCreateReferralCode } from "@/hooks/useReferrals";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,10 +17,34 @@ export function ReferralsSection() {
   const getReferralUrl = (code: string) =>
     `${window.location.origin}/auth?mode=signup&ref=${encodeURIComponent(code)}`;
 
-  const copyToClipboard = (code: string) => {
-    navigator.clipboard.writeText(getReferralUrl(code));
-    setCopiedCode(code);
-    setTimeout(() => setCopiedCode(null), 2000);
+  const [manual, setManual] = useState<string | null>(null);
+  const [shared, setShared] = useState<string | null>(null);
+  const generation = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => { generation.current++; clearTimeout(timer.current); }, []);
+  const begin = () => {
+    clearTimeout(timer.current);
+    setManual(null);
+    setShared(null);
+    setCopiedCode(null);
+    return ++generation.current;
+  };
+  const acknowledge = (request: number, code: string, action: "copy" | "share") => {
+    if (generation.current !== request) return;
+    if (action === "copy") setCopiedCode(code);
+    else setShared(code);
+    timer.current = setTimeout(() => { setCopiedCode(null); setShared(null); }, 2000);
+    void trackGrowthEvent({ eventName: "cta_clicked", journey: "participant", stage: "amplified",
+      entityType: "referral", properties: { action: action === "copy" ? "link_copied" : "share_handoff" } });
+  };
+  const copyToClipboard = async (code: string) => {
+    const request = begin();
+    try {
+      await navigator.clipboard.writeText(getReferralUrl(code));
+      acknowledge(request, code, "copy");
+    } catch {
+      if (generation.current === request) setManual(code);
+    }
   };
 
   const shareReferral = async (code: string) => {
@@ -30,16 +55,18 @@ export function ReferralsSection() {
       url,
     };
 
+    const request = begin();
     if (navigator.share) {
       try {
         await navigator.share(shareData);
+        acknowledge(request, code, "share");
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
 
-    copyToClipboard(code);
+    if (generation.current === request) void copyToClipboard(code);
   };
 
   if (codesLoading || statsLoading) {
@@ -122,7 +149,7 @@ export function ReferralsSection() {
                       aria-label={t(copiedCode === code.code ? "referrals.copied" : "referrals.copyLink")}
                     >
                       {copiedCode === code.code ? (
-                        <Check className="w-4 h-4 text-emerald-500" />
+                        <Check data-pm="feedback" className="w-4 h-4 text-emerald-500" />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
@@ -132,11 +159,13 @@ export function ReferralsSection() {
                       onClick={() => shareReferral(code.code)}
                       className="gap-1.5 font-bold"
                     >
-                      <Share2 className="h-4 w-4" />
+                      {shared === code.code ? <Check data-pm="feedback" className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
                       {t("referrals.share")}
                     </Button>
                   </div>
                 </div>
+                {manual === code.code && <input aria-label={t("referrals.copyLink")} readOnly value={getReferralUrl(code.code)}
+                  className="w-full bg-transparent text-sm" onFocus={event => event.currentTarget.select()} />}
                 <p className="text-xs leading-5 text-muted-foreground">
                   This is the recorded referral code. Aggregate clicks, signups, conversions, and earnings are shown only from the referral statistics source above.
                 </p>

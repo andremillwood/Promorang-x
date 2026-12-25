@@ -3,6 +3,8 @@ import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { API_BASE_URL } from "@/lib/api";
+import { useAdminCopy } from "@/i18n/admin-operations-copy";
 import { AlertTriangle, BadgeCheck, EyeOff, Package, PauseCircle, Receipt, RefreshCw, ShieldCheck, ShoppingBag, WandSparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +16,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://api.promorang.co";
 
 type ReceiptRow = {
   id: string;
@@ -66,7 +67,7 @@ type AutomationRow = {
 };
 
 async function adminCommerceRequest<T>(path: string, token?: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_URL}/api/admin/commerce${path}`, {
+  const response = await fetch(`${API_BASE_URL}/admin/commerce${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -79,8 +80,10 @@ async function adminCommerceRequest<T>(path: string, token?: string, options: Re
   return payload;
 }
 
-const money = (amount: number | string | null | undefined, currency = "USD") =>
-  new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount || 0));
+const money = (amount: number | string | null | undefined, currency?: string | null) => {
+  if (!currency || amount == null || !Number.isFinite(Number(amount))) return "—";
+  try { return new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount)); } catch { return "—"; }
+};
 
 function receiptLabel(receipt: ReceiptRow) {
   if (receipt.merchant_products?.name) return receipt.merchant_products.name;
@@ -98,15 +101,18 @@ function statusClass(status: string) {
 
 export function AdminCommerceTab() {
   const { t: webT } = useWebI18n();
+  const copy = useAdminCopy();
   const { session } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
+  const [attentionOnly, setAttentionOnly] = useState(false);
+  const [limit, setLimit] = useState(80);
 
   const overview = useQuery({
-    queryKey: ["admin-commerce-overview"],
+    queryKey: ["admin-commerce-overview", session?.user?.id, limit],
     enabled: !!session?.access_token,
-    queryFn: () => adminCommerceRequest<CommerceOverview>("/overview", session?.access_token),
+    queryFn: () => adminCommerceRequest<CommerceOverview>("/overview?limit=" + limit, session?.access_token),
   });
 
   const receiptStatus = useMutation({
@@ -117,8 +123,8 @@ export function AdminCommerceTab() {
       }),
     onSuccess: (_payload, variables) => {
       toast({
-        title: variables.status === "refunded" ? "Refund processed" : "Receipt updated",
-        description: variables.status === "refunded" ? "Stripe was refunded when a Stripe payment intent was attached; otherwise the receipt was marked refunded." : undefined,
+        title: variables.status === "refunded" ? copy("Refund recorded") : "Receipt updated",
+        description: variables.status === "refunded" ? copy("The receipt status is refunded. Verify the payment provider before treating funds as returned.") : undefined,
       });
       setReason("");
       queryClient.invalidateQueries({ queryKey: ["admin-commerce-overview"] });
@@ -170,8 +176,20 @@ export function AdminCommerceTab() {
   const automations = overview.data?.automations || [];
   const summary = overview.data?.summary || {};
   const attentionReceipts = useMemo(() => receipts.filter((receipt) => ["issued", "pending"].includes(receipt.status)), [receipts]);
-  const questionableProducts = useMemo(() => products.filter((product) => product.is_active === false || product.visibility === "hidden" || !product.image_url), [products]);
+  
 
+  const sampleTotals = receipts.filter(r => r.receipt_type === "purchase" && r.status === "fulfilled").reduce<Record<string, number>>((totals, row) => {
+    if (row.currency && row.amount != null && Number.isFinite(Number(row.amount))) totals[row.currency] = (totals[row.currency] || 0) + Number(row.amount);
+    return totals;
+  }, {});
+  const intervene = (id: string, status: string) => {
+    if (["cancelled", "refunded"].includes(status)) {
+      if (!reason.trim()) { toast({ title: copy("Reason required"), variant: "destructive" }); return; }
+      if (!window.confirm(copy(status === "refunded" ? "This may initiate a payment refund. Continue?" : "Confirm cancellation?"))) return;
+    }
+    receiptStatus.mutate({ id, status });
+  };
+  if (overview.isError) return <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5"><p>{copy("Commerce data unavailable")}</p><Button variant="outline" onClick={() => overview.refetch()} className="mt-3">{copy("Refresh")}</Button></div>;
   if (overview.isLoading) {
     return <div className="space-y-4"><Skeleton className="h-52 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div>;
   }
@@ -196,10 +214,10 @@ export function AdminCommerceTab() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: "Issued / pending", value: summary.issued_or_pending || 0, icon: AlertTriangle },
-              { label: webT("web.fulfilled"), value: summary.fulfilled || 0, icon: BadgeCheck },
-              { label: "Paid revenue", value: money(summary.paid_revenue || 0), icon: ShoppingBag },
-              { label: "Automation attention", value: summary.automation_failures || 0, icon: WandSparkles },
+              { label: "Issued / pending", value: summary.issued_or_pending ?? "—", icon: AlertTriangle },
+              { label: webT("web.fulfilled"), value: summary.fulfilled ?? "—", icon: BadgeCheck },
+              { label: copy("Receipt records"), value: summary.total_receipts ?? "—", icon: ShoppingBag },
+              { label: "Automation attention", value: summary.automation_failures ?? "—", icon: WandSparkles },
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border bg-background/75 p-4">
                 <item.icon className="h-5 w-5 text-primary" />
@@ -208,6 +226,9 @@ export function AdminCommerceTab() {
               </div>
             ))}
           </div>
+          <p className="mt-4 text-sm font-medium">{copy("Recent receipt totals by currency")}</p>
+          <p className="text-xs text-muted-foreground">{copy("Recent records only; not platform revenue.")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">{Object.entries(sampleTotals).map(([currency, total]) => <Badge key={currency} variant="outline">{money(total, currency)}</Badge>)}</div>
         </CardContent>
       </Card>
 
@@ -226,7 +247,8 @@ export function AdminCommerceTab() {
         </TabsList>
 
         <TabsContent value="receipts" className="space-y-3">
-          {(attentionReceipts.length ? attentionReceipts : receipts).slice(0, 80).map((receipt) => (
+          <div className="flex flex-wrap gap-2"><Button variant={!attentionOnly ? "default" : "outline"} onClick={() => setAttentionOnly(false)}>{copy("All receipts")}</Button><Button variant={attentionOnly ? "default" : "outline"} onClick={() => setAttentionOnly(true)}>{copy("Needs attention")} ({attentionReceipts.length})</Button>{limit < 200 && receipts.length === limit && <Button variant="outline" onClick={() => setLimit(200)}>{copy("Show more")}</Button>}</div>
+          {(attentionOnly ? attentionReceipts : receipts).map((receipt) => (
             <Card key={receipt.id}>
               <CardContent className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0">
@@ -244,24 +266,24 @@ export function AdminCommerceTab() {
                   <Button asChild size="sm" variant="secondary">
                     <Link to={`/receipts/${receipt.id}`}>{webT("web.viewReceipt")}</Link>
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => receiptStatus.mutate({ id: receipt.id, status: "fulfilled" })} disabled={receiptStatus.isPending}>
+                  <Button size="sm" variant="outline" onClick={() => intervene(receipt.id, "fulfilled")} disabled={receiptStatus.isPending}>
                     <ShieldCheck className="mr-1 h-3.5 w-3.5" /> {webT("web.fulfill")}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => receiptStatus.mutate({ id: receipt.id, status: "cancelled" })} disabled={receiptStatus.isPending}>
+                  <Button size="sm" variant="outline" onClick={() => intervene(receipt.id, "cancelled")} disabled={receiptStatus.isPending}>
                     {webT("findOrAsk.cancel")}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => receiptStatus.mutate({ id: receipt.id, status: "refunded" })} disabled={receiptStatus.isPending}>
+                  <Button size="sm" variant="ghost" onClick={() => intervene(receipt.id, "refunded")} disabled={receiptStatus.isPending}>
                     Execute refund
                   </Button>
                 </div>
               </CardContent>
             </Card>
           ))}
-          {!receipts.length ? <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No commerce receipts found.</div> : null}
+          {!(attentionOnly ? attentionReceipts : receipts).length ? <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No commerce receipts found.</div> : null}
         </TabsContent>
 
         <TabsContent value="products" className="grid gap-4 lg:grid-cols-2">
-          {(questionableProducts.length ? questionableProducts : products).slice(0, 80).map((product) => (
+          {products.map((product) => (
             <Card key={product.id}>
               <CardContent className="space-y-4 p-4">
                 <div className="flex items-start gap-3">
@@ -275,7 +297,7 @@ export function AdminCommerceTab() {
                     </div>
                     <h3 className="truncate font-black">{product.name || "Untitled listing"}</h3>
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{product.description || product.category || "No description"}</p>
-                    <p className="mt-2 text-xs text-muted-foreground">{webT("lens.merchant.workspace")} {product.merchant_id?.slice(0, 8) || webT("web.none")} · {money(product.price || 0, product.currency || "USD")}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{webT("lens.merchant.workspace")} {product.merchant_id?.slice(0, 8) || webT("web.none")} · {money(product.price, product.currency)}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">

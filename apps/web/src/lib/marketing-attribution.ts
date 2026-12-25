@@ -1,3 +1,4 @@
+import { experiment } from "./participation-motion";
 import { API_BASE_URL } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -161,6 +162,9 @@ export async function trackGrowthEvent(input: GrowthEventInput) {
       },
       body: JSON.stringify({
         ...input,
+        properties: { ...input.properties, motionMode: document.documentElement.dataset.participation },
+        ...(!input.experimentKey && import.meta.env.VITE_MOTION_SPLIT === "true" && ["motion","static"].includes(document.documentElement.dataset.participation || "")
+          ? { experimentKey: experiment, experimentVariant: document.documentElement.dataset.participation } : {}),
         anonymousId: getAnonymousId(),
         sessionId: getGrowthSessionId(),
         source: touch?.utm_source || (touch?.referral_code ? "referral" : "direct"),

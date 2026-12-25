@@ -5,7 +5,6 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowRight, CalendarClock, Globe2, MapPin, Package, Sparkles, Store, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/i18n/I18nContext";
-import { CurrentArc } from "@/components/marketing/MarketingPhysics";
 
 import { rememberCommerceReferral } from '@/lib/commerce-cart';
 import { CommerceShareLink } from '@/components/commerce/CommerceShareLink';
@@ -54,7 +53,6 @@ export default function MerchantStorefront() {
 
   return <main className="marketing-cinematic merchant-public-world min-h-screen bg-[#050505] text-white">
     <section className="public-object-hero relative border-b border-white/10 px-5 pb-10 pt-14 sm:px-6 md:pt-20">
-      <CurrentArc variant="hero" className="marketing-hero-current"/>
       <div className="relative mx-auto max-w-[1320px]">
         <div className="grid overflow-hidden border border-white/10 bg-[#090909] lg:grid-cols-[.9fr_1.1fr]">
           <div className="public-object-hero__media">{hero?.image_url?<img src={hero.image_url} alt=""/>:<div className="grid h-full min-h-[430px] place-items-center bg-[radial-gradient(circle_at_50%_30%,rgba(255,90,0,.2),transparent_40%),#090909]"><Store className="h-14 w-14 text-orange-400/35"/></div>}<span className="public-object-hero__state">Merchant storefront</span></div>
@@ -65,7 +63,7 @@ export default function MerchantStorefront() {
 
     <nav className="public-object-tabs border-b border-white/10 bg-black/92 px-5 sm:px-6"><div className="mx-auto flex max-w-[1320px] gap-7 overflow-x-auto py-4 text-[10px] font-black uppercase tracking-[.12em] text-white/48"><a href="#available" className="text-orange-300">{webT("people.available")}</a>{offers.length?<a href="#offers">{webT("web.perks")}</a>:null}{services.length?<a href="#services">Book</a>:null}{products.length?<a href="#products">{webT("findOrAsk.resultProducts")}</a>:null}{hasAround?<a href="#around">{webT("web.around")}</a>:null}</div></nav>
 
-    {hero ? <section id="available" className="px-5 py-14 sm:px-6 md:py-20"><div className="mx-auto grid max-w-[1120px] overflow-hidden border border-white/10 bg-[#090909] md:grid-cols-[1.1fr_.9fr]"><div className="aspect-[16/10] overflow-hidden bg-white/[.04]">{hero.image_url?<img src={hero.image_url} alt="" className="h-full w-full object-cover"/>:null}</div><div className="flex flex-col justify-center p-7"><p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.15em] text-orange-300"><Sparkles className="h-3.5 w-3.5"/>Featured now</p><h2 className="mt-3 text-3xl font-black">{hero.name}</h2><p className="mt-3 text-sm leading-7 text-white/48">{hero.description}</p><Link to={hero.discount_value&&hero.offer_id?`/offers/${hero.offer_id}`:`/shop/${encodeURIComponent(hero.listing_id)}`} className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.08em] text-orange-300">{webT("auth.open")} <ArrowRight className="h-4 w-4"/></Link></div></div></section>:null}
+    {hero ? <section data-pm="hero" id="available" className="px-5 py-14 sm:px-6 md:py-20"><div className="mx-auto grid max-w-[1120px] overflow-hidden border border-white/10 bg-[#090909] md:grid-cols-[1.1fr_.9fr]"><div className="aspect-[16/10] overflow-hidden bg-white/[.04]">{hero.image_url?<img src={hero.image_url} alt="" className="h-full w-full object-cover"/>:null}</div><div className="flex flex-col justify-center p-7"><p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.15em] text-orange-300"><Sparkles className="h-3.5 w-3.5"/>Featured now</p><h2 className="mt-3 text-3xl font-black">{hero.name}</h2><p className="mt-3 text-sm leading-7 text-white/48">{hero.description}</p><Link to={hero.discount_value&&hero.offer_id?`/offers/${hero.offer_id}`:`/shop/${encodeURIComponent(hero.listing_id)}`} className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.08em] text-orange-300">{webT("auth.open")} <ArrowRight className="h-4 w-4"/></Link></div></div></section>:null}
 
     <StoreBenefits merchantId={merchantId || ""} />
     <div id="offers"><Rail eyebrow="Perks & offers" title="A reason to come in." data={offers}/></div>

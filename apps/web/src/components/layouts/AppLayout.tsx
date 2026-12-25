@@ -9,6 +9,7 @@ import { PublicHomeBar } from "@/components/culture/PublicHomeBar";
 import { PublicMobileNavigation } from "@/components/navigation/PublicMobileNavigation";
 import { MobileNavigationOwner } from "@/components/navigation/MobileNavigationOwner";
 import "@/components/navigation/public-mobile-navigation.css";
+import KnowledgeContext from "@/components/KnowledgeContext";
 import Footer from "@/components/Footer";
 import { RankCelebrationModal } from "@/components/RankCelebrationModal";
 import { useState, useEffect, type ComponentProps } from "react";
@@ -47,7 +48,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         "/", "/join", "/how-it-works", "/what-is-promorang", "/about", "/pricing", "/solutions", "/business/start", "/hosting",
         "/developers", "/for-developers", "/for-communities", "/for-brands", "/for-creators", "/for-merchants", "/for-agencies", "/for-enterprise", "/for-causes",
         "/auth", "/onboarding", "/propose", "/strategies", "/bounties",
-        "/help", "/learn", "/faq", "/terms", "/privacy", "/account-deletion", "/contact", "/activate",
+        "/help", "/learn", "/faq", "/guides", "/academy", "/playbooks", "/terms", "/privacy", "/account-deletion", "/contact", "/activate",
         "/economy", "/promopush/info", "/careers", "/go", "/free", "/campaigns"
     ];
     const isPublicDiscoveryRoute = !loading && !user && [
@@ -125,6 +126,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <MobileNavigationOwner.Provider value={true}>
                 <div data-stakeholder-world data-stakeholder-role={stakeholderRole}>
                     <DashboardLayout currentRole={stakeholderRole as ComponentProps<typeof DashboardLayout>["currentRole"]}>
+                        <KnowledgeContext />
                         {children || <Outlet />}
                     </DashboardLayout>
                 </div>

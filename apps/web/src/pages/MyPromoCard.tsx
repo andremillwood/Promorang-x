@@ -165,6 +165,7 @@ export default function MyPromoCard() {
         </button>
       ) : undefined}
     >
+      <a href="/my-requests" className="block rounded-xl border border-orange-400/40 p-4 font-bold text-orange-300">{t("growth.tickets-and-requests")}</a>
       {card.isLoading ? <ExperienceLoading label={t("card.loading")} /> : !data && card.isError ? (
         <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>} />
       ) : (
@@ -175,7 +176,7 @@ export default function MyPromoCard() {
           <PromoCardActivity history />
           <section className="grid min-w-0 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,.75fr)] lg:items-center">
             <div className="min-w-0">
-              <section className="participant-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
+              <section data-pm="hero" className="participant-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
                 <div className="participant-identity-top"><span>PROMORANG</span><Radio size={22} aria-hidden="true" /></div>
                 <div><h2>{holder === "there" ? localizedText("web.yourPromoCard") : holder}</h2>{aim ? <p>{copy.title}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || localizedText("reliability.your-participation-your-access.c16d165")}</p></div>
                 {profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl ? <img src={profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl} alt="" /> : null}
@@ -307,7 +308,7 @@ export default function MyPromoCard() {
               <p className="text-sm text-white/80">Show this code to redeem</p>
               <code className="my-5 block select-all break-all font-mono text-3xl font-bold tracking-wider">{selectedCode}</code>
               <button type="button" onClick={() => void copyCode()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold">{copyState === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copyState === "copied" ? webT("card.copied") : webT("card.copyCode")}</button>
-              <p role="status" className="mt-2 text-xs text-white/65">{copyState === "failed" ? "Couldn’t copy. You can select the code or show this screen." : copyState === "copied" ? "Code copied to clipboard." : "Only share this code when redeeming your perk."}</p>
+              <p role="status" data-pm={copyState === "copied" ? "feedback" : undefined} className="mt-2 text-xs text-white/65">{copyState === "failed" ? "Couldn’t copy. You can select the code or show this screen." : copyState === "copied" ? "Code copied to clipboard." : "Only share this code when redeeming your perk."}</p>
             </div>
           ) : <p className="rounded-2xl bg-white/5 p-4 text-sm leading-6 text-white/70">{selectedExpired ? "This perk has expired. Explore Discover for something new." : "This perk has no usable code yet. A claimed, unexpired benefit is the only thing a merchant can validate."}</p>}
         </DialogContent>

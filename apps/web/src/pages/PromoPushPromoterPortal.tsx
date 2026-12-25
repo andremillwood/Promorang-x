@@ -1,3 +1,4 @@
+import { StakeholderActivationProgress } from "@/components/onboarding/StakeholderActivationProgress";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { QRCodeSVG } from "qrcode.react";
@@ -44,6 +45,7 @@ export default function PromoPushPromoterPortal() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65">Access campaign QR codes, download printable assets, and review your scans and confirmed actions.</p>
         </div>
 
+        <StakeholderActivationProgress />
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
             { label: webT("web.scans"), value: totals.scans, icon: ScanLine },

@@ -1,3 +1,4 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/hero-moments.jpg";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
@@ -66,6 +67,7 @@ const specialistPaths = [
 ];
 
 export default function Join() {
+  const growthT = useGrowthText();
   const { t: webT } = useWebI18n();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selected = specialistPaths[selectedIndex];
@@ -86,14 +88,14 @@ export default function Join() {
 
       <section className="marketing-content-section marketing-content-section--paper border-b border-white/10 px-5 py-14 sm:px-6 md:py-20">
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-2">
-          <Link to="/auth?mode=signup&role=participant&next=/home" className="marketing-entry-choice group relative min-h-[25rem] overflow-hidden rounded-[2rem] border border-white/10">
+          <Link to="/opportunities" className="marketing-entry-choice group relative min-h-[25rem] overflow-hidden rounded-[2rem] border border-white/10">
             <img src={participantImage} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/20" />
             <div className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
               <p className="marketing-kicker"><UserRound className="h-3.5 w-3.5" /> I want to find, ask or join</p>
-              <h2 className="mt-3 text-4xl font-black">Start as a participant.</h2>
+              <h2 className="mt-3 text-4xl font-black">{growthT("growth.find-something-to-do")}</h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-white/60">Discover what is happening, tell PROMORANG what you want, add your voice and keep useful things on PromoCard.</p>
-              <span className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-orange-300">{webT("clarity.getMyCard")} <ArrowRight className="h-4 w-4" /></span>
+              <span className="mt-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-orange-300">{growthT("growth.browse-offers-and-tickets")}<ArrowRight className="h-4 w-4" /></span>
             </div>
           </Link>
 

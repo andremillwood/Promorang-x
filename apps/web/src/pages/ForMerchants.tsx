@@ -1,5 +1,7 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import {useCommercialCopy} from "../lib/useCommercialCopy";
 import { CommercialRoutes } from "../components/business/CommercialRoutes";
+import { PilotPreview } from "@/components/merchant/PilotPreview";
 import {studioCopy} from "@/i18n/studio-copy";
 import "@/components/marketing/MarketingStory.css";
 import marketingPhoto from "@/assets/moment-food-festival.jpg";
@@ -9,6 +11,7 @@ import { useMemo } from "react";
 import { ArrowRight, MapPin, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
+import { seoText } from "@/i18n/seo-copy";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
@@ -28,6 +31,7 @@ const merchantOutcomeIds = ["bring-people-in", "quiet-period", "move-this", "bri
 const merchantProgrammeIds = ["first-50", "quiet-hours", "move-this", "bring-them-back", "what-do-they-want"];
 
 export default function ForMerchants() {
+  const growthT = useGrowthText();
   const copy = useCommercialCopy();
   const { t, locale } = useI18n();
   const { user } = useAuth();
@@ -44,7 +48,7 @@ export default function ForMerchants() {
 
   return (
     <main className="marketing-story min-h-screen overflow-x-clip bg-[#070707] text-white">
-      <SEO title={claimVenue ? t("commercial.placeSeo", { place: claimVenue }) : t("commercial.merchantSeo")} description={t("commercial.more.visits.stronger.quiet.periods.product.movement.and.93")} />
+      <SEO title={claimVenue ? t("commercial.placeSeo", { place: claimVenue }) : seoText("merchantsTitle")} description={t("commercial.more.visits.stronger.quiet.periods.product.movement.and.93")} />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--portrait relative overflow-hidden border-b border-white/10 px-5 pb-16 pt-28 sm:px-6 md:pb-24 md:pt-36">
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />
@@ -55,6 +59,7 @@ export default function ForMerchants() {
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{t("compression.merchantIntro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#business-tools" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-bold text-black">{copy("Bookings, leads & products")}</a>
+              <Link to="/merchant/acquisition" className="inline-flex min-h-12 items-center font-semibold text-white underline">{growthT("growth.open-acquisition-desk")}</Link>
               <Link to="/business/start" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-emerald-400 px-6 text-sm font-black text-black">{t("compression.chooseOutcome")} <ArrowRight className="h-4 w-4" /></Link>
               {locale.startsWith("en") && <a href="/promocard-preview.html" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{studioCopy(locale)("PromoCard Studio")}</a>}
               <Link to="/discover?tab=wants" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-black">{t("compression.seeDemand")}</Link>
@@ -77,8 +82,7 @@ export default function ForMerchants() {
               </div>
             ) : null}
           </div>
-
-
+          <PilotPreview locale={locale} merchant={searchParams.get("pilot")} />
         </div>
       </section>
       <CommercialRoutes show={["business", "retail"]} />
@@ -119,7 +123,7 @@ export default function ForMerchants() {
             <h2 className="mt-3 font-serif text-4xl font-bold tracking-[-0.045em]">{t("commercial.a.request.is.not.a.customer.it.is.109")}</h2>
             <p className="mt-4 text-sm leading-7 text-white/50">{t("commercial.see.where.real.interest.is.gathering.then.put.110")}</p>
           </div>
-          {isLoading && !liveSignals.length ? <div className="h-56 animate-pulse rounded-[1.6rem] bg-white/[0.04]" /> : liveSignals.length ? <div className="grid gap-4 xl:grid-cols-2">{liveSignals.map((signal) => <DemandSignalObject key={signal.poll.id} city={inbox.city} title={signal.poll.question} leadingOption={signal.leading?.text} demandCount={signal.poll.totalVotes || 0} threshold={signal.poll.thresholdForMoment} responseLabel={signal.poll.targetUnlockPerk} href={`/give?from=want&demand_id=${encodeURIComponent(signal.poll.id)}&want=${encodeURIComponent(signal.poll.question)}&city=${encodeURIComponent(inbox.city)}`} state={signalState(signal.votesRemaining, signal.closeness)} actionLabel={t("commercial.put.something.on.the.table.111")} />)}</div> : <TicketPass kicker={t("commercial.right.now.63")} title={t("commercial.no.strong.want.nearby.yet.112")} detail={t("commercial.you.can.still.start.from.your.own.business.113")} stub="0" stubLabel={t("commercial.want.114")} />}
+          {isLoading && !liveSignals.length ? <div className="h-56 rounded-[1.6rem] bg-white/[0.04]" /> : liveSignals.length ? <div className="grid gap-4 xl:grid-cols-2">{liveSignals.map((signal) => <DemandSignalObject key={signal.poll.id} city={inbox.city} title={signal.poll.question} leadingOption={signal.leading?.text} demandCount={signal.poll.totalVotes || 0} threshold={signal.poll.thresholdForMoment} responseLabel={signal.poll.targetUnlockPerk} href={`/give?from=want&demand_id=${encodeURIComponent(signal.poll.id)}&want=${encodeURIComponent(signal.poll.question)}&city=${encodeURIComponent(inbox.city)}`} state={signalState(signal.votesRemaining, signal.closeness)} actionLabel={t("commercial.put.something.on.the.table.111")} />)}</div> : <TicketPass kicker={t("commercial.right.now.63")} title={t("commercial.no.strong.want.nearby.yet.112")} detail={t("commercial.you.can.still.start.from.your.own.business.113")} stub="0" stubLabel={t("commercial.want.114")} />}
         </div>
       </section>
 

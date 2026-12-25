@@ -1237,4 +1237,3 @@ export const reliabilityPtBR = {
   "reliability.your-role-and-a-public.90a8b29": "Sua função e uma referência comercial pública que possamos verificar. Não inclua senhas nem documentos privados.",
   "reliability.your-story-kept.04c6a3c": "Sua história, guardada.",
 } satisfies Record<keyof typeof reliabilityEn, string>;
-

@@ -159,7 +159,7 @@ export default function MidasCommercialProposal() {
                 <span className="bg-[#ff5a1f] text-white text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-sm tracking-wider">
                   The Bottom Line for Midas Leadership
                 </span>
-                <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4efe5] leading-[1.08]">
+                <h1 data-pm="hero" className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4efe5] leading-[1.08]">
                   Stop renting attention. <i className="text-[#ff5a1f] font-serif not-italic">Own your crowd & monetize your sponsors.</i>
                 </h1>
                 <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl font-normal">
@@ -245,7 +245,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 1: THE WHY (THE $0 MONDAY PROBLEM & SOLUTION) */}
         {currentChapter === 1 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
@@ -357,7 +357,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 2: THE FAN JOURNEY (4 SIMPLE STEPS) */}
         {currentChapter === 2 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
@@ -512,7 +512,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 3: THE 2 EVENTS & OFFICIAL FLYERS */}
         {currentChapter === 3 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
@@ -693,7 +693,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 4: PROMOPUSH & SPONSOR REVENUE (MONETIZATION & COMMISSIONS) */}
         {currentChapter === 4 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <div className="flex items-center gap-2">
@@ -967,7 +967,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 5: INTERACTIVE 5-MINUTE LIVE TOUR */}
         {currentChapter === 5 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#ff5a1f] uppercase tracking-widest">
@@ -1052,7 +1052,7 @@ export default function MidasCommercialProposal() {
 
         {/* CHAPTER 6: HOST OPERATIONS & TERMS (ZERO RISK PILOT) */}
         {currentChapter === 6 && (
-          <div className="space-y-10 animate-in fade-in duration-200">
+          <div data-pm="panel" className="space-y-10">
             
             <div className="max-w-3xl space-y-2">
               <span className="text-xs font-mono font-bold text-[#10b981] uppercase tracking-widest">

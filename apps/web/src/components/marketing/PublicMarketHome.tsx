@@ -1,3 +1,4 @@
+import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import { BrandImage } from "@/components/media/BrandImage";
 import foodPhoto from "@/assets/moments/cooking-class.jpg";
 import musicPhoto from "@/assets/moments/jazz-night.jpg";
@@ -72,6 +73,7 @@ function MomentTile({ moment, locale, labels }: { moment: CanonicalMoment; local
 }
 
 export default function PublicMarketHome() {
+  const growthT = useGrowthText();
   const { t, locale } = useI18n();
   const { user } = useAuth();
   const { city, country } = useMarket();
@@ -91,6 +93,7 @@ export default function PublicMarketHome() {
   return (
     <main className="promorang-discovery-home min-h-screen min-w-0 bg-[#111511] pb-0 text-white selection:bg-orange-500 selection:text-black md:pb-0">
       <HomeIntroduction market={marketName} opportunities={<HomeOpportunities market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />}>
+      <nav aria-label={growthT("growth.quick-actions")} className="mx-auto flex max-w-[1360px] flex-wrap gap-5 px-5 py-4 text-sm font-semibold"><Link className="text-orange-300" to="/opportunities">{growthT("growth.tickets-bookings-offers")}</Link><Link to="/my-requests">{growthT("growth.my-requests")}</Link><Link to="/my-distribution">{growthT("growth.promote")}</Link></nav>
       <section id="ask" className="home-category-guide scroll-mt-32">
         <div className="mx-auto max-w-[1360px]">
           <div>
