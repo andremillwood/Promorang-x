@@ -27,11 +27,11 @@
       "classification": "Unapplied migration",
       "priority": "P0",
       "evidence": {
-        "reference": "https://github.com/andremillwood/Promorang-x/pull/193",
-        "verifiedAt": "2026-12-25T16:08:00Z",
-        "method": "Production catalog existence check; prior isolated regression and scoped role checks"
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/201",
+        "verifiedAt": "2026-12-25T20:05:00Z",
+        "method": "Applied ledger/source identity, production access metadata, six isolated tests and deployment verification"
       },
-      "verification": "Schema present; code PR pending release. No deletion or real request executed."
+      "verification": "Database and scoped request intake source now deployed. Public guidance and health checks pass; no actual authenticated request, deletion, or external notification performed. Full stakeholder journey still pending."
     },
     {
       "id": "DBR-003",
@@ -890,8 +890,12 @@
       "status": "pending_investigation",
       "classification": "Incomplete product implementation",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/202",
+        "verifiedAt": "2026-12-25T20:12:00Z",
+        "method": "Production catalog existence, mounted synthetic read regressions and production release verification"
+      },
+      "verification": "Original participation relation absent; both existing history reads fail closed instead of fabricating entries. Anonymous live requests return 401; actual involvement semantics and signed-in history unverified. Do not activate a forecast or financial feature."
     },
     {
       "id": "DBR-073",
@@ -1081,6 +1085,57 @@
         "verifiedAt": "2026-12-25T18:06:12Z"
       },
       "verification": "Live routine definition and unchanged execution privileges verified; migration 20261225180612 recorded, isolated mismatch/mixed/null and matching-currency fixture passed. Ledger-aligned source merged; no actual reservation, payout, or charge tested."
+    },
+    {
+      "id": "DBR-086",
+      "original": false,
+      "candidate": false,
+      "relation": "privacy request intake access contract",
+      "exampleCaller": "PR #201",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Reviewed bounded correction, production metadata or deployed-source readback and isolated regression evidence",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/201",
+        "verifiedAt": "2026-12-25T20:05:00Z"
+      },
+      "verification": "Bounded request-only privacy access and source alignment deployed; exact applied ledger and regression verification. No actual account request or deletion performed."
+    },
+    {
+      "id": "DBR-087",
+      "original": false,
+      "candidate": false,
+      "relation": "forecast history response integrity",
+      "exampleCaller": "PR #202",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Reviewed bounded correction, production metadata or deployed-source readback and isolated regression evidence",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/202",
+        "verifiedAt": "2026-12-25T20:12:00Z"
+      },
+      "verification": "Both prior read fallbacks no longer fabricate history. 19 isolated tests and deployment confirmed; anonymous requests denied. Underlying user_forecasts dependency remains unresolved; no feature activation."
+    },
+    {
+      "id": "DBR-088",
+      "original": false,
+      "candidate": false,
+      "relation": "public named-intent aggregate privacy contract",
+      "exampleCaller": "PR #185",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Reviewed bounded correction, production metadata or deployed-source readback and isolated regression evidence",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/185",
+        "verifiedAt": "2026-12-25T20:12:00Z"
+      },
+      "verification": "Existing applied ledger source and live aggregate function bodies verified; anonymous raw data access denied. Isolated regression tests fixed labels, distinct recent signed-in accounts, minimum five, day bucket and role boundary. No raw intent data read; this is not full demand journey verification."
     }
   ],
   "reviewedContracts": [

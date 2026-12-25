@@ -34,6 +34,8 @@ jobs:
           node --test scripts/tests/mobile-safety/account-deletion-requests.test.mjs
       - name: Test truthful forecast history responses
         run: npm exec --workspace backend -- jest --runInBand tests/unit/forecastParticipationBoundary.test.js
+      - name: Test public named-intent aggregate privacy
+        run: node --test scripts/tests/discovery/named-intent-aggregate.test.mjs
       - name: Test administrative navigation and role projection
         run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx
       - name: Compile web
