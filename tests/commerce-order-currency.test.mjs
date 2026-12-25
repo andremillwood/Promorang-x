@@ -22,7 +22,7 @@ test('actual reservation routine accepts only canonical available products and r
     for (const id of [...aliases,MISSING]) {await assert.rejects(query([{product_id:id,quantity:1}]));assert.deepEqual(await state(),{orders:0,items:0,holds:0,stock:8});}
     await assert.rejects(query([{product_id:PRODUCT,quantity:5},{product_id:PRODUCT,quantity:5}]),/duplicate key|unique constraint/);
     assert.deepEqual(await state(),{orders:0,items:0,holds:0,stock:8});
-    await db.exec(await readFile(new URL('../supabase/migrations/20261225170000_require_commerce_order_currency.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/20261225180612_require_commerce_order_currency.sql',import.meta.url),'utf8'));
     const access=(await db.query("select has_function_privilege('anon','public.reserve_commerce_order(uuid,jsonb,text,integer)','execute') as anon, has_function_privilege('authenticated','public.reserve_commerce_order(uuid,jsonb,text,integer)','execute') as authenticated, has_function_privilege('service_role','public.reserve_commerce_order(uuid,jsonb,text,integer)','execute') as service, proconfig from pg_proc where oid=to_regprocedure('public.reserve_commerce_order(uuid,jsonb,text,integer)')")).rows[0];
     assert.deepEqual(access,{anon:false,authenticated:false,service:true,proconfig:['search_path=""']});
     await assert.rejects(query([{product_id:PRODUCT,quantity:1}], 'JPY'),/Product currency does not match/);
