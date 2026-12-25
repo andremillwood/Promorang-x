@@ -57,14 +57,14 @@ export default function ForMerchants() {
         <img className="marketing-legacy-photo" src={marketingPhoto} alt="" loading="eager" />
         <div className="relative mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[1fr_.86fr] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-2 font-mono text-[10px] font-black uppercase tracking-[0.2em] text-orange-300"><Store className="h-4 w-4" /> {t("commercial.for.merchants.places.94")}</p>
-            <h1 className="mt-6 max-w-5xl font-serif text-5xl font-bold leading-[.91] tracking-[-0.055em] sm:text-7xl">{clarity.merchantTitle}</h1>
-            <p className="mt-7 max-w-2xl text-base leading-8 text-white/65 sm:text-lg">{clarity.merchantIntro}</p>
+            <p className="inline-flex items-center gap-2 editorial-category text-orange-300"><Store className="h-4 w-4" /> {t("commercial.for.merchants.places.94")}</p>
+            <h1 className="merchant-type-title">{clarity.merchantTitle}</h1>
+            <p className="merchant-type-intro text-white/75">{clarity.merchantIntro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/business/start" className="clarity-primary inline-flex min-h-12 items-center gap-2 bg-orange-400 font-semibold">{clarity.chooseGoal}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               <a href="#business-tools" className="clarity-secondary inline-flex min-h-12 items-center">{copy("Bookings, leads & products")}</a>
             </div>
-            <div className="mt-3 flex flex-wrap text-xs font-semibold">
+            <div className="mt-2 flex flex-wrap text-sm font-medium">
               <Link to="/merchant/acquisition" className="inline-flex min-h-11 items-center text-orange-300 underline underline-offset-4">{growthT("growth.open-acquisition-desk")}</Link>
             </div>
 

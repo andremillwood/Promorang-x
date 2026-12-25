@@ -133,3 +133,33 @@
   min-height: 44px;
   padding-block: 12px;
 }
+
+/* Keep the merchant's Anton brand headline, but use proximity and a readable
+   measure rather than display size to separate the introduction from actions. */
+.marketing-story.merchant-entry-clarity .marketing-legacy-hero .merchant-type-title {
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  margin-top: 12px;
+  max-inline-size: 24ch;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.marketing-story.merchant-entry-clarity .marketing-legacy-hero .merchant-type-intro {
+  margin-top: 12px;
+  max-inline-size: 54ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.merchant-entry-clarity .clarity-merchant-goals .marketing-outcome-row > p {
+  max-inline-size: 60ch;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}

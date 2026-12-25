@@ -1312,13 +1312,13 @@ img.promorang-satellite-tiles {
       linear-gradient(90deg, rgba(0,0,0,.58), transparent);
   }
 
-  .marketing-cinematic:not(.public-discover-world) h1 {
+  .marketing-cinematic:not(.public-discover-world):not(.public-moment-type) h1 {
     max-width: 100%;
     font-size: clamp(2.75rem, 13.5vw, 4.25rem) !important;
     line-height: .91;
   }
 
-  .marketing-cinematic:not(.public-discover-world) h2 {
+  .marketing-cinematic:not(.public-discover-world):not(.public-moment-type) h2 {
     font-size: clamp(2.2rem, 10vw, 3.2rem);
   }
 
@@ -2298,7 +2298,7 @@ html[data-pwa] body {
   .public-object-related-grid,.merchant-object-grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:.5rem}
   .public-object-related-grid::-webkit-scrollbar,.merchant-object-grid::-webkit-scrollbar{display:none}
   .public-object-related,.merchant-object-card{flex:0 0 min(84vw,20rem);scroll-snap-align:start}
-  .public-object-page h1,.merchant-public-world h1,[data-canonical-family="discovery-market"] h1{font-size:clamp(2.65rem,13vw,4rem)!important;line-height:.9}
+  .public-object-page:not(.public-moment-type) h1,.merchant-public-world h1,[data-canonical-family="discovery-market"] h1{font-size:clamp(2.65rem,13vw,4rem)!important;line-height:.9}
 }
 @media(min-width:640px){.public-object-related-grid,.merchant-object-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(min-width:1024px){.public-object-related-grid,.merchant-object-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.public-object-hero__media{min-height:460px}.public-object-hero__media img{min-height:460px}}
@@ -2388,3 +2388,83 @@ html[data-pwa] body {
 @media (max-width: 1023px) {
  .public-discover-world :is(.marketing-live-rail, .marketing-offer-rail) { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
 }
+
+
+/* Typography roles for discovery, source detail and operational scanning.
+   Preserve the existing brand families. Space/measure communicate grouping;
+   only real numeric values use the prominent number role. */
+.public-moment-type h1.editorial-moment-title,
+.public-discover-world h1.editorial-discover-title {
+  font-size: clamp(2rem, 3.1vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-inline-size: 22ch;
+}
+.public-discover-world h1.editorial-discover-title { font-size: clamp(2rem, 6vw, 5rem); max-inline-size: 18ch; }
+.editorial-reading {
+  max-inline-size: 60ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.editorial-support {
+  max-inline-size: 55ch;
+  font-size: .875rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.editorial-category {
+  font-size: .75rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.public-moment-type h2.editorial-source-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.public-moment-type :is(h2,h3) {
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.public-moment-type .public-object-hero :is(a,button) { overflow-wrap: anywhere; }
+.public-discover-world .marketing-discovery-card__title {
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.public-discover-world .marketing-discovery-card__meta {
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.admin-type-surface :is(h2,h3) { line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.admin-type-number {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-type-status {
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.admin-type-support { max-inline-size: 65ch; font-size: .875rem; line-height: 1.55; }
+.admin-type-surface :is(dt,dd,p,span) { overflow-wrap: anywhere; }

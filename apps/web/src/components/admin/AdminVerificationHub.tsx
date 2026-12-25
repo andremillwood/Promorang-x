@@ -19,24 +19,24 @@ export function AdminVerificationHub({ platformAdmin = false, auditAvailable = f
   const number = (v: number | undefined) => moderation.isLoading ? copy("Loading…") :
     typeof v === "number" && Number.isFinite(v) ? formatNumber(v) : copy("Unavailable");
   return (
-    <div className="space-y-6 text-foreground" data-admin-trust-surface>
+    <div className="admin-type-surface space-y-6 text-foreground" data-admin-trust-surface>
       <header className="border-b border-border pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">{copy("Verification")}</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy("Review evidence, record the decision and retain the reason.")}</p>
+            <p className="admin-type-support mt-1 text-muted-foreground">{copy("Review evidence, record the decision and retain the reason.")}</p>
           </div>
           <Button type="button" variant="outline" className="min-h-11" disabled={moderation.isFetching} onClick={() => moderation.refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true"/>{copy("Refresh")}
           </Button>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{copy("Approval does not establish payment; proof submission does not establish attendance.")}</p>
+        <p className="admin-type-support mt-3 text-muted-foreground">{copy("Approval does not establish payment; proof submission does not establish attendance.")}</p>
       </header>
       {moderation.isError && <p role="alert" className="border-y border-destructive/30 py-3 text-sm font-medium text-foreground">{copy("Verification data unavailable")}</p>}
       <dl aria-busy={moderation.isLoading} className="grid grid-cols-1 gap-y-2 border-b border-border pb-4 sm:grid-cols-3 sm:gap-6">
         {metrics.map(metric => <div className="min-w-0 py-2" key={metric.label}>
           <dt className="text-sm text-muted-foreground">{copy(metric.label)}</dt>
-          <dd className="mt-1 text-2xl font-semibold tabular-nums">{number(metric.count)}</dd>
+          <dd className={`mt-1 ${!moderation.isLoading && typeof metric.count === "number" && Number.isFinite(metric.count) ? "admin-type-number" : "admin-type-status"}`}>{number(metric.count)}</dd>
         </div>)}
       </dl>
       <section aria-labelledby="admin-review-queues" className="space-y-3">

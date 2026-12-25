@@ -26,6 +26,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
   const copy = useAdminCopy();
   const { formatNumber, formatDate, formatTime } = useI18n();
   const number = (v: number | undefined | null, loading = false) => v == null || !Number.isFinite(v) ? copy(loading ? "Loading…" : "Unavailable") : formatNumber(v);
+  const metricClass = (value: number | null | undefined) => value != null && Number.isFinite(value) ? "admin-type-number" : "admin-type-status";
   const token = session?.access_token || "";
   const merchants = useQuery({
     queryKey: ["external-pipeline", user?.id],
@@ -130,18 +131,18 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
       <div className="mt-3 grid gap-x-5 sm:grid-cols-2 xl:grid-cols-4">
         {items.map(item => {
           const content = <><p className="text-sm font-medium text-muted-foreground">{copy(item.labelKey)}</p>
-          <p className="mt-1 flex items-center justify-between text-xl font-semibold tabular-nums">{number(item.value, operating.isLoading)}{item.href && <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />}</p></>;
+          <p className={`mt-1 flex items-center justify-between gap-2 ${metricClass(item.value)}`}>{number(item.value, operating.isLoading)}{item.href && <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />}</p></>;
           return item.href ? <Link key={item.labelKey} to={item.href} className="min-h-16 border-b border-border py-3 focus-visible:outline focus-visible:outline-primary">{content}</Link> :
             <div key={item.labelKey} className="min-h-16 border-b border-border py-3">{content}</div>;
         })}
       </div>
     </section>
   );
-  return <div className="space-y-6 text-foreground">
+  return <div className="admin-type-surface space-y-6 text-foreground">
     <section className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
       <div>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight">{copy("Today’s work")}</h2>
-        {operating.data?.asOf && <p className="mt-2 text-sm text-muted-foreground">{copy("Last updated")} · {formatDate(operating.data.asOf)} {formatTime(operating.data.asOf)}</p>}
+        {operating.data?.asOf && <p className="mt-1 text-sm tabular-nums text-muted-foreground">{copy("Last updated")} · {formatDate(operating.data.asOf)} {formatTime(operating.data.asOf)}</p>}
       </div>
       <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch(), operating.refetch()]); }} className="min-h-11 border-border bg-transparent text-foreground hover:bg-muted">
         <RefreshCw className={fetching ? "mr-2 h-4 w-4 animate-spin" : "mr-2 h-4 w-4"} />{copy("Refresh")}
@@ -152,7 +153,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
     <section aria-label={copy("Commercial indicators")} className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {tiles.map(t => <Link key={copy(t.labelKey)} to={t.href} className="group min-w-0 border-b border-border px-2 py-3 focus-visible:outline focus-visible:outline-primary">
         <p className="text-sm font-medium text-muted-foreground">{copy(t.labelKey)}</p>
-        <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{fetching && t.value == null ? copy("Loading…") : number(t.value)}</p>
+        <p className={`mt-2 ${metricClass(t.value)}`}>{fetching && t.value == null ? copy("Loading…") : number(t.value)}</p>
         <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">{copy(t.noteKey)}<ArrowRight className="h-4 w-4 shrink-0 text-primary" /></p>
       </Link>)}
     </section>
@@ -165,7 +166,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
           {queues.map(q => <Link key={copy(q.labelKey)} to={q.href} className="group flex min-h-16 items-center gap-3 py-3 focus-visible:outline focus-visible:outline-[#ffab75]">
             <q.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{copy(q.labelKey)}</p></div>
-            <span className="text-sm font-semibold tabular-nums text-foreground">{number(q.value, fetching)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+            <span className="min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm font-semibold tabular-nums text-foreground">{number(q.value, fetching)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
           </Link>)}
         </div>
       </section>
@@ -187,7 +188,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
       
       <div className="mt-3 grid gap-x-5 sm:grid-cols-2 xl:grid-cols-3">
         {trust.map(q => <Link key={q.labelKey} to={q.href} className="flex min-h-14 items-center gap-3 border-b border-border py-2 focus-visible:outline focus-visible:outline-primary">
-          <q.icon className="h-4 w-4 shrink-0 text-primary" /><span className="flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className="text-sm font-semibold tabular-nums">{number(q.value, fetching)}</span>
+          <q.icon className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className="min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm font-semibold tabular-nums">{number(q.value, fetching)}</span>
         </Link>)}
       </div>
     </section>

@@ -8,8 +8,8 @@ export function ImportedEventSource({ sourceUrl }: { sourceUrl?: string | null }
   const copy = importedListingCopy[locale];
   const href = safeEvidenceUrl(sourceUrl || "");
   return <div>
-    <h2 className="text-2xl font-bold text-white">{copy.eventSourceTitle}</h2>
-    <p className="mt-3 text-sm leading-6 text-white/60">{copy.eventSourceCopy}</p>
-    {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center gap-2 bg-orange-500 px-5 text-xs font-bold text-black">{copy.eventSourceAction}<ExternalLink className="h-4 w-4" /></a> : null}
+    <h2 className="editorial-source-title text-white">{copy.eventSourceTitle}</h2>
+    <p className="editorial-support mt-2 text-white/75">{copy.eventSourceCopy}</p>
+    {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center gap-2 bg-orange-500 px-5 text-sm font-semibold text-black">{copy.eventSourceAction}<ExternalLink className="h-4 w-4 shrink-0" /></a> : null}
   </div>;
 }
