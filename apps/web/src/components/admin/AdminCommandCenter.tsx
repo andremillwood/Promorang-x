@@ -149,7 +149,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
       {failed && <p role="alert" className="w-full rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-foreground">{copy("One or more sources are unavailable. Missing data is not zero activity.")}</p>}
     </section>
 
-    <section aria-label={copy("Commercial indicators")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label={copy("Commercial indicators")} className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {tiles.map(t => <Link key={copy(t.labelKey)} to={t.href} className="group min-w-0 border-b border-border px-2 py-3 focus-visible:outline focus-visible:outline-primary">
         <p className="text-sm font-medium text-muted-foreground">{copy(t.labelKey)}</p>
         <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{fetching && t.value == null ? copy("Loading…") : number(t.value)}</p>

@@ -32,7 +32,7 @@ export function AdminVerificationHub({ platformAdmin = false, auditAvailable = f
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{copy("Approval does not establish payment; proof submission does not establish attendance.")}</p>
       </header>
-      {moderation.isError && <p role="alert" className="border-y border-destructive/30 py-3 text-sm text-destructive">{copy("Verification data unavailable")}</p>}
+      {moderation.isError && <p role="alert" className="border-y border-destructive/30 py-3 text-sm font-medium text-foreground">{copy("Verification data unavailable")}</p>}
       <dl aria-busy={moderation.isLoading} className="grid grid-cols-1 gap-y-2 border-b border-border pb-4 sm:grid-cols-3 sm:gap-6">
         {metrics.map(metric => <div className="min-w-0 py-2" key={metric.label}>
           <dt className="text-sm text-muted-foreground">{copy(metric.label)}</dt>

@@ -31,15 +31,17 @@ export function AdminMobileToolSwitch({
   onSearch,
 }: AdminMobileToolSwitchProps) {
   const copy = useAdminCopy();
+  const currentWorkspace = groups.find(group => group.items.some(item => item.value === activeTab))?.label;
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:hidden">
+    <div className="space-y-2 border-b border-border px-4 py-3 lg:hidden">
       <label className="block text-sm font-semibold text-foreground">
-        {copy("Admin tool")}
+        {copy("Admin tool")} {currentWorkspace && <span aria-hidden="true" className="ml-1 font-normal text-muted-foreground">· {currentWorkspace}</span>}
         <select
+          aria-label={copy("Admin tool")}
           value={activeTab}
           onChange={(event) => onChange(event.target.value)}
-          className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-3 text-base text-foreground"
+          className="mt-1 h-12 w-full rounded-md border border-border bg-background px-3 text-base text-foreground"
         >
           {groups.map((group) => (
             <optgroup key={group.label} label={group.label}>
@@ -58,7 +60,7 @@ export function AdminMobileToolSwitch({
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           aria-label={copy("Find an admin tool")} placeholder={copy("Find an admin tool")}
-          className="h-11 rounded-xl border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground"
+          className="min-h-11 rounded-md border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground"
         />
       </div>
 

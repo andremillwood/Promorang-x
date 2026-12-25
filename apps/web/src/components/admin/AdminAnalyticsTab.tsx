@@ -154,7 +154,7 @@ export function AdminAnalyticsTab() {
     },
   });
 
-  const unavailable = (retry: () => unknown) => <div role="alert" className="flex min-h-24 flex-col items-start justify-center gap-3 text-sm text-destructive">
+  const unavailable = (retry: () => unknown) => <div role="alert" className="flex min-h-24 flex-col items-start justify-center gap-3 text-sm font-medium text-foreground">
     <p>{copy("Analytics source unavailable")}</p><Button variant="outline" className="min-h-11" onClick={() => retry()}>{copy("Refresh")}</Button>
   </div>;
   return (

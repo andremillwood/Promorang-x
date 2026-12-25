@@ -47,6 +47,6 @@ jobs:
       - name: Test administrative data unavailability and access boundaries
         run: npm exec --workspace backend -- jest --runInBand tests/unit/adminDataTruth.test.js
       - name: Test administrative navigation and role projection
-        run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx src/components/admin/AdminQuality.test.tsx
+        run: npm run test --workspace apps/web -- --maxWorkers=1 --minWorkers=1 src/lib/admin-surface.test.ts src/lib/auth-roles.test.ts src/pages/AdminDashboard.access.test.tsx src/components/admin/AdminQuality.test.tsx src/components/admin/AdminModerationTab.truth.test.tsx
       - name: Compile web
         run: npm run build --workspace apps/web

@@ -66,7 +66,7 @@ export function AdminAuditTab() {
         {!denied && <Button type="button" variant="outline" className="min-h-11" disabled={audit.isFetching} onClick={() => audit.refetch()}><RefreshCw className="mr-2 h-4 w-4" aria-hidden="true"/>{copy("Refresh")}</Button>}
       </header>
       {audit.isPending ? <div role="status" className="space-y-3"><span className="sr-only">{copy("Loading…")}</span>{Array.from({length:5}).map((_,i)=><Skeleton key={i} className="h-24 rounded-none"/>)}</div> :
-        audit.isError ? <p role="alert" className="border-y border-destructive/25 py-4 text-sm text-destructive">{copy(denied ? "Master administrator access required." : "Audit history unavailable")}</p> :
+        audit.isError ? <p role="alert" className="border-y border-destructive/25 py-4 text-sm font-medium text-foreground">{copy(denied ? "Master administrator access required." : "Audit history unavailable")}</p> :
         events ? <>
           <p className="text-sm font-semibold">{copy("Recent administrative records")} · {formatNumber(events.length)}</p>
           {events.length ? <ol className="border-y border-border divide-y divide-border">
@@ -92,7 +92,7 @@ export function AdminAuditTab() {
             })}
           </ol> : <p role="status" className="border-y border-border py-8 text-sm text-muted-foreground">{copy("No administrative records in this view.")}</p>}
           <p className="text-xs text-muted-foreground">{copy("Read-only audit record")}</p>
-        </> : <p role="alert" className="text-sm text-destructive">{copy("Audit history unavailable")}</p>}
+        </> : <p role="alert" className="text-sm font-medium text-foreground">{copy("Audit history unavailable")}</p>}
     </div>
   );
 }
