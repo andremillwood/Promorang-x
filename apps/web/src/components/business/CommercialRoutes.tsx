@@ -75,8 +75,8 @@ export function CommercialRoutes({
       className="scroll-mt-24 bg-zinc-950 px-5 py-8 text-white"
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-4 font-serif text-3xl font-bold">
-          {copy("What do you want to do?")}
+        <h2 className="mb-4 font-sans text-2xl font-bold">
+          {copy("Business tools")}
         </h2>
         {show.map((id) => {
           const group = groups[id];
@@ -86,17 +86,17 @@ export function CommercialRoutes({
               className="grid gap-3 border-t border-white/20 py-5 md:grid-cols-2 md:gap-10"
             >
               <div>
-                <h3 className="font-bold text-orange-300">
+                <h3 className="font-bold text-white">
                   {copy(group.headingText)}
                 </h3>
                 <p className="mt-1 text-sm leading-6 text-zinc-300">
                   {copy(group.copy)}
                 </p>
               </div>
-              <div className="flex flex-wrap content-center gap-2">
+              <ul className="flex flex-wrap content-center gap-x-4 gap-y-1">
                 {group.links.map(([label, to]) => (
+                  <li key={to}>
                   <Link
-                    key={to}
                     onClick={() =>
                       void trackGrowthEvent({
                         eventName: "cta_clicked",
@@ -107,12 +107,13 @@ export function CommercialRoutes({
                       })
                     }
                     to={to}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-3 text-sm font-semibold first:bg-orange-400 first:text-black hover:underline"
+                    className={to.startsWith("/business/billing") ? "inline-flex min-h-11 items-center text-sm font-semibold text-orange-300 underline underline-offset-4" : "inline-flex min-h-11 items-center border-b border-white/20 px-1 text-sm font-semibold text-white hover:border-orange-300 hover:text-orange-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"}
                   >
                     {copy(label)}
                   </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           );
         })}
