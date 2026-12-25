@@ -35,7 +35,13 @@ function contrast(fg,bg){
   return (values[0]+.05)/(values[1]+.05);
 }
 async function pressKey(sessionId,key,code,keyCode){
-  await call("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code,windowsVirtualKeyCode:keyCode,nativeVirtualKeyCode:keyCode},sessionId);
+  // Chrome's native Enter key produces a character/keypress event before the
+  // default activation of a focused button. A rawKeyDown without text omits
+  // that part of the interaction. Use the full keyDown event for Enter only;
+  // Tab remains a raw navigation key. The actual UI transition and focus below
+  // are still required, not simulated with a click or weakened assertions.
+  const text = key === "Enter" ? "\r" : undefined;
+  await call("Input.dispatchKeyEvent",{type:text ? "keyDown" : "rawKeyDown",key,code,windowsVirtualKeyCode:keyCode,nativeVirtualKeyCode:keyCode,...(text ? {text,unmodifiedText:text} : {})},sessionId);
   await call("Input.dispatchKeyEvent",{type:"keyUp",key,code,windowsVirtualKeyCode:keyCode,nativeVirtualKeyCode:keyCode},sessionId);
 }
 async function focusThenTab(sessionId,selector){
@@ -131,8 +137,8 @@ try {
         const focusChoice=(await call("Runtime.evaluate",{expression:'(() => {const choice=document.querySelector("button.marketing-outcome-row"); if(!choice)return false; choice.focus(); return document.activeElement===choice})()',returnByValue:true},sessionId)).result.value;
         assert.ok(focusChoice);
         await pressKey(sessionId,"Enter","Enter",13);
+        await waitFor(sessionId,'document.querySelector(".clarity-intake-progress [aria-current=step]")?.textContent.includes("Business type")',"keyboard Enter activation advances business step");
         await waitFor(sessionId,'document.activeElement?.hasAttribute("data-step-heading") && /business/i.test(document.activeElement.textContent)',"business type heading focus after Enter");
-        await waitFor(sessionId,'document.querySelector(".clarity-intake-progress [aria-current=step]")?.textContent.includes("Business type")',"keyboard progress");
       } else {
         assert.ok(metrics.searchHeight>=44);
         assert.ok(contrast(metrics.placeholder,metrics.searchBackground)>=4.5,"Shop placeholder contrast");
