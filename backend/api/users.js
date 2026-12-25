@@ -33,30 +33,6 @@ const invalidateCache = (prefix) => {
 
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SUPABASE_JWT_SECRET || 'your-secret-key-change-in-production';
 
-const createDemoWallet = (userId, balance = 0) => ({
-  id: `demo-wallet-${userId}`,
-  user_id: userId,
-  currency_type: 'usd',
-  balance,
-  is_primary: true,
-  payment_method: 'stripe',
-  payment_details: { card_last_four: '4242', card_brand: 'visa' },
-  created_at: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-  updated_at: new Date().toISOString()
-});
-
-const createDemoTransaction = (userId, overrides = {}) => ({
-  id: `demo-transaction-${Date.now()}`,
-  user_id: userId,
-  transaction_type: 'reward',
-  amount: 25.0,
-  currency_type: 'points',
-  status: 'completed',
-  description: 'Demo engagement reward',
-  created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-  ...overrides
-});
-
 const MOCK_UPGRADE_COSTS = {
   free: {
     premium: { points: 7500, gems: 200 },
@@ -75,76 +51,21 @@ const {
 } = require('./mockStore');
 
 const fetchWalletsForUser = async (userId) => {
-  if (!userId) {
-    return [createDemoWallet('demo', 0)];
-  }
-
+  if (!supabase || !userId || process.env.USE_DEMO_WALLETS === 'true') throw new Error('Wallet records unavailable');
   return getCachedValue(`users:${userId}:wallets`, async () => {
-    if (!supabase || process.env.USE_DEMO_WALLETS === 'true') {
-      return [createDemoWallet(userId, 250.75)];
-    }
-
-    const queryStart = Date.now();
-    const { data, error } = await supabase
-      .from('wallets')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false });
-    const durationMs = Date.now() - queryStart;
-    if (durationMs > 250) {
-      console.log(`[users:wallets:${userId}] Supabase query took ${durationMs}ms`);
-    }
-
-    if (error) {
-      console.error('Database error fetching wallets:', error);
-      return [createDemoWallet(userId, 250.75)];
-    }
-
-    if (!data || data.length === 0) {
-      return [createDemoWallet(userId, 0)];
-    }
-
+    const { data, error } = await supabase.from('wallets').select('*').eq('user_id', userId).order('created_at', { ascending: false });
+    if (error || !Array.isArray(data) || data.some(row => !row || row.user_id !== userId)) throw new Error('Wallet records unavailable');
     return data;
   });
 };
 
 const fetchTransactionsForUser = async (userId) => {
-  if (!userId) {
-    return [createDemoTransaction('demo')];
-  }
-
+  if (!supabase || !userId || process.env.USE_DEMO_TRANSACTIONS === 'true') throw new Error('Transaction records unavailable');
   return getCachedValue(`users:${userId}:transactions`, async () => {
-    if (!supabase || process.env.USE_DEMO_TRANSACTIONS === 'true') {
-      return [createDemoTransaction(userId, { amount: 50 })];
-    }
-
-    const queryStart = Date.now();
-    const { data, error } = await supabase
-      .from('transaction_history')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(20);
-    const durationMs = Date.now() - queryStart;
-    if (durationMs > 250) {
-      console.log(`[users:transactions:${userId}] Supabase query took ${durationMs}ms`);
-    }
-
-    if (!error && data) {
-      // Map to frontend expected format if needed
-      return data.map(tx => ({
-        ...tx,
-        currency_type: tx.currency, // Map 'currency' to 'currency_type'
-        status: 'completed' // Assume completed
-      }));
-    }
-
-    if (error) {
-      console.error('Database error fetching transactions:', error);
-      return [createDemoTransaction(userId)];
-    }
-
-    return data || [];
+    const { data, error } = await supabase.from('transaction_history').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
+    if (error || !Array.isArray(data) || data.some(row => !row || row.user_id !== userId)) throw new Error('Transaction records unavailable');
+    // This legacy table records economy changes, not payment-provider settlement.
+    return data.map(tx => ({ ...tx, currency_type: tx.currency, status: 'recorded' }));
   });
 };
 
@@ -401,23 +322,22 @@ router.get('/me', async (req, res) => {
   }
 });
 
-// Get user wallets
-router.get('/me/wallets', async (req, res) => {
+// Both modern and legacy aliases return only persisted records for the signed-in member.
+const financialHistoryHandler = (read, kind) => async (req, res) => {
+  const userId = req.user?.id;
+  if (!userId) return res.status(400).json({ success: false, error: 'User context missing' });
   try {
-    const userId = req.user?.id;
-
-    if (!userId) {
-      return res.status(400).json({ success: false, error: 'User context missing' });
-    }
-
-    const wallets = await fetchWalletsForUser(userId);
-
-    res.json(wallets);
-  } catch (error) {
-    console.error('Error fetching wallets:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch wallet data' });
+    return res.json(await read(userId));
+  } catch {
+    console.error(`[users:${kind}] Records unavailable`);
+    return res.status(503).json({ success: false, code: `${kind.toUpperCase()}_UNAVAILABLE`, error: `${kind === 'wallets' ? 'Wallet' : 'Transaction'} records are temporarily unavailable` });
   }
-});
+};
+
+router.get('/me/wallets', financialHistoryHandler(fetchWalletsForUser, 'wallets'));
+router.get('/wallets', financialHistoryHandler(fetchWalletsForUser, 'wallets'));
+router.get('/me/transactions', financialHistoryHandler(fetchTransactionsForUser, 'transactions'));
+router.get('/transactions', financialHistoryHandler(fetchTransactionsForUser, 'transactions'));
 
 router.get('/master-key-status', async (req, res) => {
   try {
@@ -510,46 +430,6 @@ router.get('/:id/leaderboard-position', async (req, res) => {
   } catch (error) {
     console.error('Error fetching leaderboard position:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch leaderboard position' });
-  }
-});
-
-// Get user transactions
-router.get('/me/transactions', async (req, res) => {
-  try {
-    const userId = req.user?.id;
-
-    if (!userId) {
-      return res.status(400).json({ success: false, error: 'User context missing' });
-    }
-
-    const transactions = await fetchTransactionsForUser(userId);
-
-    res.json(transactions);
-  } catch (error) {
-    console.error('Error fetching transactions:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch transaction data' });
-  }
-});
-
-router.get('/wallets', async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    const wallets = await fetchWalletsForUser(userId);
-    res.json(wallets);
-  } catch (error) {
-    console.error('Error fetching wallets list:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch wallets' });
-  }
-});
-
-router.get('/transactions', async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    const transactions = await fetchTransactionsForUser(userId);
-    res.json(transactions);
-  } catch (error) {
-    console.error('Error fetching transactions list:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch transactions' });
   }
 });
 
