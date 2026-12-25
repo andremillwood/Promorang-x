@@ -17,6 +17,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, MapPin, ShoppingBag, Star, Telesco
 import { useClaimVenueEnrichment, useVenueEnrichment } from "@/hooks/useVenueEnrichment";
 import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
+import { importedListingCopy } from "@/i18n/imported-listing-copy";
 import { AFTRHRS_COPY, SEA_DECK_VENUE_ID } from "@promorang/shared";
 import { CurrentArc } from "@/components/marketing/MarketingPhysics";
 import { importedListingClaimPath } from "@/lib/imported-listing-claims";
@@ -99,7 +100,7 @@ interface PublicMomentDirectoryRow {
 
 export default function VenueProfile() {
   const { t: webT } = useI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { slug = "" } = useParams<{ slug: string }>();
 
   const venueQuery = useQuery({
@@ -171,6 +172,12 @@ export default function VenueProfile() {
       return (data || []) as CommerceListing[];
     },
     enabled: Boolean(slug),
+    retry: (failureCount, error) => {
+      // Permission/schema mismatches are deterministic; repeating the same
+      // unauthorized request three more times cannot recover them.
+      const code = error && typeof error === "object" && "code" in error ? error.code : null;
+      return code !== "42501" && code !== "PGRST205" && failureCount < 2;
+    },
   });
   const discoveryQuery = useQuery({
     queryKey: ["venue-discoveries", venueQuery.data?.id],
@@ -402,7 +409,12 @@ export default function VenueProfile() {
                 </div>
                 <Badge variant="secondary">{commerceListings.length}</Badge>
               </div>
-              {commerceListings.length > 0 ? (
+              {commerceQuery.isError ? (
+                <div role="alert" className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center text-muted-foreground">
+                  <p>{importedListingCopy[locale].offersUnavailable}</p>
+                  <Button variant="outline" className="mt-4" onClick={() => commerceQuery.refetch()}>{t("release.18")}</Button>
+                </div>
+              ) : commerceListings.length > 0 ? (
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {commerceListings.map((listing) => (
                     <div key={listing.listing_id} className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
