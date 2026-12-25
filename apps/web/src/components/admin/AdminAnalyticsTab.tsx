@@ -2,6 +2,9 @@ import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { AdminFunnelSummary } from "@/components/funnels/AdminFunnelSummary";
 import { useQuery } from "@tanstack/react-query";
+import { useAdminCopy } from "@/i18n/admin-operations-copy";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -25,14 +28,17 @@ const COLORS = ["hsl(24, 100%, 50%)", "hsl(45, 100%, 55%)", "hsl(142, 76%, 36%)"
 
 export function AdminAnalyticsTab() {
   const { t: webT } = useWebI18n();
+  const copy = useAdminCopy();
+  const { user } = useAuth();
   // Fetch user signup trend (last 14 days)
-  const { data: signupTrend, isLoading: signupLoading } = useQuery({
-    queryKey: ["admin-signup-trend"],
+  const signupQuery = useQuery({
+    queryKey: ["admin-signup-trend", user?.id],
     queryFn: async () => {
-      const { data: profiles } = await supabase
+      const { data: profiles, error, count } = await supabase
         .from("profiles")
-        .select("created_at")
+        .select("created_at", { count: "exact" })
         .gte("created_at", subDays(new Date(), 14).toISOString());
+      if (error || !Array.isArray(profiles) || count == null || count !== profiles.length) throw new Error();
 
       const days = Array.from({ length: 14 }, (_, i) => {
         const date = subDays(new Date(), 13 - i);
@@ -55,13 +61,14 @@ export function AdminAnalyticsTab() {
   });
 
   // Fetch participation trend (last 14 days)
-  const { data: participationTrend, isLoading: participationLoading } = useQuery({
-    queryKey: ["admin-participation-trend"],
+  const participationQuery = useQuery({
+    queryKey: ["admin-participation-trend", user?.id],
     queryFn: async () => {
-      const { data: participations } = await supabase
+      const { data: participations, error, count } = await supabase
         .from("moment_participants")
-        .select("joined_at")
+        .select("joined_at", { count: "exact" })
         .gte("joined_at", subDays(new Date(), 14).toISOString());
+      if (error || !Array.isArray(participations) || count == null || count !== participations.length) throw new Error();
 
       const days = Array.from({ length: 14 }, (_, i) => {
         const date = subDays(new Date(), 13 - i);
@@ -84,12 +91,13 @@ export function AdminAnalyticsTab() {
   });
 
   // Fetch moments by category
-  const { data: categoryData, isLoading: categoryLoading } = useQuery({
-    queryKey: ["admin-moments-by-category"],
+  const categoryQuery = useQuery({
+    queryKey: ["admin-moments-by-category", user?.id],
     queryFn: async () => {
-      const { data: moments } = await supabase
+      const { data: moments, error, count } = await supabase
         .from("moments")
-        .select("category");
+        .select("category", { count: "exact" });
+      if (error || !Array.isArray(moments) || count == null || count !== moments.length) throw new Error();
 
       const categoryCount: Record<string, number> = {};
       moments?.forEach((m) => {
@@ -104,12 +112,13 @@ export function AdminAnalyticsTab() {
   });
 
   // Fetch users by role
-  const { data: roleData, isLoading: roleLoading } = useQuery({
-    queryKey: ["admin-users-by-role"],
+  const roleQuery = useQuery({
+    queryKey: ["admin-users-by-role", user?.id],
     queryFn: async () => {
-      const { data: roles } = await supabase
+      const { data: roles, error, count } = await supabase
         .from("user_roles")
-        .select("role");
+        .select("role", { count: "exact" });
+      if (error || !Array.isArray(roles) || count == null || count !== roles.length) throw new Error();
 
       const roleCount: Record<string, number> = {};
       roles?.forEach((r) => {
@@ -124,26 +133,30 @@ export function AdminAnalyticsTab() {
   });
 
   // Fetch check-in rate
-  const { data: checkInRate, isLoading: checkInLoading } = useQuery({
-    queryKey: ["admin-checkin-rate"],
+  const checkInQuery = useQuery({
+    queryKey: ["admin-checkin-rate", user?.id],
     queryFn: async () => {
-      const { count: totalParts } = await supabase
+      const { count: totalParts, error: totalError } = await supabase
         .from("moment_participants")
         .select("*", { count: "exact", head: true });
 
-      const { count: checkedIn } = await supabase
+      const { count: checkedIn, error: checkinError } = await supabase
         .from("moment_participants")
         .select("*", { count: "exact", head: true })
         .eq("status", "checked_in");
 
+      if (totalError || checkinError || totalParts == null || checkedIn == null || checkedIn > totalParts) throw new Error();
       return {
-        total: totalParts || 0,
-        checkedIn: checkedIn || 0,
-        rate: totalParts ? Math.round((checkedIn || 0) / totalParts * 100) : 0,
+        total: totalParts,
+        checkedIn,
+        rate: totalParts > 0 ? Math.round(checkedIn / totalParts * 100) : null,
       };
     },
   });
 
+  const unavailable = (retry: () => unknown) => <div role="alert" className="flex min-h-24 flex-col items-start justify-center gap-3 text-sm font-medium text-foreground">
+    <p>{copy("Analytics source unavailable")}</p><Button variant="outline" className="min-h-11" onClick={() => retry()}>{copy("Refresh")}</Button>
+  </div>;
   return (
     <div className="space-y-8">
       <AdminFunnelSummary />
@@ -152,11 +165,11 @@ export function AdminAnalyticsTab() {
         {/* User Signups Trend */}
         <div className="bg-card rounded-xl p-6 border border-border">
           <h3 className="font-semibold text-foreground mb-4">User Signups (14 Days)</h3>
-          {signupLoading ? (
+          {signupQuery.isLoading ? (
             <Skeleton className="h-64" />
-          ) : (
+          ) : signupQuery.isError ? unavailable(signupQuery.refetch) : (
             <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={signupTrend}>
+              <LineChart data={signupQuery.data}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
@@ -182,11 +195,11 @@ export function AdminAnalyticsTab() {
         {/* Participation Trend */}
         <div className="bg-card rounded-xl p-6 border border-border">
           <h3 className="font-semibold text-foreground mb-4">Participations (14 Days)</h3>
-          {participationLoading ? (
+          {participationQuery.isLoading ? (
             <Skeleton className="h-64" />
-          ) : (
+          ) : participationQuery.isError ? unavailable(participationQuery.refetch) : (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={participationTrend}>
+              <BarChart data={participationQuery.data}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
@@ -206,13 +219,13 @@ export function AdminAnalyticsTab() {
         {/* Moments by Category */}
         <div className="bg-card rounded-xl p-6 border border-border">
           <h3 className="font-semibold text-foreground mb-4">Moments by Category</h3>
-          {categoryLoading ? (
+          {categoryQuery.isLoading ? (
             <Skeleton className="h-64" />
-          ) : categoryData && categoryData.length > 0 ? (
+          ) : categoryQuery.isError ? unavailable(categoryQuery.refetch) : categoryQuery.data && categoryQuery.data.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
                 <Pie
-                  data={categoryData}
+                  data={categoryQuery.data}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -220,7 +233,7 @@ export function AdminAnalyticsTab() {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {categoryData.map((_, index) => (
+                  {categoryQuery.data.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -244,11 +257,11 @@ export function AdminAnalyticsTab() {
         {/* Users by Role */}
         <div className="bg-card rounded-xl p-6 border border-border">
           <h3 className="font-semibold text-foreground mb-4">Users by Role</h3>
-          {roleLoading ? (
+          {roleQuery.isLoading ? (
             <Skeleton className="h-64" />
-          ) : roleData && roleData.length > 0 ? (
+          ) : roleQuery.isError ? unavailable(roleQuery.refetch) : roleQuery.data && roleQuery.data.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={roleData} layout="vertical">
+              <BarChart data={roleQuery.data} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                 <YAxis type="category" dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} width={80} />
@@ -273,27 +286,27 @@ export function AdminAnalyticsTab() {
       {/* Check-in Rate Card */}
       <div className="bg-card rounded-xl p-6 border border-border">
         <h3 className="font-semibold text-foreground mb-4">Platform Check-in Rate</h3>
-        {checkInLoading ? (
+        {checkInQuery.isLoading ? (
           <Skeleton className="h-20" />
-        ) : (
+        ) : checkInQuery.isError ? unavailable(checkInQuery.refetch) : (
           <div className="grid md:grid-cols-3 gap-6">
             <div>
               <p className="text-sm text-muted-foreground">Total Participations</p>
-              <p className="text-3xl font-bold text-foreground">{checkInRate?.total.toLocaleString(currentUiLocale())}</p>
+              <p className="text-3xl font-bold text-foreground">{checkInQuery.data?.total.toLocaleString(currentUiLocale())}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">{webT("web.verifiedCheckins")}</p>
-              <p className="text-3xl font-bold text-emerald-500">{checkInRate?.checkedIn.toLocaleString(currentUiLocale())}</p>
+              <p className="text-3xl font-bold text-emerald-500">{checkInQuery.data?.checkedIn.toLocaleString(currentUiLocale())}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">{webT("web.checkinRate")}</p>
-              <p className="text-3xl font-bold text-primary">{checkInRate?.rate}%</p>
-              <div className="mt-2 h-2 bg-secondary rounded-full overflow-hidden">
+              <p className="text-3xl font-bold text-primary">{checkInQuery.data?.rate == null ? copy("No denominator; rate unavailable.") : checkInQuery.data.rate + "%"}</p>
+              {checkInQuery.data?.rate != null && <div className="mt-2 h-2 bg-secondary rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary rounded-full"
-                  style={{ width: `${checkInRate?.rate || 0}%` }}
+                  style={{ width: `${checkInQuery.data?.rate || 0}%` }}
                 />
-              </div>
+              </div>}
             </div>
           </div>
         )}

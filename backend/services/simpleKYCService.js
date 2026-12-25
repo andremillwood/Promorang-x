@@ -555,38 +555,27 @@ async function checkUserCanTrade(userId) {
  * Get KYC dashboard stats
  */
 async function getKYCStats() {
-  if (!supabase) {
-    return {
-      pending_review: 0,
-      in_review: 0,
-      approved_today: 0,
-      rejected_today: 0,
-      total_verified: 0,
-    };
-  }
+  if (!supabase) throw new Error('KYC statistics unavailable');
 
   const today = new Date().toISOString().split('T')[0];
-
-  const [
-    { count: pending },
-    { count: inReview },
-    { count: approvedToday },
-    { count: rejectedToday },
-    { count: totalVerified },
-  ] = await Promise.all([
-    supabase.from('simple_kyc_submissions').select('*', { count: 'exact' }).eq('status', 'pending_review'),
-    supabase.from('simple_kyc_submissions').select('*', { count: 'exact' }).eq('status', 'in_review'),
-    supabase.from('simple_kyc_submissions').select('*', { count: 'exact' }).eq('status', 'approved').gte('approved_at', today),
-    supabase.from('simple_kyc_submissions').select('*', { count: 'exact' }).eq('status', 'rejected').gte('rejected_at', today),
-    supabase.from('kyc_profiles').select('*', { count: 'exact' }).eq('kyc_status', 'verified'),
+  const queries = await Promise.all([
+    supabase.from('simple_kyc_submissions').select('*', { count: 'exact', head: true }).eq('status', 'pending_review'),
+    supabase.from('simple_kyc_submissions').select('*', { count: 'exact', head: true }).eq('status', 'in_review'),
+    supabase.from('simple_kyc_submissions').select('*', { count: 'exact', head: true }).eq('status', 'approved').gte('approved_at', today),
+    supabase.from('simple_kyc_submissions').select('*', { count: 'exact', head: true }).eq('status', 'rejected').gte('rejected_at', today),
+    supabase.from('kyc_profiles').select('*', { count: 'exact', head: true }).eq('kyc_status', 'verified'),
   ]);
+  if (queries.some(result => result.error || !Number.isSafeInteger(result.count) || result.count < 0)) {
+    throw new Error('KYC statistics unavailable');
+  }
 
+  const [pending, inReview, approvedToday, rejectedToday, totalVerified] = queries.map(result => result.count);
   return {
-    pending_review: pending || 0,
-    in_review: inReview || 0,
-    approved_today: approvedToday || 0,
-    rejected_today: rejectedToday || 0,
-    total_verified: totalVerified || 0,
+    pending_review: pending,
+    in_review: inReview,
+    approved_today: approvedToday,
+    rejected_today: rejectedToday,
+    total_verified: totalVerified,
   };
 }
 

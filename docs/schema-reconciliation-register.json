@@ -1187,6 +1187,23 @@
         "verifiedAt": "2026-12-25T21:16:00Z"
       },
       "verification": "Four legacy authenticated history aliases no longer return demo financial records. Genuine empty and persisted actor-scoped rows retained, malformed/unavailable replies fail closed. 52 isolated financial tests; production anonymous endpoints 401. No real user records, amount changes or provider settlement tested."
+    },
+    {
+      "id": "DBR-092",
+      "original": false,
+      "candidate": false,
+      "relation": "public merchant benefits API transport and response integrity",
+      "exampleCaller": "backend/api/commerce.js",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Incorrect application query",
+      "evidence": {
+        "method": "Exact deployed code, public role catalog and isolated regression; hosted synthetic readback",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/205",
+        "verifiedAt": "2026-12-25T21:28:00Z"
+      },
+      "verification": "Anonymous store-benefits route now uses a bounded public RLS reader without service fallback. Hosted preview and production nonexistent synthetic merchant returned 200 empty array; invalid ID 400. Existing active/private policies unchanged, no real merchant/customer records or transactions. Actual merchant activation and checkout remain pending."
     }
   ],
   "reviewedContracts": [

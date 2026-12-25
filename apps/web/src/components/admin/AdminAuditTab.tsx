@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { Archive, FileClock, Fingerprint, ShieldAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useAdminCopy } from "@/i18n/admin-operations-copy";
+import { useI18n } from "@/i18n/I18nContext";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://api.promorang.co";
@@ -31,88 +32,68 @@ function metadataSummary(metadata: Record<string, unknown> | null | undefined) {
 }
 
 export function AdminAuditTab() {
-  const { session } = useAuth();
+  const { session, user } = useAuth();
+  const copy = useAdminCopy();
+  const { formatNumber, formatDate, formatTime } = useI18n();
   const audit = useQuery({
-    queryKey: ["admin-audit"],
-    queryFn: async () => {
+    queryKey: ["admin-audit", user?.id],
+    queryFn: async (): Promise<AuditEvent[]> => {
       const response = await fetch(`${API_URL}/api/admin/audit?limit=100`, {
         headers: { Authorization: `Bearer ${session?.access_token || ""}` },
       });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "Unable to load audit history");
-      return (payload.events || []) as AuditEvent[];
+      if (response.status === 401 || response.status === 403) throw Object.assign(new Error(), { denied: true });
+      if (!response.ok) throw new Error();
+      const payload = await response.json();
+      if (!Array.isArray(payload.events)) throw new Error();
+      return payload.events;
     },
-    enabled: !!session?.access_token,
+    enabled: !!user && !!session?.access_token,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
-
-  const events = audit.data || [];
+  // Hide even cached records on a fresh permission denial or read failure.
+  const events = !audit.isError ? audit.data : undefined;
+  const denied = audit.isError && (audit.error as { denied?: boolean }).denied === true;
 
   return (
-    <div className="space-y-5" data-proof-family="admin-forensic-archive">
-      <section className="overflow-hidden border border-cyan-400/20 bg-[#071116] text-white shadow-2xl">
-        <div className="grid lg:grid-cols-[1fr_18rem]">
-          <div className="p-5 sm:p-7">
-            <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center border border-cyan-300/25 bg-cyan-300/10 text-cyan-200"><Archive className="h-5 w-5" /></span>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">Admin · forensic archive</p>
-                <h2 className="mt-2 font-serif text-3xl font-semibold tracking-[-0.04em]">Preserve the source. Append what changed.</h2>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-white/55">This surface reads the immutable administrative audit stream. It does not rewrite earlier records and it does not pretend that every product proof correction is unified here yet.</p>
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-white/10 bg-black/20 p-5 lg:border-l lg:border-t-0 sm:p-7">
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/35">Visible archive</p>
-            <p className="mt-2 font-serif text-4xl font-semibold">{audit.isLoading ? "…" : events.length}</p>
-            <p className="mt-2 text-xs leading-5 text-white/45">Most recent sensitive administrative records, capped by the existing API at this view's requested limit.</p>
-          </div>
+    <div className="space-y-5 text-foreground" data-proof-family="admin-forensic-archive">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <h2 className="text-2xl font-semibold">{copy("Administrative audit history")}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{copy("Showing up to 100 recent records; not all platform proof or correction histories.")}</p>
         </div>
-        <div className="grid border-t border-white/10 sm:grid-cols-3">
-          {[
-            [Fingerprint, "Source identity", "Actor, target and timestamp stay attached to the record."],
-            [FileClock, "Decision residue", "Reasons and action metadata remain inspectable after the action."],
-            [ShieldAlert, "Scope boundary", "A platform-wide proof dispute/correction ledger is not inferred where no unified source exists."],
-          ].map(([Icon, title, copy]) => {
-            const ItemIcon = Icon as typeof FileClock;
-            return <div key={String(title)} className="border-b border-white/10 p-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"><ItemIcon className="h-4 w-4 text-cyan-300" /><p className="mt-3 text-xs font-black uppercase tracking-[0.12em]">{String(title)}</p><p className="mt-1 text-xs leading-5 text-white/40">{String(copy)}</p></div>;
-          })}
-        </div>
-      </section>
-
-      {audit.isLoading ? (
-        <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-none" />)}</div>
-      ) : audit.isError ? (
-        <div className="flex gap-3 border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />{audit.error.message}</div>
-      ) : events.length ? (
-        <div className="border-y border-border/70 bg-card">
-          {events.map((event, index) => {
-            const details = metadataSummary(event.metadata);
-            return (
-              <article key={event.id} className="grid gap-4 border-b border-border/70 p-4 last:border-b-0 sm:p-5 lg:grid-cols-[3.5rem_11rem_minmax(0,1fr)_14rem]">
-                <div className="font-mono text-[10px] text-muted-foreground">{String(index + 1).padStart(2, "0")}</div>
-                <div>
-                  <Badge variant="outline" className="rounded-none font-mono text-[10px] uppercase">{humanAction(event.action)}</Badge>
-                  <p className="mt-2 text-[11px] text-muted-foreground">{format(new Date(event.created_at), "MMM d, yyyy · HH:mm")}</p>
+        {!denied && <Button type="button" variant="outline" className="min-h-11" disabled={audit.isFetching} onClick={() => audit.refetch()}><RefreshCw className="mr-2 h-4 w-4" aria-hidden="true"/>{copy("Refresh")}</Button>}
+      </header>
+      {audit.isPending ? <div role="status" className="space-y-3"><span className="sr-only">{copy("Loading…")}</span>{Array.from({length:5}).map((_,i)=><Skeleton key={i} className="h-24 rounded-none"/>)}</div> :
+        audit.isError ? <p role="alert" className="border-y border-destructive/25 py-4 text-sm font-medium text-foreground">{copy(denied ? "Master administrator access required." : "Audit history unavailable")}</p> :
+        events ? <>
+          <p className="text-sm font-semibold">{copy("Recent administrative records")} · {formatNumber(events.length)}</p>
+          {events.length ? <ol className="border-y border-border divide-y divide-border">
+            {events.map(event => {
+              const details = metadataSummary(event.metadata);
+              return <li key={event.id} className="grid min-w-0 gap-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1fr)]">
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{humanAction(event.action)}</p>
+                  <time dateTime={event.created_at} className="mt-1 block text-sm text-muted-foreground">{formatDate(event.created_at)} {formatTime(event.created_at)}</time>
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-black text-foreground">{event.target_type}</p><span className="font-mono text-[10px] text-muted-foreground">{event.target_id || "no target id"}</span></div>
-                  <p className="mt-2 text-xs leading-5 text-muted-foreground">{event.reason || "No reason was supplied with this recorded action."}</p>
-                  {details.length ? <div className="mt-3 flex flex-wrap gap-2">{details.map((detail) => <span key={detail} className="border border-border/70 bg-muted/30 px-2 py-1 font-mono text-[9px] text-muted-foreground">{detail}</span>)}</div> : null}
+                  <p className="break-words text-sm font-semibold">{event.target_type}</p>
+                  <p className="break-all text-xs text-muted-foreground">{event.target_id || copy("No target ID")}</p>
+                  <p className="mt-2 break-words text-sm">{event.reason || copy("No reason recorded.")}</p>
+                  {details.length > 0 && <ul className="mt-2 space-y-1 text-xs text-muted-foreground">{details.map(detail => <li className="break-all" key={detail}>{detail}</li>)}</ul>}
                 </div>
-                <div className="border-l border-border/70 pl-4">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-muted-foreground">Recorded by</p>
-                  <p className="mt-2 break-all font-mono text-[10px] text-foreground/75">{event.actor_id || "system"}</p>
-                  <p className="mt-3 font-mono text-[9px] text-muted-foreground">archive {event.id.slice(0, 12)}</p>
+                <div className="min-w-0 text-sm">
+                  <p className="text-xs text-muted-foreground">{copy("Recorded by")}</p>
+                  <p className="mt-1 break-all">{event.actor_id || copy("System actor")}</p>
+                  <p className="mt-1 break-all text-xs text-muted-foreground">{event.id.slice(0, 12)}</p>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="border border-dashed border-border p-10 text-center"><Archive className="mx-auto h-7 w-7 text-muted-foreground" /><p className="mt-4 font-serif text-2xl font-semibold">No administrative source records yet.</p><p className="mt-2 text-sm text-muted-foreground">This archive remains empty rather than manufacturing an example history.</p></div>
-      )}
-
-      <section className="border-l-2 border-cyan-400/50 bg-cyan-400/[0.04] p-4 text-xs leading-5 text-muted-foreground"><strong className="text-foreground">Current boundary:</strong> this is the real master-admin audit source. Object-specific review systems may retain richer evidence and reversal history elsewhere. Until PROMORANG has one canonical correction source spanning those systems, this archive does not claim that parity.</section>
+              </li>;
+            })}
+          </ol> : <p role="status" className="border-y border-border py-8 text-sm text-muted-foreground">{copy("No administrative records in this view.")}</p>}
+          <p className="text-xs text-muted-foreground">{copy("Read-only audit record")}</p>
+        </> : <p role="alert" className="text-sm font-medium text-foreground">{copy("Audit history unavailable")}</p>}
     </div>
   );
 }
+export default AdminAuditTab;

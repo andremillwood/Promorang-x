@@ -1,4 +1,5 @@
 import { currentUiLocale } from "@/i18n/geo-locale";
+import { useAdminCopy } from "@/i18n/admin-operations-copy";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
@@ -138,15 +139,17 @@ function statusTone(status?: string | null) {
 
 export function AdminModerationTab() {
   const { t: webT } = useWebI18n();
+  const copy = useAdminCopy();
   const { session } = useAuth();
   const { toast } = useToast();
-  const { data: moderationOverview, isLoading: isModerationLoading, refetch: refetchModerationOverview } = useModerationOverview();
+  const { data: moderationOverview, isLoading: isModerationLoading, isError: isModerationError, refetch: refetchModerationOverview } = useModerationOverview();
 
   const [kycRequests, setKycRequests] = useState<KYCRequest[]>([]);
   const [proofs, setProofs] = useState<ProofSubmission[]>([]);
   const [momentumProofs, setMomentumProofs] = useState<MomentumProofSubmission[]>([]);
   const [momentumProofHistory, setMomentumProofHistory] = useState<MomentumProofSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [queueFailures, setQueueFailures] = useState<string[]>([]);
   const [isActioning, setIsActioning] = useState<string | null>(null);
 
   const headers = useMemo(() => ({
@@ -155,29 +158,33 @@ export function AdminModerationTab() {
 
   async function fetchData() {
     setIsLoading(true);
-    try {
-      const [kycRes, proofRes, momentumProofRes, momentumProofHistoryRes] = await Promise.all([
-        fetch(`${API_URL}/api/admin/kyc/pending`, { headers }),
-        fetch(`${API_URL}/api/admin/proofs/pending`, { headers }),
-        fetch(`${API_URL}/api/proof/submissions/pending`, { headers }),
-        fetch(`${API_URL}/api/proof/submissions/history?limit=40`, { headers }),
-      ]);
-
-      if (kycRes.ok) setKycRequests(await kycRes.json());
-      if (proofRes.ok) setProofs(await proofRes.json());
-      if (momentumProofRes.ok) {
-        const payload = await momentumProofRes.json();
-        setMomentumProofs(payload?.submissions || []);
-      }
-      if (momentumProofHistoryRes.ok) {
-        const payload = await momentumProofHistoryRes.json();
-        setMomentumProofHistory(payload?.submissions || []);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
+    const fetchQueue = async (path: string, nested = false) => {
+      const response = await fetch(`${API_URL}${path}`, { headers });
+      if (!response.ok) throw new Error();
+      const payload = await response.json();
+      const rows = nested ? payload?.submissions : payload;
+      if (!Array.isArray(rows)) throw new Error();
+      return rows;
+    };
+    const results = await Promise.allSettled([
+      fetchQueue("/api/admin/kyc/pending"),
+      fetchQueue("/api/admin/proofs/pending"),
+      fetchQueue("/api/proof/submissions/pending", true),
+      fetchQueue("/api/proof/submissions/history?limit=40", true),
+    ]);
+    const failures: string[] = [];
+    const rows = (i: number, name: string) => {
+      const result = results[i];
+      if (result.status === "fulfilled") return result.value;
+      failures.push(name);
+      return [];
+    };
+    setKycRequests(rows(0, "kyc"));
+    setProofs(rows(1, "proofs"));
+    setMomentumProofs(rows(2, "momentum-proofs"));
+    setMomentumProofHistory(rows(3, "momentum-history"));
+    setQueueFailures(failures);
+    setIsLoading(false);
   }
 
   useEffect(() => {
@@ -310,35 +317,41 @@ export function AdminModerationTab() {
     }
   }
 
+  const overviewUnavailable = isModerationError || (!isModerationLoading && (!moderationOverview || !Array.isArray(moderationOverview.moments) || !Array.isArray(moderationOverview.content)));
+  const readCount = (value?: number, loading = false) => loading ? copy("Loading…") : typeof value === "number" && Number.isFinite(value) ? value : copy("Unavailable");
+  const overviewCount = (value?: number) => readCount(overviewUnavailable ? undefined : value, isModerationLoading);
+  const queueCount = (key: string, value: number) => readCount(queueFailures.includes(key) ? undefined : value, isLoading);
+  const unavailable = (retry: () => unknown) => <div role="alert" className="border-y border-destructive/25 py-4 text-sm font-medium text-foreground"><p>{copy("Review records unavailable.")}</p><Button className="mt-2 min-h-11" variant="outline" onClick={() => retry()}>{copy("Refresh")}</Button></div>;
+
   const summaryCards = [
     {
       label: webT("hostDash.active"),
-      value: moderationOverview?.summary.active_moments || 0,
-      helper: `${moderationOverview?.summary.total_moments || 0} tracked`,
+      value: overviewCount(moderationOverview?.summary?.active_moments),
+      helper: !overviewUnavailable && !isModerationLoading && typeof moderationOverview?.summary?.total_moments === "number" ? `${copy("Tracked Moments")} · ${moderationOverview.summary.total_moments}` : "",
       icon: Calendar,
       color: "text-primary",
       bg: "bg-primary/10",
     },
     {
       label: "Pending Content",
-      value: moderationOverview?.summary.pending_content || 0,
-      helper: `${moderationOverview?.summary.rejected_content || 0} rejected`,
+      value: overviewCount(moderationOverview?.summary?.pending_content),
+      helper: !overviewUnavailable && !isModerationLoading && typeof moderationOverview?.summary?.rejected_content === "number" ? `${copy("Rejected content")} · ${moderationOverview.summary.rejected_content}` : "",
       icon: MessageSquare,
       color: "text-blue-500",
       bg: "bg-blue-500/10",
     },
     {
       label: "Pending Proofs",
-      value: moderationOverview?.summary.pending_proofs || 0,
-      helper: `${moderationOverview?.summary.total_check_ins || 0} check-ins`,
+      value: overviewCount(moderationOverview?.summary?.pending_proofs),
+      helper: !overviewUnavailable && !isModerationLoading && typeof moderationOverview?.summary?.total_check_ins === "number" ? `${copy("Verified check-ins")} · ${moderationOverview.summary.total_check_ins}` : "",
       icon: Sparkles,
       color: "text-emerald-500",
       bg: "bg-emerald-500/10",
     },
     {
       label: webT("web.kycQueue"),
-      value: kycRequests.length,
-      helper: `${proofs.length} mission proofs`,
+      value: queueCount("kyc", kycRequests.length),
+      helper: !isLoading && !queueFailures.includes("proofs") ? `${copy("Mission proofs")} · ${proofs.length}` : "",
       icon: Landmark,
       color: "text-amber-500",
       bg: "bg-amber-500/10",
@@ -372,7 +385,7 @@ export function AdminModerationTab() {
               <CardTitle className="text-3xl font-black text-foreground">{card.value}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs font-medium text-muted-foreground">{card.helper}</p>
+              {card.helper && <p className="text-xs font-medium text-muted-foreground">{card.helper}</p>}
             </CardContent>
           </Card>
         ))}
@@ -392,17 +405,17 @@ export function AdminModerationTab() {
             <TabsTrigger value="kyc" className="gap-2 rounded-lg font-semibold">
               <Landmark className="h-4 w-4" />
               {webT("web.kycQueue")}
-              {kycRequests.length > 0 && <Badge variant="destructive" className="ml-1">{kycRequests.length}</Badge>}
+              {!isLoading && !queueFailures.includes("kyc") && kycRequests.length > 0 && <Badge variant="destructive" className="ml-1">{kycRequests.length}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="proofs" className="gap-2 rounded-lg font-semibold">
               <FileText className="h-4 w-4" />
               Submission Proofs
-              {proofs.length > 0 && <Badge variant="destructive" className="ml-1">{proofs.length}</Badge>}
+              {!isLoading && !queueFailures.includes("proofs") && proofs.length > 0 && <Badge variant="destructive" className="ml-1">{proofs.length}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="momentum-proofs" className="gap-2 rounded-lg font-semibold">
               <Sparkles className="h-4 w-4" />
               Momentum Proofs
-              {momentumProofs.length > 0 && <Badge variant="destructive" className="ml-1">{momentumProofs.length}</Badge>}
+              {!isLoading && !queueFailures.includes("momentum-proofs") && momentumProofs.length > 0 && <Badge variant="destructive" className="ml-1">{momentumProofs.length}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="momentum-history" className="gap-2 rounded-lg font-semibold">
               <ShieldCheck className="h-4 w-4" />
@@ -418,7 +431,7 @@ export function AdminModerationTab() {
                 <Skeleton key={index} className="h-52 rounded-2xl" />
               ))}
             </div>
-          ) : (moderationOverview?.moments || []).length === 0 ? (
+          ) : overviewUnavailable ? unavailable(refetchModerationOverview) : (moderationOverview?.moments || []).length === 0 ? (
             <EmptyState
               icon={Calendar}
               title="No tracked moments yet"
@@ -500,7 +513,7 @@ export function AdminModerationTab() {
                 <Skeleton key={index} className="h-28 rounded-xl" />
               ))}
             </div>
-          ) : moderationOverview?.content?.length === 0 ? (
+          ) : overviewUnavailable ? unavailable(refetchModerationOverview) : moderationOverview?.content?.length === 0 ? (
             <EmptyState
               icon={MessageSquare}
               title="Content queue is clear"
@@ -508,7 +521,7 @@ export function AdminModerationTab() {
             />
           ) : (
             <div className="space-y-3">
-              {moderationOverview.content.map((item) => (
+              {(moderationOverview?.content || []).map((item) => (
                 <div key={`${item.type}-${item.id}`} className="rounded-xl border border-border bg-card p-4">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
@@ -589,7 +602,7 @@ export function AdminModerationTab() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-80 rounded-2xl" />)}
             </div>
-          ) : kycRequests.length === 0 ? (
+          ) : queueFailures.includes("kyc") ? unavailable(fetchData) : kycRequests.length === 0 ? (
             <EmptyState
               icon={Landmark}
               title="KYC verification queue is clear"
@@ -639,7 +652,7 @@ export function AdminModerationTab() {
             <div className="grid gap-6 lg:grid-cols-2">
               {Array.from({ length: 2 }).map((_, index) => <Skeleton key={index} className="h-64 rounded-2xl" />)}
             </div>
-          ) : proofs.length === 0 ? (
+          ) : queueFailures.includes("proofs") ? unavailable(fetchData) : proofs.length === 0 ? (
             <EmptyState
               icon={FileText}
               title="No mission proofs pending"
@@ -689,7 +702,7 @@ export function AdminModerationTab() {
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-40 rounded-2xl" />)}
             </div>
-          ) : momentumProofs.length === 0 ? (
+          ) : queueFailures.includes("momentum-proofs") ? unavailable(fetchData) : momentumProofs.length === 0 ? (
             <EmptyState
               icon={Sparkles}
               title="No momentum proofs in queue"
@@ -754,7 +767,7 @@ export function AdminModerationTab() {
         <TabsContent value="momentum-history" className="space-y-3">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-28 rounded-2xl" />)
-          ) : momentumProofHistory.length === 0 ? (
+          ) : queueFailures.includes("momentum-history") ? unavailable(fetchData) : momentumProofHistory.length === 0 ? (
             <EmptyState
               icon={ShieldCheck}
               title="No reviewed proof submissions"
