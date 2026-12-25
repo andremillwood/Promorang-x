@@ -1,3 +1,4 @@
+import { saveLocalePreference } from "@/i18n/geo-locale";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -58,6 +59,8 @@ const renderCard = async () => {
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
+  saveLocalePreference("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   Object.assign(query, {
     data: undefined,
@@ -301,3 +304,5 @@ describe("PromoCard journey", () => {
     expect(container).toHaveTextContent("Supply one real benefit");
   });
 });
+
+it.each([["es-419","Mostrar código de Coffee on us","Muestra este código para canjear","1 beneficio vencido guardado en el historial."],["pt-BR","Mostrar código de Coffee on us","Mostre este código para resgatar","1 benefício expirado mantido no histórico."]] as const)("localizes code accessibility and expired history in %s",async(locale,showLabel,redeemLabel,history)=>{saveLocalePreference(locale);query.data={perks:[{id:"one",title:"Coffee on us",fulfillmentState:"claimed",redemptionCode:"SYNTHETIC-COFFEE"},{id:"expired",title:"Expired offer",expiresAt:"2000-01-01",redemptionCode:"EXPIRED-PRIVATE"}]};await renderCard();expect(container).toHaveTextContent(history);await click(showLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent(redeemLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent("SYNTHETIC-COFFEE");expect(document.querySelector('[role="dialog"]')).not.toHaveTextContent("EXPIRED-PRIVATE");});

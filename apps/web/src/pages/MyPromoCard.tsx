@@ -1,6 +1,5 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
-import { currentUiLocale } from "@/i18n/geo-locale";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Copy, RefreshCw, Radio } from "lucide-react";
@@ -34,6 +33,7 @@ import { OfferIssuancePass } from "@/components/offers/OfferIssuancePass";
 import type { OfferIssuance } from "@/hooks/useOffers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/I18nContext";
+import type { TranslationKey } from "@/i18n/translations";
 import { localizeLens } from "@/i18n/localize";
 
 type CardPerk = {
@@ -80,7 +80,7 @@ function issuanceForPerk(perk: CardPerk) {
 export default function MyPromoCard() {
   const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
-  const { t } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
   const { user, profile, activeRole } = useAuth();
   const [searchParams] = useSearchParams();
   const stake = localizeLens(getStakeholderLens(searchParams.get("role") || activeRole), t);
@@ -123,7 +123,7 @@ export default function MyPromoCard() {
     nearbyCount: nearby.length,
     nextBenefitTitle: nextBenefit?.title,
     latestReturn: world?.latestReturn?.heading,
-    latestReturnAt: world?.latestMemory?.issuedAt ? new Date(world.latestMemory.issuedAt).toLocaleDateString(currentUiLocale()) : undefined,
+    latestReturnAt: world?.latestMemory?.issuedAt ? new Date(world.latestMemory.issuedAt).toLocaleDateString(locale) : undefined,
     sceneMark: world?.promoCard?.sceneMark,
     crewMark: world?.promoCard?.crewMark,
     recordedUse: Boolean(useThis?.redemption?.recorded),
@@ -131,6 +131,16 @@ export default function MyPromoCard() {
   });
 
   const copy = ownedCardCopy({ aim, owned: Boolean(useThis), holder });
+  const knownAim = (id?: string) => PROMOCARD_AIMS.some((item) => item.id === id);
+  const aimLabel = (item: { id: string; label: string }) =>
+    knownAim(item.id) ? t(`customer.card.aim.${item.id}` as TranslationKey) : item.label;
+  const aimTitle = aim && knownAim(aim.id)
+    ? useThis
+      ? holder === "there" || holder === "Your"
+        ? t("customer.card.ownedAim", { aim: aimLabel(aim) })
+        : t("customer.card.ownedAimNamed", { aim: aimLabel(aim), holder })
+      : t(`customer.card.aimLine.${aim.id}` as TranslationKey)
+    : copy.title;
 
   useEffect(() => {
     if (face.credential) sessionStorage.setItem("promorang.promocard.lastCredential", face.credential);
@@ -155,7 +165,7 @@ export default function MyPromoCard() {
   return (
     <ExperienceShell
       className="promocard-page [&_.pr-world-header]:pb-5 [&_.pr-world-header]:pt-5 sm:[&_.pr-world-header]:pb-8 sm:[&_.pr-world-header]:pt-8 [&_.pr-world-display]:text-[clamp(2.35rem,12vw,4.5rem)] [&_.pr-world-display]:leading-[.92]"
-      eyebrow="YOUR PROMOCARD"
+      eyebrow={t("customer.card.eyebrow")}
       title={localizedText("web.yourPromoCard")}
       description={localizedText("reliability.your-access-ready-for-your.c11ee0e")}
       backTo="/dashboard"
@@ -170,7 +180,7 @@ export default function MyPromoCard() {
         <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>} />
       ) : (
         <>
-          {card.isError ? <p role="status" className="border-y border-amber-200/20 py-3 text-sm text-amber-100">We couldn’t refresh your card. These are your last loaded details.</p> : null}
+          {card.isError ? <p role="status" className="border-y border-amber-200/20 py-3 text-sm text-amber-100">{t("customer.card.refreshStale")}</p> : null}
 
 
           <PromoCardActivity history />
@@ -178,7 +188,7 @@ export default function MyPromoCard() {
             <div className="min-w-0">
               <section data-pm="hero" className="participant-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
                 <div className="participant-identity-top"><span>PROMORANG</span><Radio size={22} aria-hidden="true" /></div>
-                <div><h2>{holder === "there" ? localizedText("web.yourPromoCard") : holder}</h2>{aim ? <p>{copy.title}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || localizedText("reliability.your-participation-your-access.c16d165")}</p></div>
+                <div><h2>{holder === "there" ? localizedText("web.yourPromoCard") : holder}</h2>{aim ? <p>{aimTitle}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || localizedText("reliability.your-participation-your-access.c16d165")}</p></div>
                 {profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl ? <img src={profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl} alt="" /> : null}
               </section>
               <details className="participant-credential"><summary>{localizedText("reliability.present-your-access-card.70ad07f")}</summary>
@@ -197,29 +207,29 @@ export default function MyPromoCard() {
               </details>
             </div>
             <div id="use-this" className="scroll-mt-24">
-              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">Open for you</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">{t("customer.card.openForYou")}</p>
               {useThis ? (
                 <>
                   <h2 className="mt-3 break-words font-serif text-3xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-4xl">{useThis.title}</h2>
-                  <p className="mt-4 text-sm leading-6 text-white/50">{useThis.detail || "This access is already on your card. The merchant may still need to validate it when you use it."}</p>
-                  {primaryIssuance && isPresentablePass(primaryIssuance.offers.fulfillment_type, primaryIssuance.status) && primaryIssuance.offers.fulfillment_type === "qr" ? <OfferIssuancePass issuance={primaryIssuance as OfferIssuance} /> : canShowCode(useThis) ? <button type="button" aria-label={`Show code for ${useThis.title}`} onClick={(event) => openPerk(useThis, event.currentTarget)} className={`${actionClass} mt-6`}>{webT("discover.pathReceiptCode")} <ArrowRight className="h-4 w-4" /></button> : null}
+                  <p className="mt-4 text-sm leading-6 text-white/50">{useThis.detail || t("customer.card.validateAccess")}</p>
+                  {primaryIssuance && isPresentablePass(primaryIssuance.offers.fulfillment_type, primaryIssuance.status) && primaryIssuance.offers.fulfillment_type === "qr" ? <OfferIssuancePass issuance={primaryIssuance as OfferIssuance} /> : canShowCode(useThis) ? <button type="button" aria-label={t("customer.card.showCodeFor", { title: useThis.title })} onClick={(event) => openPerk(useThis, event.currentTarget)} className={`${actionClass} mt-6`}>{webT("discover.pathReceiptCode")} <ArrowRight className="h-4 w-4" /></button> : null}
                 </>
               ) : qrPass ? (
                 <OfferIssuancePass issuance={qrPass as OfferIssuance} />
               ) : (
                 <>
-                  <h2 className="mt-3 font-serif text-3xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-4xl">{nextBenefit ? "Your next unlock." : "Your first unlock starts here."}</h2>
-                  <p className="mt-4 text-sm leading-6 text-white/50">{nextBenefit ? `${nextBenefit.title} is available to explore. See the terms and what it takes to unlock it.` : "Explore offers and access from participating partners. When you claim a benefit, it lands on your PromoCard."}</p>
-                  <Link to={nextBenefit ? (nextBenefit.dropSlug ? `/drop/${nextBenefit.dropSlug}` : nextBenefit.href || discoverHrefForAim(aim)) : discoverHrefForAim(aim)} className={`${actionClass} mt-6`}>{nextBenefit ? "See how to unlock" : aim ? `Browse ${aim.label}` : "Find my first unlock"}<ArrowRight className="h-4 w-4" /></Link>
+                  <h2 className="mt-3 font-serif text-3xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-4xl">{nextBenefit ? t("customer.card.nextUnlock") : t("customer.card.firstUnlock")}</h2>
+                  <p className="mt-4 text-sm leading-6 text-white/50">{nextBenefit ? t("customer.card.nextBenefit", { title: nextBenefit.title }) : t("customer.card.exploreOffers")}</p>
+                  <Link to={nextBenefit ? (nextBenefit.dropSlug ? `/drop/${nextBenefit.dropSlug}` : nextBenefit.href || discoverHrefForAim(aim)) : discoverHrefForAim(aim)} className={`${actionClass} mt-6`}>{nextBenefit ? t("customer.card.howUnlock") : aim ? t("customer.card.browseAim", { aim: aimLabel(aim) }) : t("customer.card.findFirst")}<ArrowRight className="h-4 w-4" /></Link>
                 </>
               )}
             </div>
           </section>
 
           <section className="participant-owned-access">
-                {livePerks.filter((perk) => perk.id !== useThis?.id).length ? <div className="mb-6 space-y-3"><h2 className="font-serif text-2xl text-white">Also open on your card</h2>{livePerks.filter((perk) => perk.id !== useThis?.id).map((perk) => {
+                {livePerks.filter((perk) => perk.id !== useThis?.id).length ? <div className="mb-6 space-y-3"><h2 className="font-serif text-2xl text-white">{t("customer.card.alsoOpen")}</h2>{livePerks.filter((perk) => perk.id !== useThis?.id).map((perk) => {
                   const issuance = issuanceForPerk(perk);
-                  return <article key={perk.id} className="border-b border-white/10 py-3"><h3 className="font-bold text-white">{perk.title}</h3>{issuance ? <OfferIssuancePass issuance={issuance as OfferIssuance} /> : canShowCode(perk) ? <button type="button" aria-label={`Show code for ${perk.title}`} onClick={(event) => openPerk(perk, event.currentTarget)} className="min-h-11 text-primary">Show code →</button> : <p className="mt-2 text-xs">{perk.redemption?.recorded ? webT("perk.alreadyUsed") : "No presentable code"}</p>}</article>;
+                  return <article key={perk.id} className="border-b border-white/10 py-3"><h3 className="font-bold text-white">{perk.title}</h3>{issuance ? <OfferIssuancePass issuance={issuance as OfferIssuance} /> : canShowCode(perk) ? <button type="button" aria-label={t("customer.card.showCodeFor", { title: perk.title })} onClick={(event) => openPerk(perk, event.currentTarget)} className="min-h-11 text-primary">{t("customer.card.showCode")}</button> : <p className="mt-2 text-xs">{perk.redemption?.recorded ? webT("perk.alreadyUsed") : t("customer.card.noCode")}</p>}</article>;
                 })}</div> : null}
           </section>
           <details className="participant-economy-details"><summary>{localizedText("reliability.points-keys-participation.6836319")}</summary>
@@ -241,19 +251,19 @@ export default function MyPromoCard() {
                 <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">{webT("auth.open")}</p>
                 <h2 className="mt-2 font-serif text-4xl font-bold tracking-[-0.04em] text-white">{webT("publicHome.cardTitle")}</h2>
               </div>
-              <Link to={discoverHrefForAim(aim)} className="text-sm font-bold text-primary">Discover more →</Link>
+              <Link to={discoverHrefForAim(aim)} className="text-sm font-bold text-primary">{t("customer.card.discoverMore")}</Link>
             </div>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">Choose a benefit to see its value, who provides it, and the conditions. Claimed benefits appear above when ready to use.</p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">{t("customer.card.chooseBenefit")}</p>
             {nearby.length ? (
               <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
                 {nearby.slice(0, 4).map((perk: CardPerk) => (
                   <Link key={perk.id} to={perk.dropSlug ? `/drop/${perk.dropSlug}` : perk.href || "/discover"} className="group grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-end">
-                    <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/35">{perk.issuer?.name || "Live access"}</p><p className="mt-1 font-serif text-2xl font-bold text-white group-hover:text-primary">{perk.title}</p></div>
-                    <p className="text-xs text-white/35">{perk.availableQuantity == null ? "Open quantity" : `${perk.availableQuantity} left`}</p>
+                    <div><p className="text-[10px] font-black uppercase tracking-[0.18em] text-white/35">{perk.issuer?.name || t("customer.card.liveAccess")}</p><p className="mt-1 font-serif text-2xl font-bold text-white group-hover:text-primary">{perk.title}</p></div>
+                    <p className="text-xs text-white/35">{perk.availableQuantity == null ? t("customer.card.openQuantity") : t("customer.card.quantityLeft", { count: formatNumber(perk.availableQuantity) })}</p>
                   </Link>
                 ))}
               </div>
-            ) : <p className="mt-6 border-y border-white/10 py-6 text-sm text-white/45">No additional access nearby right now. Check back as new offers and Moments open up.</p>}
+            ) : <p className="mt-6 border-y border-white/10 py-6 text-sm text-white/45">{t("customer.card.noneNearby")}</p>}
           </section>
 
           <section className="grid gap-5 border-t border-white/10 pt-8 lg:grid-cols-2">
@@ -279,19 +289,19 @@ export default function MyPromoCard() {
           <Link to={to("/vault")} className="participant-open-vault"><span><strong>{localizedText("reliability.my-vault.0576b8c")}</strong><span>{localizedText("reliability.your-pieces-participation-and-access.b93da3a")}</span></span><ArrowRight size={20} aria-hidden="true" /></Link>
 
           <details className="border-t border-white/10 pt-6 text-white/55">
-            <summary className="cursor-pointer py-3 text-xs font-black uppercase tracking-[0.18em] text-white/40">Card controls & history</summary>
+            <summary className="cursor-pointer py-3 text-xs font-black uppercase tracking-[0.18em] text-white/40">{t("customer.card.controlsHistory")}</summary>
             <div className="grid gap-6 py-5 lg:grid-cols-2">
               <div>
-                <p className="text-sm font-bold text-white">Aim Discover</p>
-                <p className="mt-1 text-xs leading-5 text-white/40">Optional. Choose what you would like to see more of in Discover.</p>
-                <div className="mt-3 flex flex-wrap gap-2">{PROMOCARD_AIMS.map((item) => <button key={item.id} type="button" aria-pressed={aim?.id === item.id} onClick={() => applied.chooseAim(item)} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${aim?.id === item.id ? "border-[#f6d48a] bg-[#f6d48a] text-[#080808]" : "border-white/15 text-white/60"}`}>{item.label}</button>)}</div>
+                <p className="text-sm font-bold text-white">{t("customer.card.aimDiscover")}</p>
+                <p className="mt-1 text-xs leading-5 text-white/40">{t("customer.card.aimOptional")}</p>
+                <div className="mt-3 flex flex-wrap gap-2">{PROMOCARD_AIMS.map((item) => <button key={item.id} type="button" aria-pressed={aim?.id === item.id} onClick={() => applied.chooseAim(item)} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${aim?.id === item.id ? "border-[#f6d48a] bg-[#f6d48a] text-[#080808]" : "border-white/15 text-white/60"}`}>{aimLabel(item)}</button>)}</div>
                 {!useThis ? <div className="mt-5"><FillCardMoves aim={aim} authenticated={Boolean(user)} /></div> : null}
               </div>
               <div className="space-y-4 text-sm">
-                <p><span className="text-white/35">{webT("give.kind.points")}</span><br/><strong className="font-serif text-2xl text-white">{Number(data?.points || 0).toLocaleString(currentUiLocale())}</strong></p>
-                <p><span className="text-white/35">{webT("wallet.keysLabel")}</span><br/><strong className="text-white">{Number(data?.keys || 0).toLocaleString(currentUiLocale())}</strong></p>
-                <p><span className="text-white/35">Memberships</span><br/><strong className="text-white">{data?.memberships?.length || 0}</strong></p>
-                {expiredPerks.length ? <p className="text-white/35">{expiredPerks.length} expired perk{expiredPerks.length === 1 ? "" : "s"} retained in history.</p> : null}
+                <p><span className="text-white/35">{webT("give.kind.points")}</span><br/><strong className="font-serif text-2xl text-white">{Number(data?.points || 0).toLocaleString(locale)}</strong></p>
+                <p><span className="text-white/35">{webT("wallet.keysLabel")}</span><br/><strong className="text-white">{Number(data?.keys || 0).toLocaleString(locale)}</strong></p>
+                <p><span className="text-white/35">{t("customer.card.memberships")}</span><br/><strong className="text-white">{data?.memberships?.length || 0}</strong></p>
+                {expiredPerks.length ? <p className="text-white/35">{t(expiredPerks.length === 1 ? "customer.card.expiredOne" : "customer.card.expiredOther", { count: formatNumber(expiredPerks.length) })}</p> : null}
               </div>
             </div>
           </details>
@@ -300,17 +310,17 @@ export default function MyPromoCard() {
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) { setSelected(null); setCopyState("idle"); } }}>
         <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); triggerRef.current?.focus(); }} className="max-h-[90dvh] overflow-y-auto rounded-3xl border-white/15 bg-[#141313] text-white sm:max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Open on your PromoCard</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t("customer.card.openOnCard")}</p>
           <DialogTitle className="break-words pr-5 font-serif text-3xl">{selected?.title}</DialogTitle>
-          <DialogDescription className="text-sm leading-6 text-white/70">{selected?.detail || "Show this to the merchant. Nothing is used until they validate it."}</DialogDescription>
+          <DialogDescription className="text-sm leading-6 text-white/70">{selected?.detail || t("customer.card.showMerchant")}</DialogDescription>
           {selectedCode && !selectedExpired && canShowCode(selected) ? (
             <div className="mt-2 rounded-2xl border border-primary/30 bg-primary/10 p-5 text-center">
-              <p className="text-sm text-white/80">Show this code to redeem</p>
+              <p className="text-sm text-white/80">{t("customer.card.redeemCode")}</p>
               <code className="my-5 block select-all break-all font-mono text-3xl font-bold tracking-wider">{selectedCode}</code>
               <button type="button" onClick={() => void copyCode()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold">{copyState === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copyState === "copied" ? webT("card.copied") : webT("card.copyCode")}</button>
-              <p role="status" data-pm={copyState === "copied" ? "feedback" : undefined} className="mt-2 text-xs text-white/65">{copyState === "failed" ? "Couldn’t copy. You can select the code or show this screen." : copyState === "copied" ? "Code copied to clipboard." : "Only share this code when redeeming your perk."}</p>
+              <p role="status" data-pm={copyState === "copied" ? "feedback" : undefined} className="mt-2 text-xs text-white/65">{copyState === "failed" ? t("customer.card.copyFailed") : copyState === "copied" ? t("customer.card.codeCopied") : t("customer.card.codePrivacy")}</p>
             </div>
-          ) : <p className="rounded-2xl bg-white/5 p-4 text-sm leading-6 text-white/70">{selectedExpired ? "This perk has expired. Explore Discover for something new." : "This perk has no usable code yet. A claimed, unexpired benefit is the only thing a merchant can validate."}</p>}
+          ) : <p className="rounded-2xl bg-white/5 p-4 text-sm leading-6 text-white/70">{selectedExpired ? t("customer.card.perkExpired") : t("customer.card.perkNoUsableCode")}</p>}
         </DialogContent>
       </Dialog>
     </ExperienceShell>

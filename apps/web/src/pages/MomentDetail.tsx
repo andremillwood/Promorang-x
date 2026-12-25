@@ -3,6 +3,7 @@ import { API_BASE_URL } from "@/lib/api";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useMomentJourney } from "@/hooks/useMomentJourney";
 import { MomentActions } from "@/pages/Growth";
+import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import { PublicMomentDetail } from "@/components/moments/PublicMomentDetail";
 import { ImportedMomentClaim } from "@/components/moments/ImportedMomentClaim";
 import { ImportedEventSource } from "@/components/moments/ImportedEventSource";
@@ -193,6 +194,7 @@ const SignedInMomentDetail = () => {
   const isAdmin = roles.includes("admin");
   const isHost = user && moment?.host_id === user.id;
   const canManageMoment = Boolean(isHost || isAdmin);
+  const isExternalUnclaimed = Boolean(moment && isUnclaimedImportedMoment(moment));
 
   useEffect(() => {
     setAdminLensInitialized(false);
@@ -205,9 +207,10 @@ const SignedInMomentDetail = () => {
     }
   }, [adminLensInitialized, isAdmin, moment]);
 
+  const adminRecordTab = { id: "admin" as const, label: "Admin Record", Icon: ShieldCheck };
   const momentTabs: Array<{ id: MomentTab; label: string; Icon: typeof Sparkles }> = isAdmin
-    ? [
-        { id: "admin", label: "Admin Record", Icon: ShieldCheck },
+    ? isExternalUnclaimed ? [adminRecordTab] : [
+        adminRecordTab,
         { id: "overview", label: "Public View", Icon: Compass },
         { id: "perks", label: t("momentDetail.tabPerks"), Icon: Trophy },
         { id: "community", label: t("momentDetail.tabCommunity"), Icon: MessageSquare },
@@ -585,7 +588,7 @@ const SignedInMomentDetail = () => {
   }, [resolvedMomentId, fetchMomentEconomy]);
 
   const joinMoment = async (entryPaymentReference: string | null = null) => {
-    if (!moment) return;
+    if (!moment || isUnclaimedImportedMoment(moment)) return;
 
     const session = await supabase.auth.getSession();
     const entryFee = Number(economy?.economics?.entry_fee_jmd || 0);
@@ -628,7 +631,7 @@ const SignedInMomentDetail = () => {
       return;
     }
 
-    if (!moment) return;
+    if (!moment || isUnclaimedImportedMoment(moment)) return;
 
     setIsJoining(true);
     try {
@@ -672,7 +675,7 @@ const SignedInMomentDetail = () => {
   };
 
   const handleEntryPaymentSuccess = async (paymentIntent?: PaymentIntentLike) => {
-    if (!moment || !paymentIntent?.id) return;
+    if (!moment || isUnclaimedImportedMoment(moment) || !paymentIntent?.id) return;
 
     setShowEntryPayment(false);
     setIsJoining(true);
@@ -728,7 +731,7 @@ const SignedInMomentDetail = () => {
   const isFull = moment?.max_participants ? participantCount >= moment.max_participants : false;
   const accessState = getAccessState(accessQuote);
   const entryFeeJmd = Number(economy?.economics?.entry_fee_jmd || 0);
-  const isImportedListing = moment?.content_origin === "imported";
+  const isImportedListing = moment?.content_origin === "imported" || moment?.content_origin === "scraped";
   const rewardLabel = moment?.reward || null;
 
   const isPast = moment ? !occurrence?.hasFutureOccurrence && new Date(moment.starts_at) < new Date() : false;
@@ -775,7 +778,9 @@ const SignedInMomentDetail = () => {
     );
   }
 
-  const momentMissions = getSubMomentsForMoment({
+  if (isExternalUnclaimed && !isAdmin) return <PublicMomentDetail signedIn />;
+
+  const momentMissions = isExternalUnclaimed ? [] : getSubMomentsForMoment({
     id: moment.id,
     title: moment.title,
     description: moment.description || "",
@@ -793,6 +798,7 @@ const SignedInMomentDetail = () => {
   });
   const missionPointTotal = momentMissions.reduce((sum, mission) => sum + mission.points, 0);
   const openMissionsAndPerks = () => {
+    if (isExternalUnclaimed) return;
     setActiveMomentTab("perks");
     window.requestAnimationFrame(() => document.getElementById("moment-content")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
@@ -839,7 +845,7 @@ const SignedInMomentDetail = () => {
                 className="bg-black/50 border-white/15 text-white/90 rounded-full"
               />
               <ShareButton title={moment.title} description={moment.description || undefined} />
-              {isJoined && !isPast && (
+              {!isExternalUnclaimed && isJoined && !isPast && (
                 <CalendarButton
                   event={{
                     title: moment.title,
@@ -897,7 +903,7 @@ const SignedInMomentDetail = () => {
                 </div>
                 <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 backdrop-blur-md">
                   <Users className="h-4 w-4 text-[#ff5500]" />
-                  <span>{t("momentDetail.goingCount", { count: participantCount.toString() })}</span>
+                  <span>{isExternalUnclaimed ? null : t("momentDetail.goingCount", { count: participantCount.toString() })}</span>
                 </div>
               </div>
             </div>
@@ -1061,7 +1067,7 @@ const SignedInMomentDetail = () => {
           <div className="space-y-8 min-w-0">
 
             {/* TAB 1: OVERVIEW & DETAILS */}
-            {activeMomentTab === "overview" && (
+            {activeMomentTab === "overview" && !isExternalUnclaimed && (
               <div data-pm="panel" className="space-y-8">
                 {/* Event Description */}
                 <section className="border-t border-white/10 py-6 sm:py-8 space-y-4">
@@ -1270,7 +1276,7 @@ const SignedInMomentDetail = () => {
             )}
 
             {/* TAB 2: PERKS & REWARDS */}
-            {activeMomentTab === "perks" && (
+            {activeMomentTab === "perks" && !isExternalUnclaimed && (
               <div data-pm="panel" className="space-y-8">
                 {/* Perk / consequence truth */}
                 {rewardLabel ? (
@@ -1393,7 +1399,7 @@ const SignedInMomentDetail = () => {
             )}
 
             {/* TAB 3: COMMUNITY & DISCUSSION */}
-            {activeMomentTab === "community" && (
+            {activeMomentTab === "community" && !isExternalUnclaimed && (
               <div data-pm="panel" className="space-y-8">
                 {/* Photo Gallery Carousel */}
                 {galleryImages.length > 0 && (
@@ -1636,7 +1642,7 @@ const SignedInMomentDetail = () => {
       {/* Social Share Modal */}
       {moment && (
         <SocialShareOGCard
-          isOpen={shareModalOpen}
+          isOpen={shareModalOpen && !isExternalUnclaimed}
           onClose={() => setShareModalOpen(false)}
           moment={moment}
         />

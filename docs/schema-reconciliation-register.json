@@ -1204,6 +1204,57 @@
         "verifiedAt": "2026-12-25T21:28:00Z"
       },
       "verification": "Anonymous store-benefits route now uses a bounded public RLS reader without service fallback. Hosted preview and production nonexistent synthetic merchant returned 200 empty array; invalid ID 400. Existing active/private policies unchanged, no real merchant/customer records or transactions. Actual merchant activation and checkout remain pending."
+    },
+    {
+      "id": "DBR-093",
+      "original": false,
+      "candidate": false,
+      "relation": "administrative unavailable-data response integrity",
+      "exampleCaller": "backend/api/admin.js; backend/services/simpleKYCService.js",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Mounted synthetic route/access regressions and exact deployed production readback",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/206",
+        "verifiedAt": "2026-12-25T21:47:00Z"
+      },
+      "verification": "Scoped administrative routes no longer report synthetic success when database data is unavailable; failed moderation reads show unavailable. Exact 17 backend tests, 29 web tests, 18 synthetic visual browser scenarios; production anonymous admin routes denied. Actual authenticated data completeness and authorization for all administrative mutations remain pending; no real admin operations performed."
+    },
+    {
+      "id": "DBR-094",
+      "original": false,
+      "candidate": false,
+      "relation": "legacy creator rewards and points/growth ledger direct access",
+      "exampleCaller": "legacy-web growth service; backend ledger services",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Applied migration exact source, live access policy readback and isolated regression",
+        "reference": "supabase/migrations/20261225215320_contain_legacy_economy_ledger_access.sql",
+        "verifiedAt": "2026-12-25T21:53:00Z"
+      },
+      "verification": "Creator rewards and growth ledgers retain existing direct owner-only SELECT but no direct writes; dynamic points ledger server-only. All anonymous access denied and service operations retained. No rewards, points, balances or actual user records changed."
+    },
+    {
+      "id": "DBR-095",
+      "original": false,
+      "candidate": false,
+      "relation": "event-scoped publisher source specificity",
+      "exampleCaller": "public.publish_discovered_event_candidate(uuid)",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact tested applied migration and live function fingerprint/ACL readback; isolated source scope cases",
+        "reference": "supabase/migrations/20261225215322_exact_event_publication_scope.sql",
+        "verifiedAt": "2026-12-25T21:53:00Z"
+      },
+      "verification": "Publisher enforces three specifically authorized source/event tuples, mandatory exact source scope and source-ID reassignment rejection. Existing role ACL and legacy behavior preserved, rollback tested. This safeguard itself does not publish events, transfer ownership or authorize any other source."
     }
   ],
   "reviewedContracts": [
@@ -1227,6 +1278,62 @@
       "reference": "public.offers.reward_type and offer_distributions.offer_id foreign key; approved public reader scope",
       "checkedAt": "2026-12-25T21:14:00Z",
       "test": "Confirmed reward_type text NOT NULL and existing public active-offer RLS and join; 26 isolated route/client regressions and public RLS/FK fixture pass, no merchant or customer records accessed."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"claim_status\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"content_origin\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"host_id\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"organizer_id\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"column\",\"public\",\"moments\",\"ownership_status\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"operation\",\"public\",\"moments\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"backend/lib/momentParticipationAuthority.js\",\"relation\",\"public\",\"moments\",null]",
+      "method": "live_catalog",
+      "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
+      "checkedAt": "2026-12-25T21:47:00Z",
+      "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

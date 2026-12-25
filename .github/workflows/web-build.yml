@@ -49,6 +49,9 @@ jobs:
       - name: Test stakeholder activation database contract
         run: node tests/stakeholder-activation-db.mjs
 
+      - name: Test stakeholder dispatch, customer localization and SEO hydration
+        run: npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1 src/pages/StakeholderDispatch.test.tsx src/pages/OfferDetail.test.tsx src/pages/MyPromoCard.test.tsx src/pages/ExploreRewards.test.tsx src/components/SEO.locale.test.tsx
+
       - name: Test mobile navigation and PWA
         run: npm run test:pwa --workspace apps/web
 
@@ -57,6 +60,11 @@ jobs:
 
       - name: Test localization
         run: npm run test:i18n --workspace apps/web
+
+      - name: Test source-only event plans and participation authority
+        run: |
+          npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1 src/components/moments/PublicMomentExternalPlan.test.tsx src/pages/CheckIn.external.test.tsx
+          npm exec --workspace backend -- jest --runInBand tests/unit/momentParticipationAuthority.test.js
 
       - name: Test public market continuity
         shell: bash

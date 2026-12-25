@@ -1,0 +1,36 @@
+import React from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import CheckIn from "./CheckIn";
+
+const fixture=vi.hoisted(()=>({id:"11111111-2222-4333-8444-555555555555",title:"Source event",content_origin:"imported",ownership_status:"unclaimed",claim_status:"unclaimed",host_id:null,organizer_id:null}));
+const upload=vi.hoisted(()=>vi.fn());
+vi.mock("@/lib/api",()=>({API_BASE_URL:"https://api.example/api"}));
+vi.mock("@/i18n/geo-locale",()=>({currentUiLocale:()=>"en"}));
+vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({t:(key:string)=>key,locale:"en"})}));
+vi.mock("@/hooks/useMomentJourney",()=>({useMomentJourney:()=>({data:null})}));
+vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>({user:{id:"synthetic"},session:{access_token:"synthetic"}})}));
+vi.mock("@/integrations/supabase/client",()=>({supabase:{from:()=>({select:()=>({eq:()=>({single:async()=>({data:fixture,error:null})})})})}}));
+vi.mock("@/hooks/use-toast",()=>({useToast:()=>({toast:vi.fn()})}));
+vi.mock("@/hooks/useImageUpload",()=>({useImageUpload:()=>({uploadImage:upload,uploading:false})}));
+vi.mock("@/components/SEO",()=>({default:()=>null}));
+vi.mock("@/components/proof/ParticipantProofArtifact",()=>({ParticipantProofArtifact:()=>null}));
+vi.mock("@/components/promorang/ConsequenceReceipt",()=>({ConsequenceReceipt:()=>null}));
+vi.mock("@/components/ImageUpload",()=>({ImageUpload:()=> <div>UPLOAD_CONTROL</div>}));
+vi.mock("@/data/demo-moments",()=>({demoMoments:[]}));
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+it("refuses the direct check-in page before media upload or geolocation and returns to the plan",async()=>{
+ const fetchSpy=vi.fn(async()=>Response.json({joined:false,requirements:[]}));
+ vi.stubGlobal("fetch",fetchSpy);
+ const client=new QueryClient();
+ render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[`/moments/${fixture.id}/checkin`]}><Routes><Route path="/moments/:id/checkin" element={<CheckIn/>}/></Routes></MemoryRouter></QueryClientProvider>);
+ expect(await screen.findByRole("heading",{name:"PROMORANG check-in is not available"})).toBeTruthy();
+ expect(screen.getByRole("link",{name:"Return to event plans"}).getAttribute("href")).toBe(`/moments/${fixture.id}`);
+ expect(screen.queryByText("UPLOAD_CONTROL")).toBeNull();
+ expect(screen.queryByText("checkIn.rsvpTitle")).toBeNull();
+ expect(upload).not.toHaveBeenCalled();
+ await waitFor(()=>expect(fetchSpy).toHaveBeenCalled());
+ expect(fetchSpy.mock.calls.every(([,options]:any)=>options?.method!=="POST")).toBe(true);
+});

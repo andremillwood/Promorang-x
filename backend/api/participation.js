@@ -3,6 +3,7 @@ const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const coreParticipation = require('./participation-core');
+const { requireExternalMomentAuthority } = require('../lib/momentParticipationAuthority');
 const proofService = require('../services/proofService');
 const promoPushTrackingService = require('../services/promoPushTrackingService');
 
@@ -293,6 +294,8 @@ async function submitPendingProof(req, res) {
   }
 }
 
+// Authenticate before any privileged source-authority lookup or proof processing.
+router.post(['/moments/:id/join', '/moments/:id/complete', '/moments/:id/checkin'], requireAuth, requireExternalMomentAuthority(supabase));
 router.use(requireRecordedMoment);
 router.use(enforceProofBoundary);
 router.post('/moments/:id/complete', requireAuth, submitPendingProof);

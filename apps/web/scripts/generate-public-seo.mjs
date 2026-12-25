@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { seoTranslatedMetadata, seoEquivalentLocales, seoDocumentLocale } from "../src/lib/seo-locale-policy.mjs";
 
 // Match Vite's production precedence so local verification can use pulled
 // deployment credentials without checking them into source control.
@@ -41,22 +42,7 @@ const locales = {
   pt: { prefix: "/pt-br", hreflang: "pt-BR", view: "Ver na Promorang" },
 };
 const localizedPath = (path, locale) => `${locales[locale].prefix}${path === "/" ? "/" : path}`;
-const localizedMetadata = {
-  es: {
-    "/discover": ["Descubre qué sucede a tu alrededor", "Explora Momentos, Escenas, lugares y relatos de creadores locales en Promorang."],
-    "/discover/moments": ["Descubre Momentos locales", "Encuentra próximos eventos y experiencias reales en Promorang."],
-    "/discover/venues": ["Descubre lugares locales", "Explora lugares y los Momentos que suceden en ellos."],
-    "/discover/content": ["Descubre historias locales", "Explora historias de creadores conectadas con Momentos y lugares reales."],
-    "/scenes": ["Escenas de Promorang — Encuentra tu gente", "Encuentra las personas, lugares y rituales que se sienten como tu mundo."],
-  },
-  pt: {
-    "/discover": ["Descubra o que acontece ao seu redor", "Explore Momentos, Cenas, lugares e histórias de criadores locais na Promorang."],
-    "/discover/moments": ["Descubra Momentos locais", "Encontre próximos eventos e experiências reais na Promorang."],
-    "/discover/venues": ["Descubra locais próximos", "Explore locais e os Momentos que acontecem neles."],
-    "/discover/content": ["Descubra histórias locais", "Explore histórias de criadores conectadas a Momentos e lugares reais."],
-    "/scenes": ["Cenas da Promorang — Encontre sua comunidade", "Encontre pessoas, lugares e rituais que combinam com o seu mundo."],
-  },
-};
+
 
 
 const staticCopy = {
@@ -88,22 +74,34 @@ const staticCopy = {
   "/contact": ["Contact Promorang", "Contact Promorang about business, campaigns, support and participation."],
   "/campaigns/arla-whip-and-cook": ["Arla Pro Whip & Cook at PriceSmart Jamaica", "Explore the Arla Pro Whip & Cook campaign at PriceSmart Jamaica."],
 };
-Object.assign(localizedMetadata.es, {
-  "/": ["Eventos, comercios locales y ofertas", "Descubre eventos, lugares, productos, experiencias y ofertas en Promorang."],
-  "/for-merchants": ["Captación de clientes, reservas y prospectos", "Crea ofertas, gestiona reservas y promociona productos a clientes locales."],
-  "/for-brands": ["Activaciones de marca, muestras y patrocinio", "Planifica campañas basadas en acciones y participación de clientes."],
-  "/hosting": ["Entradas, reservas y gestión de invitados", "Crea eventos, establece condiciones de acceso y gestiona reservas."],
-  "/shop": ["Productos, servicios y experiencias locales", "Explora productos y servicios de comercios locales."],
-  "/help": ["Ayuda y preguntas frecuentes", "Aprende a descubrir eventos, usar PromoCard y gestionar la participación."],
-});
-Object.assign(localizedMetadata.pt, {
-  "/": ["Eventos, negócios locais e ofertas", "Descubra eventos, lugares, produtos, experiências e ofertas na Promorang."],
-  "/for-merchants": ["Aquisição de clientes, reservas e contatos", "Crie ofertas, gerencie reservas e promova produtos para clientes locais."],
-  "/for-brands": ["Ativações de marca, experimentação e patrocínio", "Planeje campanhas baseadas em ações e participação de clientes."],
-  "/hosting": ["Ingressos, reservas e gestão de convidados", "Crie eventos, defina condições de acesso e gerencie reservas."],
-  "/shop": ["Produtos, serviços e experiências locais", "Explore produtos e serviços de negócios locais."],
-  "/help": ["Ajuda e perguntas frequentes", "Aprenda a descobrir eventos, usar PromoCard e gerenciar a participação."],
-});
+// A localized route is not proof that the static document is translated.
+// Keep all public paths for navigation/hydration, but only advertise locales
+// whose generator has explicit reviewed copy. Do not translate source events,
+// venue names, or merchant descriptions by inference.
+const availableLocales = page => Object.keys(locales).filter(locale =>
+  seoEquivalentLocales(page.path).includes(locales[locale].hreflang)
+);
+const snapshotLocale = (page, locale) => availableLocales(page).includes(locale) ? locale : "en";
+const localizedLinks = {
+  es: {
+    "Explore Jamaica": "Explorar Jamaica",
+    "Events and places in Kingston": "Eventos y lugares en Kingston",
+    "Upcoming events": "Próximos eventos",
+    "Shop local": "Comprar local",
+    "Customer acquisition for merchants": "Captación de clientes para comercios",
+    "Event organizer tools": "Herramientas para organizadores de eventos",
+    "Brand campaigns": "Campañas de marcas",
+  },
+  pt: {
+    "Explore Jamaica": "Explorar a Jamaica",
+    "Events and places in Kingston": "Eventos e locais em Kingston",
+    "Upcoming events": "Próximos eventos",
+    "Shop local": "Comprar localmente",
+    "Customer acquisition for merchants": "Aquisição de clientes para comerciantes",
+    "Event organizer tools": "Ferramentas para organizadores de eventos",
+    "Brand campaigns": "Campanhas de marcas",
+  },
+};
 const pages = new Map();
 const pageUrl = path => `${site}${path}`;
 function add(page) {
@@ -201,7 +199,10 @@ async function activeMoments() {
 }
 
 const [moments, scenes, discoveries, venues, commerce] = await Promise.all([
-  recover("current event feed", activeMoments),
+  // Set this only on a release with a verified production feed. CI/offline
+  // builds retain the existing optional feed behavior; an unavailable feed
+  // is different from a legitimate empty response.
+  process.env.PUBLIC_SEO_REQUIRE_MOMENT_FEED === "true" ? activeMoments() : recover("current event feed", activeMoments),
   recover("scenes", () => rows("scenes", "select=*&visibility=eq.public&status=eq.active&order=updated_at.desc,id.asc")),
   recover("discoveries", () => rows("discoveries", "select=*&verification_status=eq.approved&order=updated_at.desc,id.asc")),
   recover("venues", () => rows("view_public_venue_directory", "select=*&order=name.asc,id.asc")),
@@ -270,7 +271,7 @@ for (const venue of venues) {
   const image = imageOf(venue.images);
   const cityPath = venue.country && (venue.country_slug || slugify(venue.country)) ? `/locations/${venue.country_slug || slugify(venue.country)}${venue.city ? "/" + (venue.city_slug || slugify(venue.city)) : ""}` : "/discover/venues";
   const venueMoments = moments.filter(m => m.venue_id === venue.id && safeSegment(m.slug || m.id)).slice(0, 12).map(m => ({ path: "/moments/" + (m.slug || m.id), title: m.title }));
-  const page = { path, title, description, image, location: [address, location].filter(Boolean).join(", "), noindex: !indexable,
+  const page = { path, title, description, image, linkTitles: { es: `${venue.name}${location ? " en " + location : ""}`, pt: `${venue.name}${location ? " em " + location : ""}` }, location: [address, location].filter(Boolean).join(", "), noindex: !indexable,
     schema: { "@context": "https://schema.org", "@type": "Place", url: pageUrl(path), name: venue.name, ...(venue.description ? { description: venue.description } : {}), ...(image ? { image } : {}), address: { "@type": "PostalAddress", ...(address ? { streetAddress: address } : {}), ...(venue.city ? { addressLocality: venue.city } : {}), ...(venue.country ? { addressCountry: venue.country } : {}) } },
     links: [{ path: cityPath, title: location ? "Explore " + location : "Discover local places" }, ...venueMoments, ...(venue.listing_status === "unclaimed" ? [{ path: "/for-merchants", title: "Claim or manage your business" }] : [])] };
   add(page);
@@ -321,21 +322,56 @@ for (const [path, group] of locationSets) {
 for (const [path, type] of [["/discover/moments", "/moments/"], ["/discover/venues", "/venues/"], ["/scenes", "/scenes/"], ["/shop", "/shop/"]]) {
   const page = pages.get(path);
   const items = [...pages.values()].filter(p => p.path.startsWith(type) && !p.noindex && p.path !== path).slice(0, 100);
-  page.links = items.map(p => ({ path: p.path, title: p.title }));
+  page.links = items.map(p => ({ path: p.path, title: p.title, linkTitles: p.linkTitles }));
   if (path === '/discover/venues') page.links.unshift(...[...locationSets].filter(([path]) => pages.has(path)).slice(0, 70).map(([path, group])=>({path, title: group.name})));
 }
 const cleanShell = shell.replace(/<title>[\s\S]*?<\/title>/gi, "").replace(/\s*<meta\b[^>]*(?:name="(?:description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi, "").replace(/\s*<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi, "").replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, "");
 // Fallback SPA must not inherit the home page's canonical or structured data.
 await writeFile(join(dist, "spa.html"), shell.replace(/\s*<link\b[^>]*rel="canonical"[^>]*>/gi, "").replace(/\s*<meta\b[^>]*property="og:url"[^>]*>/gi, ""));
-function alternateLinks(path, tag = "link") {
-  return Object.values(locales).map(entry => `<${tag} rel="alternate" hreflang="${entry.hreflang}" href="${escapeHtml(site + entry.prefix + path)}"${tag === "link" ? ' data-rh="true">' : "/>"}`).join("") +
-    `<${tag} rel="alternate" hreflang="x-default" href="${escapeHtml(site + path)}"${tag === "link" ? ' data-rh="true">' : "/>"}`;
+function alternateLinks(page, tag = "link") {
+  const supported = availableLocales(page);
+  if (supported.length < 2) return "";
+  const path = page.path;
+  return supported.map(locale => {
+    const entry = locales[locale];
+    return `<${tag} rel="alternate" hreflang="${entry.hreflang}" href="${escapeHtml(site + entry.prefix + path)}"${tag === "link" ? ' data-rh="true">' : '/>'}`;
+  }).join("") +
+    `<${tag} rel="alternate" hreflang="x-default" href="${escapeHtml(site + path)}"${tag === "link" ? ' data-rh="true">' : '/>'}`;
+}
+function snapshotSchema(page, language, canonical, title, description) {
+  // Page identity follows the canonical document. Organization and WebSite
+  // identifiers are shared entities, not language-specific pages.
+  const schema = structuredClone(page.schema);
+  const lang = locales[language].hreflang;
+  if (Array.isArray(schema["@graph"])) {
+    schema["@graph"].push({
+      "@type": "WebPage", "@id": canonical + "#webpage", url: canonical,
+      name: title, description, inLanguage: lang,
+      isPartOf: { "@id": site + "/#website" },
+    });
+    return schema;
+  }
+  schema.url = canonical;
+  if (schema["@id"] && typeof schema["@id"] === "string") {
+    const oldId = new URL(schema["@id"], site);
+    if (oldId.origin === site) schema["@id"] = canonical + oldId.hash;
+  }
+  schema.inLanguage = lang;
+  if (language !== "en") {
+    schema.name = title;
+    schema.description = description;
+  }
+  return schema;
 }
 function inject(page, locale) {
-  const localized = localizedMetadata[locale]?.[page.path];
+  const language = snapshotLocale(page, locale);
+  const localized = seoTranslatedMetadata(page.path, locales[language].hreflang);
   const pageTitle = localized?.[0] || page.title;
-  const description = (localized?.[1] || page.description || "").slice(0, 200);
-  const canonical = site + localizedPath(page.canonicalPath || page.path, locale);
+  const visibleDescription = localized?.[1] || page.description || "";
+  const description = visibleDescription.slice(0, 200);
+  const canonicalLanguage = seoDocumentLocale(page.canonicalPath || page.path, locales[locale].hreflang);
+  const canonicalLocale = Object.keys(locales).find(key => locales[key].hreflang === canonicalLanguage) || "en";
+  const canonical = site + localizedPath(page.canonicalPath || page.path, canonicalLocale);
   const image = absolute(page.image) || site + "/og-image.png";
   const rel = (name, value, attr = "name") => `<meta data-rh="true" ${attr}="${name}" content="${escapeHtml(value)}">`;
   const meta = [
@@ -343,18 +379,18 @@ function inject(page, locale) {
     rel("description", description),
     rel("robots", page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"),
     `<link data-rh="true" rel="canonical" href="${escapeHtml(canonical)}">`,
-    !page.noindex ? alternateLinks(page.path) : "",
+    !page.noindex && language === locale && (!page.canonicalPath || page.canonicalPath === page.path) ? alternateLinks(page) : "",
     rel("og:type", page.type === "Event" ? "article" : "website", "property"),
     rel("og:site_name", "Promorang", "property"), rel("og:url", canonical, "property"), rel("og:title", pageTitle, "property"), rel("og:description", description, "property"), rel("og:image", image, "property"), rel("og:image:alt", page.imageAlt || pageTitle, "property"),
     page.imageType ? rel("og:image:type", page.imageType, "property") : "",
     page.imageWidth ? rel("og:image:width", page.imageWidth, "property") : "",
     page.imageHeight ? rel("og:image:height", page.imageHeight, "property") : "",
     rel("twitter:site", "@promorang"), rel("twitter:card", "summary_large_image"), rel("twitter:title", pageTitle), rel("twitter:description", description), rel("twitter:image", image), rel("twitter:image:alt", page.imageAlt || pageTitle),
-    `<script data-rh="true" type="application/ld+json">${JSON.stringify(page.schema).replace(/</g, "\\u003c")}</script>`,
+    `<script data-rh="true" type="application/ld+json">${JSON.stringify(snapshotSchema(page, language, canonical, pageTitle, visibleDescription)).replace(/</g, "\\u003c")}</script>`,
   ].join("\n");
-  const renderLinks = items => items?.length ? `<ul>${items.map(item => `<li><a href="${escapeHtml(localizedPath(item.path, locale))}">${escapeHtml(item.title)}</a></li>`).join("")}</ul>` : "";
-  const visible = `<main data-public-seo-snapshot><article><h1>${escapeHtml(pageTitle)}</h1><p>${escapeHtml(page.description || description)}</p>${page.location ? `<p>${escapeHtml(page.location)}</p>` : ""}${page.date ? `<p><time datetime="${escapeHtml(page.date)}">${escapeHtml(page.date)}</time></p>` : ""}${renderLinks(page.links)}${(page.sections || []).map(section => `<section><h2>${escapeHtml(section.title)}</h2>${renderLinks(section.items)}</section>`).join("")}</article></main>`;
-  return cleanShell.replace(/<html lang="[^"]+"/, `<html lang="${locales[locale].hreflang}"`).replace("</head>", meta + "\n</head>").replace('<div id="root"></div>', `<div id="root">${visible}</div>`);
+  const renderLinks = items => items?.length ? `<ul>${items.map(item => `<li><a href="${escapeHtml(localizedPath(item.path, locale))}">${escapeHtml(item.linkTitles?.[language] || localizedLinks[language]?.[item.title] || item.title)}</a></li>`).join("")}</ul>` : "";
+  const visible = `<main data-public-seo-snapshot><article><h1>${escapeHtml(pageTitle)}</h1><p>${escapeHtml(visibleDescription)}</p>${page.location ? `<p>${escapeHtml(page.location)}</p>` : ""}${page.date ? `<p><time datetime="${escapeHtml(page.date)}">${escapeHtml(page.date)}</time></p>` : ""}${renderLinks(page.links)}${(page.sections || []).map(section => `<section><h2>${escapeHtml(section.title)}</h2>${renderLinks(section.items)}</section>`).join("")}</article></main>`;
+  return cleanShell.replace(/<html lang="[^"]+"/, `<html lang="${locales[language].hreflang}"`).replace("</head>", meta + "\n</head>").replace('<div id="root"></div>', `<div id="root">${visible}</div>`);
 }
 async function emit(page, locale) {
   const path = localizedPath(page.outputPath || page.path, locale);
@@ -366,7 +402,7 @@ async function emit(page, locale) {
 const jobs = [...pages.values()].flatMap(page => Object.keys(locales).map(locale => [page, locale]));
 for (let i = 0; i < jobs.length; i += 50) await Promise.all(jobs.slice(i, i + 50).map(([page, locale]) => emit(page, locale)));
 const indexable = [...pages.values()].filter(page => !page.noindex && (!page.canonicalPath || page.canonicalPath === page.path));
-const urls = indexable.flatMap(page => Object.values(locales).map(locale => `<url><loc>${escapeHtml(site + locale.prefix + page.path)}</loc>${alternateLinks(page.path, "xhtml:link")}</url>`));
+const urls = indexable.flatMap(page => availableLocales(page).map(locale => `<url><loc>${escapeHtml(site + locales[locale].prefix + page.path)}</loc>${alternateLinks(page, "xhtml:link")}</url>`));
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
 await writeFile(join(dist, "sitemap.xml"), xml);
 console.log(`[public-seo] ${jobs.length} snapshots; ${urls.length} eligible sitemap URLs; ${moments.length} current events; ${venues.length} venue records; ${[...duplicateCandidates.values()].filter(v => v.length > 1).length} possible exact duplicate venue groups (review required).`);
