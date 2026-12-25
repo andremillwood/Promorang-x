@@ -8,14 +8,40 @@ function isAdmin(user = {}) {
   return ADMIN_ROLES.has(user.role) || ADMIN_ROLES.has(user.user_type) || ADMIN_ROLES.has(user.token_payload?.role);
 }
 
+const { getPublicSupabaseClient } = require('../lib/publicSupabase');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function publicStoreBenefit(offer, merchantId, now) {
+  if (!offer || offer.owner_user_id !== merchantId || offer.status !== 'active' || !['coupon', 'voucher'].includes(offer.reward_type)) return null;
+  const starts = Date.parse(offer.starts_at);
+  const ends = offer.ends_at == null ? Infinity : Date.parse(offer.ends_at);
+  if (!Number.isFinite(starts) || starts > now || !(ends > now)) return null;
+  if (!Array.isArray(offer.offer_distributions) || !offer.offer_distributions.some(d => d?.channel === 'direct' && d.is_active === true)) return null;
+  if (offer.quantity_total != null && !(Number(offer.quantity_total) > Number(offer.quantity_reserved ?? 0) + Number(offer.quantity_redeemed ?? 0))) return null;
+  const discount = offer.metadata?.checkout_discount;
+  const amount = Number(offer.value_amount);
+  const minimum = Number(discount?.minimum_spend ?? 0);
+  if (!['fixed', 'percentage'].includes(discount?.kind) || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(minimum) || minimum < 0) return null;
+  if (discount.kind === 'fixed' && String(offer.value_currency).toUpperCase() !== 'USD') return null;
+  if (discount.kind === 'percentage' && amount > 100) return null;
+  const checkoutDiscount = { kind: discount.kind, minimum_spend: minimum };
+  if (typeof discount.category === 'string' && discount.category.length <= 120) checkoutDiscount.category = discount.category;
+  return { id: offer.id, title: offer.title, terms: offer.terms, value_amount: offer.value_amount, value_currency: offer.value_currency, checkout_discount: checkoutDiscount };
+}
+
 router.get('/store-benefits/:merchantId', async (req, res) => {
+  const merchantId = String(req.params.merchantId || '').toLowerCase();
+  if (!UUID.test(merchantId)) return res.status(400).json({ error: 'Invalid merchant identifier' });
+  const unavailable = () => res.status(503).json({ error: 'Store benefits are temporarily unavailable' });
   try {
-    const db = req.supabase || global.supabase;
-    const { data, error } = await db.from('offers').select('id,title,terms,value_amount,value_currency,quantity_total,quantity_reserved,quantity_redeemed,ends_at,metadata,offer_distributions!inner(channel,is_active)')
-      .eq('owner_user_id', req.params.merchantId).eq('status','active').eq('offer_distributions.channel','direct').eq('offer_distributions.is_active',true).lte('starts_at',new Date().toISOString()).limit(50);
-    if (error) throw error;
-    res.json({ benefits: (data || []).filter(o => (!o.ends_at || Date.parse(o.ends_at)>Date.now()) && (o.quantity_total == null || o.quantity_total>o.quantity_reserved+o.quantity_redeemed) && ['fixed','percentage'].includes(o.metadata?.checkout_discount?.kind)).map(({ id,title,terms,value_amount,value_currency,metadata }) => ({ id,title,terms,value_amount,value_currency,checkout_discount: metadata.checkout_discount })) });
-  } catch (error) { res.status(400).json({ error: error.message }); }
+    const db = getPublicSupabaseClient();
+    if (!db) return unavailable();
+    const now = Date.now();
+    const { data, error } = await db.from('offers').select('id,title,terms,value_amount,value_currency,quantity_total,quantity_reserved,quantity_redeemed,starts_at,ends_at,metadata,owner_user_id,status,reward_type,offer_distributions!inner(channel,is_active)')
+      .eq('owner_user_id', merchantId).eq('status', 'active').eq('offer_distributions.channel', 'direct').eq('offer_distributions.is_active', true).lte('starts_at', new Date(now).toISOString()).limit(50);
+    if (error || !Array.isArray(data)) return unavailable();
+    return res.json({ benefits: data.map(offer => publicStoreBenefit(offer, merchantId, now)).filter(Boolean) });
+  } catch { return unavailable(); }
 });
 
 // Authenticated cart reads use the same ownership boundary as checkout.
