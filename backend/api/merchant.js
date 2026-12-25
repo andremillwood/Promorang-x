@@ -174,6 +174,7 @@ router.post('/sales', requireAuth, async (req, res) => {
         const { product_id, sale_type, amount_paid = 0, points_paid = 0, metadata = {} } = req.body;
         if (!product_id) return res.status(422).json({ error: 'product_id is required' });
         if (sale_type !== 'reservation') return res.status(422).json({ error: 'This endpoint only issues unpaid reservations; use verified marketplace or payment checkout for purchases' });
+        if (amount_paid !== 0 || points_paid !== 0) return res.status(422).json({ error: 'Unpaid reservations must have zero payment amounts' });
         const sale = await merchantProductService.createSale(product_id, req.user.id, { sale_type, amount_paid, points_paid, metadata });
         res.status(201).json({ success: true, sale, redemption_code: sale.redemption_code });
     } catch (error) {
