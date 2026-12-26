@@ -1,0 +1,27 @@
+name: Agent Surface Regression
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/agent-surface/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/agent-surface-regression.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  agent-surface-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test Agent Surface route contracts
+        run: node --test supabase/functions/agent-surface/handler.test.mjs

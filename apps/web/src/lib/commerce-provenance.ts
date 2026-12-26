@@ -51,3 +51,21 @@ export const commerceCategorySlug = (category?: string | null) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+// Browsable public directory rows are not necessarily purchasable inventory.
+// Keep the current checkout contract on canonical merchant_products only.
+export type CommerceAvailabilityFields = CommerceProvenanceFields & {
+  source_table?: string | null;
+  merchant_user_id?: string | null;
+  is_active?: boolean | null;
+  visibility?: string | null;
+  inventory_quantity?: number | null;
+  is_unlimited?: boolean | null;
+};
+export const hasActionableCommerceListing = (listing?: CommerceAvailabilityFields | null) => {
+  if (!listing || isSampleCommerceListing(listing) || listing.source_table !== 'merchant_products' ||
+      !listing.source_id || !listing.merchant_user_id || listing.is_active !== true || listing.visibility !== 'public') return false;
+  // Finite stock is authoritative even when an explicit continue flag exists.
+  if (listing.inventory_quantity != null) return Number.isInteger(listing.inventory_quantity) && listing.inventory_quantity > 0;
+  return listing.is_unlimited === true;
+};

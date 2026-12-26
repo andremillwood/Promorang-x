@@ -64,7 +64,7 @@ import pottery from "@/assets/moments/pottery.jpg";
 import sunsetPhoto from "@/assets/moments/sunset-photo.jpg";
 import { MISSION_ARCHETYPES, type MissionArchetype } from "@/lib/mission-archetypes";
 import { rememberMarketingIntent } from "@/lib/marketing-attribution";
-import { isSampleCommerceListing } from "@/lib/commerce-provenance";
+import { isSampleCommerceListing, hasActionableCommerceListing } from "@/lib/commerce-provenance";
 import { getSafeMediaUrl } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -342,6 +342,7 @@ export default function CinematicCultureHome() {
           .from("view_public_commerce_directory")
           .select("*")
           .eq("is_active", true)
+          .eq("visibility", "public")
           .order("created_at", { ascending: false, nullsFirst: false })
           .limit(24),
         supabase
@@ -370,7 +371,7 @@ export default function CinematicCultureHome() {
     staleTime: 60_000,
   });
 
-  const liveCommerceListings = (discoveryQuery.data?.commerce || []).filter((listing) => !isSampleCommerceListing(listing));
+  const liveCommerceListings = (discoveryQuery.data?.commerce || []).filter(hasActionableCommerceListing);
   const sampleCommerceListings = (discoveryQuery.data?.commerce || []).filter(isSampleCommerceListing);
   const hasLiveMoments = Boolean(discoveryQuery.data?.moments?.length);
   const hasLiveCommerce = liveCommerceListings.length > 0;

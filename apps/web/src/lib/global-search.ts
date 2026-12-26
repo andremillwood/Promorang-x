@@ -61,7 +61,7 @@ export async function searchPromorang(query: string): Promise<GlobalSearchResult
     safe(client.from("discoveries").select("id,slug,title,description,category,city,country,cover_image").eq("verification_status", "approved").limit(200)),
     safe(client.from("view_public_venue_directory").select("id,slug,name,description,location,address,city,venue_type,images").limit(200)),
     safe(client.from("offers").select("id,title,description,reward_type,fulfillment_type,status").in("status", ["active", "published", "live"]).limit(200)),
-    safe(client.from("view_public_commerce_directory").select("listing_id,name,description,category,merchant_name,venue_name,city,location,listing_kind,image_url,is_active").eq("is_active", true).limit(200)),
+    safe(client.from("view_public_commerce_directory").select("listing_id,name,description,category,merchant_name,venue_name,city,location,listing_kind,image_url,is_active").eq("is_active", true).eq("visibility", "public").limit(200)),
   ]);
   const richer = [
     ...moments.map((row) => result(row, "moment", term)),

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import type { Tables } from "@/integrations/supabase/types";
-import { commerceCategorySlug, isSampleCommerceListing } from "@/lib/commerce-provenance";
+import { commerceCategorySlug, isSampleCommerceListing, hasActionableCommerceListing } from "@/lib/commerce-provenance";
 import { useI18n } from "@/i18n/I18nContext";
 import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
 import "./MarketplaceClarity.css";
@@ -129,6 +129,7 @@ const Marketplace = () => {
                 .from("view_public_commerce_directory")
                 .select("*")
                 .eq("is_active", true)
+                .eq("visibility", "public")
                 .order("created_at", { ascending: false, nullsFirst: false })
                 .limit(80);
 
@@ -288,6 +289,7 @@ const Marketplace = () => {
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                       {listings.map((listing) => {
                         const sample = sampleMode || isSampleCommerceListing(listing);
+                        const actionable = hasActionableCommerceListing(listing);
                         const href = `/shop/${encodeURIComponent(listing.listing_id || "")}`;
                         return (
                           <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive"}`}>
@@ -307,10 +309,11 @@ const Marketplace = () => {
                               </div>
                               <p className="line-clamp-3 flex-1 text-sm leading-6 text-slate-300">{listing.description || t("market.fallback")}</p>
                               <p className="flex flex-wrap gap-x-2 text-xs text-slate-200">
+                                {!sample && !actionable && <span>{t("commerce.unavailable")}</span>}
                                 <span>{listing.listing_kind === "service" ? t("market.service") : t("market.product")}</span>
                                 {listing.fulfillment_mode && <span className="capitalize">{String(listing.fulfillment_mode).replace(/_/g, " ")}</span>}
-                                {!sample && listing.is_redeemable_with_points && <span title={clarity.pointsTerms} className="font-semibold text-amber-200">{clarity.pointsEligible}</span>}
-                                {!sample && (listing.booking_url || listing.listing_kind === "service") && <span className="font-semibold text-orange-200">{listing.booking_url ? clarity.bookable : clarity.serviceAccess}</span>}
+                                {!sample && actionable && listing.is_redeemable_with_points && <span title={clarity.pointsTerms} className="font-semibold text-amber-200">{clarity.pointsEligible}</span>}
+                                {!sample && actionable && (listing.booking_url || listing.listing_kind === "service") && <span className="font-semibold text-orange-200">{listing.booking_url ? clarity.bookable : clarity.serviceAccess}</span>}
                               </p>
                               <div className="flex flex-wrap items-center gap-3">
                                 {listing.category && (sample ? <span className="text-xs text-slate-300">{listingCategory(listing.category)}</span> : <Link to={`/shop/category/${commerceCategorySlug(listing.category)}`} className="marketplace-nested inline-flex min-h-11 items-center text-xs text-slate-200 underline underline-offset-2">{listingCategory(listing.category)}</Link>)}

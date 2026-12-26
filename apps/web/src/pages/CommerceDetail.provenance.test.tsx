@@ -18,10 +18,16 @@ const fake = vi.hoisted(() => ({
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => ({select: () => ({eq: (_column: string, value: string) => {
-      fake.lookup(value);
-      return {maybeSingle: async () => ({data:fake.data,error:fake.error})};
-    }})}),
+    from: () => ({select: () => {
+      const query = {
+        eq: (column: string, value: string | boolean) => {
+          fake.lookup(column, value);
+          return query;
+        },
+        maybeSingle: async () => ({data:fake.data,error:fake.error}),
+      };
+      return query;
+    }}),
     auth: {getSession:fake.session},
   },
 }));
@@ -75,11 +81,13 @@ describe("direct illustrative commerce routes",()=>{
     expect(fetchMock).not.toHaveBeenCalled();
   });
   it("retains ordinary verified listing controls and unchanged listed price",async()=>{
-    fake.data={listing_id:"real-coffee",source_id:"real-product",name:"Coffee beans",price:18.5,currency:"USD",merchant_name:"Coffee House",merchant_user_id:"synthetic-merchant"};
+    fake.data={listing_id:"real-coffee",source_id:"real-product",name:"Coffee beans",price:18.5,currency:"USD",merchant_name:"Coffee House",merchant_user_id:"synthetic-merchant",source_table:"merchant_products",visibility:"public",is_active:true,inventory_quantity:2,is_unlimited:false};
     expect(isSampleCommerceListing(fake.data)).toBe(false);
     mount("/shop/real-coffee");
     expect(await screen.findByRole("heading",{name:"Coffee beans"})).toBeVisible();
     expect(screen.getByText("$18.50")).toBeVisible();
+    expect(fake.lookup).toHaveBeenCalledWith("visibility","public");
+    expect(fake.lookup).toHaveBeenCalledWith("is_active",true);
     expect(screen.getByRole("button",{name:translations.en["commerce.reserve"]})).toBeEnabled();
     expect(screen.getByRole("button",{name:translations.en["commerce.card"]})).toBeEnabled();
     expect(screen.queryByText(translations.en["commerce.sampleCopy"])).not.toBeInTheDocument();
