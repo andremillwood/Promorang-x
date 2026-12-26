@@ -6,41 +6,27 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { GuidanceDisclosure } from '@/components/guidance/GuidanceDisclosure';
 import { SponsoredPoolBanner } from '@/components/featured/SponsoredBadge';
-import { PromoShareEligibilityPanel } from '@/components/promoshare/PromoShareEligibilityPanel';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { promoshareCopy } from '@/i18n/promoshare-presentation-copy';
+import './PromoShareV8.css';
 import {
   Trophy,
   Ticket,
-  Target,
   Zap,
   Clock,
   Gift,
   CheckCircle2,
-  AlertCircle,
-  Sparkles,
   ChevronRight,
   History,
   Activity,
-  Share2,
-  Award
+  Share2
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { API_BASE_URL } from '@/lib/api';
-import {
-  ContributionReceipt,
-  SurfaceHero,
-} from '@/components/promorang/ExperiencePrimitives';
 import { PromoShareTicketDrawModal } from '@/components/promoshare/PromoShareTicketDrawModal';
 import { PromoShareHero } from '@/components/promoshare/PromoShareHero';
 import { useI18n } from '@/i18n/I18nContext';
-import { VALUE_INSTRUMENTS, VALUE_STORY } from '@promorang/shared';
-import { PlainEnglish } from '@/components/promorang/SignatureObjects';
-import { NamedDrawPays } from '@/components/economy/WhatIsWhatMap';
 
 interface CycleStats {
   cycle_id: string;
@@ -129,37 +115,45 @@ interface FeaturedPoolPlacement {
 
 const PromoShare = () => {
   const { t: webT } = useI18n();
-  const { t } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
+  const copy = promoshareCopy[locale] || promoshareCopy.en;
+  const formatRecorded = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? formatNumber(value) : copy.unknown;
   const { user, session, activeRole } = useAuth();
-  const [data, setData] = useState<PromoShareData | null>(null);
+  const [record, setRecord] = useState<{owner:string;data:PromoShareData | null} | null>(null);
+  const owner = user?.id || null;
+  const data = record && record.owner===owner && session?.access_token ? record.data : null;
   const [loading, setLoading] = useState(true);
+  const [retryVersion, setRetryVersion] = useState(0);
   const [activeTab, setActiveTab] = useState('overview');
   const [featuredPools, setFeaturedPools] = useState<FeaturedPoolPlacement[]>([]);
-  const [sponsorPools, setSponsorPools] = useState<SponsorPool[]>([]);
+  const [sponsorPools, setSponsorPools] = useState<SponsorPool[] | null>(null);
 
   useEffect(() => {
     fetchFeaturedPools();
   }, []);
 
   useEffect(() => {
-    if (!session?.access_token) {
+    if (!session?.access_token || !owner) {
       setLoading(false);
-      setData(null);
-      setSponsorPools([]);
+      setRecord(null);
+      setSponsorPools(null);
       return;
     }
 
-    fetchPromoShareData(session.access_token);
-  }, [session?.access_token]);
+    const controller = new AbortController();
+    setRecord(null);
+    setLoading(true);
+    if (owner) void fetchPromoShareData(session.access_token, owner, controller.signal);
+    else setLoading(false);
+    return () => controller.abort();
+  }, [session?.access_token, owner, retryVersion]);
 
   useEffect(() => {
-    if (!session?.access_token) return;
-    if (!['brand', 'agency', 'merchant'].includes(activeRole || '')) {
-      setSponsorPools([]);
-      return;
-    }
-
-    fetchSponsorPools(session.access_token);
+    setSponsorPools(null);
+    if (!session?.access_token || !['brand','agency','merchant'].includes(activeRole || '')) return;
+    const controller = new AbortController();
+    void fetchSponsorPools(session.access_token,controller.signal);
+    return ()=>controller.abort();
   }, [session?.access_token, activeRole]);
 
   const fetchFeaturedPools = async () => {
@@ -171,16 +165,17 @@ const PromoShare = () => {
 
       const data = await response.json();
       if (data.success) {
-        setFeaturedPools(data.placements);
+        setFeaturedPools(Array.isArray(data.placements) ? data.placements : []);
       }
     } catch (error) {
       console.error('Error fetching featured pools:', error);
     }
   };
 
-  const fetchPromoShareData = async (accessToken: string) => {
+  const fetchPromoShareData = async (accessToken: string, ownerId: string, signal?: AbortSignal) => {
     try {
       const response = await fetch(`${API_BASE_URL}/promoshare/dashboard`, {
+        signal,
         headers: {
           'Authorization': `Bearer ${accessToken}`
         }
@@ -191,22 +186,23 @@ const PromoShare = () => {
       }
 
       const result = await response.json();
-      if (result.success) {
-        setData(result.data);
-      } else {
-        toast.error('Failed to load PromoShare data');
+      if (!signal?.aborted) {
+        setRecord({owner:ownerId,data:result.success && result.data ? result.data : null});
       }
     } catch (error) {
-      console.error('Error fetching PromoShare data:', error);
-      toast.error('Failed to load PromoShare data');
+      if (!signal?.aborted) {
+        console.error('Error fetching PromoShare data:', error);
+        setRecord(null);
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
-  const fetchSponsorPools = async (accessToken: string) => {
+  const fetchSponsorPools = async (accessToken: string, signal?: AbortSignal) => {
     try {
       const response = await fetch(`${API_BASE_URL}/promoshare/sponsors/pools`, {
+        signal,
         headers: {
           'Authorization': `Bearer ${accessToken}`
         }
@@ -214,42 +210,28 @@ const PromoShare = () => {
 
       if (!response.ok) return;
       const result = await response.json();
-      if (result.success) {
-        setSponsorPools(result.data || []);
+      if (result.success && !signal?.aborted) {
+        setSponsorPools(Array.isArray(result.data) ? result.data : null);
       }
     } catch (error) {
-      console.error('Error fetching sponsor pools:', error);
+      if (!signal?.aborted) console.error('Error fetching sponsor pools:', error);
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'winner': return 'bg-yellow-500 text-yellow-950';
-      case 'qualified': return 'bg-green-500 text-white';
-      case 'boosted': return 'bg-purple-500 text-white';
-      case 'not_qualified': return 'bg-gray-500 text-white';
-      case 'disqualified': return 'bg-red-500 text-white';
-      default: return 'bg-blue-500 text-white';
-    }
-  };
+  const getStatusColor = (_status: string) => 'promoshare-v8-status';
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'winner': return 'Winner';
-      case 'qualified': return 'Qualified';
-      case 'boosted': return 'Boosted';
-      case 'not_qualified': return 'Not Qualified';
-      case 'disqualified': return 'Disqualified';
-      default: return 'In Progress';
-    }
-  };
+  const getStatusLabel = (status: string) => ({
+    winner: copy.winner, qualified: copy.qualified, boosted: copy.boosted, not_qualified: copy.notQualified,
+    disqualified: copy.disqualified, in_progress: copy.inProgress,
+  }[status] || copy.statusUnknown);
 
   const formatTimeRemaining = (endAt: string) => {
     const end = new Date(endAt);
     const now = new Date();
     const diff = end.getTime() - now.getTime();
 
-    if (diff <= 0) return 'Ended';
+    if (!Number.isFinite(diff)) return copy.unknown;
+    if (diff <= 0) return copy.ended;
 
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -258,103 +240,157 @@ const PromoShare = () => {
     return `${hours}h remaining`;
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <main className="promoshare-v8"><div className="promoshare-v8-wrap">
+    <div className="promoshare-v8-state" role="status"><p>{copy.loading}</p></div>
+  </div></main>;
 
-  if (!data) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-8">
-        <SEO
-          title="PromoShare - Verified Distribution"
-          description="PromoShare attributes the visits, joins, referrals, and actions that content and sharing help generate."
-        />
-        <SurfaceHero
-          eyebrow="PromoShare"
-          title={VALUE_INSTRUMENTS["promoshare-tickets"].job}
-          body={VALUE_STORY.namedDrawPays}
-          meta={['perk draws pay Keys', 'Save & Win pays Gems', 'not a guarantee']}
-          primary={user ? undefined : { label: webT("publicNav.signIn"), href: '/auth' }}
-          secondary={{ label: 'How tickets work', href: '/economy/promoshare' }}
-        />
-        <div className="mt-6 max-w-2xl">
-          <PlainEnglish>{VALUE_INSTRUMENTS["promoshare-tickets"].isNot}</PlainEnglish>
-        </div>
-        <div className="pr-feed-surface mt-6 p-8 text-center">
-            <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">
-              {user ? 'Unable to Load PromoShare' : 'Sign In Required'}
-            </h2>
-            <p className="text-muted-foreground">
-              {user ? 'PromoShare could not load right now. Try again shortly.' : 'Sign in to view your PromoShare standing, weight, and reward cycles.'}
-            </p>
-        </div>
-      </div>
-    );
-  }
+  if (!data) return <main className="promoshare-v8"><div className="promoshare-v8-wrap">
+    <SEO title="PromoShare - Verified Distribution" description="PromoShare attributes the visits, joins, referrals, and actions that content and sharing help generate." />
+    <PromoShareHero totalTickets={null}/>
+    <section className="promoshare-v8-state" aria-live="polite">
+      <h2>{user?copy.unavailableTitle:copy.signIn}</h2><p>{user?copy.unavailableCopy:copy.signInCopy}</p>
+      {user&&session?.access_token?<Button type="button" onClick={()=>setRetryVersion(version=>version+1)}>{copy.retry}</Button>:<Button asChild><Link to="/auth?mode=login&next=/promoshare">{webT("publicNav.signIn")}</Link></Button>}
+    </section>
+  </div></main>;
 
-  const primaryCycle = data.user_stats_by_cycle?.[0];
-  const totalWeight = data.user_stats_by_cycle?.reduce((sum, c) => sum + (c.weight || 0), 0) || 0;
-  const totalEntries = data.user_stats_by_cycle?.reduce((sum, c) => sum + (c.total_entries || 0), 0) || 0;
+  const cycleRows = Array.isArray(data.user_stats_by_cycle) ? data.user_stats_by_cycle : null;
+  const primaryCycle = cycleRows?.[0];
+  const sumRecorded = (key: 'weight'|'total_entries') => cycleRows && cycleRows.every(row=>typeof row[key]==='number'&&Number.isFinite(row[key])&&row[key]>=0)
+    ? cycleRows.reduce((total,row)=>total+row[key],0) : null;
+  const totalWeight = sumRecorded('weight');
+  const totalEntries = sumRecorded('total_entries');
   const isSponsorView = ['brand', 'agency', 'merchant'].includes(activeRole || '');
   const isHostView = activeRole === 'host';
-  const activeSponsorPools = sponsorPools.filter((pool) => pool.status === 'active');
-  const recentReceiptItems = (data.recent_entries || []).slice(0, 4).map((entry) => ({
-    label: entry.source_action?.replaceAll('_', ' ') || entry.source_type,
-    detail: `${entry.cycles?.cycle_name || entry.cycles?.cycle_type || 'PromoShare'} · ${new Date(entry.created_at).toLocaleDateString(currentUiLocale())}`,
-    value: `+${entry.entry_count} entries`,
-  }));
+  const activeSponsorPools = sponsorPools?.filter(pool=>pool.status==='active') ?? null;
+  const entryRows = Array.isArray(data.recent_entries) ? data.recent_entries : null;
+  const historyRows = Array.isArray(data.history) ? data.history : null;
+  const drawRows = Array.isArray(data.draws) ? data.draws : null;
+  const dateLabel = (value:string) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString(currentUiLocale()) : copy.unknown;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <main className="promoshare-v8"><div className="promoshare-v8-wrap">
       <SEO
         title="PromoShare - Verified Distribution"
         description="Track how content and sharing generate verified participation and attributable outcomes across Promorang."
       />
-      {/* Featured Pool Banner - PromoShare Homepage Banner ($200/day) */}
-      {featuredPools.length > 0 && (
-        <div className="mb-8">
-          {featuredPools.map((pool) => (
-            <SponsoredPoolBanner
-              key={pool.id}
-              pool={{
-                id: pool.entity_id,
-                name: pool.entity_data?.title || 'Featured Pool',
-                description: pool.entity_data?.description,
-                prize_pool: pool.entity_data?.prize_pool || 0,
-                sponsor_name: pool.user?.display_name || 'Sponsor',
-                sponsor_logo: pool.user?.profile_image,
-                end_date: pool.end_date,
-                participant_count: pool.entity_data?.participant_count || 0,
-              }}
-              onClick={() => window.location.href = `/promoshare?pool=${pool.entity_id}`}
-            />
-          ))}
-        </div>
-      )}
-      {/* Unified Dynamic PromoShare Hero */}
-      <PromoShareHero
-        totalTickets={totalEntries}
-        eligibility={primaryCycle ? (primaryCycle.eligible ? 'qualified' : primaryCycle.status === 'not_qualified' ? 'not_qualified' : 'in_progress') : null}
-      />
-      <div className="mb-8 space-y-3">
-        <PlainEnglish>{VALUE_STORY.namedDrawPays}</PlainEnglish>
-        <NamedDrawPays />
-      </div>
+      <PromoShareHero totalTickets={totalEntries}
+        eligibility={primaryCycle?.eligible===true?'qualified':primaryCycle?.status==='not_qualified'?'not_qualified':primaryCycle?.status==='in_progress'?'in_progress':null}
+        onViewEntries={()=>setActiveTab('activity')} />
+      <div className="promoshare-v8-content">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="promoshare-v8-tabs">
+        <TabsList className="promoshare-v8-tablist">
+          <TabsTrigger value="overview">{copy.overview}</TabsTrigger>
+          <TabsTrigger value="activity">{copy.entries}</TabsTrigger>
+          <TabsTrigger value="cycles">{copy.cycles}</TabsTrigger>
+          <TabsTrigger value="history">{copy.history}</TabsTrigger>
+        </TabsList>
 
-      {/* Recorded PromoShare activity and outcomes */}
-      <div className="flex gap-8 items-start">
-        <div className="flex-1 min-w-0 space-y-8">
-          {primaryCycle ? (
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-xs font-bold text-white/45">{t("promoshare.nearestUnlock")}</p>
-              <p className="mt-2 text-sm font-semibold">{primaryCycle.eligible ? `${primaryCycle.cycle_name} is open to you.` : 'Complete another verified move, moment, or referral to increase your weight.'}</p>
-            </div>
-          ) : null}
+        {/* OVERVIEW TAB */}
+        <TabsContent value="overview" className="space-y-6">
+          <dl className="promoshare-v8-metrics">
+            <div><dt>{copy.cycleEntries}</dt><dd>{formatRecorded(totalEntries)}</dd></div>
+            <div><dt>{copy.cycleWeight}</dt><dd>{formatRecorded(totalWeight)}</dd></div>
+            <div><dt>{copy.cycles}</dt><dd>{formatRecorded(drawRows?.length)}</dd></div>
+            <div><dt>{copy.recordedResults}</dt><dd>{formatRecorded(historyRows?.length)}</dd></div>
+          </dl>
+
+          {/* Primary Cycle Status */}
+          {primaryCycle && (
+            <Card className="border-primary/20">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl">
+                      {primaryCycle.cycle_name || `${primaryCycle.cycle_type} PromoShare`}
+                    </CardTitle>
+                    <CardDescription>
+                      {copy.cycleDetail}
+                    </CardDescription>
+                  </div>
+                  <Badge className={getStatusColor(primaryCycle.status)}>
+                    {getStatusLabel(primaryCycle.status)}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="promoshare-v8-row"><span>{copy.weight}</span><strong>{formatRecorded(primaryCycle.weight)}</strong></div>
+
+                {/* Progress to Qualification */}
+                {!primaryCycle.eligible && (
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium">{copy.qualification}</p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                          primaryCycle.progress_to_qualify?.moves?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {primaryCycle.progress_to_qualify?.moves?.complete ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : (
+                            <Activity className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{webT("promoPushCreatorPage.statVerifiedActions")}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatRecorded(primaryCycle.progress_to_qualify?.moves?.current)} / {formatRecorded(primaryCycle.progress_to_qualify?.moves?.required)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                          primaryCycle.progress_to_qualify?.moments?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {primaryCycle.progress_to_qualify?.moments?.complete ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : (
+                            <Zap className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{webT("web.joinMomentsTitle")}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatRecorded(primaryCycle.progress_to_qualify?.moments?.current)} / {formatRecorded(primaryCycle.progress_to_qualify?.moments?.required)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                          primaryCycle.progress_to_qualify?.referrals?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {primaryCycle.progress_to_qualify?.referrals?.complete ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : (
+                            <Share2 className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">Refer Friends</p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatRecorded(primaryCycle.progress_to_qualify?.referrals?.current)} / {formatRecorded(primaryCycle.progress_to_qualify?.referrals?.required)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {primaryCycle.eligible && (
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                    <div>
+                      <p className="font-medium text-green-800 dark:text-green-300">{copy.qualified}</p>
+                      <p className="text-sm text-green-700 dark:text-green-400">
+                        {copy.weight}: {formatRecorded(primaryCycle.weight)}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {(isSponsorView || isHostView) && (
         <div className="mb-8 grid gap-4 lg:grid-cols-2">
@@ -377,11 +413,11 @@ const PromoShare = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-xs uppercase tracking-wide text-muted-foreground">{webT("tradingMarketplace.activePools")}</p>
-                    <p className="mt-1 text-2xl font-bold">{activeSponsorPools.length}</p>
+                    <p className="mt-1 text-2xl font-bold">{activeSponsorPools ? formatNumber(activeSponsorPools.length) : copy.unknown}</p>
                   </div>
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-xs uppercase tracking-wide text-muted-foreground">Total Pools</p>
-                    <p className="mt-1 text-2xl font-bold">{sponsorPools.length}</p>
+                    <p className="mt-1 text-2xl font-bold">{sponsorPools ? formatNumber(sponsorPools.length) : copy.unknown}</p>
                   </div>
                 </div>
                 <p className="text-sm leading-7 text-muted-foreground">
@@ -395,7 +431,7 @@ const PromoShare = () => {
                     <Link to="/dashboard">Open Brand Dashboard</Link>
                   </Button>
                 </div>
-                {sponsorPools.length > 0 && (
+                {sponsorPools && sponsorPools.length > 0 && (
                   <div className="space-y-2 pt-2">
                     {sponsorPools.slice(0, 2).map((pool) => (
                       <div key={pool.id} className="rounded-lg border p-3">
@@ -403,7 +439,7 @@ const PromoShare = () => {
                           <div className="min-w-0">
                             <p className="font-medium">{pool.cycle_name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {pool.sponsor_config?.prize_pool || 0} prize pool • {pool.metrics?.qualified_users || 0} qualified users
+                              {formatRecorded(pool.sponsor_config?.prize_pool)} prize pool • {formatRecorded(pool.metrics?.qualified_users)} qualified users
                             </p>
                           </div>
                           <Badge variant="secondary">{pool.status}</Badge>
@@ -460,209 +496,32 @@ const PromoShare = () => {
         </div>
       )}
 
-      <div className="my-8">
-        <ContributionReceipt
-          title={t("promoshare.recentReceipts")}
-          items={recentReceiptItems.length ? recentReceiptItems : [
-            { label: t("promoshare.noReceiptsYet"), detail: t("promoshare.noReceiptsDesc"), value: '0 entries' },
-          ]}
-        />
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full min-w-[560px] grid-cols-4 lg:w-fit">
-          <TabsTrigger value="overview">{t("promoshare.tabOverview")}</TabsTrigger>
-          <TabsTrigger value="cycles">{t("promoshare.tabActiveCycles")}</TabsTrigger>
-          <TabsTrigger value="activity">{t("promoshare.tabMyActivity")}</TabsTrigger>
-          <TabsTrigger value="history">{t("promoshare.tabWinHistory")}</TabsTrigger>
-        </TabsList>
-
-        {/* OVERVIEW TAB */}
-        <TabsContent value="overview" className="space-y-6">
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-sm text-muted-foreground">{t("promoshare.currentWeight")}</p>
-                    <p className="text-2xl font-bold">{totalWeight}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Target className="w-5 h-5 text-primary" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{t("promoshare.totalEntries")}</p>
-                    <p className="text-2xl font-bold">{totalEntries}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
-                    <Ticket className="w-5 h-5 text-blue-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{t("promoshare.tabActiveCycles")}</p>
-                    <p className="text-2xl font-bold">{data.user_stats_by_cycle?.length || 0}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-purple-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{t("promoshare.wins")}</p>
-                    <p className="text-2xl font-bold">{data.history?.length || 0}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-yellow-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Primary Cycle Status */}
-          {primaryCycle && (
-            <Card className="border-primary/20">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xl">
-                      {primaryCycle.cycle_name || `${primaryCycle.cycle_type} PromoShare`}
-                    </CardTitle>
-                    <CardDescription>
-                      Your current standing in the active cycle
-                    </CardDescription>
-                  </div>
-                  <Badge className={getStatusColor(primaryCycle.status)}>
-                    {getStatusLabel(primaryCycle.status)}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Weight Display */}
-                <div className="flex items-center gap-4">
-                  <div className="flex-1">
-                    <div className="flex justify-between mb-2">
-                      <span className="text-sm font-medium">Your Weight Score</span>
-                      <span className="text-sm text-muted-foreground">{primaryCycle.weight} {webT("drops.points")}</span>
-                    </div>
-                    <Progress value={Math.min((primaryCycle.weight / 50) * 100, 100)} className="h-3" />
-                  </div>
-                </div>
-
-                {/* Progress to Qualification */}
-                {!primaryCycle.eligible && (
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium">Complete these to qualify:</p>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          primaryCycle.progress_to_qualify?.moves?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {primaryCycle.progress_to_qualify?.moves?.complete ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : (
-                            <Activity className="w-4 h-4" />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{webT("promoPushCreatorPage.statVerifiedActions")}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {primaryCycle.progress_to_qualify?.moves?.current || 0} / {primaryCycle.progress_to_qualify?.moves?.required || 3}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          primaryCycle.progress_to_qualify?.moments?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {primaryCycle.progress_to_qualify?.moments?.complete ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : (
-                            <Zap className="w-4 h-4" />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{webT("web.joinMomentsTitle")}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {primaryCycle.progress_to_qualify?.moments?.current || 0} / {primaryCycle.progress_to_qualify?.moments?.required || 1}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-muted">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          primaryCycle.progress_to_qualify?.referrals?.complete ? 'bg-green-500/20 text-green-600' : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {primaryCycle.progress_to_qualify?.referrals?.complete ? (
-                            <CheckCircle2 className="w-4 h-4" />
-                          ) : (
-                            <Share2 className="w-4 h-4" />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">Refer Friends</p>
-                          <p className="text-xs text-muted-foreground">
-                            {primaryCycle.progress_to_qualify?.referrals?.current || 0} / {primaryCycle.progress_to_qualify?.referrals?.required || 1}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {primaryCycle.eligible && (
-                  <div className="flex items-center gap-3 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                    <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
-                    <div>
-                      <p className="font-medium text-green-800 dark:text-green-300">You're Qualified!</p>
-                      <p className="text-sm text-green-700 dark:text-green-400">
-                        Your activity has earned you {primaryCycle.weight} weight points. Keep participating to increase your chances!
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          <GuidanceDisclosure
-            id="promoshare:eligibility-rules"
-            title="How PromoShare eligibility works"
-            summary="Verified actions, proof rules, and pool cycles decide where your entries count."
-          >
-            <PromoShareEligibilityPanel
-              actionLabel="verified check-ins, content, referrals, or repeat visits"
-              proofLabel="the pool proof rule"
-              poolLabel="daily, weekly, grand, sponsor, and moment pools"
-              funded={Boolean(data.draws?.some((draw) => draw.jackpot_amount > 0 || draw.poolItems?.length))}
-            />
-          </GuidanceDisclosure>
-
         </TabsContent>
 
         {/* CYCLES TAB */}
         <TabsContent value="cycles" className="space-y-4">
-          {data.draws?.map((draw) => (
+      {/* Featured Pool Banner - PromoShare Homepage Banner ($200/day) */}
+      {featuredPools.some(pool=>typeof pool.entity_data?.prize_pool==='number'&&typeof pool.entity_data?.participant_count==='number') && (
+        <div className="mb-8">
+          {featuredPools.filter(pool=>typeof pool.entity_data?.prize_pool==='number'&&typeof pool.entity_data?.participant_count==='number').map((pool) => (
+            <SponsoredPoolBanner
+              key={pool.id}
+              pool={{
+                id: pool.entity_id,
+                name: pool.entity_data?.title || 'Featured Pool',
+                description: pool.entity_data?.description,
+                prize_pool: pool.entity_data?.prize_pool || 0,
+                sponsor_name: pool.user?.display_name || 'Sponsor',
+                sponsor_logo: pool.user?.profile_image,
+                end_date: pool.end_date,
+                participant_count: pool.entity_data?.participant_count || 0,
+              }}
+              onClick={() => window.location.href = `/promoshare?pool=${pool.entity_id}`}
+            />
+          ))}
+        </div>
+      )}
+          {drawRows?.map((draw) => (
             <Card key={draw.id}>
               <CardHeader>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -670,33 +529,19 @@ const PromoShare = () => {
                     <CardTitle className="capitalize">{draw.cycle_type} {webT("web.draw")}</CardTitle>
                     <CardDescription>{formatTimeRemaining(draw.end_at)}</CardDescription>
                   </div>
-                  <Badge variant="secondary">{draw.userTickets} {webT("drops.entries")}</Badge>
+                  <Badge variant="secondary">{formatRecorded(draw.userTickets)} {copy.entries}</Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm text-muted-foreground mb-1">Jackpot</p>
-                      <p className="text-2xl font-bold text-primary">{draw.jackpot_amount.toLocaleString(currentUiLocale())} {webT("wallet.gemsLabel")}</p>
-                    </div>
-                    <Separator orientation="vertical" className="hidden h-12 sm:block" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm text-muted-foreground mb-1">{webT("promoshare.totalEntries")}</p>
-                      <p className="text-2xl font-bold">{draw.totalTickets.toLocaleString(currentUiLocale())}</p>
-                    </div>
-                    <Separator orientation="vertical" className="hidden h-12 sm:block" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm text-muted-foreground mb-1">Your Chance</p>
-                      <p className="text-2xl font-bold">
-                        {draw.totalTickets > 0 ? ((draw.userTickets / draw.totalTickets) * 100).toFixed(2) : 0}%
-                      </p>
-                    </div>
-                  </div>
+                  <dl className="promoshare-v8-metrics promoshare-v8-cycle-metrics">
+                    <div><dt>{copy.recordedPool}</dt><dd>{formatRecorded(draw.jackpot_amount)}</dd><p>{copy.poolUnitsUnverified}</p></div>
+                    <div><dt>{copy.entryCount}</dt><dd>{formatRecorded(draw.totalTickets)}</dd></div>
+                  </dl>
 
                   {draw.poolItems && draw.poolItems.length > 0 && (
                     <div className="pt-4 border-t">
-                      <p className="text-sm font-medium mb-3">Pool Prizes:</p>
+                      <p className="text-sm font-medium mb-3">{copy.poolItems}</p>
                       <div className="flex flex-wrap gap-2">
                         {draw.poolItems.map((item) => (
                           <Badge key={item.id} variant="outline" className="px-3 py-1">
@@ -711,7 +556,7 @@ const PromoShare = () => {
                     <PromoShareTicketDrawModal
                       jackpotAmount={draw.jackpot_amount}
                       userTickets={draw.userTickets}
-                      poolTitle={`${draw.cycle_type.toUpperCase()} Prize Draw`}
+                      poolTitle={draw.cycle_type}
                     />
                   </div>
                 </div>
@@ -719,12 +564,12 @@ const PromoShare = () => {
             </Card>
           ))}
 
-          {(!data.draws || data.draws.length === 0) && (
+          {(!drawRows || drawRows.length === 0) && (
             <Card>
               <CardContent className="py-12 text-center">
                 <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No Active Cycles</h3>
-                <p className="text-muted-foreground">Check back soon for new PromoShare opportunities</p>
+                <h3 className="text-lg font-semibold mb-2">{drawRows ? copy.noCycles : copy.missingCycles}</h3>
+                <p className="text-muted-foreground">{copy.informationOnly}</p>
               </CardContent>
             </Card>
           )}
@@ -732,63 +577,19 @@ const PromoShare = () => {
 
         {/* ACTIVITY TAB */}
         <TabsContent value="activity" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>Your verified actions that earned PromoShare entries</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[400px]">
-                <div className="space-y-3">
-                  {data.recent_entries?.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          {entry.source_type === 'move' && <Activity className="w-4 h-4 text-primary" />}
-                          {entry.source_type === 'moment' && <Zap className="w-4 h-4 text-primary" />}
-                          {entry.source_type === 'referral' && <Share2 className="w-4 h-4 text-primary" />}
-                          {entry.source_type === 'proof' && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                          {!['move', 'moment', 'referral', 'proof'].includes(entry.source_type) && (
-                            <Award className="w-4 h-4 text-primary" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium capitalize">{entry.source_action || entry.source_type}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {entry.cycles?.cycle_name || entry.cycles?.cycle_type || webT("economy.navPromoShare")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <Badge variant="secondary" className="mb-1">
-                          +{entry.weight_value} weight
-                        </Badge>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(entry.created_at).toLocaleDateString(currentUiLocale())}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-
-                  {(!data.recent_entries || data.recent_entries.length === 0) && (
-                    <div className="text-center py-8">
-                      <Activity className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">No recent activity</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Complete verified actions to earn entries
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+          <section className="promoshare-v8-ledger" aria-labelledby="promoshare-entries-title">
+            <header><h2 id="promoshare-entries-title">{copy.entryHistory}</h2><p>{copy.entryHistoryCopy}</p></header>
+            {entryRows?.length ? <ul className="promoshare-v8-entry-list">{entryRows.map(entry=><li key={entry.id}>
+              <div className="promoshare-v8-entry-icon"><Ticket aria-hidden="true" size={20}/></div>
+              <div className="promoshare-v8-entry-content"><h3>{(entry.source_action||entry.source_type||copy.unknown).replaceAll('_',' ')}</h3>
+                <p>{entry.cycles?.cycle_name||entry.cycles?.cycle_type||copy.unknown}</p><time>{dateLabel(entry.created_at)}</time>
+              </div>
+              <div className="promoshare-v8-entry-value"><strong>{formatRecorded(entry.entry_count)}</strong><span>{copy.entries}</span><small>{copy.weight}: {formatRecorded(entry.weight_value)}</small></div>
+            </li>)}</ul>:<div className="promoshare-v8-state"><h3>{entryRows?copy.noActivity:copy.missingActivity}</h3><p>{entryRows?copy.noActivityCopy:copy.missingActivityCopy}</p></div>}
+          </section>
 
           {/* Activity by Source */}
-          {data.user_stats_by_cycle?.map((cycle) => (
+          {cycleRows?.map((cycle) => (
             cycle.entries_breakdown && Object.keys(cycle.entries_breakdown).length > 0 && (
               <Card key={cycle.cycle_id}>
                 <CardHeader>
@@ -813,13 +614,13 @@ const PromoShare = () => {
         <TabsContent value="history" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Draw Result History</CardTitle>
-              <CardDescription>Recorded selections and claim state. A selected result or claimed reward does not by itself mean settlement is complete.</CardDescription>
+              <CardTitle>{copy.resultHistory}</CardTitle>
+              <CardDescription>{copy.resultHistoryCopy}</CardDescription>
             </CardHeader>
             <CardContent>
-              {data.history && data.history.length > 0 ? (
+              {historyRows && historyRows.length > 0 ? (
                 <div className="space-y-3">
-                  {data.history.map((win) => (
+                  {historyRows.map((win) => (
                     <div
                       key={win.id}
                     className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -834,12 +635,12 @@ const PromoShare = () => {
                             {win.cycles?.cycle_name || win.cycles?.cycle_type} • {win.selection_bucket}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {new Date(win.created_at).toLocaleDateString(currentUiLocale())}
+                            {dateLabel(win.created_at)}
                           </p>
                         </div>
                       </div>
-                      <Badge className={win.claimed ? 'bg-green-500' : 'bg-amber-500'}>
-                        {win.claimed ? 'Claim recorded' : 'Selected · claim pending'}
+                      <Badge className="promoshare-v8-status">
+                        {win.claimed === true ? copy.claimRecorded : win.claimed === false ? copy.claimPending : copy.claimUnknown}
                       </Badge>
                     </div>
                   ))}
@@ -847,10 +648,10 @@ const PromoShare = () => {
               ) : (
                 <div className="text-center py-12">
                   <History className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No Recorded Draw Results Yet</h3>
-                  <p className="text-muted-foreground mb-4">Keep participating to increase your chances</p>
-                  <Button onClick={() => setActiveTab('overview')}>
-                    View Active Cycles
+                  <h3 className="text-lg font-semibold mb-2">{historyRows ? copy.noResults : copy.missingResults}</h3>
+                  <p className="text-muted-foreground mb-4">{copy.informationOnly}</p>
+                  <Button onClick={() => setActiveTab('cycles')}>
+                    {copy.cycles}
                     <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
                 </div>
@@ -860,9 +661,7 @@ const PromoShare = () => {
         </TabsContent>
       </Tabs>
       </div>
-
-    </div>
-    </div>
+    </div></main>
   );
 };
 
