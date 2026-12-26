@@ -1,0 +1,57 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { translations, type Locale } from "@/i18n/translations";
+import SolutionsHub from "./SolutionsHub";
+import { BUSINESS_OUTCOMES } from "@/lib/business-outcomes";
+import { businessEntryCopy } from "@/i18n/business-entry-copy";
+const state = vi.hoisted(() => ({locale:"en" as Locale, loading:false, error:false, signal:false}));
+vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({locale:state.locale,t:(key:keyof typeof translations.en)=>translations[state.locale][key]||key})}));
+vi.mock("@/contexts/MarketContext",()=>({useMarket:()=>({city:{id:"kingston",name:"Kingston"},country:{slug:"jamaica"}})}));
+vi.mock("@/hooks/useDiscoveryDemand",()=>({useDiscoveryDemand:()=>({inbox:{city:"Kingston",questions:state.signal?[{poll:{question:"Late-night coffee?",totalVotes:12}}]:[]},isLoading:state.loading,isError:state.error})}));
+vi.mock("@/lib/marketing-attribution",()=>({trackGrowthEvent:vi.fn()}));
+vi.mock("@/components/SEO",()=>({default:()=>null}));
+afterEach(()=>{cleanup();Object.assign(state,{locale:"en",loading:false,error:false,signal:false})});
+const mount=(path="/solutions")=>render(<MemoryRouter initialEntries={[path]}><SolutionsHub/></MemoryRouter>);
+describe("business entry",()=>{
+  it("has one primary action, preserves all outcome and sector routes, and exact terms",()=>{
+    const {container}=mount();
+    expect(screen.getByRole("heading",{level:1})).toHaveTextContent("For business");
+    expect(container.querySelectorAll(".compact-business-primary")).toHaveLength(1);
+    expect(screen.getByRole("link",{name:"Choose a business goal"})).toHaveAttribute("href","/business/start");
+    expect(container.querySelectorAll(".compact-business-quick li a")).toHaveLength(3);
+    expect(within(container.querySelector(".compact-business-quick") as HTMLElement).getByRole("link",{name:"Sell tickets"})).toHaveAttribute("href","/merchant/acquisition?kind=paid");
+    expect(within(container.querySelector(".compact-business-quick") as HTMLElement).getByRole("link",{name:"Table bookings"})).toHaveAttribute("href","/merchant/acquisition?kind=table");
+    expect(within(container.querySelector(".compact-business-quick") as HTMLElement).getByRole("link",{name:"Draft campaign"})).toHaveAttribute("href","/create/campaign");
+    expect(screen.getByText("Illustrative photo")).toBeVisible();
+    expect(screen.getByRole("link",{name:"View pricing"})).toHaveAttribute("href","/pricing");
+    for(const outcome of BUSINESS_OUTCOMES) expect(container.querySelector(`a[href="/business/start?outcome=${outcome.id}"]`)).toBeInTheDocument();
+    for(const route of ["/for-merchants","/for-brands","/hosting","/for-communities"])expect(container.querySelector(`a[href="${route}"]`)).toBeInTheDocument();
+    const disclosure=container.querySelector(".compact-business-fees") as HTMLDetailsElement;
+    expect(disclosure.open).toBe(false); disclosure.open=true;
+    const tools=container.querySelector("#business-tools") as HTMLElement;
+    expect(within(tools).getByText(/3% of card sales/)).toHaveTextContent("Extra blocks of 100 cost J$1,000 each.");
+    expect(within(tools).getByRole("link",{name:/J\$500 \/ accepted lead/})).toHaveAttribute("href","/business/billing");
+    expect(within(tools).getByRole("link",{name:/15%/})).toHaveAttribute("href","/business/billing?tab=sponsor");
+    expect(within(tools).getByRole("link",{name:/J\$5,000/})).toHaveAttribute("href","/business/billing");
+    expect(screen.getByText(/Some tools require sign-in/)).toBeVisible();
+  });
+  it("distinguishes empty, loading and failed public requests and suppresses stale requests",()=>{
+    const view=mount();
+    expect(screen.getByRole("status")).toHaveTextContent("No public requests");
+    view.unmount();state.loading=true;state.signal=true;
+    const second=mount();expect(screen.getByRole("status")).toHaveTextContent("Loading");expect(screen.queryByText("Late-night coffee?")).not.toBeInTheDocument();
+    second.unmount();state.loading=false;state.error=true;
+    const third=mount();expect(screen.getByRole("alert")).toHaveTextContent("temporarily unavailable");expect(screen.queryByText("Late-night coffee?")).not.toBeInTheDocument();
+    third.unmount();state.error=false;
+    mount();expect(screen.getByRole("heading",{name:"Late-night coffee?"})).toBeVisible();expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("12")).not.toBeInTheDocument();
+  });
+  it("opens tools on the existing fee deep link",()=>{const {container}=mount("/solutions#business-tools");expect((container.querySelector(".compact-business-fees") as HTMLDetailsElement).open).toBe(true)});
+  it.each(["es-419","pt-BR"] as Locale[])("localizes entry and important state in %s",locale=>{
+    state.locale=locale;state.error=true;mount();const copy=businessEntryCopy(locale);
+    expect(screen.getByRole("heading",{level:1})).toHaveTextContent(copy.title);
+    expect(screen.getByRole("link",{name:copy.primary})).toHaveAttribute("href","/business/start");
+    expect(screen.getByRole("alert")).toHaveTextContent(copy.demandError);
+  });
+});
