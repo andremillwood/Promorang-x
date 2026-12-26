@@ -91,7 +91,7 @@ jobs:
             src/i18n/i18n.test.ts
 
       - name: Test commercial interface clarity
-        run: npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1 src/pages/CommerceDetail.provenance.test.tsx src/pages/MarketplaceClarity.test.tsx src/pages/ForMerchantsClarity.test.tsx src/components/business/CommercialClarity.test.tsx src/components/business/BusinessOutcomeNavigator.continuity.test.tsx src/i18n/interface-clarity-copy.test.ts
+        run: npm run test --workspace apps/web -- --pool=threads --maxWorkers=1 --minWorkers=1 src/pages/CommerceDetail.provenance.test.tsx src/lib/commerce-directory-availability.test.ts src/pages/CommerceDirectoryReadOnly.test.tsx src/pages/MarketplaceClarity.test.tsx src/pages/ForMerchantsClarity.test.tsx src/components/business/CommercialClarity.test.tsx src/components/business/BusinessOutcomeNavigator.continuity.test.tsx src/i18n/interface-clarity-copy.test.ts
 
       - name: Build web
         run: npm run build --workspace apps/web

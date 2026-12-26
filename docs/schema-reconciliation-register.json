@@ -1334,6 +1334,48 @@
       "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
       "checkedAt": "2026-12-25T21:47:00Z",
       "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"apps/web/src/components/CinematicCultureHome.tsx\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"apps/web/src/lib/global-search.ts\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"apps/web/src/pages/CommerceDetail.tsx\",\"column\",\"public\",\"view_public_commerce_directory\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; is_active boolean exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"apps/web/src/pages/CommerceDetail.tsx\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"apps/web/src/pages/Marketplace.tsx\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"apps/web/src/pages/VenueProfile.tsx\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
+      "checkedAt": "2026-12-26T01:52:06Z",
+      "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

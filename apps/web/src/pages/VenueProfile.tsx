@@ -1,3 +1,4 @@
+import { hasActionableCommerceListing } from "@/lib/commerce-provenance";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useParams, Link } from "react-router-dom";
@@ -165,6 +166,7 @@ export default function VenueProfile() {
         .select("*")
         .eq("venue_slug", slug)
         .eq("is_active", true)
+        .eq("visibility", "public")
         .order("created_at", { ascending: false, nullsFirst: false })
         .limit(12);
 
@@ -315,7 +317,7 @@ export default function VenueProfile() {
               </div>
               <aside className="border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-7">
                 <p className="text-[10px] font-black uppercase tracking-[.18em] text-primary">At this place</p>
-                <h2 className="mt-3 font-serif text-3xl font-bold">{nextMoment ? "Something is happening here." : commerceListings.length ? "Something is available here." : "Keep this place on your radar."}</h2>
+                <h2 className="mt-3 font-serif text-3xl font-bold">{nextMoment ? "Something is happening here." : commerceListings.some(hasActionableCommerceListing) ? "Something is available here." : "Keep this place on your radar."}</h2>
                 <p className="mt-3 text-sm leading-6 text-white/50">{nextMoment ? nextMoment.title : commerceListings[0]?.name || "Explore the public activity connected to this place."}</p>
                 {nextMoment ? <Link to={`/moments/${nextMoment.slug || nextMoment.id}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-primary px-5 text-sm font-black text-black">Open next Moment <ArrowLeft className="h-4 w-4 rotate-180"/></Link> : null}
                 {commerceListings.length ? <a href="#offers" className="mt-2 inline-flex min-h-11 w-full items-center justify-between border border-white/15 px-5 text-xs font-black uppercase tracking-[.08em]">See what's available <ShoppingBag className="h-4 w-4"/></a> : null}
@@ -440,8 +442,9 @@ export default function VenueProfile() {
                           </Badge>
                         </div>
                         <div className="flex flex-wrap gap-2">
+                          {!hasActionableCommerceListing(listing) && <Badge variant="outline">{t("commerce.unavailable")}</Badge>}
                           {listing.category ? <Badge variant="secondary" className="capitalize">{listing.category}</Badge> : null}
-                          {listing.points_cost ? <Badge variant="secondary">{listing.points_cost} {webT("web.pts")}</Badge> : null}
+                          {hasActionableCommerceListing(listing) && listing.points_cost ? <Badge variant="secondary">{listing.points_cost} {webT("web.pts")}</Badge> : null}
                         </div>
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-lg font-bold text-foreground">
@@ -449,7 +452,7 @@ export default function VenueProfile() {
                               ? new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency: listing.currency || "USD" }).format(listing.price)
                               : webT("auth.open")}
                           </p>
-                          {listing.booking_url ? (
+                          {listing.booking_url && hasActionableCommerceListing(listing) ? (
                             <Button asChild size="sm">
                               <a href={listing.booking_url} target="_blank" rel="noreferrer">
                                 <CalendarDays className="mr-2 h-4 w-4" />
