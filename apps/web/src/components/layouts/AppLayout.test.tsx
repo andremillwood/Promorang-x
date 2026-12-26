@@ -18,13 +18,13 @@ afterEach(() => { cleanup(); auth.user = null; auth.activeRole = "participant"; 
 function OwnershipProbe() { return <p>{useContext(MobileNavigationOwner) ? "Shell owns navigation" : "Page owns navigation"}</p>; }
 function mount(path: string) { render(withI18n(<MemoryRouter initialEntries={[path]}><AppLayout><OwnershipProbe /></AppLayout></MemoryRouter>)); }
 
-it.each(["/", "/shop", "/shop/item", "/discover?tab=wants", "/discoveries/local", "/live", "/business/start?resume=1"])("provides public navigation and footer clearance on %s", path => {
+it.each(["/", "/shop", "/shop/item", "/discover?tab=wants", "/discoveries/local", "/live", "/business/start?resume=1", "/help", "/help?intro=1&extra=1"])("provides public navigation and footer clearance on %s", path => {
   mount(path);
   expect(screen.getAllByRole("navigation")).toHaveLength(1);
   expect(screen.getByRole("contentinfo").closest(".public-navigation-shell")).not.toBeNull();
   expect(screen.getByText("Shell owns navigation")).toBeInTheDocument();
 });
-it.each(["/auth", "/onboarding", "/drop/sample", "/aftrhrs"])("does not add navigation to focused flow %s", path => {
+it.each(["/auth", "/onboarding", "/drop/sample", "/aftrhrs", "/help?intro=1"])("does not add navigation to focused flow %s", path => {
   mount(path); expect(screen.queryByRole("navigation")).toBeNull(); expect(screen.queryByRole("contentinfo")).toBeNull();
 });
 it.each(["/discover", "/search?q=music", "/demand", "/create?launch=content", "/create?launch=choose", "/create/moment?intent=attend", "/memories/owned", "/offers/coffee"])("preserves the authenticated participant shell on %s", path => {

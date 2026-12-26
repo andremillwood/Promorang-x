@@ -195,9 +195,10 @@ export default function PeopleHome() {
 
   if (isMemberWorkspace) {
     const localCity = city.name;
-    const localMoments = momentFeed.data?.moments?.filter((moment) =>
-      moment.lifecycle !== "recently_ended" && matchesCityHub(moment, city)
-    ) || [];
+    const localMoments = momentFeed.isError || momentFeed.isLoading ? [] : (momentFeed.data?.moments || []).filter((moment) =>
+      ["live","starting_soon","upcoming"].includes(moment.lifecycle) && matchesCityHub(moment, city)
+      && Date.parse(moment.effective_ends_at) > Date.now()
+    );
     const liveMoments = localMoments.slice(0, 2);
     const firstScene = data?.communities?.[0];
     const moveHref = String(world?.currentMove?.href || "");
@@ -219,14 +220,11 @@ export default function PeopleHome() {
         seoTitle={t("people.homeSeo")}
         description={description}
         hero={(
-          <MemberJourneyGuide greeting={greeting} city={localCity} moment={suggestedMoment ? {
-            title: suggestedMoment.title,
-            href: `/moments/${encodeURIComponent(suggestedMoment.slug || suggestedMoment.id)}`,
-          } : null} preview={isPreview} />
+          <h1 className="member-compact-greeting" title={greeting}>{greeting}</h1>
         )}
       >
         <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
-        <nav className="participant-category-rail participation-surface" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
+        <nav className="member-category-rail participation-surface" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><Icon size={16} aria-hidden="true" />{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
         {home.isError ? <p role="status" className="text-sm member-home-notice">{t("compression.refreshError")}</p> : null}
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">
@@ -236,28 +234,35 @@ export default function PeopleHome() {
 
         {(liveMoments.length > 0 || momentFeed.isLoading || momentFeed.isError) ? <section aria-labelledby="now-next-title" className="member-calendar participation-surface">
           <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-            <div><p className="pr-world-kicker">{t("publicHome.lifecycleSoon")}</p><h2 id="now-next-title" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">{t("web.happeningNowNext")}</h2></div>
+            <h2 id="now-next-title">{t(!liveMoments.length ? "publicHome.filterMoments" : liveMoments.some(moment => moment.lifecycle === "live" || moment.lifecycle === "starting_soon") ? "publicHome.happening" : "discover.upcoming")}</h2>
             <Link to="/discover?tab=moments" className="pr-world-link">{t("publicHome.browseMoments")}</Link>
           </div>
-          <div className="mt-5">
+          <div className="member-calendar-content">
             {momentFeed.isLoading ? <div role="status" aria-label={t("people.homeLoad")} className="h-48 motion-safe:animate-pulse rounded-sm  bg-white/[.03]" /> : momentFeed.isError ? <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={momentFeed.isFetching} onClick={() => void momentFeed.refetch()} className="pr-world-primary disabled:opacity-50">{momentFeed.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} /> : liveMoments.length ? (
               <div className="member-calendar-list">{liveMoments.map((moment) => {
                 const date = memberMomentDate(moment, locale);
                 const lifecycle = moment.lifecycle === "upcoming" && date ? null : momentLifecycleLabel(moment.lifecycle);
                 return <div key={moment.id} className="participant-moment-item member-calendar-row">
-                  <ParticipationLinkRow to={`/moments/${moment.slug || moment.id}`} title={moment.title}
-                    media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="112px" />}
+                  <ParticipationLinkRow to={`/moments/${encodeURIComponent(moment.slug || moment.id)}`} title={moment.title} lead dataKind="moment"
+                    media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="(max-width: 767px) 48vw, 32vw" />}
                     metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
                     context={<>{moment.venue_name || moment.location || webT("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
-                    actionLabel={localizedText("reliability.see-moment.c55ad4d")} />
-                  <div className="participant-card-tools member-row-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${moment.slug || moment.id}`} /></div>
+                    />
+                  <div className="participant-card-tools member-row-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${encodeURIComponent(moment.slug || moment.id)}`} /></div>
                 </div>;
               })}</div>
             ) : <QuietEmpty title={t("release.82")} copy={t("compression.interestsCopy")} />}
           </div>
         </section> : null}
 
-        <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty={liveMoments.length === 0} /></div>
+        {liveMoments.length === 0 ? <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty /></div> : null}
+
+        <MemberJourneyGuide moment={suggestedMoment ? {
+          title: suggestedMoment.title,
+          href: `/moments/${encodeURIComponent(suggestedMoment.slug || suggestedMoment.id)}`,
+        } : null} preview={isPreview} />
+
+        {liveMoments.length > 0 ? <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty={false} /></div> : null}
 
         <section className="participant-wants member-legacy-region" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
 

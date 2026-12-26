@@ -64,9 +64,9 @@ beforeEach(() => {
 
   state.city = { id: "kingston", name: "Kingston & St. Andrew" };
   state.moments = [
-    { id: "kingston-music", title: "Kingston music", location: "Dulce Lounge, Kingston", starts_at: "2026-10-16T23:00:00Z", lifecycle: "upcoming" },
-    { id: "miami-music", title: "Miami music", location: "Miami", starts_at: "2026-10-16T23:00:00Z", lifecycle: "upcoming" },
-    { id: "ended", title: "Ended event", location: "Kingston", starts_at: "2026-10-14T23:00:00Z", lifecycle: "recently_ended" },
+    { id: "kingston-music", title: "Kingston music", location: "Dulce Lounge, Kingston", starts_at: "2099-10-16T23:00:00Z", effective_ends_at: "2099-10-17T03:00:00Z", lifecycle: "upcoming" },
+    { id: "miami-music", title: "Miami music", location: "Miami", starts_at: "2099-10-16T23:00:00Z", effective_ends_at: "2099-10-17T03:00:00Z", lifecycle: "upcoming" },
+    { id: "ended", title: "Ended event", location: "Kingston", starts_at: "2026-10-14T23:00:00Z", effective_ends_at: "2026-10-15T03:00:00Z", lifecycle: "recently_ended" },
   ];
 });
 
@@ -77,6 +77,8 @@ describe("participant dashboard", () => {
     expect(within(calendar).getByRole("link", { name: /Kingston music/ })).toHaveAttribute("href", "/moments/kingston-music");
     expect(within(calendar).queryByText("Miami music")).not.toBeInTheDocument();
     expect(within(calendar).queryByText("Ended event")).not.toBeInTheDocument();
+    expect(calendar.querySelector(".participation-row--lead img")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level:1 })).toHaveTextContent("Alex");
   });
   it("uses the selected market when the visitor changes cities", () => {
     state.city = { id: "miami", name: "Miami" };
@@ -109,6 +111,8 @@ describe("one verified next action on member Today",()=>{
     expect(within(guide()).getByRole("link",{name:"Review your access"})).toHaveAttribute("href","/card#use-this");
     expect(within(guide()).queryByText("PRIVATE-FIXTURE")).toBeNull();
     expect(within(guide()).getAllByRole("link")).toHaveLength(1);
+    const calendar = document.querySelector(".member-calendar")!;
+    expect(calendar.compareDocumentPosition(guide()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it("labels a pending issuance as saved, not ready",()=>{
     state.card.perks=[{id:"pending-1",title:"Fixture item",fulfillmentState:"fulfillment_pending",fulfillmentType:"shipping"}];
@@ -119,17 +123,33 @@ describe("one verified next action on member Today",()=>{
   it("renders only recorded first/repeat receipt dates; does not promote setup into completion",()=>{
     state.progress=receipt({setup:true,first_at:first,repeat_at:repeat});
     render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(guide().querySelector("details")).not.toHaveAttribute("open");
+    fireEvent.click(within(guide()).getByText("Your activation progress"));
+    expect(guide().querySelector("details")).toHaveAttribute("open");
     expect(within(guide()).getByText("First recorded result")).toBeInTheDocument();
     expect(within(guide()).getByText("Another recorded result")).toBeInTheDocument();
     expect(guide().querySelector("time[datetime='"+first+"']")).toBeTruthy();
     expect(guide().querySelector("time[datetime='"+repeat+"']")).toBeTruthy();
     expect(within(guide()).queryByText("Setup complete")).toBeNull();
   });
-  it("successful empty intent is honest and current event remains a read-only destination",()=>{
+  it("does not occupy the feed with a successful empty goal or a duplicate current event",()=>{
     render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
-    expect(within(guide()).getByText("No tracked goal is recorded yet.")).toBeInTheDocument();
-    expect(within(guide()).getByRole("link")).toHaveAttribute("href","/moments/kingston-music");
-    expect(guide().querySelector("time")).toBeNull();
+    expect(guide()).toBeNull();
+    expect(screen.queryByText("No tracked goal is recorded yet.")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", {name:/Kingston music/})).toHaveAttribute("href","/moments/kingston-music");
+  });
+  it("keeps a discovery action available when there is no eligible Moment",()=>{
+    state.moments=[];
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByRole("link")).toHaveAttribute("href","/discover");
+    expect(guide().querySelector("details")).toBeNull();
+  });
+  it("excludes expired and completed records from the photo rail",()=>{
+    state.moments.push({id:"expired",title:"Expired inventory",location:"Kingston",starts_at:"2026-10-14T23:00:00Z",effective_ends_at:"2026-10-15T03:00:00Z",lifecycle:"upcoming"});
+    state.moments.push({id:"completed",title:"Completed record",location:"Kingston",starts_at:"2099-10-14T23:00:00Z",effective_ends_at:"2099-10-15T03:00:00Z",lifecycle:"completed"});
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.queryByText("Expired inventory")).not.toBeInTheDocument();
+    expect(screen.queryByText("Completed record")).not.toBeInTheDocument();
   });
   it("a recorded access goal without holdings leads to browse offers, not a claim",()=>{
     state.progress=receipt({objective:"access",setup:true});
@@ -161,6 +181,7 @@ describe("one verified next action on member Today",()=>{
   });
   it.each([["es-419","Tu próximo paso"],["pt-BR","Seu próximo passo"]] as const)("localized next step in %s", (locale,label)=>{
     state.locale=locale;
+    state.card.benefits=[{id:"localized-perk",title:"Fixture access",fulfillmentState:"claimed",fulfillmentType:"code"}];
     render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
     expect(within(guide()).getByText(label)).toBeInTheDocument();
   });
@@ -175,7 +196,7 @@ describe("one verified next action on member Today",()=>{
 });
 
 it("preserves imported source label, honest precision and separate share controls in the member row", () => {
-  state.moments = [{id:"local-import",title:"Local imported fixture",location:"Kingston",starts_at:"2030-01-02T20:00:00Z",timezone:"America/Jamaica",schedule_precision:"date",lifecycle:"upcoming",content_origin:"imported",reward:"Unverified fixture reward"}];
+  state.moments = [{id:"local-import",title:"Local imported fixture",location:"Kingston",starts_at:"2099-01-02T20:00:00Z",effective_ends_at:"2099-01-03T00:00:00Z",timezone:"America/Jamaica",schedule_precision:"date",lifecycle:"upcoming",content_origin:"imported",reward:"Unverified fixture reward"}];
   render(<MemoryRouter initialEntries={["/today"]}><PeopleHome /></MemoryRouter>);
   const calendar=document.querySelector('[aria-labelledby="now-next-title"]') as HTMLElement;
   const link=within(calendar).getByRole("link",{name:/Local imported fixture/});

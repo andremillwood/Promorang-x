@@ -1,5 +1,6 @@
 // Only public, versioned assets belong in this cache. Auth and live data stay online.
-const CACHE_NAME = 'promorang-pwa-shell-v2026-12-26-origin-safe';
+// Refresh the changed native chrome manifest in the same-origin shell cache.
+const CACHE_NAME = 'promorang-pwa-shell-v2026-12-26-origin-safe-chrome';
 const STATIC_ASSETS = ['/offline.html', '/manifest.webmanifest', '/pwa-192-v2.png', '/pwa-512-v2.png', '/pwa-maskable-512-v2.png', '/pwa-apple-touch-icon-v2.png'];
 // A cross-origin final response URL changes the base URL used by module imports.
 // Never serve or retain redirected resources from a previous host-routing policy.

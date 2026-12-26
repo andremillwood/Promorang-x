@@ -30,7 +30,7 @@ vi.mock("@/components/layouts/ParticipantWorldLayout", () => ({ ParticipantWorld
 import AuthPage from "@/pages/AuthPage";
 import AppLayout from "@/components/layouts/AppLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { hasInstalledWelcomeEntry, isInstalledLaunch } from "./InstalledWelcome";
+import { InstalledWelcome, hasInstalledWelcomeEntry, isInstalledAuthLaunch, isInstalledLaunch, isWelcomeReplayRoute } from "./InstalledWelcome";
 
 function RouteProbe() {const l=useLocation();return <span data-testid="path">{l.pathname}{l.search}</span>;}
 function TestRoutes() {
@@ -104,12 +104,15 @@ test("other loading branches remain generic",()=>{
  auth.loading=true;mount("/card");expect(screen.getByText(translations.en["web.initializing"])).toBeVisible();
  expect(screen.queryByText(translations.en["installedWelcome.loading"])).toBeNull();
 });
-test("strict entry predicates reject deep links, extra intent, missing redirect state or inaccessible storage",()=>{
+test("strict entry predicates allow exact recovery but reject conflicting state, extra intent and inaccessible storage",()=>{
  expect(isInstalledLaunch("/today","?source=pwa","")).toBe(true);
  expect(isInstalledLaunch("/today","?source=pwa&next=x","")).toBe(false);
  const query="?mode=login&next=%2Ftoday%3Fsource%3Dpwa";
  expect(hasInstalledWelcomeEntry("/today?source=pwa","/today?source=pwa",query)).toBe(true);
- expect(hasInstalledWelcomeEntry("/today?source=pwa","",query)).toBe(false);
+ expect(hasInstalledWelcomeEntry("/today?source=pwa","",query)).toBe(true);
+ expect(hasInstalledWelcomeEntry("/today?source=pwa","/card",query)).toBe(false);
+ expect(hasInstalledWelcomeEntry("/today?source=pwa","",query+"&mode=login")).toBe(false);
+ expect(hasInstalledWelcomeEntry("/today?source=pwa","",query,"#other")).toBe(false);
  expect(hasInstalledWelcomeEntry("/today?source=pwa","/today?source=pwa",query+"&role=merchant")).toBe(false);
  vi.spyOn(Storage.prototype,"getItem").mockImplementation(()=>{throw new Error("Unavailable storage")});
  expect(hasInstalledWelcomeEntry("/today?source=pwa","/today?source=pwa",query)).toBe(false);
@@ -133,4 +136,48 @@ test("synthetic successful sign-in retains post-login redirect",async()=>{
  fireEvent.change(screen.getByLabelText(translations.en["auth.password"]),{target:{value:"synthetic-pass"}});
  fireEvent.click(screen.getByRole("button",{name:translations.en["auth.signIn"]}));
  expect(await screen.findByText("Existing redirect destination")).toBeVisible();
+});
+
+
+const recoveredUrl = "/auth?mode=login&next=%2Ftoday%3Fsource%3Dpwa";
+test("an exact installed auth URL restored without router state shows welcome once, while loading displays splash not auth",async()=>{
+ auth.loading=true;
+ const v=mount(recoveredUrl);
+ expect(screen.getByRole("status")).toHaveTextContent(translations.en["installedWelcome.loading"]);
+ expect(screen.queryByLabelText(translations.en["auth.email"])).toBeNull();
+ auth.loading=false;v.rerender(<MemoryRouter><TestRoutes/></MemoryRouter>);
+ expect(await screen.findByText(translations.en["installedWelcome.discoverTitle"])).toBeVisible();
+ fireEvent.click(screen.getByRole("button",{name:translations.en["installedWelcome.skip"]}));
+ expect(await screen.findByRole("heading",{name:translations.en["auth.welcomeBack"]})).toBeVisible();
+ v.unmount();mount(recoveredUrl);
+ expect(await screen.findByRole("heading",{name:translations.en["auth.welcomeBack"]})).toBeVisible();
+});
+test("recovered auth entry is isolated from ordinary browser or unrelated query intent",async()=>{
+ state.standalone=false;const a=mount(recoveredUrl);
+ expect(await screen.findByRole("heading",{name:translations.en["auth.welcomeBack"]})).toBeVisible();a.unmount();
+ state.standalone=true;mount(recoveredUrl+"&plan=example");
+ expect(await screen.findByRole("heading",{name:translations.en["auth.welcomeBack"]})).toBeVisible();
+ expect(isInstalledAuthLaunch("/auth", "?mode=signup&next=%2Ftoday%3Fsource%3Dpwa")).toBe(false);
+ expect(isInstalledAuthLaunch("/auth", "?mode=login&next=%2Fcard")).toBe(false);
+});
+test("second storage complements missing persistent marker and explicit first choice remains remembered",()=>{
+ sessionStorage.setItem("promorang.installed-welcome.seen.v1","1");
+ expect(hasInstalledWelcomeEntry("/today?source=pwa","",recoveredUrl.slice(5))).toBe(false);
+});
+test("review tour is optional, separate from sign-in and leaves both seen markers unchanged",()=>{
+ const close=vi.fn();
+ render(<MemoryRouter><InstalledWelcome onClose={close}/></MemoryRouter>);
+ expect(screen.getByRole("heading",{name:translations.en["installedWelcome.discoverTitle"]})).toBeVisible();
+ expect(screen.queryByRole("button",{name:translations.en["auth.signIn"]})).toBeNull();
+ expect(screen.queryByRole("button",{name:translations.en["auth.signUp"]})).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:translations.en["installedWelcome.next"]}));
+ fireEvent.click(screen.getByRole("button",{name:translations.en["installedWelcome.next"]}));
+ fireEvent.click(screen.getByRole("button",{name:translations.en["installedWelcome.done"]}));
+ expect(close).toHaveBeenCalledOnce();
+ expect(localStorage.getItem("promorang.installed-welcome.seen.v1")).toBeNull();
+ expect(sessionStorage.getItem("promorang.installed-welcome.seen.v1")).toBeNull();
+ expect(auth.signIn).not.toHaveBeenCalled();
+ expect(auth.signUp).not.toHaveBeenCalled();
+ expect(isWelcomeReplayRoute("/help","?intro=1")).toBe(true);
+ expect(isWelcomeReplayRoute("/help","?intro=1&other=2")).toBe(false);
 });

@@ -83,6 +83,14 @@ describe("participant shell balance truth", () => {
     expect(auth.setActiveRole).not.toHaveBeenCalled();
   });
 
+  it("provides explicit introduction replay without changing account state", async () => {
+    mount();
+    await openAccount();
+    expect(screen.getByRole("menuitem", {name:"App introduction"})).toHaveAttribute("href","/help?intro=1");
+    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(auth.setActiveRole).not.toHaveBeenCalled();
+  });
+
   it("does not alter role switching and retains available roles", async () => {
     mount();
     await openAccount();

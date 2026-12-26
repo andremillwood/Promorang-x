@@ -18,30 +18,55 @@ export function isInstalledLaunch(path: string, search: string, hash = "") {
   }
 }
 
-// Only the authenticated-route redirect from the exact manifest start URL.
-// Direct /auth, explicit commercial/offer intent, or another deep link is unaffected.
-export function hasInstalledWelcomeEntry(nextPath: string, fromPath: string, search: string, hash = "") {
+// Exact installed launch destination, not a general sign-in or role/deep-link flow.
+export function isInstalledAuthLaunch(path: string, search: string, hash = "") {
   try {
-    if (nextPath !== launchPath || fromPath !== launchPath || hash || !isStandalone()) return false;
+    if (path !== "/auth" || hash || !isStandalone()) return false;
     const params = new URLSearchParams(search);
-    if (params.get("mode") !== "login" || params.get("next") !== launchPath) return false;
-    if ([...params.keys()].some(key => key !== "mode" && key !== "next")) return false;
-    if (params.getAll("mode").length !== 1 || params.getAll("next").length !== 1) return false;
-    return window.localStorage.getItem(WELCOME_SEEN_KEY) !== "1";
+    return params.get("mode") === "login" && params.get("next") === launchPath
+      && [...params.keys()].every(key => key === "mode" || key === "next")
+      && params.getAll("mode").length === 1 && params.getAll("next").length === 1;
   } catch {
-    // In restricted storage contexts, don't show an intro that could repeat.
     return false;
   }
 }
 
+// A standalone WebView can restore the exact /auth URL without React Router's
+// in-memory redirect state. Accept absent state, but never a conflicting origin.
+export function hasInstalledWelcomeEntry(nextPath: string, fromPath: string, search: string, hash = "") {
+  if (nextPath !== launchPath || (fromPath && fromPath !== launchPath) || !isInstalledAuthLaunch("/auth", search, hash)) return false;
+  // A session marker complements the persistent marker if a storage write fails.
+  // If neither store is readable, skip instead of potentially trapping the user in intro.
+  let readable = false;
+  for (const name of ["localStorage","sessionStorage"] as const) {
+    try {
+      const seen = window[name].getItem(WELCOME_SEEN_KEY);
+      readable = true;
+      if (seen === "1") return false;
+    } catch { /* Try the other storage facility. */ }
+  }
+  return readable;
+}
+
 export function markInstalledWelcomeSeen() {
-  try { window.localStorage.setItem(WELCOME_SEEN_KEY, "1"); } catch { /* Dismissal still works in memory. */ }
+  for (const name of ["localStorage","sessionStorage"] as const) {
+    try { window[name].setItem(WELCOME_SEEN_KEY, "1"); } catch { /* Dismissal still works in memory. */ }
+  }
+}
+
+export function isWelcomeReplayRoute(path: string, search: string, hash = "") {
+  return path === "/help" && search === "?intro=1" && !hash;
 }
 
 export function InstalledLaunchScreen() {
   const { t } = useI18n();
   return <div className="installed-launch-screen" role="status" aria-live="polite">
-    <img src="/pwa-192-v2.png" alt="" aria-hidden="true" width={104} height={104} />
+    <div className="installed-launch-mark" aria-hidden="true">
+      <svg className="installed-launch-return" viewBox="0 0 160 160" fill="none" focusable="false">
+        <path d="M80 8a72 72 0 1 1-65 41" stroke="currentColor" strokeWidth="3" strokeLinecap="round" pathLength="1" />
+      </svg>
+      <img src="/pwa-192-v2.png" alt="" width={104} height={104} />
+    </div>
     <span>{t("installedWelcome.loading")}</span>
   </div>;
 }
@@ -52,7 +77,9 @@ const slides = [
   { section:"installedWelcome.cardKicker", titleKey:"installedWelcome.cardTitle", copy:"installedWelcome.cardCopy", image:"/promocard-foil.webp", className:"welcome-card" },
 ] as const;
 
-export function InstalledWelcome({ onChoose }: { onChoose: (mode: "login" | "signup") => void }) {
+type WelcomeAction = { onChoose: (mode: "login" | "signup") => void; onClose?: never } | { onChoose?: never; onClose: () => void };
+
+export function InstalledWelcome({ onChoose, onClose }: WelcomeAction) {
   const { t, formatNumber } = useI18n();
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -75,7 +102,7 @@ export function InstalledWelcome({ onChoose }: { onChoose: (mode: "login" | "sig
       <div className="welcome-editorial">
         <div className="welcome-toolbar">
           <div className="welcome-progress" aria-hidden="true">{slides.map((_, i) => <span key={i} data-active={i <= step} />)}</div>
-          <button className="welcome-subtle" type="button" onClick={() => onChoose("login")}>{t("installedWelcome.skip")}</button>
+          <button className="welcome-subtle" type="button" onClick={() => onClose ? onClose() : onChoose("login")}>{t(onClose ? "installedWelcome.close" : "installedWelcome.skip")}</button>
         </div>
         <p className="welcome-step" aria-live="polite">{t("installedWelcome.step", { current: formatNumber(step + 1), total: formatNumber(slides.length) })}</p>
         <div className="welcome-story">
@@ -86,15 +113,15 @@ export function InstalledWelcome({ onChoose }: { onChoose: (mode: "login" | "sig
         <div className="welcome-actions">
           <div className="welcome-move">
             {step > 0 && <button type="button" className="welcome-back" onClick={() => move(step - 1)} aria-label={t("common.back")}><ArrowLeft aria-hidden="true" /></button>}
-            <button type="button" className="welcome-primary" onClick={() => last ? onChoose("signup") : move(step + 1)}>
-              {last ? t("auth.create") : t("installedWelcome.next")}<ArrowRight aria-hidden="true" />
+            <button type="button" className="welcome-primary" onClick={() => last ? (onClose ? onClose() : onChoose("signup")) : move(step + 1)}>
+              {last ? t(onClose ? "installedWelcome.done" : "auth.create") : t("installedWelcome.next")}<ArrowRight aria-hidden="true" />
             </button>
           </div>
-          <div className="welcome-choices">
+          {!onClose && <div className="welcome-choices">
             <button type="button" onClick={() => onChoose("login")}>{t("auth.signIn")}</button>
             {!last && <button type="button" onClick={() => onChoose("signup")}>{t("auth.signUp")}</button>}
             <Link to="/discover" onClick={markInstalledWelcomeSeen}>{t("installedWelcome.explore")}</Link>
-          </div>
+          </div>}
         </div>
       </div>
     </main>

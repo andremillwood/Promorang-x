@@ -6,7 +6,7 @@ import { matchesCityHub } from "@/lib/city-hubs";
 import { HomeOpportunities } from "./HomeOpportunities";
 import type { TranslationKey } from "@/i18n/translations";
 import { useMemo } from "react";
-import { ArrowRight, CalendarDays, Camera, Compass, Heart, MapPin, Megaphone, MoonStar, Palette, Radio, ShoppingBag, Store, UtensilsCrossed, WalletCards } from "lucide-react";
+import { ArrowRight, Camera, Compass, Heart, Megaphone, MoonStar, Palette, Radio, ShoppingBag, Store, UtensilsCrossed, WalletCards } from "lucide-react";
 import { Link } from "react-router-dom";
 import { discoveryLocation, formatDiscoveryCategory } from "@promorang/shared";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
@@ -48,17 +48,18 @@ export function publicHomeMomentDate(moment: CanonicalMoment, locale: string) {
   } catch { return ""; }
 }
 
-function MomentRow({ moment, lead = false }: { moment: CanonicalMoment; lead?: boolean }) {
+function MomentTile({ moment }: { moment: CanonicalMoment }) {
   const { t, locale } = useI18n();
   const date = publicHomeMomentDate(moment, locale);
   const lifecycle = moment.lifecycle === "live" ? t("publicHome.lifecycleLive") : moment.lifecycle === "starting_soon" ? t("publicHome.lifecycleSoon") : date ? "" : t("publicHome.lifecycleUpcoming");
   const href = momentHref(moment);
-  return <div className={lead ? "public-home-item public-home-item--lead" : "public-home-item"}>
-    <ParticipationLinkRow to={href} title={moment.title} lead={lead}
-      media={moment.image_url ? <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 52vw" : "112px"} /> : <span className="public-home-media-mark"><CalendarDays aria-hidden="true" size={28} /></span>}
+  return <div className="public-home-item public-home-item--tile">
+    <ParticipationLinkRow to={href} title={moment.title} lead
+      dataKind="moment"
+      media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="(max-width: 767px) 48vw, 25vw" />}
       metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
       context={<>{moment.venue_name || moment.location || t("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
-      actionLabel={t("publicHome.openMoment")} />
+      />
     <div className="public-home-share"><ParticipantShare title={moment.title} href={href} /></div>
   </div>;
 }
@@ -83,6 +84,7 @@ export default function PublicMarketHome() {
   // actor-specific support/response metadata is rendered on this homepage.
   const wants = wantsLoading || wantsError ? [] : inbox.questions.slice(0,8);
   const hasInventory = moments.length + places.length > 0;
+  const hasCurrentMoments = moments.some(moment => moment.lifecycle === "live" || moment.lifecycle === "starting_soon");
   const inventoryLoading = momentsLoading || discoveriesLoading;
   const inventoryError = momentsError || discoveriesError;
 
@@ -90,12 +92,9 @@ export default function PublicMarketHome() {
     <main className="promorang-discovery-home public-home-first participation-surface min-h-screen min-w-0">
       <div className="public-home-wrap">
         <header className="public-home-intro" aria-labelledby="home-intro-title">
-          <p className="public-home-market"><MapPin size={16} aria-hidden="true" />{marketName}</p>
-          <h1 data-pm="hero" id="home-intro-title">{t("homeIntro.title")} <span>{t("homeIntro.accent")}</span></h1>
-          <p className="public-home-intro-copy">{t("homeIntro.intro")}</p>
+          <h1 className="sr-only" id="home-intro-title">{t("publicHome.title")}</h1>
           <div id="ask" className="public-home-discover-tools">
             <FindOrAskEntry source="home" city={marketName} compact className="public-home-search" />
-            <Link to="/discover" className="public-home-primary">{t("homeIntro.explore")}<ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
           <nav aria-label={t("publicHome.categoryNavigation")} className="public-home-categories">
             {categories.map(({ key, icon: Icon }) => <Link key={key} to={`/discover?category=${key}`}><Icon size={18} aria-hidden="true" />{t(`publicHome.category.${key}` as TranslationKey)}</Link>)}
@@ -103,21 +102,21 @@ export default function PublicMarketHome() {
         </header>
 
         <div id="feed-start" className="public-home-feed">
-          {inventoryLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : null}
-          {inventoryError ? <div className="public-home-notice" role="status"><p>{t("compression.inventoryError")}</p><button type="button" onClick={() => { void Promise.allSettled([retryMoments(),retryDiscoveries()]); }}>{t("compression.retry")}</button></div> : null}
-
           {moments.length ? <section id="moments" aria-labelledby="public-home-event-title" className="public-home-section">
-            <header className="public-home-section-head"><div><h2 id="public-home-event-title">{t("publicHome.happening")}</h2><p>{t("publicHome.happeningCopy",{market:marketName})}</p></div><Link to="/live" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
-            <div className="public-home-events"><MomentRow moment={moments[0]} lead />{moments.length > 1 ? <div className="public-home-followups">{moments.slice(1,4).map(moment => <MomentRow key={moment.id} moment={moment} />)}</div> : null}</div>
+            <header className="public-home-section-head"><h2 id="public-home-event-title">{t(hasCurrentMoments ? "publicHome.happening" : "discover.upcoming")}</h2><Link to="/live" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-inventory-rail">{moments.slice(0,4).map(moment => <MomentTile key={moment.id} moment={moment} />)}</div>
           </section> : null}
 
           {places.length ? <section id="discoveries" aria-labelledby="public-home-places-title" className="public-home-section">
-            <header className="public-home-section-head"><div><h2 id="public-home-places-title">{t("findOrAsk.resultDiscoveries")}</h2><p>{t("publicHome.forYouCopy")}</p></div><Link to="/discover" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
-            <div className="public-home-row-grid">{places.slice(0,6).map(item => { const href=`/discoveries/${encodeURIComponent(item.slug)}`;return <div className="public-home-item" key={item.id}><ParticipationLinkRow to={href} title={item.title}
-              media={item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <span className="public-home-media-mark"><MapPin size={28} aria-hidden="true" /></span>}
-              metadata={formatDiscoveryCategory(item.category)} context={discoveryLocation(item)} actionLabel={t("auth.open")} />
+            <header className="public-home-section-head"><h2 id="public-home-places-title">{t("findOrAsk.resultDiscoveries")}</h2><Link to="/discover" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-inventory-rail">{places.slice(0,6).map(item => { const href=`/discoveries/${encodeURIComponent(item.slug)}`;return <div className="public-home-item public-home-item--tile" key={item.id}><ParticipationLinkRow to={href} title={item.title} lead dataKind="discovery"
+              media={<BrandImage selectionKey={String(item.id)} src={item.cover_image} category={item.category} title={item.title} kind="discovery" sizes="(max-width: 767px) 48vw, 25vw" />}
+              metadata={formatDiscoveryCategory(item.category)} context={discoveryLocation(item)} />
               <div className="public-home-share"><ParticipantShare title={item.title} href={href} /></div></div>; })}</div>
           </section> : null}
+
+          {inventoryLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : null}
+          {inventoryError ? <div className="public-home-notice" role="status"><p>{t("compression.inventoryError")}</p><button type="button" onClick={() => { void Promise.allSettled([retryMoments(),retryDiscoveries()]); }}>{t("compression.retry")}</button></div> : null}
 
           {!hasInventory && !inventoryLoading && !inventoryError ? <section className="public-home-section public-home-empty" aria-labelledby="public-home-empty-title">
             <p>{t("publicHome.noLiveListings")}</p><h2 id="public-home-empty-title">{t("publicHome.sparseTitle",{market:marketName})}</h2><p>{t("publicHome.sparseCopy")}</p><Link to="/live" className="public-home-link">{t("publicHome.browseMoments")}<ArrowRight size={16} aria-hidden="true" /></Link>

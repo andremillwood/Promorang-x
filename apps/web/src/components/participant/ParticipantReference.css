@@ -163,3 +163,25 @@
 .participant-reference-shell .promocard-page .pr-world-header .pr-world-copy { margin-top:12px; }
 .participant-identity img { z-index:-1; top:0; right:0; bottom:auto; width:54%; height:100%; border-radius:0; box-shadow:none; mask-image:linear-gradient(90deg,transparent,#000 32%); }
 .participant-reference-shell .promocard-page .pr-world-canvas { padding-bottom:32px; }
+
+/* Opaque app chrome at the device edges: no content can bleed or glow through. */
+.participant-reference-shell .participant-chrome-top,
+.participant-reference-shell .participant-chrome-bottom {
+  background:#0a0a09; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.participant-reference-shell .participant-chrome-top {
+  padding-top:var(--participant-safe-top,env(safe-area-inset-top,0px));
+  padding-left:var(--participant-safe-left,env(safe-area-inset-left,0px));
+  padding-right:var(--participant-safe-right,env(safe-area-inset-right,0px));
+}
+.participant-reference-shell .participant-chrome-bottom {
+  padding-left:max(.5rem,var(--participant-safe-left,env(safe-area-inset-left,0px)));
+  padding-right:max(.5rem,var(--participant-safe-right,env(safe-area-inset-right,0px)));
+  padding-bottom:max(.5rem,var(--participant-safe-bottom,env(safe-area-inset-bottom,0px)));
+}
+@media (display-mode:standalone) {
+  html:has(.participant-reference-shell), body:has(.participant-reference-shell) { background:#0a0a09; }
+}
+@media(max-width:767px) {
+  .participant-reference-shell > main { padding-bottom:calc(5.5rem + var(--participant-safe-bottom,env(safe-area-inset-bottom,0px))); }
+}

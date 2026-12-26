@@ -16,7 +16,7 @@ import { RankCelebrationModal } from "@/components/RankCelebrationModal";
 import { useState, useEffect, type ComponentProps } from "react";
 import { ParticipantWorldLayout } from "@/components/layouts/ParticipantWorldLayout";
 import { isParticipantWorldRoute } from "@/lib/participant-world-route";
-import { InstalledLaunchScreen, isInstalledLaunch } from "@/components/welcome/InstalledWelcome";
+import { InstalledLaunchScreen, isInstalledLaunch, isInstalledAuthLaunch, isWelcomeReplayRoute } from "@/components/welcome/InstalledWelcome";
 import "@/styles/stakeholder-production-world.css";
 
 interface AppLayoutProps {
@@ -75,12 +75,17 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         location.pathname.startsWith("/aftrhrs/") ||
         location.pathname === "/moments/aftrhrs" ||
         location.pathname.startsWith("/moments/aftrhrs/");
-    const isCleanPage = ["/auth", "/onboarding"].includes(location.pathname) || isDropLanding || isAftrHrsLanding;
+    const isCleanPage = ["/auth", "/onboarding"].includes(location.pathname) || isDropLanding || isAftrHrsLanding || isWelcomeReplayRoute(location.pathname, location.search, location.hash);
     const showFooterCta = !["/", "/live", "/pulse"].includes(location.pathname) && !MARKETING_STORY_ROUTES.some(route => location.pathname === route || location.pathname.startsWith(`${route}/`));
 
     const isPrivateCommunity = location.pathname === "/community" || location.pathname.startsWith("/community/");
     if (isConsumerPreview || isDropLanding || isAftrHrsLanding || isPrivateCommunity) {
         return <>{children || <Outlet />}</>;
+    }
+
+    if (loading && (isInstalledLaunch(location.pathname, location.search, location.hash)
+        || isInstalledAuthLaunch(location.pathname, location.search, location.hash))) {
+        return <InstalledLaunchScreen />;
     }
 
     if (isMarketingRoute) {
@@ -100,7 +105,6 @@ const AppLayout = ({ children }: AppLayoutProps) => {
     }
 
     if (loading) {
-        if (isInstalledLaunch(location.pathname, location.search, location.hash)) return <InstalledLaunchScreen />;
         return (
             <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground animate-pulse">
                 {webT("web.initializing")}
