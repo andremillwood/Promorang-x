@@ -1361,6 +1361,23 @@
         "verifiedAt": "2026-12-26T05:43:51Z"
       },
       "verification": "Applied migration preserves authenticated owner preference read/update and existing actor-bound creation, with protected anonymous and direct client mutation boundaries and existing backend service access preserved. Exact applied migration bytes and current access metadata independently checked; seven isolated synthetic tests cover anonymous denial, owner settings/consent updates, foreign and missing-identity denial, owner creation/setup receipt, service feed and aggregate behavior, and data-preserving fixture rollback. Existing function definitions, data schema and separately verified preference signals unchanged. No production preference rows or consent values accessed or changed by verification; actual authenticated onboarding, device and commercial journey remain unverified. Bounded access-containment resolution only."
+    },
+    {
+      "id": "DBR-102",
+      "original": false,
+      "candidate": false,
+      "relation": "verified_actions direct database write boundary",
+      "exampleCaller": "backend/services/dailyLayerService.js; backend/services/maturityService.js; backend/services/peopleExperienceService.js",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact approved production migration, live policy/ACL metadata and isolated synthetic regression",
+        "reference": "supabase/migrations/20261226124808_contain_verified_action_writes.sql; scripts/tests/production-reconciliation/verified-actions-boundary.test.mjs",
+        "verifiedAt": "2026-12-26T12:48:08Z"
+      },
+      "verification": "Existing unconditional public insert policy restricted to service_role; direct client write, truncate, references and trigger privileges revoked; authenticated owner SELECT and service operations preserved. RLS enabled, no non-internal triggers, aggregate count nine unchanged. 17 isolated checks, including pre-existing synthetic direct insert/rollback, denial, read and service continuity, passed. No actual customer records read, inserted or modified; no reward/balance, authorization role, or financial changes. Legacy source schema compatibility, authoritative proof issuance, service endpoint trust and precise causal returns remain separately unresolved."
     }
   ],
   "reviewedContracts": [
