@@ -1293,6 +1293,57 @@
         "verifiedAt": "2026-12-26T03:09:18Z"
       },
       "verification": "Verified six existing public identities, prices and currencies, 54-column directory signature preserved, six actual zero stock rows and zero unlimited rows. CI and hosted public QA passed. No actual order, payment, inventory acquisition or merchant activation occurred. This is bounded availability and access correctness, not merchant adoption."
+    },
+    {
+      "id": "DBR-098",
+      "original": false,
+      "candidate": false,
+      "relation": "legacy coupon direct database access boundary",
+      "exampleCaller": "Existing internal coupon services",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact applied production migration, catalog and aggregate readback, isolated synthetic regression",
+        "reference": "supabase/migrations/20261226042334_contain_legacy_coupon_access.sql",
+        "verifiedAt": "2026-12-26T04:23:34Z"
+      },
+      "verification": "Verified six tables and two views retain server-owned access; five restricted callable routines retain service execution and existing trigger definitions and scheduled jobs are unchanged. Eight isolated tests passed. Exact applied SQL and aggregate counts verified unchanged; no actual coupon issuance, redemption, payment or customer records read. Coupon service actor authorization and end-to-end redemption remain pending."
+    },
+    {
+      "id": "DBR-099",
+      "original": false,
+      "candidate": false,
+      "relation": "private email queue access boundary",
+      "exampleCaller": "Existing service delivery worker and notification trigger",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact applied production migration, catalog and aggregate readback, isolated synthetic regression",
+        "reference": "supabase/migrations/20261226042409_contain_private_email_queue_access.sql",
+        "verifiedAt": "2026-12-26T04:24:09Z"
+      },
+      "verification": "Verified queue access limited to existing server scope, three worker routines restricted and existing invoker trigger and scheduled jobs preserved. Fourteen synthetic denied operations plus service trigger and worker transition tests passed. Exact applied SQL and aggregate count unchanged; no actual recipient data read or external notifications sent. Delivery functionality and authenticated real workflows remain unverified."
+    },
+    {
+      "id": "DBR-100",
+      "original": false,
+      "candidate": false,
+      "relation": "owner-scoped commerce read transport and response integrity",
+      "exampleCaller": "backend/api/commerce.js; backend/lib/publicSupabase.js",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Exact production release, catalog compatibility and hosted anonymous route checks; isolated mounted regression",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/211",
+        "verifiedAt": "2026-12-26T04:25:00Z"
+      },
+      "verification": "Three owner-scoped commerce GET routes now use the verified request identity and bounded public-key client without service-role fallback; unavailable data fails closed. All 25 mounted tests and required CI passed. Production web and API health returned 200, anonymous owner GET requests denied 401, existing public benefits synthetic empty/invalid cases remain 200/400. No authenticated customer data, reservation, payment or external transaction accessed; full checkout and merchant settlement remain pending."
     }
   ],
   "reviewedContracts": [
