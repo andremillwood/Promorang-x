@@ -27,7 +27,7 @@ it.each(["/", "/shop", "/shop/item", "/discover?tab=wants", "/discoveries/local"
 it.each(["/auth", "/onboarding", "/drop/sample", "/aftrhrs"])("does not add navigation to focused flow %s", path => {
   mount(path); expect(screen.queryByRole("navigation")).toBeNull(); expect(screen.queryByRole("contentinfo")).toBeNull();
 });
-it.each(["/discover", "/search?q=music", "/demand", "/memories/owned", "/offers/coffee"])("preserves the authenticated participant shell on %s", path => {
+it.each(["/discover", "/search?q=music", "/demand", "/create?launch=content", "/create?launch=choose", "/create/moment?intent=attend", "/memories/owned", "/offers/coffee"])("preserves the authenticated participant shell on %s", path => {
   auth.user = { id: "test-user" }; mount(path);
   expect(screen.getByRole("region", { name: "Participant shell" })).toBeInTheDocument();
   expect(screen.getByText("Shell owns navigation")).toBeInTheDocument();
@@ -43,4 +43,10 @@ it.each(["merchant", "brand", "agency"])("preserves active %s role on a workspac
 it.each(["/for-creators", "/for-merchants", "/solutions/hospitality", "/about", "/join", "/business/start"])("keeps the page-specific next step without an unrelated footer CTA on %s", path => {
   mount(path);
   expect(screen.getByRole("contentinfo")).toHaveAttribute("data-show-cta", "false");
+});
+
+it.each(["merchant","host","creator","brand","agency","admin"])("preserves %s workspace when opening Create", role => {
+  auth.user = { id: "test-user" }; auth.activeRole = role; mount("/create?launch=content");
+  expect(screen.getByRole("region", { name: `Workspace ${role}` })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Participant shell" })).not.toBeInTheDocument();
 });

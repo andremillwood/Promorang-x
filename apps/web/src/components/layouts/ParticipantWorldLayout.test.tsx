@@ -27,8 +27,8 @@ vi.mock("@/components/HeaderSearchPreview", () => ({ HeaderSearchPreview: () => 
 vi.mock("@/components/LanguageSelector", () => ({ LanguageSelector: () => null }));
 
 function CurrentRoute() { return <output data-testid="current-route">{useLocation().pathname}</output>; }
-function mount(locale: Locale = "en") {
-  return render(withI18n(<MemoryRouter initialEntries={["/card"]}>
+function mount(locale: Locale = "en", route = "/card") {
+  return render(withI18n(<MemoryRouter initialEntries={[route]}>
     <ParticipantWorldLayout><CurrentRoute /></ParticipantWorldLayout>
   </MemoryRouter>, locale));
 }
@@ -92,4 +92,14 @@ describe("participant shell balance truth", () => {
     expect(screen.getByTestId("current-route")).toHaveTextContent("/today");
     expect(walletRead).not.toHaveBeenCalled();
   });
+});
+
+it.each(["/demand?ask=1","/create?launch=content","/create/moment?intent=attend"])("marks Ask/Post active and keeps every primary destination on %s",route=>{
+  mount("en",route);
+  const links = [...document.querySelectorAll("nav a")];
+  const asks=links.filter(link=>link.getAttribute("href")==="/demand?ask=1");
+  expect(asks).toHaveLength(2);
+  expect(asks.every(link=>link.getAttribute("aria-current")==="page")).toBe(true);
+  for(const path of ["/today","/discover","/card","/vault"]) expect(links.filter(link=>link.getAttribute("href")===path)).toHaveLength(2);
+  expect(links.filter(link=>link.getAttribute("aria-current")==="page")).toHaveLength(2);
 });

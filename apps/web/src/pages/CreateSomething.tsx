@@ -37,6 +37,7 @@ export default function CreateSomething() {
   const launchType = launchTypes.find((item) => item.id === launch);
   const chooseLaunch = launch === "choose";
   const inLaunch = chooseLaunch || !!launchType;
+  const canOpenEditor = !!user && !!launchType && (!launchType.roles || (launchType.roles as readonly string[]).includes(activeRole || ""));
 
   useEffect(() => {
     if (saved) receipt.current?.focus();
@@ -105,13 +106,13 @@ export default function CreateSomething() {
           {launchType ? (
             <>
               <section className="launchpad-readiness">
-                <div className="launchpad-status">{copy.notReady}</div>
-                <h2>{copy.readiness}</h2>
-                <p>{copy[launchType.ready]}</p>
-                <p>{copy.readinessIntro}</p>
-                <p>{copy.review}</p>
-                {user && (!launchType.roles || (launchType.roles as readonly string[]).includes(activeRole || "")) ? (
-                  <Link className="launchpad-primary" to={to(launchType.href)}>{copy.next}<ArrowRight aria-hidden="true" size={20}/></Link>
+                {canOpenEditor ? (
+                  <>
+                    <h2>{copy.readiness}</h2>
+                    <p>{copy[launchType.ready]}</p>
+                    <p>{copy.readinessIntro}</p>
+                    <Link className="launchpad-primary" to={to(launchType.href)}>{copy.next}<ArrowRight aria-hidden="true" size={20}/></Link>
+                  </>
                 ) : (
                   <div className="launchpad-unavailable">
                     <p>{user ? copy.access : copy.signIn}</p>
@@ -120,7 +121,7 @@ export default function CreateSomething() {
                   </div>
                 )}
               </section>
-              {planLink}
+              {canOpenEditor ? planLink : null}
             </>
           ) : (
             <>

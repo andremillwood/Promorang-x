@@ -19,6 +19,14 @@ describe("isParticipantWorldRoute", () => {
     expect(isParticipantWorldRoute("/growth/referrals", "", "participant")).toBe(true);
   });
 
+  it("keeps participant create launchpad and Moment editor in the same shell, without absorbing operator routes", () => {
+    for (const [path, search] of [["/create", "?launch=content"], ["/create", "?launch=choose"], ["/create/moment", "?intent=attend"]]) {
+      expect(isParticipantWorldRoute(path, search, "participant")).toBe(true);
+      for (const role of ["merchant", "creator", "host", "brand", "agency", "admin"]) expect(isParticipantWorldRoute(path, search, role)).toBe(false);
+    }
+    for (const path of ["/create/campaign", "/create/bounty", "/create/other"]) expect(isParticipantWorldRoute(path, "", "participant")).toBe(false);
+  });
+
   it("keeps participant account destinations out of the participant shell for operator roles", () => {
     expect(isParticipantWorldRoute("/profile", "", "brand")).toBe(false);
     expect(isParticipantWorldRoute("/earn", "", "brand")).toBe(false);

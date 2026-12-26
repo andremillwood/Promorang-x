@@ -21,7 +21,8 @@ it("enters the existing Create path and opens launch choices without side effect
 });
 it.each([["content","/content-drops?tab=create"],["moment","/create/moment?intent=attend"],["product","/dashboard/products/add"],["deal","/offers"]])("opens the canonical %s editor after explicit readiness notice",(type,href)=>{
   show("/create?launch="+type);
-  expect(screen.getByText("Readiness not yet checked")).toBeInTheDocument();
+  expect(screen.getByRole("heading",{name:"Before you publish"})).toBeInTheDocument();
+  expect(screen.getByText("These are requirements, not verified checks. Opening an editor does not save or publish anything.")).toBeInTheDocument();
   expect(screen.getByRole("link",{name:"Continue to editor"})).toHaveAttribute("href",href);
   expect(screen.getByRole("link",{name:"Plan distribution"})).toHaveAttribute("href","/create/campaign");
   expect(fixture.ask).not.toHaveBeenCalled();
@@ -31,6 +32,8 @@ it("does not infer creator publication or merchant entitlement from role query",
   expect(screen.getByText("This editor is not available in your current workspace.")).toBeInTheDocument();
   expect(screen.queryByRole("link",{name:"Continue to editor"})).not.toBeInTheDocument();
   expect(screen.getByRole("link",{name:"Browse Content Drops"})).toHaveAttribute("href","/content-drops");
+  expect(screen.queryByRole("heading",{name:"Before you publish"})).not.toBeInTheDocument();
+  expect(screen.queryByRole("link",{name:"Plan distribution"})).not.toBeInTheDocument();
 });
 it("preview guest sees no editor or planner access",()=>{
   fixture.user=null;show("/app-preview/create?launch=moment");

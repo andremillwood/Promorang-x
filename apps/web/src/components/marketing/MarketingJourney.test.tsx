@@ -10,12 +10,12 @@ import ForEnterprise from "@/pages/ForEnterprise";
 import ForCauses from "@/pages/ForCauses";
 import Join from "@/pages/Join";
 
-const demand = vi.hoisted(() => ({ loading: false }));
+const demand = vi.hoisted(() => ({ loading: false, error: false, questions: [] as Array<{poll: {question: string}}> }));
 vi.mock("@/components/SEO", () => ({ default: () => null }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: { id: "kingston", name: "Kingston" }, country: { slug: "jamaica" } }) }));
-vi.mock("@/hooks/useDiscoveryDemand", () => ({ useDiscoveryDemand: () => ({ inbox: { questions: [] }, isLoading: demand.loading }) }));
+vi.mock("@/hooks/useDiscoveryDemand", () => ({ useDiscoveryDemand: () => ({ inbox: { questions: demand.questions }, isLoading: demand.loading, isError: demand.error }) }));
 vi.mock("@/components/promorang/SignatureObjects", () => ({ PromoCardFace: () => <div>PromoCard product</div> }));
-afterEach(() => { cleanup(); demand.loading = false; });
+afterEach(() => { cleanup(); demand.loading = false; demand.error = false; demand.questions = []; });
 const mount = (page: JSX.Element) => render(withI18n(<MemoryRouter>{page}</MemoryRouter>));
 
 describe("role-specific marketing journeys", () => {
@@ -39,7 +39,7 @@ describe("role-specific marketing journeys", () => {
   ] as const)("keeps the configured operating route", (Page, href) => {
     const { container } = mount(<Page />);
     const primary = container.querySelectorAll(".marketing-story-primary");
-    expect(primary).toHaveLength(2);
+    expect(primary).toHaveLength(1);
     primary.forEach(link => expect(link).toHaveAttribute("href", href));
   });
   it("distinguishes demand loading from a quiet market", () => {
@@ -50,11 +50,60 @@ describe("role-specific marketing journeys", () => {
     unmount(); demand.loading = false;
     mount(<ForCreators />);
     expect(screen.queryByRole("status")).toBeNull();
-    expect(document.querySelector(".marketing-story-quiet")).toHaveTextContent("Kingston");
+    expect(document.querySelector(".marketing-story-quiet")).toHaveTextContent("No requests here yet.");
+    expect(document.querySelector(".role-landing-location")).toHaveTextContent("Kingston");
+  });
+  it("uses literal secondary actions while preserving their destinations", () => {
+    const {unmount} = mount(<ForCreators />);
+    expect(screen.getByRole("link", {name: "Browse opportunities"})).toHaveAttribute("href", "/discover");
+    unmount();
+    mount(<ForAgencies />);
+    expect(screen.getByRole("link", {name: "For brands"})).toHaveAttribute("href", "/for-brands");
+  });
+  it("shows a verified market request without inventing a vote count", () => {
+    demand.questions = [{ poll: { question: "A community craft market" } }];
+    mount(<ForCreators />);
+    expect(screen.getByRole("heading", { name: "A community craft market" })).toBeInTheDocument();
+    expect(screen.getByText("Public market request")).toBeInTheDocument();
+    const signal = document.querySelector(".role-landing-signal")!;
+    expect(signal.querySelector("a")).toHaveAttribute("href", expect.stringContaining("/discover"));
+    expect(document.querySelector(".marketing-story-quiet")).toBeNull();
+    expect(screen.getByText(/Private preferences do not count as public demand/)).toBeInTheDocument();
+  });
+  it("does not present a failed request or stale cache as a successful quiet or live market", () => {
+    demand.error = true;
+    demand.questions = [{ poll: { question: "Stale market request" } }];
+    mount(<ForCreators />);
+    expect(screen.getByRole("status")).toHaveTextContent("Market requests are unavailable right now.");
+    expect(screen.queryByText("Stale market request")).toBeNull();
+    expect(document.querySelector(".marketing-story-quiet")).toBeNull();
+  });
+  it("keeps loading distinct even if a cached request exists", () => {
+    demand.loading = true;
+    demand.questions = [{ poll: { question: "Stale market request" } }];
+    mount(<ForCreators />);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.queryByText("Stale market request")).toBeNull();
+  });
+  it.each([ForCreators, Hosting, ForCommunities, ForAgencies, ForEnterprise, ForCauses])("renders a role path and preserves evidence disclosures", (Page) => {
+    mount(<Page />);
+    expect(document.querySelectorAll(".role-landing-path li")).toHaveLength(3);
+    expect(document.querySelectorAll(".role-landing-proof li").length).toBeGreaterThan(2);
+    expect(screen.getByRole("heading", {name: "Access and benefits with PromoCard"})).toBeInTheDocument();
+    expect(document.querySelectorAll(".role-landing-primary")).toHaveLength(1);
+  });
+  it("localizes enterprise and cause journeys, without altering their contact CTA", () => {
+    const {unmount} = render(withI18n(<MemoryRouter><ForEnterprise /></MemoryRouter>, "es-419"));
+    expect(screen.getAllByRole("link", {name: "Hablemos de un piloto empresarial"})).toHaveLength(1);
+    expect(screen.getByText("Cómo funciona")).toBeInTheDocument();
+    unmount();
+    render(withI18n(<MemoryRouter><ForCauses /></MemoryRouter>, "pt-BR"));
+    expect(screen.getAllByRole("link", {name: "Converse sobre uma resposta à causa"})).toHaveLength(1);
+    expect(screen.getByText("Como funciona")).toBeInTheDocument();
   });
   it("retains the localized route action in Spanish", () => {
     render(withI18n(<MemoryRouter><ForCreators /></MemoryRouter>, "es-419"));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Haz que tu influencia cuente.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Comparte contenido y sigue las respuestas");
     expect(document.querySelector(".marketing-story-primary")).toHaveAttribute("href", expect.stringContaining("role=creator"));
   });
 });

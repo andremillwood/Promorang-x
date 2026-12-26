@@ -2,7 +2,7 @@ import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/PromoCardPresence";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import type { ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Archive, Bell, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
 import { PromorangMark } from "@/components/promorang/PromorangMark";
 import { LanguageSelector } from "@/components/LanguageSelector";
@@ -85,7 +85,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
   const isActive = (to: string) => {
     if (to === "/today") return pathname === "/today" || pathname === "/dashboard" || pathname === "/home";
-    if (to === "/demand?ask=1") return pathname === "/demand";
+    if (to === "/demand?ask=1") return ["/demand", "/create", "/create/moment"].includes(pathname);
     if (to.includes("?")) return false;
     if (to === "/vault") return ["/vault", "/memories"].some((root) => pathname === root || pathname.startsWith(`${root}/`));
     if (to === "/discover") {
@@ -109,8 +109,9 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
           <NavLink to="/discover" className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
-            {navItems.map(({ label, to, icon: Icon }) => (
-              <NavLink
+            {navItems.map(({ label, to, icon: Icon }) => {
+              const ItemLink = to === "/demand?ask=1" ? Link : NavLink;
+              return <ItemLink
                 key={to}
                 to={to}
                 className={cn(
@@ -123,8 +124,8 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
               >
                 {to === "/card" ? <PromoCardAccessMark className="!h-4 !w-4"/> : <Icon className="h-4 w-4" aria-hidden="true" />}
                 {label}{to === "/card" ? <PromoCardNavCount/> : null}
-              </NavLink>
-            ))}
+              </ItemLink>;
+            })}
           </nav>
 
           <div className="w-10 shrink-0 lg:min-w-[220px] lg:max-w-sm lg:flex-1 lg:px-3 xl:px-6">
@@ -237,7 +238,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           <PrimaryNavigationLink
             key={to}
             policy={primaryNavigation}
-            navLink
+            navLink={to !== "/demand?ask=1"}
             to={to}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
