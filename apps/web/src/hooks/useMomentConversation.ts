@@ -88,16 +88,13 @@ export function useMomentConversation(momentId: string | null, userId?: string) 
     queryKey,
     enabled: isValidUuid,
     queryFn: async () => {
-      try {
         const { data: commentData, error: commentError } = await operationalSupabase
           .from("moment_comments")
           .select("id,moment_id,user_id,parent_id,content,created_at,updated_at")
           .eq("moment_id", momentId)
           .order("created_at", { ascending: true });
-        if (commentError) {
-          console.warn("Moment comments unavailable:", commentError.message);
-          return [];
-        }
+        if (commentError) throw commentError;
+        if (!Array.isArray(commentData)) throw new Error();
 
         const rows = (commentData || []) as CommentRow[];
         if (rows.length === 0) return [];
@@ -115,6 +112,7 @@ export function useMomentConversation(momentId: string | null, userId?: string) 
 
       if (profileResult.error) throw profileResult.error;
       if (reactionResult.error) throw reactionResult.error;
+      if (!Array.isArray(profileResult.data) || !Array.isArray(reactionResult.data)) throw new Error();
 
       const profiles = new Map(
         (profileResult.data || []).map((profile) => [profile.user_id, profile]),
@@ -129,40 +127,40 @@ export function useMomentConversation(momentId: string | null, userId?: string) 
       });
 
         return buildThreads(rows, profiles, reactionCounts, myReactions);
-      } catch (err) {
-        console.warn("Moment conversation error:", err);
-        return [];
-      }
     },
   });
 
   const addComment = useMutation({
     mutationFn: async ({ content, parentId }: { content: string; parentId?: string }) => {
-      if (!momentId || !userId) throw new Error("Sign in to join the conversation.");
+      if (!isValidUuid || !momentId || !userId) throw new Error("Sign in to join the conversation.");
       const normalized = content.trim();
       if (!normalized) throw new Error("Write something before posting.");
       if (normalized.length > 1000) throw new Error("Keep Moment Wall posts under 1,000 characters.");
 
-      const { error } = await operationalSupabase.from("moment_comments").insert({
+      const { data, error } = await operationalSupabase.from("moment_comments").insert({
         moment_id: momentId,
         user_id: userId,
         parent_id: parentId || null,
         content: normalized,
-      });
+      }).select("id,moment_id,user_id").single();
       if (error) throw error;
+      if (!data?.id || data.moment_id !== momentId || data.user_id !== userId) throw new Error();
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
 
   const deleteComment = useMutation({
     mutationFn: async (commentId: string) => {
-      if (!userId) throw new Error("Sign in to manage your posts.");
-      const { error } = await operationalSupabase
+      if (!isValidUuid || !momentId || !userId) throw new Error("Sign in to manage your posts.");
+      const { data, error } = await operationalSupabase
         .from("moment_comments")
         .delete()
         .eq("id", commentId)
-        .eq("user_id", userId);
+        .eq("moment_id", momentId)
+        .eq("user_id", userId)
+        .select("id").maybeSingle();
       if (error) throw error;
+      if (data?.id !== commentId) throw new Error();
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
@@ -171,6 +169,9 @@ export function useMomentConversation(momentId: string | null, userId?: string) 
     comments: query.data || EMPTY_COMMENTS,
     isLoading: query.isLoading,
     error: query.error,
+    isUnavailable: !isValidUuid || query.isError,
+    refetch: query.refetch,
+    canRetry: isValidUuid,
     addComment: (content: string, parentId?: string) => addComment.mutateAsync({ content, parentId }),
     deleteComment: (commentId: string) => deleteComment.mutateAsync(commentId),
     isSubmitting: addComment.isPending || deleteComment.isPending,

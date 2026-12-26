@@ -13,3 +13,15 @@
  .public-home-controls > a { flex-shrink: 0; padding-inline: 9px; letter-spacing: .025em; }
  .public-home-controls > a svg { display: none; }
 }
+
+/* A working discovery screen makes sign-in a quiet, still accessible utility. */
+.public-home-bar--discover { background:#171714; border-bottom-color:#f5f0e720; }
+.public-home-bar--discover .public-home-settings > button { border-color:transparent; background:transparent; box-shadow:none; }
+.public-home-bar--discover .public-home-controls > a { background:transparent; border-color:transparent; color:#f5f0e7; box-shadow:none; text-transform:none; font-size:13px; font-weight:600; letter-spacing:0; }
+.public-home-bar--discover nav a { text-transform:none; font-size:14px; font-weight:500; letter-spacing:0; }
+.public-home-bar--discover .public-home-controls > a:hover { background: #ffffff0d; }
+.public-home-bar--discover .marketing-current-nav-line { display: none; }
+@media(max-width:767px){
+ .public-home-bar--discover .public-home-settings > button:first-child svg:first-child { width:14px; height:14px; }
+ .public-home-bar--discover .public-home-settings > button:first-child svg:last-child { width:12px; height:12px; }
+}

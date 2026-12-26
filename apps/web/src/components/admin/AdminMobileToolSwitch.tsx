@@ -34,7 +34,7 @@ export function AdminMobileToolSwitch({
   const currentWorkspace = groups.find(group => group.items.some(item => item.value === activeTab))?.label;
 
   return (
-    <div className="space-y-2 border-b border-border px-4 py-3 lg:hidden">
+    <div className="space-y-3 border-b border-border px-4 py-3 lg:hidden">
       <label className="block text-sm font-semibold text-foreground">
         {copy("Admin tool")} {currentWorkspace && <span aria-hidden="true" className="ml-1 font-normal text-muted-foreground">· {currentWorkspace}</span>}
         <select
@@ -60,7 +60,7 @@ export function AdminMobileToolSwitch({
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           aria-label={copy("Find an admin tool")} placeholder={copy("Find an admin tool")}
-          className="min-h-11 rounded-md border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground"
+          className="min-h-12 rounded-md border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground"
         />
       </div>
 

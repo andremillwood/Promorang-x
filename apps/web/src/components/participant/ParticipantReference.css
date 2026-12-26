@@ -1,8 +1,8 @@
 /* The participant city guide: content photography, useful actions and one orange thread. */
-.participant-reference-shell { --participant-accent:#ff6b0a; --participant-surface:#111110; --participant-muted:#b6b4b0; --participant-radius:20px; background:#050505; font-family:"DM Sans",sans-serif; }
+.participant-reference-shell { --participant-accent:#ff6b0a; --participant-surface:#111110; --participant-muted:#b6b4b0; --participant-radius:20px; background:#050505; font-family:var(--promorang-font-ui); }
 .participant-reference-shell .participant-world { background:#050505; }
 .participant-reference-shell .participant-world::before { display:none; }
-.participant-reference-shell :where(h1,h2,h3,.pr-world-display,.pr-feed-card h3) { font-family:"DM Sans",sans-serif; font-weight:750; letter-spacing:-.035em; }
+.participant-reference-shell :where(h1,h2,h3,.pr-world-display,.pr-feed-card h3) { font-family:var(--promorang-font-ui); font-weight:800; letter-spacing:-.035em; }
 .participant-reference-shell .pr-world-display { font-size:clamp(30px,4vw,48px); line-height:1.08; }
 .participant-reference-shell .pr-world-header { padding-top:24px; }
 .participant-reference-shell .pr-world-canvas { margin-top:24px; }
@@ -115,7 +115,7 @@
 .participant-want-answer strong,.participant-want-answer span>span { display:block; font-size:13px; line-height:1.5; }
 .participant-want-answer span>span { color:#d1c6b6; font-size:12px; margin-top:4px; }
 .reference-participant .member-search button { border-radius:999px; }
-.participant-reference-shell .moment-world :where(h1,h2,h3) { font-family:"DM Sans",sans-serif; }
+.participant-reference-shell .moment-world :where(h1,h2,h3) { font-family:var(--promorang-font-ui); }
 .participant-reference-shell .moment-world h1 { font-size:clamp(36px,6vw,72px); line-height:1.05; }
 .participant-reference-shell .moment-world #moment-primary-action { background:#0c0c0b; border:0; padding:24px; border-radius:20px; }
 .participant-reference-shell .moment-world #moment-primary-action button { border-radius:999px; min-height:46px; }
@@ -129,7 +129,7 @@
 .participant-discovery-knowledge>summary { min-height:48px; cursor:pointer; font-size:15px; display:flex; align-items:center; color:#cfc7bb; }
 .participant-economy-details>summary { display:flex; align-items:center; min-height:48px; cursor:pointer; font-size:14px; color:#cfc7bb; }
 /* Explicit specificity keeps legacy serif utilities out of the participant composition. */
-.participant-reference-shell .participant-world :is(h1,h2,h3),.participant-reference-shell main :is(h1,h2,h3) { font-family:"Promorang Space","DM Sans",sans-serif; font-weight:750; letter-spacing:-.035em; }
+.participant-reference-shell .participant-world :is(h1,h2,h3),.participant-reference-shell main :is(h1,h2,h3) { font-family:var(--promorang-font-display); font-weight:800; letter-spacing:-.035em; }
 .participant-reference-shell .participant-world::after { display:none; }
 .participant-reference-shell>header>div>a:first-child { flex-shrink:0; gap:6px; }
 .participant-reference-shell .participant-wordmark { font-size:11px; letter-spacing:.11em; white-space:nowrap; }

@@ -61,3 +61,31 @@ it('does not reopen delayed iOS guidance after an installation event', () => {
   act(() => { window.dispatchEvent(new Event('appinstalled')); vi.advanceTimersByTime(2500); });
   expect(screen.queryByRole('complementary')).toBeNull();
 });
+
+it.each(["/moments/example", "/shop", "/shop/cart", "/for-merchants", "/membership/checkout", "/admin", "/discoveries/example", "/auth"])("does not overlay or solicit installation on focused route %s", path => {
+  offer();
+  render(withI18n(<MemoryRouter initialEntries={[path]}><PWAInstallPrompt /></MemoryRouter>));
+  act(() => { vi.advanceTimersByTime(2500); });
+  expect(screen.queryByRole("complementary")).toBeNull();
+});
+it("shows a compact in-flow prompt only when install is supported, with accessible dismissal", () => {
+  render(withI18n(<MemoryRouter initialEntries={["/discover"]}><PWAInstallPrompt /></MemoryRouter>));
+  act(() => { vi.advanceTimersByTime(2500); });
+  expect(screen.queryByRole("complementary")).toBeNull();
+  offer();
+  const prompt = screen.getByRole("complementary");
+  expect(prompt).toHaveAttribute("data-pwa-in-flow", "true");
+  expect(prompt.className).not.toMatch(/(?:^|\s)(fixed|absolute|sticky)(?:\s|$)/);
+  expect(screen.getByRole("button", {name: "Install"})).toBeVisible();
+  fireEvent.click(screen.getByRole("button", {name: /dismiss|close|later/i}));
+  expect(screen.queryByRole("complementary")).toBeNull();
+});
+it("retains native prompt on an event detail and offers it after navigating to discovery", () => {
+  const event = offer();
+  render(withI18n(<MemoryRouter initialEntries={["/moments/example"]}><Link to="/discover">Explore</Link><PWAInstallPrompt /></MemoryRouter>));
+  act(() => { vi.advanceTimersByTime(2500); });
+  expect(screen.queryByRole("complementary")).toBeNull();
+  fireEvent.click(screen.getByRole("link", {name:"Explore"}));
+  expect(screen.getByRole("complementary")).toBeInTheDocument();
+  expect(event.prompt).not.toHaveBeenCalled();
+});

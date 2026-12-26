@@ -3,6 +3,9 @@ import { reliabilityEn, reliabilityEs, reliabilityPtBR } from "./reliability-cop
 export const webEn = {
   ...reliabilityEn,
   "web.allMoments": "All Moments",
+  "momentEntry.checkDetails": "Check entry details",
+  "momentEntry.reserveAccess": "Reserve access",
+  "momentEntry.statusUnavailable": "Your latest participation status could not load.",
   "web.keepPlace": "Keep your place in this Moment.",
   "web.accessPerk": "Access / perk",
   "web.keepOnCard": "Keep on PromoCard",
@@ -567,6 +570,9 @@ export const webEn = {
 export const webEs: Record<keyof typeof webEn, string> = {
   ...reliabilityEs,
   "web.allMoments": "Todos los Moments",
+  "momentEntry.checkDetails": "Consulta los detalles de acceso",
+  "momentEntry.reserveAccess": "Reserva tu acceso",
+  "momentEntry.statusUnavailable": "No se pudo cargar el estado más reciente de tu participación.",
   "web.keepPlace": "Guarda tu lugar en este Moment.",
   "web.accessPerk": "Acceso / beneficio",
   "web.keepOnCard": "Guardar en PromoCard",
@@ -1131,6 +1137,9 @@ export const webEs: Record<keyof typeof webEn, string> = {
 export const webPtBR: Record<keyof typeof webEn, string> = {
   ...reliabilityPtBR,
   "web.allMoments": "Todos os Moments",
+  "momentEntry.checkDetails": "Confira os detalhes de entrada",
+  "momentEntry.reserveAccess": "Reserve o acesso",
+  "momentEntry.statusUnavailable": "Não foi possível carregar o estado mais recente da sua participação.",
   "web.keepPlace": "Guarde seu lugar neste Moment.",
   "web.accessPerk": "Acesso / benefício",
   "web.keepOnCard": "Guardar no PromoCard",

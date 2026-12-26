@@ -15,7 +15,8 @@ export async function startActivation(role:string,objective:string) {
 export async function loadActivation():Promise<ActivationReceipt[]> {
   const {data,error}=await supabase.rpc("my_stakeholder_activation" as never);
   if(error) throw error;
-  return (data||[]) as ActivationReceipt[];
+  if(!Array.isArray(data)) throw new TypeError("Invalid activation receipt list");
+  return data as ActivationReceipt[];
 }
 export function trackActivationSetup(userId:string,role:string,objective:string) {
   return trackGrowthEvent({eventName:"onboarding_completed",journey:activationJourney(role),stage:"captured",entityType:"onboarding",entityId:"preferences",idempotencyKey:`growth:onboarding:${userId}:${role}`,properties:{role,objective}});

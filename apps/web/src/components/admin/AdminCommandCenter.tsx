@@ -40,7 +40,7 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
   });
   const crm = useQuery({
     queryKey: ["admin-command-crm", user?.id],
-    enabled: !!token,
+    enabled: !!user && !!token,
     queryFn: async () => {
       const payload = await getJson<{ data: CrmSummary }>(API_BASE_URL + "/leads/admin/summary", token);
       if (!payload.data || !Number.isFinite(payload.data.total)) throw new Error();
@@ -49,13 +49,13 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
   });
   const operations = useQuery({
     queryKey: ["admin-command-operations", user?.id],
-    enabled: !!token,
+    enabled: !!user && !!token,
     queryFn: () => getJson<Operations>(API_BASE_URL + "/admin/operations/overview", token),
   });
   const moderation = useModerationOverview();
   const operating = useQuery({
     queryKey: ["admin-operating-summary", user?.id],
-    enabled: !!token,
+    enabled: !!user && !!token,
     retry: false,
     queryFn: async () => {
       const result = await getJson<{ data: OperatingSummary }>(API_BASE_URL + "/admin/operating-summary", token);
@@ -82,26 +82,26 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
   const fetching = [merchants, crm, operations, moderation, operating].some(q => q.isFetching);
   const failed = [merchants, crm, operations, moderation, operating].some(q => q.isError) || Object.values(operating.data?.metrics ?? {}).some(m => m.status === "unavailable");
   const queues = [
-    { labelKey: "Assign merchant prospects", value: unassigned, href: "/admin/merchants?queue=unassigned", icon: Users },
-    { labelKey: "Overdue merchant follow-ups", value: overdue, href: "/admin/merchants?queue=due", icon: Clock },
-    { labelKey: "Overdue CRM follow-ups", value: crmData?.overdue, href: "/admin?tab=leads", icon: Target },
-    { labelKey: "Brand leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, href: "/admin?tab=leads&stakeholder=brand", icon: Building2 },
-    { labelKey: "Future public Moments", value: metric("futurePublicMoments"), href: "/admin?tab=moments", icon: Calendar },
-    { labelKey: "Issued or pending receipts", value: metric("pendingReceipts"), href: "/admin?tab=commerce", icon: CircleDollarSign },
+    { labelKey: "Assign merchant prospects", value: unassigned, loading: merchants.isLoading, href: "/admin/merchants?queue=unassigned", icon: Users },
+    { labelKey: "Overdue merchant follow-ups", value: overdue, loading: merchants.isLoading, href: "/admin/merchants?queue=due", icon: Clock },
+    { labelKey: "Overdue CRM follow-ups", value: crmData?.overdue, loading: crm.isLoading, href: "/admin?tab=leads", icon: Target },
+    { labelKey: "Brand leads", value: crmData?.byStakeholder ? crmData.byStakeholder.brand ?? 0 : undefined, loading: crm.isLoading, href: "/admin?tab=leads&stakeholder=brand", icon: Building2 },
+    { labelKey: "Future public Moments", value: metric("futurePublicMoments"), loading: operating.isLoading, href: "/admin?tab=moments", icon: Calendar },
+    { labelKey: "Issued or pending receipts", value: metric("pendingReceipts"), loading: operating.isLoading, href: "/admin?tab=commerce", icon: CircleDollarSign },
   ];
   const trust = [
-    { labelKey: "High-priority support", value: op?.support?.high_priority_open, href: "/admin?tab=support", icon: LifeBuoy },
-    { labelKey: "Open support escalations", value: op?.support?.open_escalations, href: "/admin?tab=support", icon: Activity },
-    { labelKey: "Pending proof reviews", value: mod?.pending_proofs, href: "/admin?tab=verification-hub", icon: ShieldCheck },
-    { labelKey: "Pending content reviews", value: mod?.pending_content, href: "/admin?tab=verification-hub", icon: ShieldCheck },
-    { labelKey: "Pending payouts", value: op?.redemptions?.pending_requests, href: "/admin?tab=payouts", icon: WalletCards },
-    { labelKey: "Pending KYC", value: op?.kyc?.pending_review, href: "/admin?tab=verification-hub", icon: ShieldCheck },
+    { labelKey: "High-priority support", value: op?.support?.high_priority_open, loading: operations.isLoading, href: "/admin?tab=support", icon: LifeBuoy },
+    { labelKey: "Open support escalations", value: op?.support?.open_escalations, loading: operations.isLoading, href: "/admin?tab=support", icon: Activity },
+    { labelKey: "Pending proof reviews", value: mod?.pending_proofs, loading: moderation.isLoading, href: "/admin?tab=verification-hub", icon: ShieldCheck },
+    { labelKey: "Pending content reviews", value: mod?.pending_content, loading: moderation.isLoading, href: "/admin?tab=verification-hub", icon: ShieldCheck },
+    { labelKey: "Pending payouts", value: op?.redemptions?.pending_requests, loading: operations.isLoading, href: "/admin?tab=payouts", icon: WalletCards },
+    { labelKey: "Pending KYC", value: op?.kyc?.pending_review, loading: operations.isLoading, href: "/admin?tab=verification-hub", icon: ShieldCheck },
   ];
   const tiles = [
-    { labelKey: "Merchant prospects", value: rows?.length, href: "/admin/merchants", noteKey: "External pipeline" },
-    { labelKey: "Qualified inbound leads", value: crmData?.qualified, href: "/admin?tab=leads", noteKey: "Diagnostic CRM" },
-    { labelKey: "Merchants with live offers", value: live, href: "/admin/merchants", noteKey: "External pipeline" },
-    { labelKey: "Paying merchants", value: paying, href: "/admin/merchants", noteKey: "Recorded merchant payments" },
+    { labelKey: "Merchant prospects", value: rows?.length, loading: merchants.isLoading, href: "/admin/merchants", noteKey: "External pipeline" },
+    { labelKey: "Qualified inbound leads", value: crmData?.qualified, loading: crm.isLoading, href: "/admin?tab=leads", noteKey: "Diagnostic CRM" },
+    { labelKey: "Merchants with live offers", value: live, loading: merchants.isLoading, href: "/admin/merchants", noteKey: "External pipeline" },
+    { labelKey: "Paying merchants", value: paying, loading: merchants.isLoading, href: "/admin/merchants", noteKey: "Recorded merchant payments" },
   ];
   const steps = [{ labelKey: "Research", value: research }, { labelKey: "Contact recorded", value: contacted }, { labelKey: "Live", value: live }, { labelKey: "Paying", value: paying }];
 
@@ -124,6 +124,8 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
     { labelKey: "Funding event records", value: metric("fundingEvents"), href: "/admin?tab=commerce" },
     { labelKey: "Unprocessed payment events", value: metric("unprocessedWebhooks"), href: undefined },
   ];
+  const queueRank = (value: number | undefined) => value != null && Number.isFinite(value) ? (value > 0 ? 0 : 2) : 1;
+  const prioritize = <T extends { value: number | undefined }>(items: T[]) => [...items].sort((a,b) => queueRank(a.value) - queueRank(b.value));
   const metricPanel = (title: string, items: Array<{ labelKey: string; value: number | undefined; href?: string }>, note?: string) => (
     <section className="border-t border-border pt-5">
       <h2 className="text-lg font-semibold">{copy(title)}</h2>
@@ -138,60 +140,59 @@ export function AdminCommandCenter({ auditAvailable = true }: { auditAvailable?:
       </div>
     </section>
   );
-  return <div className="admin-type-surface space-y-6 text-foreground">
-    <section className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
-      <div>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight">{copy("Today’s work")}</h2>
-        {operating.data?.asOf && <p className="mt-1 text-sm tabular-nums text-muted-foreground">{copy("Last updated")} · {formatDate(operating.data.asOf)} {formatTime(operating.data.asOf)}</p>}
-      </div>
-      <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch(), operating.refetch()]); }} className="min-h-11 border-border bg-transparent text-foreground hover:bg-muted">
-        <RefreshCw className={fetching ? "mr-2 h-4 w-4 animate-spin" : "mr-2 h-4 w-4"} />{copy("Refresh")}
+  return <div className="admin-type-surface space-y-4 text-foreground">
+    <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border pb-3">
+      <h2 className="text-xl font-semibold tracking-tight">{copy("Today’s work")}</h2>
+      <Button variant="outline" disabled={fetching} onClick={() => { void Promise.all([merchants.refetch(), crm.refetch(), operations.refetch(), moderation.refetch(), operating.refetch()]); }} className="min-h-12 border-border bg-transparent text-foreground hover:bg-muted">
+        <RefreshCw aria-hidden="true" className={fetching ? "mr-2 h-4 w-4 animate-spin" : "mr-2 h-4 w-4"} />{copy("Refresh")}
       </Button>
-      {failed && <p role="alert" className="w-full rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-foreground">{copy("One or more sources are unavailable. Missing data is not zero activity.")}</p>}
+      {!operating.isError && operating.data?.asOf && <p className="col-span-2 text-sm tabular-nums text-muted-foreground">{copy("Last updated")} · {formatDate(operating.data.asOf)} {formatTime(operating.data.asOf)}</p>}
+      {failed && <p role="alert" className="col-span-2 mt-2 border-l-2 border-amber-400 bg-amber-400/10 p-3 text-sm text-foreground">{copy("One or more sources are unavailable. Missing data is not zero activity.")}</p>}
     </section>
 
-    <section aria-label={copy("Commercial indicators")} className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div className="grid gap-6 xl:grid-cols-2">
+      <section aria-labelledby="commercial-work" className="min-w-0">
+        <h2 id="commercial-work" className="text-lg font-semibold">{copy("Commercial work")}</h2>
+        
+        <div className="mt-3 divide-y divide-border">
+          {prioritize(queues).map(q => <Link key={copy(q.labelKey)} to={q.href} className="group flex min-h-12 items-center gap-3 py-2 focus-visible:outline focus-visible:outline-[#ffab75]">
+            <q.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="min-w-0 flex-1"><p className="text-sm font-medium">{copy(q.labelKey)}</p></div>
+            <span className={`min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm tabular-nums ${q.value != null && q.value > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{number(q.value, q.loading)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden="true" />
+          </Link>)}
+        </div>
+      </section>
+    <section aria-labelledby="risk-work" className="min-w-0 border-t border-border pt-4 xl:border-0 xl:pt-0">
+      <h2 id="risk-work" className="text-lg font-semibold">{copy("Risk and operational exceptions")}</h2>
+
+      <div className="mt-3 divide-y divide-border">
+        {prioritize(trust).map(q => <Link key={q.labelKey} to={q.href} className="flex min-h-12 items-center gap-3 py-2 focus-visible:outline focus-visible:outline-primary">
+          <q.icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="min-w-0 flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className={`min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm tabular-nums ${q.value != null && q.value > 0 ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{number(q.value, q.loading)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>)}
+      </div>
+    </section>
+    </div>
+    <div className="grid items-start gap-6 border-t border-border pt-4 xl:grid-cols-2">
+    <section aria-label={copy("Commercial indicators")} className="grid grid-cols-2 gap-x-4">
       {tiles.map(t => <Link key={copy(t.labelKey)} to={t.href} className="group min-w-0 border-b border-border px-2 py-3 focus-visible:outline focus-visible:outline-primary">
         <p className="text-sm font-medium text-muted-foreground">{copy(t.labelKey)}</p>
-        <p className={`mt-2 ${metricClass(t.value)}`}>{fetching && t.value == null ? copy("Loading…") : number(t.value)}</p>
+        <p className={`mt-2 ${metricClass(t.value)}`}>{number(t.value, t.loading)}</p>
         <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">{copy(t.noteKey)}<ArrowRight className="h-4 w-4 shrink-0 text-primary" /></p>
       </Link>)}
     </section>
 
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <section aria-labelledby="commercial-work" className="border-t border-border pt-5">
-        <h2 id="commercial-work" className="text-lg font-semibold">{copy("Commercial work")}</h2>
-        
-        <div className="mt-3 divide-y divide-border">
-          {queues.map(q => <Link key={copy(q.labelKey)} to={q.href} className="group flex min-h-16 items-center gap-3 py-3 focus-visible:outline focus-visible:outline-[#ffab75]">
-            <q.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{copy(q.labelKey)}</p></div>
-            <span className="min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm font-semibold tabular-nums text-foreground">{number(q.value, fetching)}</span><ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
-          </Link>)}
-        </div>
-      </section>
-      <section aria-labelledby="merchant-flow" className="border-t border-border pt-5">
+      <section aria-labelledby="merchant-flow" className="min-w-0 border-t border-border pt-4 xl:border-0 xl:pt-0">
         <h2 id="merchant-flow" className="text-lg font-semibold">{copy("Merchant activation")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{copy("Recorded milestones; not a sequential conversion cohort.")}</p>
-        <div className="mt-5 space-y-5">
+        <div className="mt-4 space-y-4">
           {steps.map(s => <div key={copy(s.labelKey)}>
             <div className="flex justify-between gap-2 text-sm"><span className="text-muted-foreground">{copy(s.labelKey)}</span><span className="tabular-nums">{number(s.value, merchants.isLoading)}</span></div>
             {rows && s.value != null && <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#ff6500]" style={{ width: (rows.length ? Math.min(100, s.value / rows.length * 100) : 0) + "%" }} /></div>}
           </div>)}
         </div>
-        <Link to="/admin/merchants" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ff6500] px-4 text-sm font-semibold text-black hover:bg-[#ff853b]">{copy("Open merchant pipeline")} <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/admin/merchants" className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{copy("Open merchant pipeline")} <ArrowRight className="h-4 w-4" /></Link>
       </section>
     </div>
-
-    <section aria-labelledby="risk-work" className="border-t border-border pt-5">
-      <h2 id="risk-work" className="text-lg font-semibold">{copy("Risk and operational exceptions")}</h2>
-      
-      <div className="mt-3 grid gap-x-5 sm:grid-cols-2 xl:grid-cols-3">
-        {trust.map(q => <Link key={q.labelKey} to={q.href} className="flex min-h-14 items-center gap-3 border-b border-border py-2 focus-visible:outline focus-visible:outline-primary">
-          <q.icon className="h-4 w-4 shrink-0 text-primary" /><span className="min-w-0 flex-1 text-sm text-foreground">{copy(q.labelKey)}</span><span className="min-w-0 max-w-[42%] shrink-0 break-words text-right text-sm font-semibold tabular-nums">{number(q.value, fetching)}</span>
-        </Link>)}
-      </div>
-    </section>
     {metricPanel("Market activity", market)}
     {metricPanel("Finance and transaction records", finance, "Counts are operational records, not recognized revenue.")}
     <section aria-label={copy("Tools")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

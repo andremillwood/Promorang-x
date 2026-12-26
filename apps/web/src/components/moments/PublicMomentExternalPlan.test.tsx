@@ -16,7 +16,6 @@ vi.mock("@/components/marketing/MarketingPhysics",()=>({CurrentArc:()=>null}));
 vi.mock("@/pages/Growth",()=>({MomentActions:()=> <div>JOIN_MUTATION</div>}));
 vi.mock("@/components/SaveButton",()=>({SaveButton:({momentId,labels}:any)=><button data-testid="persisted-save" data-id={momentId}>{labels?.save}</button>}));
 vi.mock("@/components/moments/ImportedMomentClaim",()=>({ImportedMomentClaim:()=>null}));
-vi.mock("@/components/moments/ImportedEventSource",()=>({ImportedEventSource:({sourceUrl}:any)=><a href={sourceUrl}>Event source</a>}));
 vi.mock("@/services/moment-feed",()=>({momentLifecycleLabel:()=>"Upcoming"}));
 vi.mock("@/i18n/geo-locale",()=>({currentUiLocale:()=>"en"}));
 vi.mock("@/i18n/I18nContext",()=>({translate:(key:string)=>key,useI18n:()=>({t:(key:string)=>key,formatNumber:String,locale:"en"})}));
@@ -28,7 +27,7 @@ beforeEach(()=>{feed.moment={...fixture};});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 it("offers external access, sign-in to save, real scene navigation and no invented participation",()=>{
   view();
-  expect(screen.getByRole("link",{name:"Event source"}).getAttribute("href")).toBe(fixture.external_source_url);
+  expect(screen.getByRole("link",{name:"Open event source"}).getAttribute("href")).toBe(fixture.external_source_url);
   expect(screen.getByRole("link",{name:"Sign in to save to my plans"}).getAttribute("href")).toBe("/auth?mode=login&next=%2Fmoments%2Fsource-event");
   expect(screen.getByText(/not a ticket, reservation, attendance confirmation or reward/)).toBeTruthy();
   expect(screen.queryByText("JOIN_MUTATION")).toBeNull();
@@ -71,4 +70,17 @@ it("does not present the anchor hour as a confirmed time for date-only source re
   view();
   expect(screen.queryByText(/10:00 PM/)).toBeNull();
   expect(screen.getAllByText(/Wed, Jan 2/).length).toBeGreaterThan(0);
+});
+
+it("prioritizes the real safe source action before guidance and keeps entry truth",()=>{
+ const {container}=view(); const action=screen.getByRole("link",{name:"Open event source"}); const guidance=screen.getByText(/Check the event source for current ticket availability/);
+ expect(action.compareDocumentPosition(guidance)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(action.getAttribute("href")).toBe(fixture.external_source_url);
+ expect(container.querySelector(".public-moment-entry--external")).toBeTruthy();
+ expect(screen.getByText("PROMORANG has not confirmed your ticket or attendance.")).toBeTruthy();
+});
+it("retains guidance but renders no source action when URL is invalid",()=>{
+ feed.moment={...fixture,external_source_url:"javascript:alert(1)"}; view();
+ expect(screen.queryByRole("link",{name:"Open event source"})).toBeNull();
+ expect(screen.getByText(/Check the event source for current ticket availability/)).toBeTruthy();
 });

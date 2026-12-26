@@ -348,7 +348,7 @@ export function useModerationOverview() {
   const { session, user } = useAuth();
 
   return useQuery({
-    queryKey: ["admin-moderation-overview"],
+    queryKey: ["admin-moderation-overview", user?.id],
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/admin/moderation/overview`, {
         headers: {

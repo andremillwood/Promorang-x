@@ -76,12 +76,29 @@ describe("Admin V2 navigation and server access", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/admin?tab=commerce");
   });
 
+  it("switches desktop workspaces without losing the authorized tool routes", async () => {
+    show();
+    await screen.findByTestId("AdminCommandCenter");
+    const workspace = screen.getByRole("combobox", { name: "Administrative workspaces" });
+    expect(within(workspace).getAllByRole("option")).toHaveLength(8);
+    fireEvent.change(workspace, { target: { value: "Finance" } });
+    await screen.findByTestId("AdminCommerceTab");
+    expect(screen.getByTestId("location")).toHaveTextContent("/admin?tab=commerce");
+    expect(screen.getByRole("button", { name: "Commerce & Orders" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Payouts & Escrow" }));
+    await screen.findByTestId("AdminPayoutsTab");
+    expect(screen.getByTestId("location")).toHaveTextContent("/admin?tab=payouts");
+  });
+
   it("does not allow a moderator to deep-link to commerce or see financial tools", async () => {
     show("/admin?tab=commerce", { platformAdmin: false, moderator: true });
     await screen.findByTestId("AdminVerificationHub");
     expect(screen.queryByTestId("AdminCommerceTab")).not.toBeInTheDocument();
     const select = screen.getByRole("combobox", { name: "Admin tool" });
     expect(within(select).getAllByRole("option")).toHaveLength(6);
+    const workspace = screen.getByRole("combobox", { name: "Administrative workspaces" });
+    expect(within(workspace).getAllByRole("option")).toHaveLength(1);
+    expect(within(workspace).queryByRole("option", { name: "Finance" })).not.toBeInTheDocument();
     expect(within(select).queryByRole("option", { name: "Commerce & Orders" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "External merchants" })).not.toBeInTheDocument();
   });

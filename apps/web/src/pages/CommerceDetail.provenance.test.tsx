@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -94,5 +94,28 @@ describe("direct illustrative commerce routes",()=>{
     await waitFor(()=>expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(String(fetchMock.mock.calls[0][0])).toContain("/merchant-payment-options/real-product");
     expect(fake.purchase).not.toHaveBeenCalled();
+  });
+});
+
+describe("premium product detail",()=>{
+  it("puts authoritative product price and merchant first, with one visually primary action and opaque image control",async()=>{
+    fake.data={listing_id:"real-coffee",source_id:"real-product",name:"Coffee beans",description:"Roasted locally",price:18.5,currency:"USD",merchant_name:"Coffee House",merchant_user_id:"synthetic-merchant",source_table:"merchant_products",visibility:"public",is_active:true,inventory_quantity:2,is_unlimited:false,image_url:"/fixture/light.jpg"};
+    const {container}=mount("/shop/real-coffee");
+    await screen.findByRole("heading",{name:"Coffee beans"});
+    expect(container.querySelectorAll(".commerce-primary")).toHaveLength(1);
+    expect(screen.getByRole("button",{name:translations.en["release.44"]})).toHaveClass("commerce-primary");
+    expect(screen.getByRole("button",{name:translations.en["commerce.save"]})).toHaveClass("commerce-photo-control");
+    expect(screen.getByRole("img",{name:"Coffee beans"})).toBeVisible();
+    fireEvent.error(screen.getByRole("img",{name:"Coffee beans"}));
+    expect(container.querySelector(".commerce-photo-placeholder")).toBeInTheDocument();
+    expect(screen.getByRole("button",{name:translations.en["commerce.save"]})).toBeVisible();
+    expect(fake.purchase).not.toHaveBeenCalled();
+  });
+  it("does not attach a currency to a missing-price provenance",async()=>{
+    fake.data={listing_id:"legacy",source_id:"legacy",name:"Coffee beans",price:18.5,currency:null,source_table:"products",visibility:"public",is_active:true};
+    mount("/shop/legacy");
+    expect(await screen.findByText(translations.en["commerce.askMerchant"])).toBeVisible();
+    expect(screen.queryByText("$18.50")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button",{name:translations.en["commerce.card"]})).not.toBeInTheDocument();
   });
 });

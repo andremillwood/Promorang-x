@@ -48,3 +48,21 @@ describe('checkout journey', () => {
     expect(localStorage.getItem('promorang.cart-cleared.order1')).toBe('1');
   });
 });
+
+describe("premium cart estimate",()=>{
+  it("retains quantity entry and recalculates the existing estimated subtotal",async()=>{
+    vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({benefits:[]})})));
+    show();
+    fireEvent.change(screen.getByRole("spinbutton"),{target:{value:"3"}});
+    expect(readCart()[0].quantity).toBe(3);
+    expect(screen.getAllByText("$60.00")).toHaveLength(2);
+    expect(screen.getByRole("button",{name:translations.en["release.29"]})).toHaveClass("commerce-primary");
+  });
+  it("does not sum unlike currencies from locally stored cart data",()=>{
+    saveCart([product,{...product,product_id:"product2",name:"Another item",currency:"JMD"}]);
+    vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({benefits:[]})})));
+    show();
+    expect(screen.getByText(translations.en["commerce.askMerchant"])).toBeInTheDocument();
+    expect(screen.queryByText("$80.00")).not.toBeInTheDocument();
+  });
+});
