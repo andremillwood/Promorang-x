@@ -2292,6 +2292,10 @@ html[data-pwa] body {
   .public-object-hero{min-height:0!important}
   .public-object-hero__media{min-height:240px;aspect-ratio:4/3}
   .public-object-hero__media img{min-height:240px}
+  /* The aspect-ratio transferred minimum must not exceed a narrow Moment
+     column: keep the source/illustrative image label inside the frame. */
+  .public-moment-type .public-object-hero__media{min-inline-size:0;inline-size:100%;min-height:0}
+  .public-moment-type .public-object-hero__media img{min-height:0}
   .public-object-tabs{top:3.25rem}
   .public-object-tabs>div{scroll-snap-type:x proximity}
   .public-object-tabs a{scroll-snap-align:start}
