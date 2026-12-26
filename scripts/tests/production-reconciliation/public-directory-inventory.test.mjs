@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-const sql=readFileSync(new URL('../../../supabase/migrations/20261225100000_reconcile_public_directory_inventory.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../../../supabase/migrations/20261226015655_reconcile_public_directory_inventory.sql',import.meta.url),'utf8');
 const fixture=readFileSync(new URL('./directory-fixture-base.sql',import.meta.url),'utf8');
 const owner='11111111-1111-4111-8111-111111111111';
 const member='22222222-2222-4222-8222-222222222222';
