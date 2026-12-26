@@ -24,15 +24,15 @@ export function PilotPreview({ merchant, locale = "en" }: { merchant: string | n
       <h2 className="mt-12 font-serif text-3xl font-bold">{name}</h2>
       <p className="mt-2 text-sm">{cafe ? copy.coffee : copy.lunch}</p>
     </div>
-    <p className="mt-5 text-sm text-white/75">{copy.example}</p>
+    <p className="mt-5 text-sm leading-relaxed text-white/75">{copy.example}</p>
     <fieldset className="my-4">
       <legend className="mb-2 text-sm font-bold">{copy.question}</legend>
       <div className="flex gap-2">{[25,75,125].map(n =>
         <button key={n} type="button" aria-pressed={visits === n} onClick={() => { if (n !== visits) { setVisitsChanged(true); setVisits(n); } }}
-          className={`min-h-11 flex-1 rounded-full border border-white/30 font-bold ${visits === n ? "bg-white text-black" : "bg-black text-white"}`}>{n}</button>)}</div>
+          className={`min-h-11 flex-1 rounded-full border border-white/30 font-semibold tabular-nums ${visits === n ? "bg-white text-black" : "bg-black text-white"}`}>{n}</button>)}</div>
     </fieldset>
     <p className="text-sm text-white/75">{copy.sales}</p>
-    <output aria-live="polite" className="block text-3xl font-bold tabular-nums">
+    <output aria-live="polite" className="block text-3xl font-semibold leading-tight tabular-nums break-words">
       <span key={visits} data-pm={visitsChanged ? "progress" : undefined} className="inline-block">J${(visits * 1200).toLocaleString(locale)}</span>
     </output>
     <Link to="/business/start?outcome=bring-people-in" onClick={() => track("start_merchant_brief")}

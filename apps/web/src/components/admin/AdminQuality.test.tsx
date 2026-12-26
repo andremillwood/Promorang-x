@@ -69,8 +69,10 @@ describe("admin quality: truthful states and underlying permissions",()=>{
     mount(<AdminVerificationHub platformAdmin auditAvailable/>);
     const metrics=screen.getAllByRole("definition")[0].closest("dl")!;
     expect(within(metrics).getByText("0")).toBeVisible();
+    expect(within(metrics).getByText("0")).toHaveClass("admin-type-number");
     expect(within(metrics).getByText("4")).toBeVisible();
     expect(within(metrics).getByText("Unavailable")).toBeVisible();
+    expect(within(metrics).getByText("Unavailable")).toHaveClass("admin-type-status");
     expect(screen.getByRole("link",{name:"Audit ledger (master admin only)"})).toHaveAttribute("href","/admin?tab=audit");
   });
   it("shows explicit master-admin denial and no false empty audit count",async()=>{
@@ -94,7 +96,9 @@ describe("admin quality: truthful states and underlying permissions",()=>{
     mount(<AdminCommandCenter auditAvailable={false}/>);
     await screen.findByRole("alert");
     expect(screen.getByRole("link",{name:/Registered merchants/})).toHaveTextContent("Unavailable");
+    expect(within(screen.getByRole("link",{name:/Registered merchants/})).getByText("Unavailable")).toHaveClass("admin-type-status");
     expect(screen.getByRole("link",{name:/Paid orders/})).toHaveTextContent("0");
+    expect(within(screen.getByRole("link",{name:/Paid orders/})).getByText("0")).toHaveClass("admin-type-number");
     expect(screen.queryByRole("link",{name:/Audit ledger/})).not.toBeInTheDocument();
     expect(screen.queryByRole("link",{name:/Unprocessed payment events/})).not.toBeInTheDocument();
   });

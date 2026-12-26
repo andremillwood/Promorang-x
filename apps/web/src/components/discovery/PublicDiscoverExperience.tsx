@@ -176,10 +176,10 @@ export function PublicDiscoverExperience() {
         <div className="relative mx-auto flex min-w-0 max-w-[1440px] items-end">
           <div className="w-full min-w-0 max-w-4xl">
             <p className="marketing-kicker"><Compass className="h-3.5 w-3.5" /> {t("publicNav.discover")} · {city.name}</p>
-            <h1 className="mt-3 max-w-[18ch] text-[clamp(1.75rem,7vw,2.25rem)] font-black sm:text-6xl lg:text-7xl xl:text-[5.8rem]">
+            <h1 className="editorial-discover-title mt-3 font-bold">
               {resultType === "offers" ? t("publicNav.perks") : t("publicHome.title")}
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-6 text-white/70 sm:text-lg">
+            <p className="editorial-reading mt-3 text-white/75">
               {resultType === "offers" ? webT("web.openOfferTerms") : t("publicHome.copy", { market: city.name })}
             </p>
 
@@ -199,7 +199,7 @@ export function PublicDiscoverExperience() {
                 {query ? <button type="button" onClick={() => setQuery("")} aria-label={t("publicDiscover.clearSearch")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white/55 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button> : null}
               </div>
               <div className="flex gap-2 overflow-x-auto border-t border-white/10 px-2 pb-1 pt-2 " aria-label={t("publicDiscover.interestFilterLabel")}>
-                {interestFilters.map((item) => <button key={item.id} type="button" onClick={() => setInterest(item.id)} aria-pressed={interest === item.id} className={`shrink-0 rounded-full min-h-11 px-3 py-2 text-[11px] font-bold transition ${interest === item.id ? "bg-orange-500 text-black" : "bg-white/[0.06] text-white/60 hover:bg-white/10 hover:text-white"}`}>{t(item.labelKey as any)}</button>)}
+                {interestFilters.map((item) => <button key={item.id} type="button" onClick={() => setInterest(item.id)} aria-pressed={interest === item.id} className={`shrink-0 rounded-full min-h-11 px-3 py-2 text-sm font-medium transition ${interest === item.id ? "bg-orange-500 text-black" : "bg-white/[0.06] text-white/60 hover:bg-white/10 hover:text-white"}`}>{t(item.labelKey as any)}</button>)}
               </div>
             </div>
 
@@ -216,7 +216,7 @@ export function PublicDiscoverExperience() {
           <span className="flex shrink-0 items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-white/40"><Filter className="h-3.5 w-3.5" /> {t("publicDiscover.show")}</span>
           {([
             ["all", t("publicDiscover.allResults"), totalResults], ["discoveries", t("findOrAsk.resultDiscoveries"), resultCounts.discoveries], ["moments", t("search.moments"), resultCounts.moments], ["offers", t("findOrAsk.resultOffers"), resultCounts.offers], ["questions", t("common.questions"), resultCounts.questions], ["wants", t("publicNav.wanted"), resultCounts.wants],
-          ] as Array<[ResultType, string, number]>).map(([id, label, count]) => <button key={id} type="button" onClick={() => setResultType(id)} aria-pressed={resultType === id} className={`shrink-0 inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-bold transition ${resultType === id ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-white/10 text-white/55 hover:border-white/25 hover:text-white"}`}>{label} <span className="ml-1 text-[10px] opacity-60">{count}</span></button>)}
+          ] as Array<[ResultType, string, number]>).map(([id, label, count]) => <button key={id} type="button" onClick={() => setResultType(id)} aria-pressed={resultType === id} className={`shrink-0 inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-bold transition ${resultType === id ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-white/10 text-white/55 hover:border-white/25 hover:text-white"}`}>{label} <span className="ml-1 text-xs tabular-nums opacity-80">{count}</span></button>)}
           {hasFilters ? <button type="button" onClick={clearFilters} className="ml-auto flex shrink-0 items-center gap-1.5 px-2 py-2 text-xs font-bold text-white/45 hover:text-white"><X className="h-3.5 w-3.5" /> {t("publicDiscover.reset")}</button> : null}
         </div>
       </section>
@@ -227,7 +227,7 @@ export function PublicDiscoverExperience() {
             <div>
               <p className="marketing-kicker">{webT("web.worthKnowing")}</p>
               <h2 className="mt-3 text-2xl font-black sm:text-5xl">{t("publicHome.forYou")}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">{webT("web.worthKnowingCopy")}</p>
+              <p className="editorial-reading mt-2 text-white/75">{webT("web.worthKnowingCopy")}</p>
             </div>
           </div>
 
@@ -265,7 +265,7 @@ export function PublicDiscoverExperience() {
             <div>
               <p className="marketing-kicker">{webT("web.happeningNowNext")}</p>
               <h2 className="mt-3 text-2xl font-black sm:text-5xl">{t("publicHome.happening")}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">{webT("web.plansNowNext")}</p>
+              <p className="editorial-reading mt-2 text-white/75">{webT("web.plansNowNext")}</p>
             </div>
             <Link to="/discover/moments" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-orange-300">{t("publicHome.browseMoments")} <ArrowRight className="h-4 w-4" /></Link>
           </div>
@@ -284,9 +284,9 @@ export function PublicDiscoverExperience() {
                     <span className="marketing-live-card__state">{momentLifecycleLabel(moment.lifecycle)}</span>
                   </div>
                   <div className="marketing-live-card__body">
-                    <p className="text-[9px] font-black uppercase tracking-[0.14em] text-orange-300">{moment.category || webT("promoShare.typeMoment")}</p>
+                    <p className="editorial-category text-orange-300">{moment.category || webT("promoShare.typeMoment")}</p>
                     <h3>{moment.title}</h3>
-                    <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-white/45"><MapPin className="mt-0.5 h-3 w-3 shrink-0 text-orange-400" />{moment.venue_name || moment.location || webT("web.locationOnMoment")}</p>
+                    <p className="mt-2 flex items-start gap-1.5 text-sm leading-snug text-white/70"><MapPin className="mt-0.5 h-3 w-3 shrink-0 text-orange-400" />{moment.venue_name || moment.location || webT("web.locationOnMoment")}</p>
                     {moment.reward ? <p className="marketing-live-card__perk"><Gift className="h-3.5 w-3.5" />{moment.reward}</p> : null}
                   </div>
                 </Link>
@@ -307,7 +307,7 @@ export function PublicDiscoverExperience() {
             <div>
               <p className="marketing-kicker">{webT("web.perksAccess")}</p>
               <h2 className="mt-3 text-2xl font-black sm:text-5xl">{webT("web.thingsToClaim")}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">{webT("web.openOfferTerms")}</p>
+              <p className="editorial-reading mt-2 text-white/75">{webT("web.openOfferTerms")}</p>
             </div>
             <Link to="/discover/rewards#offers" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-orange-300">{webT("web.explorePerks")} <ArrowRight className="h-4 w-4" /></Link>
           </div>
@@ -345,7 +345,7 @@ export function PublicDiscoverExperience() {
             <div>
               <p className="marketing-kicker">{t("findOrAsk.questionsKicker")}</p>
               <h2 className="mt-3 text-2xl font-black sm:text-5xl">{t("findOrAsk.questionsTitle")}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">{t("findOrAsk.questionsCopy")}</p>
+              <p className="editorial-reading mt-2 text-white/75">{t("findOrAsk.questionsCopy")}</p>
             </div>
           </div>
           <FindOrAskQuestionRail city={city.name} query={normalizedQuery} />
@@ -358,7 +358,7 @@ export function PublicDiscoverExperience() {
             <div>
               <p className="marketing-kicker">{t("publicDiscover.wantsKicker", { city: demand.inbox.city })}</p>
               <h2 className="mt-3 text-2xl font-black sm:text-5xl">{t("publicDiscover.wantsTitle", { city: city.name })}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">{t("publicDiscover.wantsCopy")}</p>
+              <p className="editorial-reading mt-2 text-white/75">{t("publicDiscover.wantsCopy")}</p>
             </div>
             <div className="w-full max-w-xl"><p className="mb-2 text-sm font-bold">{t("compression.newRequest")}</p><FindOrAskEntry source="discover" city={city.name} compact /><p className="mt-2 text-xs text-white/55">{t("compression.newRequestCopy")}</p></div>
           </div>
