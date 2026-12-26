@@ -22,6 +22,7 @@ import type { WorkspaceRole } from "@/lib/auth-roles";
 import { firstGivenName } from "@promorang/shared";
 import "@/components/participant/ParticipantReference.css";
 import { useMarket } from "@/contexts/MarketContext";
+import { PrimaryNavigationLink, usePrimaryNavigationFallback } from "@/components/navigation/PrimaryNavigationLink";
 import { HeaderSearchPreview } from "@/components/HeaderSearchPreview";
 
 type ParticipantWorldLayoutProps = {
@@ -60,6 +61,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   const { activeRole, roles, setActiveRole, signOut, profile, user } = useAuth();
   const { data: wallet } = useUserBalance();
   const currentRole = activeRole || "participant";
+  const primaryNavigation = usePrimaryNavigationFallback(currentRole === "participant");
   const currentRoleLabel = roleLabels[currentRole]?.label || "Participant";
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
   const displayName = firstGivenName({
@@ -236,8 +238,10 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
         aria-label={webT("publicHome.mobileNavigation")}
       >
         {navItems.map(({ label, to, icon: Icon }) => (
-          <NavLink
+          <PrimaryNavigationLink
             key={to}
+            policy={primaryNavigation}
+            navLink
             to={to}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
@@ -247,7 +251,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           >
             <span className="relative inline-flex">{to === "/card" ? <PromoCardAccessMark className="!h-5 !w-5"/> : <Icon className="h-5 w-5" aria-hidden="true" />}{to === "/card" ? <span className="absolute -right-3 -top-1"><PromoCardNavCount/></span> : null}</span>
             {label}
-          </NavLink>
+          </PrimaryNavigationLink>
         ))}
       </nav>
     </div>

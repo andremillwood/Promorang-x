@@ -1,10 +1,14 @@
 import { Home, Search, ShoppingBag, Ticket, BriefcaseBusiness } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { PrimaryNavigationLink, usePrimaryNavigationFallback } from "./PrimaryNavigationLink";
 import { useI18n } from "@/i18n/I18nContext";
 
 export function PublicMobileNavigation() {
   const { t } = useI18n();
   const { pathname, search } = useLocation();
+  const { user, activeRole, loading } = useAuth();
+  const primaryNavigation = usePrimaryNavigationFallback(!loading && (!user || activeRole === "participant"));
   const offers = (pathname === "/discover" && ["perks", "offers"].includes(new URLSearchParams(search).get("tab") || "")) || /^\/offers(\/|$)/.test(pathname);
   const items = [
     { href: "/", label: t("publicHome.navHome"), icon: Home, active: pathname === "/" },
@@ -17,10 +21,10 @@ export function PublicMobileNavigation() {
   return (
     <nav className="public-mobile-navigation" aria-label={t("publicHome.mobileNavigation")}>
       {items.map(({ href, label, icon: Icon, active }) => (
-        <Link key={href} to={href} aria-current={active ? "page" : undefined}>
+        <PrimaryNavigationLink key={href} to={href} policy={primaryNavigation} aria-current={active ? "page" : undefined}>
           <Icon aria-hidden="true" size={20} />
           <span>{label}</span>
-        </Link>
+        </PrimaryNavigationLink>
       ))}
     </nav>
   );
