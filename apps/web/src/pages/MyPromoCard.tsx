@@ -33,6 +33,8 @@ import { OfferIssuancePass } from "@/components/offers/OfferIssuancePass";
 import type { OfferIssuance } from "@/hooks/useOffers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/I18nContext";
+import { isOwnerExperienceSessionError } from "@/lib/owner-experience-error";
+import { authPathForReturn } from "@/lib/post-auth-next";
 import type { TranslationKey } from "@/i18n/translations";
 import { localizeLens } from "@/i18n/localize";
 
@@ -86,7 +88,9 @@ export default function MyPromoCard() {
   const stake = localizeLens(getStakeholderLens(searchParams.get("role") || activeRole), t);
   const previewAim = resolveStoredPromoCardAim(searchParams);
   const card = useMyPromoCard(previewAim?.id);
-  const applied = useApplyPromoCardAim(card.data?.aim);
+  const sessionUnavailable = isOwnerExperienceSessionError(card.error);
+  const data = sessionUnavailable ? undefined : card.data;
+  const applied = useApplyPromoCardAim(data?.aim);
   const aim = resolvePromoCardAim(applied.aim?.id) || applied.aim;
   const home = useExperienceHome();
   const to = useExperiencePath();
@@ -95,7 +99,6 @@ export default function MyPromoCard() {
   const [selected, setSelected] = useState<CardPerk | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [flipped, setFlipped] = useState(false);
-  const data = card.data;
   const holder = firstGivenName({
     displayName: data?.givenName || data?.name,
     fullName: profile?.full_name || profile?.display_name || user?.user_metadata?.full_name,
@@ -115,8 +118,10 @@ export default function MyPromoCard() {
   const nearby = sortBenefitsByAim(data?.nearby || [], aim);
   const nextBenefit = data?.nextBenefit || nearby[0] || null;
   const qrPass = livePerks.filter((perk) => !perk.redemption?.recorded).map(issuanceForPerk).find((issuance) => issuance && isPresentablePass(issuance.offers.fulfillment_type, issuance.status) && issuance.offers.fulfillment_type === "qr") || null;
+  const selectedOwner = useRef<string | undefined>(undefined);
+  const privateSelectionVisible = !sessionUnavailable && !!user && selectedOwner.current === user.id;
   const selectedExpired = selected ? isExpired(selected) : false;
-  const selectedCode = perkCode(selected);
+  const selectedCode = privateSelectionVisible ? perkCode(selected) : null;
   const face = resolvePromoCardFace({
     holder: holder === "there" ? t("people.yourCard") : holder,
     useThis,
@@ -143,8 +148,14 @@ export default function MyPromoCard() {
     : copy.title;
 
   useEffect(() => {
-    if (face.credential) sessionStorage.setItem("promorang.promocard.lastCredential", face.credential);
-  }, [face.credential]);
+    if (sessionUnavailable) {
+      setSelected(null);
+      setCopyState("idle");
+      try { sessionStorage.removeItem("promorang.promocard.lastCredential"); } catch { /* blocked storage */ }
+    } else if (face.credential) {
+      try { sessionStorage.setItem("promorang.promocard.lastCredential", face.credential); } catch { /* optional cache */ }
+    }
+  }, [face.credential, sessionUnavailable]);
 
   async function copyCode() {
     if (!selectedCode) return;
@@ -158,6 +169,7 @@ export default function MyPromoCard() {
 
   function openPerk(perk: CardPerk, trigger: HTMLButtonElement) {
     triggerRef.current = trigger;
+    selectedOwner.current = user?.id;
     setSelected(perk);
     setCopyState("idle");
   }
@@ -177,7 +189,7 @@ export default function MyPromoCard() {
     >
       <a href="/my-requests" className="block rounded-xl border border-orange-400/40 p-4 font-bold text-orange-300">{t("growth.tickets-and-requests")}</a>
       {card.isLoading ? <ExperienceLoading label={t("card.loading")} /> : !data && card.isError ? (
-        <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>} />
+        <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<div className="flex flex-wrap justify-center gap-3"><button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>{sessionUnavailable ? <Link className={actionClass} to={authPathForReturn("/card",{mode:"login",reauth:"1"})}>{webT("wallet.signIn")}</Link> : null}</div>} />
       ) : (
         <>
           {card.isError ? <p role="status" className="border-y border-amber-200/20 py-3 text-sm text-amber-100">{t("customer.card.refreshStale")}</p> : null}
@@ -308,7 +320,7 @@ export default function MyPromoCard() {
         </>
       )}
 
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) { setSelected(null); setCopyState("idle"); } }}>
+      <Dialog open={Boolean(selected) && privateSelectionVisible} onOpenChange={(open) => { if (!open) { setSelected(null); setCopyState("idle"); } }}>
         <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); triggerRef.current?.focus(); }} className="max-h-[90dvh] overflow-y-auto rounded-3xl border-white/15 bg-[#141313] text-white sm:max-w-md">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">{t("customer.card.openOnCard")}</p>
           <DialogTitle className="break-words pr-5 font-serif text-3xl">{selected?.title}</DialogTitle>

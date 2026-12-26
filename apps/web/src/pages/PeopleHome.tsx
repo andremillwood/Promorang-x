@@ -21,6 +21,8 @@ import { useMarket } from "@/contexts/MarketContext";
 import { matchesCityHub } from "@/lib/city-hubs";
 import "./PeopleHome.css";
 import { useAuth } from "@/contexts/AuthContext";
+import { isOwnerExperienceSessionError } from "@/lib/owner-experience-error";
+import { authPathForReturn } from "@/lib/post-auth-next";
 import { useExperienceHome } from "@/hooks/usePeopleExperience";
 import { useExperiencePath } from "@/hooks/useExperiencePath";
 import { ExperienceShell, ExperienceLoading, QuietEmpty, WorldInvitationCard } from "@/components/people/ExperienceShell";
@@ -112,7 +114,8 @@ export default function PeopleHome() {
   const location = useLocation();
   const [params] = useSearchParams();
   const previewRole = params.get("role");
-  const data = home.data;
+  const sessionUnavailable = isOwnerExperienceSessionError(home.error);
+  const data = sessionUnavailable ? undefined : home.data;
   const world = data?.world;
   const invitation = world?.invitation || world?.worldSystem?.invitation || resolveWorldInvitation({
     identityLine: world?.identity?.line,
@@ -162,7 +165,7 @@ export default function PeopleHome() {
   if (!data && home.isError) {
     return (
       <ExperienceShell title={t("people.homeFallbackTitle")} eyebrow="PROMORANG">
-        <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={home.isFetching} onClick={() => void home.refetch()} className="pr-world-primary disabled:opacity-50">{home.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} />
+        <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<div className="flex flex-wrap justify-center gap-3"><button type="button" disabled={home.isFetching} onClick={() => void home.refetch()} className="pr-world-primary disabled:opacity-50">{home.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>{sessionUnavailable ? <Link className="pr-world-primary" to={authPathForReturn("/today",{mode:"login",reauth:"1"})}>{t("wallet.signIn")}</Link> : null}</div>} />
       </ExperienceShell>
     );
   }

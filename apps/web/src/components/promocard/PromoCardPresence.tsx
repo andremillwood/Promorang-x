@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyPromoCard } from "@/hooks/usePeopleExperience";
+import { isOwnerExperienceSessionError } from "@/lib/owner-experience-error";
+import { authPathForReturn } from "@/lib/post-auth-next";
 import { cardAccessState, summarizeCardAccess, type CardAccess } from "@/lib/promocard-presence";
 import "./PromoCardPresence.css";
 
@@ -20,6 +22,7 @@ export function PromoCardActivity({history=false}:{history?:boolean}) {
  const {user}=useAuth();
  const card=useMyPromoCard();
  if(!user)return null;
+ if(isOwnerExperienceSessionError(card.error))return <div className="promocard-activity"><PromoCardAccessMark/><span>{localizedText("reliability.your-promocard-access-couldn-t.a163adb")}</span><Link to={authPathForReturn("/card",{mode:"login",reauth:"1"})}>{localizedText("wallet.signIn")}</Link></div>;
  const summary=summarizeCardAccess([...(card.data?.useThis ? [card.data.useThis] : []),...(card.data?.perks || []),...(card.data?.benefits || []),...(card.data?.used || [])]);
  if(card.isLoading && !card.data)return <div className="promocard-activity" role="status"><PromoCardAccessMark/><span>{localizedText("reliability.checking-your-promocard-access.771e1be")}</span></div>;
  if(card.isError && !card.data)return <div className="promocard-activity"><PromoCardAccessMark/><span>{localizedText("reliability.your-promocard-access-couldn-t.a163adb")}</span><button type="button" onClick={()=>void card.refetch()}>{localizedText("release.18")}</button></div>;

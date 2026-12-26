@@ -56,6 +56,10 @@ const AuthPage = () => {
   const fromState = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from;
   const nextFromState = fromState ? `${fromState.pathname || ""}${fromState.search || ""}${fromState.hash || ""}` : "";
   const nextPath = searchParams.get("next") || nextFromState;
+  // An explicitly chosen owner-data recovery may show the normal login form
+  // despite stale cached context. The return path remains local and restricted.
+  const reauth = searchParams.get("reauth") === "1" && searchParams.get("mode") === "login"
+    && /^\/(?:today|card|home|dashboard)(?:[?#]|$)/.test(sanitizePostAuthNext(nextPath) || "");
   const returnOffer = nextPath?.startsWith("/participate/") ? sanitizePostAuthNext(nextPath) : null;
   const hostReturn = isCommercialNext(nextPath);
   const selectedPlan = searchParams.get("plan");
@@ -87,10 +91,10 @@ const AuthPage = () => {
   };
 
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading || !user || reauth) return;
     persistPostAuthNext(nextPath);
     navigate(aftrHrsAuth ? (sanitizePostAuthNext(nextPath) || AFTRHRS_PATHS.claimReturn) : "/post-login", { replace: true });
-  }, [authLoading, user, nextPath, navigate, aftrHrsAuth]);
+  }, [authLoading, user, nextPath, navigate, aftrHrsAuth, reauth]);
 
   useEffect(() => {
     captureGrowthAttribution();

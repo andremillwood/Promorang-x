@@ -3,12 +3,14 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { translations } from "@/i18n/translations";
 import PeopleHome from "./PeopleHome";
+import { OwnerExperienceSessionError } from "@/lib/owner-experience-error";
 import { participantReceipt } from "@/components/people/MemberJourneyGuide";
 import type { ActivationReceipt } from "@/lib/stakeholder-activation";
 
 const state = vi.hoisted(() => ({
   city: { id: "kingston", name: "Kingston & St. Andrew" },
   error: false,
+  homeError: null as Error | null,
   fetching: false,
   retry: vi.fn(),
   moments: [] as Array<Record<string, unknown>>,
@@ -26,7 +28,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "synthetic-member-fixture", email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: "participant", roles: ["participant"] }) }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: state.city }) }));
-vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: { communities: [], card: {} }, isLoading: false }) }));
+vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: { communities: [], card: {} }, isLoading: false, isError: !!state.homeError, error: state.homeError, refetch:state.retry }) }));
 vi.mock("@tanstack/react-query", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-query")>();
   return {...actual,useQuery:({ queryKey }: {queryKey:string[]})=>{
@@ -55,6 +57,7 @@ vi.mock("@/components/people/ExperienceShell", () => ({
 
 beforeEach(() => {
   state.error = false;
+  state.homeError = null;
   state.fetching = false;
   state.retry.mockClear();
   state.progress=null;state.progressError=false;state.progressLoading=false;state.progressRetry.mockClear();state.progressQueries.length=0;
@@ -171,4 +174,11 @@ describe("one verified next action on member Today",()=>{
     expect(()=>participantReceipt([receipt({first_at:"bad"})],now)).toThrow();
     expect(()=>participantReceipt([receipt({objective:"unsupported"})],now)).toThrow();
   });
+});
+
+it("offers re-authentication instead of stale Today data after owner rejection",()=>{
+ state.homeError = new OwnerExperienceSessionError();
+ render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+ expect(screen.getByRole("link",{name:"Sign in"})).toHaveAttribute("href",expect.stringContaining("next=%2Ftoday"));
+ expect(screen.queryByText("Kingston music")).not.toBeInTheDocument();
 });
