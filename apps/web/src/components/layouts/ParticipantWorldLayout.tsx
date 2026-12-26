@@ -85,6 +85,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
   const isActive = (to: string) => {
     if (to === "/today") return pathname === "/today" || pathname === "/dashboard" || pathname === "/home";
+    if (to === "/demand?ask=1") return pathname === "/demand";
     if (to.includes("?")) return false;
     if (to === "/vault") return ["/vault", "/memories"].some((root) => pathname === root || pathname.startsWith(`${root}/`));
     if (to === "/discover") {
