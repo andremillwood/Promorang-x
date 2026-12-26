@@ -14,7 +14,6 @@ import {
   Trophy,
   MapPin,
   ShoppingBag,
-  TrendingUp,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +32,7 @@ import {
   ContributionReceipt,
 } from "@/components/promorang/ExperiencePrimitives";
 import { OpportunityTerms } from "@/components/economy/OpportunityTerms";
+import { PieceAllocationEvidence } from "@/components/participation/PieceAllocationEvidence";
 import { ProofReceipt, type RewardItem } from "@/components/value/ValueJourney";
 import { useState } from "react";
 import { recordJourneyEvent } from "@/lib/value-journey";
@@ -229,10 +229,7 @@ export default function ContentDropDetail() {
                   <div className="flex items-center gap-2 text-primary"><ShoppingBag className="h-4 w-4"/><span className="text-[10px] font-black uppercase tracking-[.2em]">{t("dropDetail.commerce")}</span></div>
                   {contextQuery.isLoading ? <p className="mt-4 text-sm text-white/40">{webT("web.loadingContext")}</p> : contextQuery.error ? <p className="mt-4 text-sm text-red-200/70">Commerce context unavailable.</p> : context?.commerce.length ? <div className="mt-4 space-y-3">{context.commerce.slice(0,3).map(item=><Link key={item.id} to={`/shop/${item.id}`} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><span className="font-bold">{item.name}</span><span className="text-xs font-black text-primary">{item.price == null ? t("rewards.open") : `${item.currency || "USD"} ${item.price}`}</span></Link>)}</div> : <p className="mt-4 text-sm text-white/40">{t("dropDetail.noCommerce")}</p>}
                 </div>
-                <div className="bg-[#0d0d0d] p-5">
-                  <div className="flex items-center gap-2 text-primary"><TrendingUp className="h-4 w-4"/><span className="text-[10px] font-black uppercase tracking-[.2em]">{t("dropDetail.piece")}</span></div>
-                  {contextQuery.isLoading ? <p className="mt-4 text-sm text-white/40">{webT("web.loadingContext")}</p> : contextQuery.error ? <p className="mt-4 text-sm text-red-200/70">Piece context unavailable.</p> : context?.piece && context.content_id ? <Link to={`/pieces/content/${context.content_id}`} className="mt-4 flex items-end justify-between gap-4"><div><p className="text-2xl font-black">{t("dropDetail.owned", { count: formatNumber(context.piece.user_quantity || 0) })}</p><p className="mt-1 text-xs text-white/40">{t("dropDetail.ownership")}</p></div><div className="text-right"><p className="text-lg font-black text-primary">{context.piece.current_price == null ? t("rewards.open") : `$${Number(context.piece.current_price).toFixed(2)}`}</p>{context.piece.change_24h != null ? <p className="text-xs text-white/45">{Number(context.piece.change_24h) >= 0 ? "+" : ""}{Number(context.piece.change_24h).toFixed(1)}%</p> : null}</div></Link> : <p className="mt-4 text-sm text-white/40">{t("dropDetail.noPiece")}</p>}
-                </div>
+                {contextQuery.isLoading ? <div role="status" className="bg-[#0d0d0d] p-5"><h3>{t("dropDetail.piece")}</h3><p>{webT("web.loadingContext")}</p></div> : <PieceAllocationEvidence scope="content" state={contextQuery.error ? "unavailable" : "unknown"} />}
               </div>
             </section>
           </section>

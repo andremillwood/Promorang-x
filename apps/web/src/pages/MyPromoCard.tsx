@@ -1,8 +1,7 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
-import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, Copy, RefreshCw, Radio } from "lucide-react";
+import { ArrowRight, Check, Copy, RefreshCw, Radio, Sparkles, KeyRound, Gem, Layers, Ticket, Clock3, Users, ShieldCheck, Archive } from "lucide-react";
 import {
   discoverHrefForAim,
   firstGivenName,
@@ -26,7 +25,8 @@ import { ExperienceShell, ExperienceLoading, QuietEmpty } from "@/components/peo
 import { PromoCardFace, PromoCardWorldContext } from "@/components/promorang/SignatureObjects";
 import { FillCardMoves } from "@/components/promocard/FillCardMoves";
 import { PromoCardWatchShelf } from "@/components/promocard/PromoCardWatchShelf";
-import { ParticipationEconomy } from "@/components/promorang/ParticipationEconomy";
+import { summarizeCardAccess } from "@/lib/promocard-presence";
+import "./MyPromoCard.css";
 import { StakeholderPutInPass } from "@/components/people/StakeholderLoop";
 import { CommunityCardLink } from "@/components/community/CommunityCardLink";
 import { OfferIssuancePass } from "@/components/offers/OfferIssuancePass";
@@ -96,6 +96,18 @@ export default function MyPromoCard() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [flipped, setFlipped] = useState(false);
   const data = card.data;
+  // The existing card API cannot distinguish a true zero from missing wallet data.
+  // Neither a returned zero nor a nonzero amount is a reconciled balance.
+  const ledgerState = card.isError ? t("customer.card.v8.unavailable") : t("customer.card.v8.reconcile");
+  const recentAccess = data && Array.isArray(data.perks) && Array.isArray(data.used)
+    ? summarizeCardAccess([...data.perks, ...data.used, ...(data.benefits || []), ...(data.useThis ? [data.useThis] : [])])
+    : null;
+  const economyUnits = [
+    { icon: Sparkles, title: t("customer.card.v8.points"), copy: t("customer.card.v8.pointsCopy"), status: ledgerState },
+    { icon: KeyRound, title: t("customer.card.v8.keys"), copy: t("customer.card.v8.keysCopy"), status: ledgerState },
+    { icon: Gem, title: t("customer.card.v8.gems"), copy: t("customer.card.v8.gemsCopy"), status: ledgerState, policy: t("customer.card.v8.gemsPolicy") },
+    { icon: Layers, title: t("customer.card.v8.pieces"), copy: t("customer.card.v8.piecesCopy"), status: t("customer.card.v8.piecesStatus"), policy: t("customer.card.v8.piecesPolicy") },
+  ];
   const holder = firstGivenName({
     displayName: data?.givenName || data?.name,
     fullName: profile?.full_name || profile?.display_name || user?.user_metadata?.full_name,
@@ -164,29 +176,28 @@ export default function MyPromoCard() {
 
   return (
     <ExperienceShell
-      className="promocard-page [&_.pr-world-header]:pb-5 [&_.pr-world-header]:pt-5 sm:[&_.pr-world-header]:pb-8 sm:[&_.pr-world-header]:pt-8 [&_.pr-world-display]:text-[clamp(2.35rem,12vw,4.5rem)] [&_.pr-world-display]:leading-[.92]"
+      className="promocard-page promocard-v8 [&_.pr-world-header]:pb-5 [&_.pr-world-header]:pt-5 sm:[&_.pr-world-header]:pb-8 sm:[&_.pr-world-header]:pt-8 [&_.pr-world-display]:text-[clamp(2.35rem,12vw,4.5rem)] [&_.pr-world-display]:leading-[.92]"
       eyebrow={t("customer.card.eyebrow")}
       title={localizedText("web.yourPromoCard")}
-      description={localizedText("reliability.your-access-ready-for-your.c11ee0e")}
+      description={t("customer.card.v8.subtitle")}
       backTo="/dashboard"
       actions={data ? (
-        <button type="button" aria-label={t("card.refreshAria")} disabled={card.isFetching} onClick={() => void card.refetch()} className="inline-flex min-h-10 items-center gap-2 self-start text-xs font-bold uppercase tracking-[0.14em] text-white/40 disabled:opacity-50">
+        <button type="button" aria-label={t("card.refreshAria")} disabled={card.isFetching} onClick={() => void card.refetch()} className="card-v8-refresh">
           <RefreshCw className={`h-3.5 w-3.5 ${card.isFetching ? "motion-safe:animate-spin" : ""}`} /> {webT("common.refresh")}
         </button>
       ) : undefined}
     >
-      <a href="/my-requests" className="block rounded-xl border border-orange-400/40 p-4 font-bold text-orange-300">{t("growth.tickets-and-requests")}</a>
-      {card.isLoading ? <ExperienceLoading label={t("card.loading")} /> : !data && card.isError ? (
+      {user && !data ? <Link to="/my-requests" className="card-v8-row"><Ticket size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.tickets")}</strong><small>{t("customer.card.v8.ticketsCopy")}</small></span><ArrowRight size={18} aria-hidden="true" /></Link> : null}
+      {!user ? <QuietEmpty title={t("auth.signIn")} copy={t("customer.card.v8.signIn")} action={<Link to="/auth?mode=login" className={actionClass}>{t("auth.signIn")}</Link>} /> : card.isLoading ? <ExperienceLoading label={t("card.loading")} /> : !data ? (
         <QuietEmpty title={t("card.errorTitle")} copy={t("card.errorCopy")} action={<button type="button" className={actionClass} disabled={card.isFetching} onClick={() => void card.refetch()}>{webT("release.18")}</button>} />
       ) : (
         <>
           {card.isError ? <p role="status" className="border-y border-amber-200/20 py-3 text-sm text-amber-100">{t("customer.card.refreshStale")}</p> : null}
 
 
-          <PromoCardActivity history />
-          <section className="grid min-w-0 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,.75fr)] lg:items-center">
+          <section className="card-v8-identity-grid">
             <div className="min-w-0">
-              <section data-pm="hero" className="participant-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
+              <section data-pm="hero" className="participant-identity card-v8-identity" aria-label={localizedText("reliability.your-participant-identity.c5c0429")}>
                 <div className="participant-identity-top"><span>PROMORANG</span><Radio size={22} aria-hidden="true" /></div>
                 <div><h2>{holder === "there" ? localizedText("web.yourPromoCard") : holder}</h2>{aim ? <p>{aimTitle}</p> : null}<p>{world?.identity?.line || data?.memberships?.[0]?.title || localizedText("reliability.your-participation-your-access.c16d165")}</p></div>
                 {profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl ? <img src={profile?.avatar_url || user?.user_metadata?.avatar_url || data?.memberships?.[0]?.imageUrl} alt="" /> : null}
@@ -226,22 +237,35 @@ export default function MyPromoCard() {
             </div>
           </section>
 
+          <section aria-labelledby="card-v8-economy" className="card-v8-section">
+            <h2 id="card-v8-economy">{t("customer.card.v8.ledger")}</h2>
+            <div className="card-v8-economy-grid">
+              {economyUnits.map((unit) => <details key={unit.title} className="card-v8-economy-unit">
+                <summary><unit.icon size={22} aria-hidden="true" /><span><strong>{unit.title}</strong><small>{unit.copy}</small></span><span className="card-v8-state">{unit.status}</span></summary>
+                <p>{unit.policy || t("customer.card.v8.ledgerCopy")}</p>
+              </details>)}
+            </div>
+            <p className="card-v8-muted">{t("customer.card.v8.ledgerCopy")}</p>
+          </section>
+
+          <section aria-labelledby="card-v8-access" className="card-v8-section">
+            <h2 id="card-v8-access">{t("customer.card.v8.access")}</h2>
+            <div className="card-v8-list">
+              <Link to="/my-requests" className="card-v8-row"><Ticket size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.tickets")}</strong><small>{t("customer.card.v8.ticketsCopy")}</small></span><ArrowRight size={18} aria-hidden="true" /></Link>
+              <details className="card-v8-row-details"><summary className="card-v8-row"><ShieldCheck size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.draws")}</strong><small>{t("customer.card.v8.drawsCopy")}</small></span><span className="card-v8-state">{t("customer.card.v8.reconcile")}</span></summary><p>{t("customer.card.v8.drawsCopy")}</p></details>
+              <details className="card-v8-row-details"><summary className="card-v8-row"><Clock3 size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.history")}</strong><small>{t("customer.card.v8.historyCopy")}</small></span></summary>
+                {card.isError || !recentAccess ? <p>{t("customer.card.v8.historyUnavailable")}</p> : Object.values(recentAccess).every((rows) => !rows.length) ? <p>{t("customer.card.v8.historyEmpty")}</p> : <dl className="card-v8-history">{([["ready", "customer.card.v8.accessReady"], ["saved", "customer.card.v8.accessSaved"], ["used", "customer.card.v8.accessUsed"], ["expired", "customer.card.v8.accessExpired"]] as const).map(([state, key]) => <div key={state}><dt>{t(key)}</dt><dd>{formatNumber(recentAccess[state].length)}</dd></div>)}</dl>}
+              </details>
+              <Link to="/growth/referrals" className="card-v8-row"><Users size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.referrals")}</strong><small>{t("customer.card.v8.referralsCopy")}</small></span><ArrowRight size={18} aria-hidden="true" /></Link>
+            </div>
+          </section>
+
           <section className="participant-owned-access">
                 {livePerks.filter((perk) => perk.id !== useThis?.id).length ? <div className="mb-6 space-y-3"><h2 className="font-serif text-2xl text-white">{t("customer.card.alsoOpen")}</h2>{livePerks.filter((perk) => perk.id !== useThis?.id).map((perk) => {
                   const issuance = issuanceForPerk(perk);
                   return <article key={perk.id} className="border-b border-white/10 py-3"><h3 className="font-bold text-white">{perk.title}</h3>{issuance ? <OfferIssuancePass issuance={issuance as OfferIssuance} /> : canShowCode(perk) ? <button type="button" aria-label={t("customer.card.showCodeFor", { title: perk.title })} onClick={(event) => openPerk(perk, event.currentTarget)} className="min-h-11 text-primary">{t("customer.card.showCode")}</button> : <p className="mt-2 text-xs">{perk.redemption?.recorded ? webT("perk.alreadyUsed") : t("customer.card.noCode")}</p>}</article>;
                 })}</div> : null}
           </section>
-          <details className="participant-economy-details"><summary>{localizedText("reliability.points-keys-participation.6836319")}</summary>
-          <ParticipationEconomy
-            variant="card"
-            points={Number(data?.points || 0)}
-            promoKeys={Number(data?.keys || 0)}
-            className="border-y border-white/10 py-6 sm:py-8"
-          />
-
-          </details>
-
           <details className="participant-card-context"><summary>{localizedText("reliability.watching-your-scene.d9bda05")}</summary>
           <PromoCardWatchShelf />
 
@@ -286,7 +310,7 @@ export default function MyPromoCard() {
 
           {stake.role !== "participant" ? <StakeholderPutInPass role={stake.role} /> : null}
 
-          <Link to={to("/vault")} className="participant-open-vault"><span><strong>{localizedText("reliability.my-vault.0576b8c")}</strong><span>{localizedText("reliability.your-pieces-participation-and-access.b93da3a")}</span></span><ArrowRight size={20} aria-hidden="true" /></Link>
+          <section className="card-v8-section"><h2>{t("customer.card.v8.vault")}</h2><Link to={to("/vault")} className="card-v8-row card-v8-vault"><Archive size={22} aria-hidden="true" /><span><strong>{localizedText("reliability.my-vault.0576b8c")}</strong><small>{t("customer.card.v8.vaultCopy")}</small></span><ArrowRight size={20} aria-hidden="true" /></Link></section>
 
           <details className="border-t border-white/10 pt-6 text-white/55">
             <summary className="cursor-pointer py-3 text-xs font-black uppercase tracking-[0.18em] text-white/40">{t("customer.card.controlsHistory")}</summary>
@@ -298,9 +322,7 @@ export default function MyPromoCard() {
                 {!useThis ? <div className="mt-5"><FillCardMoves aim={aim} authenticated={Boolean(user)} /></div> : null}
               </div>
               <div className="space-y-4 text-sm">
-                <p><span className="text-white/35">{webT("give.kind.points")}</span><br/><strong className="font-serif text-2xl text-white">{Number(data?.points || 0).toLocaleString(locale)}</strong></p>
-                <p><span className="text-white/35">{webT("wallet.keysLabel")}</span><br/><strong className="text-white">{Number(data?.keys || 0).toLocaleString(locale)}</strong></p>
-                <p><span className="text-white/35">{t("customer.card.memberships")}</span><br/><strong className="text-white">{data?.memberships?.length || 0}</strong></p>
+                <p className="card-v8-muted">{t("customer.card.v8.ledgerCopy")}</p>
                 {expiredPerks.length ? <p className="text-white/35">{t(expiredPerks.length === 1 ? "customer.card.expiredOne" : "customer.card.expiredOther", { count: formatNumber(expiredPerks.length) })}</p> : null}
               </div>
             </div>

@@ -1,14 +1,12 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/PromoCardPresence";
-import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import type { ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Archive, Bell, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Coins, Compass, CreditCard, Gem, Home, KeyRound, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, WandSparkles } from "lucide-react";
+import { Archive, Bell, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
 import { PromorangMark } from "@/components/promorang/PromorangMark";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserBalance } from "@/hooks/useEconomy";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,7 +57,6 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { activeRole, roles, setActiveRole, signOut, profile, user } = useAuth();
-  const { data: wallet } = useUserBalance();
   const currentRole = activeRole || "participant";
   const primaryNavigation = usePrimaryNavigationFallback(currentRole === "participant");
   const currentRoleLabel = roleLabels[currentRole]?.label || "Participant";
@@ -71,11 +68,10 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
     email: user?.email,
     fallback: "You",
   });
-  const balances = {
-    points: Number(wallet?.points ?? profile?.points ?? profile?.promo_points ?? profile?.points_balance ?? 0),
-    keys: Number(wallet?.promokeys ?? profile?.keys ?? profile?.keys_balance ?? 0),
-    gems: Number(wallet?.gems ?? profile?.gems ?? profile?.gems_balance ?? 0),
-  };
+  // The wallet hook can synthesize a zero row and profile fields are not
+  // reconciled ledger evidence. Keep Wallet navigation, not unverified amounts.
+  const walletStatus = webT("wallet.shellBalancesUnverified");
+  const openWallet = webT("rewards.openWallet");
 
   const handleSignOut = async () => {
     await signOut();
@@ -137,12 +133,12 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           <div className="flex items-center gap-1.5">
             <NavLink
               to="/wallet"
-              className="hidden items-center overflow-hidden rounded-full border border-white/10 bg-white/[0.04] divide-x divide-white/10 transition-colors hover:border-orange-500/35 hover:bg-white/[0.07] xl:flex"
-              aria-label={`${balances.points.toLocaleString(currentUiLocale())} points, ${balances.keys.toLocaleString(currentUiLocale())} keys, ${balances.gems.toLocaleString(currentUiLocale())} gems. Open wallet.`}
+              className="hidden min-h-12 shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 transition-colors hover:border-orange-500/35 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 xl:flex"
+              aria-label={`${openWallet}. ${walletStatus}`}
+              data-wallet-status="header"
             >
-              <BalanceItem icon={Coins} value={balances.points} label={webT("wallet.pointsLabel")} iconClass="text-amber-400" />
-              <BalanceItem icon={KeyRound} value={balances.keys} label={webT("whyJoin.keysTitle")} iconClass="text-orange-400" />
-              <BalanceItem icon={Gem} value={balances.gems} label={webT("wallet.gemsLabel")} iconClass="text-violet-400" />
+              <Wallet className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
+              <span className="min-w-0"><strong className="block text-xs font-semibold text-stone-100">{openWallet}</strong><span className="block text-[10px] leading-4 text-stone-300">{walletStatus}</span></span>
             </NavLink>
 
             <DropdownMenu>
@@ -198,11 +194,10 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
                   <div className="min-w-0"><p className="truncate text-sm font-bold">{displayName}</p><p className="truncate text-xs text-stone-500">{user?.email}</p></div>
                 </div>
 
-                <NavLink to="/wallet" className="my-2 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black/25 p-2" aria-label={webT("rewards.openWallet")}>
-                  <MenuBalance value={balances.points} label={webT("wallet.pointsLabel")} className="text-amber-400" />
-                  <MenuBalance value={balances.keys} label={webT("whyJoin.keysTitle")} className="text-orange-400" />
-                  <MenuBalance value={balances.gems} label={webT("wallet.gemsLabel")} className="text-violet-400" />
-                </NavLink>
+                <DropdownMenuItem asChild><NavLink to="/wallet" className="my-2 flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-black/25 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500" aria-label={`${openWallet}. ${walletStatus}`} data-wallet-status="menu">
+                  <Wallet className="h-5 w-5 shrink-0 text-orange-400" aria-hidden="true" />
+                  <span className="min-w-0"><strong className="block text-sm font-semibold text-stone-100">{openWallet}</strong><span className="block text-xs leading-5 text-stone-300">{walletStatus}</span></span>
+                </NavLink></DropdownMenuItem>
 
                 <div className="2xl:hidden">
                   <DropdownMenuLabel className="sticky top-0 z-10 bg-[#11110f] py-2 text-[10px] uppercase tracking-widest text-stone-500">{webT("dashboard.switchWorkspace")}</DropdownMenuLabel>
@@ -256,12 +251,4 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
       </nav>
     </div>
   );
-}
-
-function BalanceItem({ icon: Icon, value, label, iconClass }: { icon: typeof Coins; value: number; label: string; iconClass: string }) {
-  return <span className="flex items-center gap-1.5 px-2.5 py-2 text-xs" title={label}><Icon className={cn("h-3.5 w-3.5", iconClass)} aria-hidden="true" /><strong className="font-mono text-stone-100">{value.toLocaleString(currentUiLocale())}</strong><span className="hidden text-stone-500 2xl:inline">{label}</span></span>;
-}
-
-function MenuBalance({ value, label, className }: { value: number; label: string; className: string }) {
-  return <span className="min-w-0 rounded-lg px-1.5 py-1.5 text-center"><strong className={cn("block truncate font-mono text-sm", className)}>{value.toLocaleString(currentUiLocale())}</strong><span className="block text-[9px] uppercase tracking-wider text-stone-500">{label}</span></span>;
 }

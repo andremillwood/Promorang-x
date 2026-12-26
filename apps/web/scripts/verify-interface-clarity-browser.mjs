@@ -86,7 +86,7 @@ try {
     for(const [path, expected, selector] of [
       ["/for-merchants","Get more visits and repeat business.",".clarity-primary"],
       ["/business/start","Choose a business goal.",".clarity-intake-progress"],
-      ["/shop","Shop",".marketplace-heading input"],
+      ["/shop","Market",".marketplace-heading input[type=search]"],
     ]){
       await call("Page.navigate",{url:new URL(path+"?lang=en",base).href},sessionId);
       await waitFor(sessionId,`document.querySelector("h1")?.textContent.trim() === ${JSON.stringify(expected)} && !!document.querySelector(${JSON.stringify(selector)})`,path);
@@ -143,6 +143,36 @@ try {
         assert.ok(metrics.searchHeight>=44);
         assert.ok(contrast(metrics.placeholder,metrics.searchBackground)>=4.5,"Shop placeholder contrast");
         assert.ok(metrics.states<=1,"loading/unavailable/empty/search state must not overlap");
+        const marketNavigation=(await call("Runtime.evaluate",{expression:`(() => {
+          const nav=document.querySelector("nav.market-v8-nav");
+          return nav?{label:nav.getAttribute("aria-label"),links:[...nav.querySelectorAll("a")].map(a=>({label:a.textContent.trim(),href:a.getAttribute("href"),current:a.getAttribute("aria-current"),height:a.getBoundingClientRect().height,visible:a.getBoundingClientRect().width>0&&getComputedStyle(a).visibility==="visible"}))}:null;
+        })()`,returnByValue:true},sessionId)).result.value;
+        assert.equal(marketNavigation?.label,"Market sections");
+        assert.deepEqual(marketNavigation.links.map(a=>a.label),["Tickets","Offers","Shop","Bookings"]);
+        assert.deepEqual(marketNavigation.links.map(a=>a.href),["/shop?view=tickets","/shop?view=offers","/shop","/shop?view=bookings"]);
+        assert.deepEqual(marketNavigation.links.filter(a=>a.current==="page").map(a=>a.label),["Shop"]);
+        assert.ok(marketNavigation.links.every(a=>a.visible&&a.height>=44),"All four market links must be visible touch targets");
+        await focusThenTab(sessionId,".market-v8-nav a:nth-child(1)");
+        await waitFor(sessionId,'document.activeElement?.matches(".market-v8-nav a:nth-child(2)")',"market Offers keyboard focus");
+        await pressKey(sessionId,"Tab","Tab",9);
+        await waitFor(sessionId,'document.activeElement?.matches(".market-v8-nav a:nth-child(3)")',"market Shop keyboard focus");
+        await pressKey(sessionId,"Tab","Tab",9);
+        await waitFor(sessionId,'document.activeElement?.matches(".market-v8-nav a:nth-child(4)")',"market Bookings keyboard focus");
+        for(const [index,view] of [[1,"tickets"],[2,"offers"],[4,"bookings"],[3,"shop"]]){
+          const routeSelector=".market-v8-nav a:nth-child("+index+")";
+          const focused=(await call("Runtime.evaluate",{expression:`(() => {const link=document.querySelector(${JSON.stringify(routeSelector)});if(!link)return false;link.focus();return document.activeElement===link})()`,returnByValue:true},sessionId)).result.value;
+          assert.ok(focused,"Native market link focus: "+view);
+          await pressKey(sessionId,"Enter","Enter",13);
+          await waitFor(sessionId,`(() => {
+            const url=new URL(location.href),expected=${JSON.stringify(view)};
+            return url.pathname==="/shop"&&(url.searchParams.get("view")||"shop")===expected
+              &&document.querySelector(${JSON.stringify(routeSelector)})?.getAttribute("aria-current")==="page"
+              &&(["shop","bookings"].includes(expected))===!!document.querySelector(".marketplace-heading input[type=search]")
+              &&(expected!=="bookings"||(document.querySelector(".marketplace-heading h2")?.textContent.trim()==="Bookings"&&!document.querySelector(".marketplace-filters")));
+          })()`,"market keyboard route "+view);
+        }
+        await waitFor(sessionId,'document.querySelector(".marketplace-results")?.getAttribute("aria-busy") === "false"',"settled marketplace after keyboard return");
+
       }
       console.log(`${viewport.width}x${viewport.height} ${path} ${JSON.stringify(metrics)}`);
     }

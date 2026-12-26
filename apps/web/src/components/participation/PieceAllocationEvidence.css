@@ -1,0 +1,7 @@
+.piece-allocation-evidence { min-width:0; overflow-wrap:anywhere; padding:20px; }
+#available-now .piece-allocation-evidence { margin-top:20px; border-radius:8px; }
+.piece-allocation-evidence .participation-allocation { border:0; padding:0; }
+.piece-allocation-evidence .participation-allocation h3 { color:var(--participation-ink); font:700 1.125rem/1.3 var(--participation-type); margin-bottom:8px; }
+.piece-allocation-evidence .participation-allocation p { color:var(--participation-muted); font-weight:600; }
+.piece-allocation-evidence__copy { margin-top:8px; color:var(--participation-muted); font-size:.875rem; line-height:1.55; }
+@media(max-width:639px){ .piece-allocation-evidence { padding:16px; } }

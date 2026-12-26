@@ -1,12 +1,11 @@
 import { BrandImage } from "@/components/media/BrandImage";
 import { ParticipantShare } from "@/components/participant/ParticipantShare";
-import { currentUiLocale } from "@/i18n/geo-locale";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import type { Scene } from "@promorang/shared";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CalendarDays, Clock3, Gift, MapPin, MessageCircleQuestion, Radio, Rocket, Search, Sparkles, Store, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Gift, MessageCircleQuestion, Radio, Rocket, Search, Store } from "lucide-react";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { useContentDrops } from "@/hooks/useContentDistribution";
 import { useNearbyBenefits } from "@/hooks/usePeopleExperience";
@@ -20,14 +19,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackGrowthEvent } from "@/lib/marketing-attribution";
 import { matchesCityHub } from "@/lib/city-hubs";
 import { rankParticipantFeed, type ParticipantFeedItem, type ParticipantFeedKind } from "@/lib/participant-feed";
+import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
+import type { TranslationKey } from "@/i18n/translations";
+import "./ParticipationFeed.css";
 
 type SceneMembershipRow = { scene_id: string; membership_state: string; scenes: Scene | null };
 type MomentSceneLinkRow = { moment_id: string; scene_id: string };
 // The generated client types lag these already-migrated market-construction tables.
 const marketDb = supabase as any;
 
-const kindLabel: Record<ParticipantFeedKind, string> = {
-  moment: "Moment", offer: "Available now", drop: "Content drop", want: "People want this", scene: "Scene", find_or_ask: "Find or ask",
+const kindLabel: Record<ParticipantFeedKind, TranslationKey> = {
+  moment: "promoShare.typeMoment", offer: "findOrAsk.resultOffers", drop: "dashboard.contentDrop", want: "publicDiscover.guideWants", scene: "publicHome.scene", find_or_ask: "findOrAsk.entry",
 };
 const kindIcon = { moment: CalendarDays, offer: Store, drop: Rocket, want: MessageCircleQuestion, scene: Radio, find_or_ask: Search };
 
@@ -53,43 +55,25 @@ function FeedCard({ item }: { item: ParticipantFeedItem }) {
   const { t: webT } = useWebI18n();
   const ref = useCardImpression(item);
   const Icon = kindIcon[item.kind];
+  // Flattened feed items lack independent allocation or provenance fields for
+  // their counts and timestamps. Keep the real source destination; do not
+  // promote legacy count/availability/engagement strings into scarcity claims.
   return (
-    <div className="participant-feed-item relative"><Link
-      ref={ref}
-      to={item.primaryAction.href}
-      data-kind={item.kind}
-      onClick={() => void trackGrowthEvent({ eventName: "participant_feed_card_open", journey: "participant", stage: "captured", entityType: item.kind, entityId: item.id, properties: { source: item.source, actionState: item.primaryAction.state, score: item.score } })}
-      className="pr-feed-card pr-feed-card--photo group relative isolate flex snap-start flex-col overflow-hidden"
-    >
-      <BrandImage selectionKey={item.id} src={item.imageUrl} category={item.category} title={item.title} description={item.subtitle} kind={item.kind} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.035]" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.35)_38%,rgba(0,0,0,.96)_100%)]" />
-      <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
-        <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-[#ff8a45]"><Icon className="h-4 w-4" />{kindLabel[item.kind]}</span>
-        {item.kind === "moment" && item.startsAt ? <span className="grid min-w-14 place-items-center rounded-sm  bg-black/55 px-2 py-2 text-center backdrop-blur-md"><strong className="font-['Anton'] text-2xl font-normal leading-none text-white">{new Date(item.startsAt).toLocaleDateString(currentUiLocale(), { day: "2-digit" })}</strong><span className="mt-1 text-[8px] font-black uppercase tracking-[.18em] text-[#ff9a62]">{new Date(item.startsAt).toLocaleDateString(currentUiLocale(), { month: "short" })}</span></span> : null}
-        {item.kind === "drop" ? <span className="rounded-full border border-[#d8ad54]/35 bg-black/35 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.14em] text-[#f2c761]">Verified moves count</span> : null}
-        {item.kind === "scene" ? <span className="inline-flex items-center gap-1.5 rounded-full  bg-black/55 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.14em] text-white/85 backdrop-blur"><Users className="h-3 w-3" />{item.primaryAction.state === "joined" ? webT("activity.scene") : webT("publicNav.discover")}</span> : null}
-        {item.kind === "offer" ? <span className="rounded-full border border-emerald-300/25 bg-black/35 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.14em] text-emerald-200">{item.primaryAction.state === "claimed" ? webT("people.claimed") : webT("web.available")}</span> : null}
-      </div>
-      <div className="mt-auto p-5 pt-12 sm:p-6 sm:pt-16 ">
-        <h3 className={`mt-3 max-w-[18ch] font-serif text-[clamp(2rem,8vw,3.1rem)] font-bold leading-[.92] tracking-[-.045em] transition group-hover:text-[#ff9a62] lg:text-[2.35rem] xl:text-[2.65rem] ${item.kind === "drop" ? "text-[#f2c761]" : "text-white"}`}>{item.title}</h3>
-        {item.subtitle ? <p className="mt-4 line-clamp-2 max-w-[56ch] text-sm leading-6 text-white/62">{item.subtitle}</p> : null}
-        {item.kind === "want" && item.optionPreview?.length ? <div className="mt-5 flex flex-wrap gap-2" aria-label="Answer options">{item.optionPreview.slice(0, 2).map((option) => <span key={option} className="rounded-full  bg-white/[.055] px-3 py-2 text-xs font-semibold text-white/75">{option}</span>)}</div> : null}
-        <div className="mt-6 flex min-h-12 items-end justify-between gap-4 border-t border-white/15 pt-4">
-          <div className="min-w-0 space-y-1.5 text-[11px] font-medium text-white/58">
-            {item.startsAt ? <p className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5" />{new Date(item.startsAt).toLocaleString(currentUiLocale(), { weekday: "short", hour: "numeric", minute: "2-digit" })}</p> : null}
-            {item.location ? <p className="flex items-start gap-1.5"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span className="truncate">{item.location}</span></p> : null}
-            {item.socialProof ? <p>{item.socialProof}</p> : null}
-            {item.availability ? <p className="text-emerald-200/75">{item.availability}</p> : null}
-          </div>
-          <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#ff6500] px-4 text-xs font-black text-[#080808] transition group-hover:bg-[#ff8240]">{item.primaryAction.label}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
-        </div>
-      </div>
-    </Link><div className="participant-card-tools"><ParticipantShare title={item.title} href={item.primaryAction.href} /></div></div>
+    <div className="participant-feed-item participation-feed-row">
+      <ParticipationLinkRow ref={ref} to={item.primaryAction.href} dataKind={item.kind} title={item.title}
+        onClick={() => void trackGrowthEvent({ eventName: "participant_feed_card_open", journey: "participant", stage: "captured", entityType: item.kind, entityId: item.id, properties: { source: item.source, actionState: item.primaryAction.state, score: item.score } })}
+        media={item.imageUrl ? <BrandImage selectionKey={item.id} src={item.imageUrl} category={item.category} title={item.title} description={item.subtitle} kind={item.kind} sizes="112px" /> : <span className="participation-feed-mark"><Icon size={28} aria-hidden="true" /></span>}
+        metadata={<>{webT(kindLabel[item.kind])}{item.kind === "scene" && item.primaryAction.state === "joined" ? <> · {webT("activity.scene")}</> : null}{item.kind === "offer" && item.primaryAction.state === "claimed" ? <> · {webT("people.claimed")}</> : null}</>}
+        context={<>{item.location ? <p>{item.location}</p> : null}{item.subtitle ? <p className="participation-feed-copy">{item.subtitle}</p> : null}{item.kind === "want" && item.optionPreview?.length ? <div className="participation-feed-options">{item.optionPreview.slice(0,2).map(option => <span key={option}>{option}</span>)}</div> : null}</>}
+        actionLabel={webT("auth.open")} />
+      <div className="participant-card-tools participation-feed-tools"><ParticipantShare title={item.title} href={item.primaryAction.href} /></div>
+    </div>
   );
 }
 
 function FindOrAskCard({ city }: { city: string }) {
-  return <article className="relative overflow-hidden rounded-sm  bg-[radial-gradient(circle_at_90%_0%,rgba(255,106,0,.16),transparent_45%),#0d0d0e] p-5 sm:p-7"><Search className="h-5 w-5 text-[#ff8a45]" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/50">Can’t find it?</p><h3 className="mt-2 max-w-xl font-serif text-3xl font-bold leading-[.95] tracking-[-.04em]">Search first. Ask only if it’s missing.</h3><p className="mt-3 max-w-xl text-sm leading-6 text-white/50">PROMORANG will show what already exists before turning your search into a Want.</p><FindOrAskEntry source="home" city={city} compact className="mt-6" /></article>;
+  const { t } = useWebI18n();
+  return <article className="participation-feed-search"><Search className="h-5 w-5" aria-hidden="true" /><h3>{t("findOrAsk.entry")}</h3><p>{t("compression.newRequestCopy")}</p><FindOrAskEntry source="home" city={city} compact className="mt-4" /></article>;
 }
 
 export function ParticipationFeed({ searchAbove = false, omitMoments = false, showEmpty = true }: { searchAbove?: boolean; omitMoments?: boolean; showEmpty?: boolean } = {}) {
@@ -128,15 +112,15 @@ export function ParticipationFeed({ searchAbove = false, omitMoments = false, sh
   if (!feedItems.length && !isLoading && !hasError && !showEmpty) return null;
 
   return (
-    <section aria-labelledby="movement-feed-title" className="pr-mobile-feed space-y-5">
-      <div className="sticky top-[4.25rem] z-20 -mx-2 flex items-center justify-between gap-4 border-y border-white/10 bg-[#080808]/90 px-2 py-3 backdrop-blur-xl sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none"><div><p className="pr-world-kicker">Today · {city.name}</p><h2 id="movement-feed-title" className="mt-1 font-serif text-3xl font-bold tracking-[-.04em] sm:text-4xl">Here’s what’s moving.</h2></div><Link to="/discover" className="pr-world-link shrink-0">{webT("publicHome.navExplore")} <ArrowRight className="h-4 w-4" /></Link></div>
-      {hasError ? <div className="rounded-sm border border-amber-300/15 bg-amber-300/[.04] p-4 text-xs leading-5 text-white/55">Some live sources are unavailable. The feed is showing only real items it could load.</div> : null}
-      {isLoading && !feedItems.length ? <div className="grid gap-3"><div className="h-56 animate-pulse rounded-sm  bg-white/[.03]" /><div className="h-40 animate-pulse rounded-sm  bg-white/[.02]" /></div> : null}
-      {feedItems.length ? <div className="pr-mobile-feed-stream grid items-start gap-4 lg:grid-cols-2">{feedItems.flatMap((item, index) => {
+    <section aria-labelledby="movement-feed-title" className="pr-mobile-feed participation-surface participation-feed">
+      <header className="participation-feed-heading"><div><p>{webT("lens.today")} · {city.name}</p><h2 id="movement-feed-title">{webT("clarity.seeWhatsMoving", {market:city.name})}</h2></div><Link to="/discover" className="participation-feed-link">{webT("publicHome.navExplore")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></header>
+      {hasError ? <p role="status" className="participation-feed-notice">{webT("compression.refreshError")}</p> : null}
+      {isLoading && !feedItems.length ? <div role="status" aria-label={webT("common.loading")} className="participation-feed-loading"><span aria-hidden="true" /><span aria-hidden="true" /></div> : null}
+      {feedItems.length ? <div className="pr-mobile-feed-stream participation-feed-list">{feedItems.flatMap((item, index) => {
         const card = <div key={`${item.kind}-${item.id}`} className="min-w-0"><FeedCard item={item} /></div>;
         return index === 3 && !searchAbove ? [card, <FindOrAskCard key="find-or-ask" city={city.name} />] : [card];
-      })}{feedItems.length < 4 && !searchAbove ? <FindOrAskCard city={city.name} /> : null}</div> : !isLoading ? <div className="pr-feed-empty rounded-sm bg-white/[.02] p-8"><Sparkles className="h-5 w-5 text-[#ff8a45]" /><h3 className="mt-5 font-serif text-2xl font-bold">Nothing live nearby yet.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-white/45">Search what PROMORANG already knows. If it is still missing, turn the search into a Want.</p><div className="mt-6">{searchAbove ? <Link to="/discover" className="pr-world-link">{webT("publicHome.browseDiscoveries")}<ArrowRight className="h-4 w-4" /></Link> : <FindOrAskEntry source="home" city={city.name} compact className="max-w-xl" />}</div></div> : null}
-      <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4 text-xs"><Link to="/card" className="pr-world-chip"><Gift className="h-3.5 w-3.5" /> {webT("card.eyebrow")}</Link><Link to="/earn" className="pr-world-chip"><Rocket className="h-3.5 w-3.5" /> {webT("common.earn")}</Link></div>
+      })}{feedItems.length < 4 && !searchAbove ? <FindOrAskCard city={city.name} /> : null}</div> : !isLoading && !hasError ? <div className="participation-feed-empty" role="status"><h3>{webT("release.82")}</h3><p>{webT("compression.newRequestCopy")}</p><div>{searchAbove ? <Link to="/discover" className="participation-feed-link">{webT("publicHome.browseDiscoveries")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link> : <FindOrAskEntry source="home" city={city.name} compact className="max-w-xl" />}</div></div> : null}
+      <div className="participation-feed-footer"><Link to="/card" className="participation-feed-link"><Gift className="h-4 w-4" aria-hidden="true" />{webT("card.eyebrow")}</Link><Link to="/earn" className="participation-feed-link"><Rocket className="h-4 w-4" aria-hidden="true" />{webT("common.earn")}</Link></div>
     </section>
   );
 }

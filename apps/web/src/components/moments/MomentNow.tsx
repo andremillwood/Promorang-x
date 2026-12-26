@@ -1,10 +1,11 @@
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, CheckCircle2, Package, Ticket, TrendingUp } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Package, Ticket } from "lucide-react";
 import { resolveMomentCommerceAvailability, resolveMomentExperience, type MomentLiveContext } from "@promorang/shared";
 import { API_BASE_URL } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
+import { PieceAllocationEvidence } from "@/components/participation/PieceAllocationEvidence";
 
 async function loadMomentContext(momentId: string): Promise<MomentLiveContext> {
   const { data } = await supabase.auth.getSession();
@@ -15,16 +16,16 @@ async function loadMomentContext(momentId: string): Promise<MomentLiveContext> {
 
 export function MomentNow({ momentId, momentTitle, onJoin }: { momentId: string; momentTitle?: string | null; onJoin?: () => void }) {
   const { t: webT } = useWebI18n();
-  const { data, isLoading } = useQuery({ queryKey: ["moment-live-context", momentId], queryFn: () => loadMomentContext(momentId) });
-  if (isLoading) return <div className="rounded-3xl border border-border bg-card p-6 text-sm text-muted-foreground">Opening what is available at this Moment…</div>;
-  if (!data) return null;
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({ queryKey: ["moment-live-context", momentId], queryFn: () => loadMomentContext(momentId) });
+  if (isLoading) return <div role="status" className="rounded-3xl border border-border bg-card p-6 text-sm text-muted-foreground">{webT("web.loadingContext")}</div>;
+  if (isError || !data) return <div role="status" className="rounded-3xl border border-border bg-card p-6 text-sm text-muted-foreground"><p>{webT("web.momentUnavailable")}</p><button type="button" disabled={isFetching} onClick={() => void refetch()} className="min-h-12 font-semibold underline">{webT("common.tryAgain")}</button></div>;
   const experience = resolveMomentExperience({
     momentTitle,
     participationState: data.participation.state,
     commerceCount: data.commerce.length,
     moveCount: data.moves.length,
     ticketCount: data.promoshare.ticket_count,
-    pieceQuantity: data.piece?.user_quantity || 0,
+    // Legacy holdings/market context does not prove an allocation or a kept entitlement.
   });
   const actionHref = experience.phase === "before" ? `/moments/${momentId}/checkin` : experience.phase === "after" ? "/vault" : "#available-now";
 
@@ -38,7 +39,7 @@ export function MomentNow({ momentId, momentTitle, onJoin }: { momentId: string;
     <div className="mt-5 grid grid-cols-3 gap-2">{[[Package,data.commerce.length,"Things to buy"],[CheckCircle2,data.moves.length,"Actions"],[Ticket,data.promoshare.ticket_count,"Tickets"]].map(([Icon,value,label]: any)=><div key={label} className="rounded-2xl border border-border bg-background/55 p-3"><Icon className="h-4 w-4 text-primary"/><p className="mt-2 text-xl font-black">{value}</p><p className="text-[10px] text-muted-foreground">{label}</p></div>)}</div>
     {data.commerce.length ? <div className="mt-5 grid gap-3 md:grid-cols-2">{data.commerce.slice(0,6).map(item=>{const availability=resolveMomentCommerceAvailability(item); return <Link key={item.listing_id} to={`/shop/${item.source_id}`} aria-label={`${availability.actionLabel}: ${item.name}`} className={`group rounded-2xl border bg-background/55 p-4 transition ${availability.canAct ? "hover:border-primary/45" : "opacity-60"}`}><div className="flex items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><p className="text-[9px] font-black uppercase tracking-[.2em] text-primary">{item.kind}</p><span className={`rounded-full px-2 py-1 text-[9px] font-black uppercase tracking-wider ${availability.state === "sold_out" ? "bg-white/10 text-white/50" : availability.state === "limited" ? "bg-amber-400/15 text-amber-300" : "bg-emerald-400/15 text-emerald-300"}`}>{availability.label}</span></div><p className="mt-2 font-bold">{item.name}</p><p className="mt-1 text-xs text-muted-foreground">{item.merchant_name || item.venue_name}</p></div><ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:text-primary"/></div><div className="mt-3 flex items-end justify-between gap-3"><p className="text-sm font-black text-primary">{item.discount_label || (item.price != null ? `${item.currency || "USD"} ${item.price}` : "Open")}</p><span className="text-[10px] font-black uppercase tracking-wider text-white/65">{availability.actionLabel}</span></div></Link>})}</div> : <p className="mt-5 text-sm text-muted-foreground">Products and offers connected to this Moment will appear here.</p>}
     {data.moves.length ? <div className="mt-5 divide-y divide-border rounded-2xl border border-border bg-background/45 px-4">{data.moves.slice(0,4).map(move=><div key={move.id} className="flex items-center gap-3 py-4"><CheckCircle2 className="h-4 w-4 shrink-0 text-primary"/><div className="min-w-0 flex-1"><p className="text-sm font-bold">{move.title}</p><p className="text-xs text-muted-foreground">{move.proof_type ? `${move.proof_type} verification` : "Follow the Moment instructions"}</p></div>{move.reward_label ? <span className="text-xs font-black text-primary">{move.reward_label}</span>:null}</div>)}</div>:null}
-    {data.piece ? <Link to={`/pieces/moment/${momentId}`} className="mt-5 flex items-center justify-between rounded-2xl border border-primary/20 bg-primary/[.07] p-4"><div><p className="text-[9px] font-black uppercase tracking-[.2em] text-primary">Moment Piece</p><p className="mt-1 text-sm font-bold">{data.piece.user_quantity || 0} owned · Track its movement</p></div><div className="flex items-center gap-2 font-black text-primary"><TrendingUp className="h-4 w-4"/>{data.piece.current_price == null ? webT("auth.open") : `$${Number(data.piece.current_price).toFixed(2)}`}</div></Link>:null}
+    <PieceAllocationEvidence scope="moment" state="unknown" />
     </div>
   </section>;
 }

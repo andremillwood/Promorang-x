@@ -1524,6 +1524,104 @@
       "reference": "Live users RLS enabled; authenticated SELECT and self policy confirmed. Fixed ECONOMY_COLUMNS constant selects four existing fields via authenticated caller-scoped client.",
       "checkedAt": "2026-12-26T03:09:18Z",
       "test": "Synthetic authenticated own balance, unavailable data, no-store and account mismatch tests; live anonymous denial verified. No actual authenticated account checked."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"relation\",\"public\",\"view_public_moment_directory\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"operation\",\"public\",\"view_public_moment_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"city\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"country_slug\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"country\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"image_url\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"location\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"slug\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"starts_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"timezone\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/components/commerce/MarketBrowseSections.tsx\",\"column\",\"public\",\"view_public_moment_directory\",\"venue_name\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
+      "checkedAt": "2026-12-26T09:44:37Z",
+      "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

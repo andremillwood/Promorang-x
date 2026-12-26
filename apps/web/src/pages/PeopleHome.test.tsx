@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { translations } from "@/i18n/translations";
-import PeopleHome from "./PeopleHome";
+import PeopleHome, { memberMomentDate } from "./PeopleHome";
+import type { CanonicalMoment } from "@/services/moment-feed";
 import { participantReceipt } from "@/components/people/MemberJourneyGuide";
 import type { ActivationReceipt } from "@/lib/stakeholder-activation";
 
@@ -171,4 +172,25 @@ describe("one verified next action on member Today",()=>{
     expect(()=>participantReceipt([receipt({first_at:"bad"})],now)).toThrow();
     expect(()=>participantReceipt([receipt({objective:"unsupported"})],now)).toThrow();
   });
+});
+
+it("preserves imported source label, honest precision and separate share controls in the member row", () => {
+  state.moments = [{id:"local-import",title:"Local imported fixture",location:"Kingston",starts_at:"2030-01-02T20:00:00Z",timezone:"America/Jamaica",schedule_precision:"date",lifecycle:"upcoming",content_origin:"imported",reward:"Unverified fixture reward"}];
+  render(<MemoryRouter initialEntries={["/today"]}><PeopleHome /></MemoryRouter>);
+  const calendar=document.querySelector('[aria-labelledby="now-next-title"]') as HTMLElement;
+  const link=within(calendar).getByRole("link",{name:/Local imported fixture/});
+  expect(link).toHaveAttribute("href","/moments/local-import");
+  expect(link.textContent).toContain("External listing");
+  expect(link.textContent).not.toMatch(/\d+:\d{2}/);
+  expect(link.textContent).not.toContain("Unverified fixture reward");
+  expect(within(link).queryByRole("button")).toBeNull();
+  expect(within(calendar).getByRole("button",{name:/share/i})).toBeTruthy();
+});
+it("never invents time precision for date-only imported, unknown-zone or malformed schedule",()=>{
+  const item = {starts_at:"2030-01-02T20:00:00Z",timezone:"America/Jamaica",content_origin:"imported",schedule_precision:"date"} as CanonicalMoment;
+  expect(memberMomentDate(item,"en")).not.toMatch(/\d+:\d{2}/);
+  expect(memberMomentDate({...item,schedule_precision:"exact"},"en")).toMatch(/3:00 PM/);
+  expect(memberMomentDate({...item,schedule_precision:"exact",timezone:null},"en")).not.toMatch(/\d+:\d{2}/);
+  expect(memberMomentDate({...item,timezone:"invalid-zone"},"en")).toBe("");
+  expect(memberMomentDate({...item,starts_at:"invalid"},"en")).toBe("");
 });
