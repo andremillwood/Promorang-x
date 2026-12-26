@@ -8,7 +8,7 @@ function isAdmin(user = {}) {
   return ADMIN_ROLES.has(user.role) || ADMIN_ROLES.has(user.user_type) || ADMIN_ROLES.has(user.token_payload?.role);
 }
 
-const { getPublicSupabaseClient } = require('../lib/publicSupabase');
+const { getPublicSupabaseClient, getAuthenticatedSupabaseClient } = require('../lib/publicSupabase');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function publicStoreBenefit(offer, merchantId, now) {
@@ -47,25 +47,29 @@ router.get('/store-benefits/:merchantId', async (req, res) => {
 // Authenticated cart reads use the same ownership boundary as checkout.
 router.get('/cart-benefits/:merchantId', requireAuth, async (req, res) => {
   try {
-    const db = req.supabase || global.supabase;
+    const db = getAuthenticatedSupabaseClient(req.headers.authorization);
+    if (!db) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     const { data, error } = await db.from('offer_issuances').select('id,expires_at,offers!inner(id,title,terms,value_amount,value_currency,reward_type,owner_user_id,merchant_product_id,starts_at,ends_at,status,metadata)')
       .eq('user_id', req.user.id).eq('status', 'claimed').eq('offers.owner_user_id', req.params.merchantId).eq('offers.status', 'active');
-    if (error) throw error;
+    if (error) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
+    if (!Array.isArray(data)) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     const now = Date.now();
-    res.json({ benefits: (data || []).filter(i => (!i.expires_at || Date.parse(i.expires_at) > now) && Date.parse(i.offers.starts_at) <= now && (!i.offers.ends_at || Date.parse(i.offers.ends_at) > now) && ['coupon','voucher'].includes(i.offers.reward_type) && ['fixed','percentage'].includes(i.offers.metadata?.checkout_discount?.kind)) });
-  } catch (error) { res.status(400).json({ error: error.message }); }
+    res.json({ benefits: data.filter(i => (!i.expires_at || Date.parse(i.expires_at) > now) && Date.parse(i.offers.starts_at) <= now && (!i.offers.ends_at || Date.parse(i.offers.ends_at) > now) && ['coupon','voucher'].includes(i.offers.reward_type) && ['fixed','percentage'].includes(i.offers.metadata?.checkout_discount?.kind)) });
+  } catch { return res.status(503).json({ success: false, error: 'Commerce service unavailable' }); }
 });
 
 router.get('/cart-orders/:orderId', requireAuth, async (req, res) => {
   try {
-    const db = req.supabase || global.supabase;
+    const db = getAuthenticatedSupabaseClient(req.headers.authorization);
+    if (!db) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     const { data: order, error } = await db.from('commerce_orders').select('id,payment_status,fulfillment_status,total_amount,currency,metadata,commerce_order_items(product_id,product_name,quantity,line_total)').eq('id', req.params.orderId).eq('buyer_id', req.user.id).maybeSingle();
-    if (error) throw error;
+    if (error) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
+    if (order === undefined) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     if (!order) return res.status(404).json({ error: 'Order not found' });
     const { data: receipt, error: receiptError } = await db.from('commerce_receipts').select('id').eq('sale_id', order.id).eq('user_id', req.user.id).maybeSingle();
-    if (receiptError) throw receiptError;
+    if (receiptError || receipt === undefined) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     return res.json({ order, receipt_id: receipt?.id || null });
-  } catch (error) { res.status(400).json({ error: error.message }); }
+  } catch { return res.status(503).json({ success: false, error: 'Commerce service unavailable' }); }
 });
 
 router.get('/referral-purchases', requireAuth, async (req, res) => {
@@ -265,7 +269,7 @@ router.get('/moments/:momentId/context', requireAuth, async (req, res) => {
  */
 router.get('/receipts/by-payment-intent/:paymentIntentId', requireAuth, async (req, res) => {
   try {
-    const db = req.supabase || global.supabase;
+    const db = getAuthenticatedSupabaseClient(req.headers.authorization);
     if (!db) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
 
     const { paymentIntentId } = req.params;
@@ -278,13 +282,13 @@ router.get('/receipts/by-payment-intent/:paymentIntentId', requireAuth, async (r
       .limit(1)
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
+    if (receipt === undefined) return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
     if (!receipt) return res.status(404).json({ success: false, error: 'Receipt is still processing' });
 
     return res.json({ success: true, receipt });
   } catch (error) {
-    console.error('Commerce payment receipt lookup error:', error);
-    return res.status(500).json({ success: false, error: error.message || 'Failed to find receipt' });
+    return res.status(503).json({ success: false, error: 'Commerce service unavailable' });
   }
 });
 

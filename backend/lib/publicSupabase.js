@@ -19,4 +19,16 @@ function getPublicSupabaseClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
 }
 
-module.exports = { getPublicSupabaseClient };
+// Call only after request authentication. Keep JWT and data access request-scoped.
+function getAuthenticatedSupabaseClient(authorization) {
+  const match = typeof authorization === 'string' && authorization.match(/^Bearer ([^\s]+)$/i);
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = [process.env.SUPABASE_PUBLISHABLE_KEY, process.env.SUPABASE_ANON_KEY, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY].find(isPublicKey);
+  if (!match || !url || !key) return null;
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: 'Bearer ' + match[1] } },
+  });
+}
+
+module.exports = { getPublicSupabaseClient, getAuthenticatedSupabaseClient };
