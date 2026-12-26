@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { API_BASE_URL } from '@/lib/api';
 import { useCommerceActions } from '@/hooks/useCommerceActions';
-import { commerceCategorySlug, isSampleCommerceListing } from '@/lib/commerce-provenance';
+import { commerceCategorySlug, isSampleCommerceListing, hasActionableCommerceListing } from '@/lib/commerce-provenance';
 import { KINGSTON_EXPERIENCE_LISTINGS } from '@/pages/Marketplace';
 import { useI18n } from '@/i18n/I18nContext';
 import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
@@ -43,6 +43,8 @@ export default function CommerceDetail() {
         .from('view_public_commerce_directory')
         .select('*')
         .eq('listing_id', decodedId)
+        .eq('visibility', 'public')
+        .eq('is_active', true)
         .maybeSingle();
 
       if (data) return data;
@@ -61,9 +63,10 @@ export default function CommerceDetail() {
 
   const sampleListing = Boolean(q.data && isSampleCommerceListing(q.data));
   const sourceId = String(q.data?.source_id || '');
+  const actionable = hasActionableCommerceListing(q.data);
   const merchantMethods = useQuery({
     queryKey: ['merchant-payment-options', sourceId],
-    enabled: Boolean(sourceId) && !sampleListing,
+    enabled: actionable,
     queryFn: async () => {
       const session = await supabase.auth.getSession();
       const response = await fetch(`${API_BASE_URL}/commerce/merchant-payment-options/${encodeURIComponent(sourceId)}`, {
@@ -92,7 +95,7 @@ export default function CommerceDetail() {
   const price = amount > 0
     ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount)
     : t("commerce.askMerchant");
-  const canCheckout = amount > 0 && currency.toUpperCase() === 'USD';
+  const canCheckout = actionable && amount > 0 && currency.toUpperCase() === 'USD';
   const isSample = sampleListing;
   if (isSample) {
     // No transaction, claim, save, merchant lookup or external booking controls
@@ -113,7 +116,7 @@ export default function CommerceDetail() {
     );
   }
   const reserveForMerchantPayment = async () => {
-    if (!selectedMerchantMethod) return;
+    if (!actionable || !selectedMerchantMethod) return;
     setCheckoutBusy(true);
     try {
       const session = await supabase.auth.getSession();
@@ -132,6 +135,7 @@ export default function CommerceDetail() {
   };
 
   const beginMerchantCheckout = async () => {
+    if (!canCheckout) return;
     setCheckoutBusy(true);
     try {
       const session = await supabase.auth.getSession();
@@ -159,6 +163,7 @@ export default function CommerceDetail() {
   };
 
   const payWithGems = async () => {
+    if (!canCheckout) return;
     setGemCheckoutBusy(true);
     try {
       const session = await supabase.auth.getSession();
@@ -217,10 +222,11 @@ export default function CommerceDetail() {
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-4xl font-black">{price}</p>
-                <p className="mt-1 text-xs text-white/40">{x.booking_url ? t("commerce.bookable") : t("commerce.fulfillment")}</p>
+                <p className="mt-1 text-xs text-white/40">{!actionable ? t("commerce.unavailable") : x.booking_url ? t("commerce.bookable") : t("commerce.fulfillment")}</p>
               </div>
-              {x.discount_value ? <span className="rounded-full bg-primary px-4 py-2 text-xs font-black text-black">{x.discount_value}{x.discount_type === 'percentage' ? '%' : ''} OFFER</span> : null}
+              {actionable && x.discount_value ? <span className="rounded-full bg-primary px-4 py-2 text-xs font-black text-black">{x.discount_value}{x.discount_type === 'percentage' ? '%' : ''} OFFER</span> : null}
             </div>
+            {actionable ? <>
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
               <Button
                 size="lg"
@@ -232,7 +238,7 @@ export default function CommerceDetail() {
                   <span>{webT("cardDrop.useCard")}</span>
                 </Link>
               </Button>
-              <Button size="lg" disabled={isSample || !!actions.busy} onClick={() => actions.purchase(sourceId, amount, 'reservation')}>
+              <Button size="lg" disabled={isSample || !!actions.busy} onClick={() => actionable && actions.purchase(sourceId, amount, 'reservation')}>
                 {isSample ? t("commerce.sampleOnly") : actions.busy ? t("commerce.working") : x.discount_value ? t("commerce.reserveOffer") : t("commerce.reserve")}
               </Button>
               <Button size="lg" disabled={!canCheckout || isSample || !x.merchant_user_id} onClick={() => {
@@ -253,13 +259,14 @@ export default function CommerceDetail() {
             {reservationMessage ? <p className="mt-3 rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white/70">{reservationMessage}</p> : null}
             {x.booking_url && !isSample ? <Button asChild variant="ghost" className="mt-2 w-full text-white/70 hover:text-white"><a href={x.booking_url} target="_blank" rel="noreferrer">{t("commerce.bookingPage")}</a></Button> : null}
             <p className="mt-4 flex items-center justify-center gap-2 text-xs text-white/40"><ShieldCheck className="h-4 w-4" />Sold and fulfilled by {x.merchant_name || 'the merchant'}. Tax and delivery are shown by Stripe before payment.</p>
+            </> : <p role="status" className="mt-5 text-sm text-white/60">{t("commerce.unavailable")}</p>}
           </div>
         </div>
       </div>
 
       <div className="mx-auto max-w-6xl px-5 pb-8"><CommerceShareLink path={`/shop/${encodeURIComponent(String(x.listing_id))}`} /></div>
-      {x.merchant_user_id && !isSample ? <StoreBenefits merchantId={String(x.merchant_user_id)} /> : null}
-      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
+      {actionable && x.merchant_user_id && !isSample ? <StoreBenefits merchantId={String(x.merchant_user_id)} /> : null}
+      {actionable && <><Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Pay for {x.name}</DialogTitle>
@@ -289,7 +296,7 @@ export default function CommerceDetail() {
             </Button>
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog></>}
     </main>
   );
 }
