@@ -83,8 +83,31 @@ try {
   await call("Page.enable",{},sessionId);
   for(const viewport of [{width:390,height:844},{width:1440,height:1000}]){
     await call("Emulation.setDeviceMetricsOverride",{...viewport,deviceScaleFactor:1,mobile:false},sessionId);
+    const compactBusiness = {
+      "/for-merchants": {
+        heading: "Tools for merchants",
+        primary: "/business/start?outcome=bring-people-in",
+        quickLabels: ["Table bookings", "Add product", "Coupons"],
+        quickHrefs: ["/merchant/acquisition?kind=table", "/dashboard/products/add", "/merchant/acquisition?kind=coupon"],
+        fees: ["J$500 / accepted lead", "J$200 / fulfilled booking"],
+      },
+      "/for-brands": {
+        heading: "Campaigns for brands",
+        primary: "/business/start?outcome=try-it",
+        quickLabels: ["Draft campaign", "Sponsor pricing", "Request quote"],
+        quickHrefs: ["/create/campaign", "/business/billing?tab=sponsor", "/contact?service=campaign"],
+        fees: ["Sponsor an activation · 15%", "Organization reports · J$5,000 monthly"],
+      },
+      "/solutions": {
+        heading: "For business",
+        primary: "/business/start",
+        quickLabels: ["Sell tickets", "Table bookings", "Draft campaign"],
+        quickHrefs: ["/merchant/acquisition?kind=paid", "/merchant/acquisition?kind=table", "/create/campaign"],
+        fees: ["3% of card sales", "optional 5%", "Extra blocks of 100 cost J$1,000 each.", "J$500 / accepted lead", "J$200 / fulfilled booking", "Sponsor an activation · 15%", "Organization reports · J$5,000 monthly"],
+      },
+    };
     for(const [path, expected, selector] of [
-      ["/for-merchants","Get more visits and repeat business.",".clarity-primary"],
+      ...Object.entries(compactBusiness).map(([path, config])=>[path,config.heading,".compact-business-primary"]),
       ["/business/start","Turn local interest into customer action.",".clarity-intake-progress"],
       ["/shop","Market",".marketplace-heading input[type=search]"],
     ]){
@@ -96,14 +119,19 @@ try {
         const main=document.querySelector("main");
         const rect=el=>({top:Math.round(el.getBoundingClientRect().top),height:Math.round(el.getBoundingClientRect().height),width:Math.round(el.getBoundingClientRect().width)});
         const action=main.querySelector(${JSON.stringify(selector)});
-        const primary=main.querySelector(".clarity-primary"), secondary=main.querySelector(".clarity-secondary");
+        const primary=main.querySelector(".compact-business-primary, .clarity-primary"), secondary=main.querySelector(".clarity-secondary");
+        const nav=document.querySelector(".public-mobile-navigation");
+        const visibleFold=nav&&getComputedStyle(nav).display!=="none"&&nav.getBoundingClientRect().height>0?nav.getBoundingClientRect().top:window.innerHeight;
+        const quick=[...main.querySelectorAll(".compact-business-quick li a")].map(a=>({text:a.textContent.trim(),href:a.getAttribute("href"),foreground:getComputedStyle(a).color,background:getComputedStyle(a).backgroundColor,rect:rect(a)}));
         const option=main.querySelector(".marketing-outcome-row");
         return {
           heading:main.querySelector("h1")?.textContent.trim(),
           documentWidth:document.documentElement.scrollWidth,
           viewportWidth:window.innerWidth,
           action:rect(action),
-          primary:primary?{foreground:getComputedStyle(primary).color,background:getComputedStyle(primary).backgroundColor,rect:rect(primary)}:null,
+          primary:primary?{foreground:getComputedStyle(primary).color,background:getComputedStyle(primary).backgroundColor,rect:rect(primary),href:primary.getAttribute("href")}:null,
+          compactPrimaryCount:main.querySelectorAll(".compact-business-primary").length,
+          quick, visibleFold,
           secondary:secondary?{foreground:getComputedStyle(secondary).color,rect:rect(secondary)}:null,
           firstChoice:option?rect(option):null,
           currentStep:main.querySelector(".clarity-intake-progress [aria-current=step]")?.textContent,
@@ -118,16 +146,39 @@ try {
       })()`;
       const metrics=(await call("Runtime.evaluate",{expression,returnByValue:true},sessionId)).result.value;
       assert.ok(metrics.documentWidth<=metrics.viewportWidth+2,`${path} horizontally overflows ${viewport.width}px: ${JSON.stringify(metrics)}`);
-      if(path==="/for-merchants"){
-        assert.equal(metrics.primary.foreground,"rgb(33, 23, 13)");
+      if(compactBusiness[path]){
+        const config=compactBusiness[path];
+        const label=path;
+        assert.equal(metrics.compactPrimaryCount,1,`${label} has one primary action`);
+        assert.equal(metrics.primary.href,config.primary,`${label} primary destination`);
+        assert.equal(metrics.primary.foreground,"rgb(33, 19, 12)");
         assert.equal(metrics.primary.background,"rgb(255, 124, 50)");
-        assert.equal(metrics.secondary.foreground,"rgb(255, 248, 236)");
-        assert.ok(metrics.primary.rect.height>=44 && metrics.secondary.rect.height>=44);
-        assert.ok(metrics.fees,"Merchant published fee labels preserved.");
-        assert.ok(contrast(metrics.primary.foreground,metrics.primary.background)>=4.5,"Merchant primary contrast");
-        assert.ok(contrast(metrics.secondary.foreground,metrics.heroBackground)>=4.5,"Merchant secondary contrast against hero base");
-        await focusThenTab(sessionId,".clarity-primary");
-        await waitFor(sessionId,'document.activeElement?.matches(".clarity-secondary")',"merchant secondary keyboard focus");
+        assert.ok(metrics.primary.rect.height>=44,`${label} primary touch target`);
+        assert.ok(metrics.primary.rect.top>=0&&metrics.primary.rect.top+metrics.primary.rect.height<=metrics.visibleFold,`${label} primary fully above the fold`);
+        assert.ok(contrast(metrics.primary.foreground,metrics.primary.background)>=4.5,`${label} primary contrast`);
+        assert.deepEqual(metrics.quick.map(a=>a.text),config.quickLabels,`${label} direct tool labels`);
+        assert.deepEqual(metrics.quick.map(a=>a.href),config.quickHrefs,`${label} direct tool destinations`);
+        assert.ok(metrics.quick.every(a=>a.rect.height>=44&&a.rect.top>=0&&a.rect.top+a.rect.height<=metrics.visibleFold),`${label} tools are touch targets in first fold`);
+        assert.ok(metrics.quick.every(a=>contrast(a.foreground,a.background)>=4.5),`${label} tool label contrast against card surface`);
+        await focusThenTab(sessionId,".compact-business-primary");
+        await waitFor(sessionId,'document.activeElement?.matches(".compact-business-quick li:nth-child(1) a")',`${label} first quick tool keyboard focus`);
+        for(const index of [2,3]){
+          await pressKey(sessionId,"Tab","Tab",9);
+          await waitFor(sessionId,`document.activeElement?.matches(".compact-business-quick li:nth-child(${index}) a")`,`${label} keyboard quick tool ${index}`);
+        }
+        const disclosureFocus=(await call("Runtime.evaluate",{expression:'(() => {const details=document.querySelector(".compact-business-fees"); const summary=details?.querySelector("summary"); if(!summary||details.open)return false; summary.focus(); return document.activeElement===summary})()',returnByValue:true},sessionId)).result.value;
+        assert.ok(disclosureFocus,`${label} fees initially closed and keyboard focusable`);
+        await pressKey(sessionId,"Enter","Enter",13);
+        await waitFor(sessionId,'document.querySelector(".compact-business-fees")?.open===true',`${label} keyboard fee disclosure`);
+        const visibleFees=(await call("Runtime.evaluate",{expression:`(() => {
+          const tools=document.querySelector(".compact-business-fees #business-tools");
+          if(!tools||!tools.getBoundingClientRect().height)return false;
+          const visible=[...tools.querySelectorAll("p,a")].filter(el=>el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility==="visible");
+          return ${JSON.stringify(config.fees)}.every(fee=>visible.some(el=>el.textContent.includes(fee)));
+        })()`,returnByValue:true},sessionId)).result.value;
+        assert.ok(visibleFees,`${label} original published fee labels are visible after keyboard activation`);
+        await pressKey(sessionId,"Enter","Enter",13);
+        await waitFor(sessionId,'document.querySelector(".compact-business-fees")?.open===false',`${label} keyboard fee disclosure closes`);
       } else if(path==="/business/start"){
         assert.match(metrics.currentStep,/Goal/);
         assert.ok(metrics.firstChoice.top<viewport.height,`first outcome is below the fold at ${viewport.width}px: ${JSON.stringify(metrics)}`);
