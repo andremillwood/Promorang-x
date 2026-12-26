@@ -3,6 +3,7 @@
  * Handles revenue distribution to piece holders
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const creatorEconomicsService = require('./creatorEconomicsService');
 
@@ -23,6 +24,7 @@ async function recordRevenue({
   transactionCount = 1,
   metadata = {},
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Calculate period (daily)
@@ -117,6 +119,7 @@ async function distributeDividends({
   periodEnd,
   autoDistribute = true,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Get total revenue for period
@@ -247,6 +250,7 @@ async function distributeDividends({
  * Process dividend payments (credit user accounts)
  */
 async function processDividendPayments(dividendId) {
+  assertPiecesReleaseClearance();
   // This would integrate with the economy service to credit user balances
   // For now, we just mark claims as processed
   const { data: claims, error } = await supabase
@@ -271,6 +275,7 @@ async function processDividendPayments(dividendId) {
  * Claim unclaimed dividends
  */
 async function claimDividends(holderId, dividendIds = null) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   let query = supabase
@@ -416,6 +421,7 @@ async function getAssetDividendHistory(pieceType, assetId, limit = 12) {
  * Should be called by cron job
  */
 async function runDailyDistribution() {
+  assertPiecesReleaseClearance();
   if (!supabase) return { processed: 0 };
   
   const yesterday = new Date();

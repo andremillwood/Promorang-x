@@ -4,6 +4,7 @@
  * Formula: x * y = k (pieces * currency = constant)
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const pieceTradingService = require('./pieceTradingService');
 
@@ -35,6 +36,7 @@ async function createPool({
   swapFeePercent = DEFAULT_SWAP_FEE,
   createdBy,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Validate
@@ -119,6 +121,7 @@ async function addLiquidity({
   maxCurrencyToAdd,
   slippageTolerance = DEFAULT_SLIPPAGE_TOLERANCE,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Get pool
@@ -227,6 +230,7 @@ async function removeLiquidity({
   minPiecesOut = 0,
   minCurrencyOut = 0,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Get pool and LP position
@@ -319,6 +323,7 @@ async function swapCurrencyForPieces({
   minPiecesOut,
   slippageTolerance = DEFAULT_SLIPPAGE_TOLERANCE,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Get pool
@@ -422,6 +427,7 @@ async function swapPiecesForCurrency({
   minCurrencyOut,
   slippageTolerance = DEFAULT_SLIPPAGE_TOLERANCE,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Get pool

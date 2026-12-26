@@ -35,6 +35,16 @@ router.use((req, res, next) => {
   next();
 });
 
+// Founder release hold: this is deliberately not an environment or admin toggle.
+// Reopening requires a separately reviewed release after economic/security clearance.
+function requirePiecesReleaseClearance(_req, res) {
+  return res.status(503).json({
+    success: false,
+    code: 'PIECES_RELEASE_HOLD',
+    error: 'Pieces market mutations are on hold pending clearance',
+  });
+}
+
 // Cache helpers (simple in-memory with TTL)
 const cache = new Map();
 const DEFAULT_CACHE_TTL = 15000; // 15 seconds
@@ -1260,7 +1270,7 @@ router.get('/watchlist/me', requireAuth, async (req, res) => {
 // =====================================================
 
 // POST /api/pieces/:pieceType/:id/buy - Buy pieces (market order)
-router.post('/:pieceType/:id/buy', requireAuth, async (req, res) => {
+router.post('/:pieceType/:id/buy', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { pieceType, id } = req.params;
     const { quantity, max_price, listing_id } = req.body;
@@ -1296,7 +1306,7 @@ router.post('/:pieceType/:id/buy', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/:pieceType/:id/sell - Create sell listing
-router.post('/:pieceType/:id/sell', requireAuth, async (req, res) => {
+router.post('/:pieceType/:id/sell', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { pieceType, id } = req.params;
     const { quantity, min_price, expires_at } = req.body;
@@ -1621,7 +1631,7 @@ router.get('/:pieceType/:id/pool', async (req, res) => {
 });
 
 // POST /api/pieces/:pieceType/:id/pool/create - Create liquidity pool
-router.post('/:pieceType/:id/pool/create', requireAuth, async (req, res) => {
+router.post('/:pieceType/:id/pool/create', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { pieceType, id } = req.params;
     const { initial_pieces, initial_currency, swap_fee_percent } = req.body;
@@ -1681,7 +1691,7 @@ router.post('/:pieceType/:id/pool/create', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/pools/:id/add-liquidity - Add liquidity to pool
-router.post('/pools/:id/add-liquidity', requireAuth, async (req, res) => {
+router.post('/pools/:id/add-liquidity', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const poolId = req.params.id;
     const { pieces_to_add, max_currency, slippage_tolerance } = req.body;
@@ -1726,7 +1736,7 @@ router.post('/pools/:id/add-liquidity', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/pools/:id/remove-liquidity - Remove liquidity from pool
-router.post('/pools/:id/remove-liquidity', requireAuth, async (req, res) => {
+router.post('/pools/:id/remove-liquidity', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const poolId = req.params.id;
     const { lp_tokens, min_pieces_out, min_currency_out } = req.body;
@@ -1815,7 +1825,7 @@ router.get('/pools/:id/quote', async (req, res) => {
 });
 
 // POST /api/pieces/pools/:id/swap - Execute AMM swap
-router.post('/pools/:id/swap', requireAuth, async (req, res) => {
+router.post('/pools/:id/swap', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const poolId = req.params.id;
     const { type, amount_in, min_amount_out, slippage_tolerance } = req.body;
@@ -1995,7 +2005,7 @@ router.get('/admin/assets', requireAuth, requireAdmin, async (req, res) => {
 });
 
 // PATCH /api/pieces/admin/assets/:pieceType/:assetId/approval
-router.patch('/admin/assets/:pieceType/:assetId/approval', requireAuth, requireAdmin, async (req, res) => {
+router.patch('/admin/assets/:pieceType/:assetId/approval', requireAuth, requireAdmin, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { pieceType, assetId } = req.params;
     const { status, review_notes = null } = req.body || {};
@@ -2143,7 +2153,7 @@ router.get('/admin/pools/audit-logs', requireAuth, requireAdmin, async (req, res
 });
 
 // POST /api/pieces/admin/pools - Create approved liquidity pool
-router.post('/admin/pools', requireAuth, requireAdmin, async (req, res) => {
+router.post('/admin/pools', requireAuth, requireAdmin, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const {
       piece_type,
@@ -2254,19 +2264,8 @@ router.patch('/admin/pools/:id/status', requireAuth, requireAdmin, async (req, r
       return res.status(400).json({ error: 'Invalid pool status' });
     }
 
-    if (status === 'active' && !USE_DEMO && supabase) {
-      const { data: target } = await supabase
-        .from('piece_liquidity_pools')
-        .select('piece_type,asset_id')
-        .eq('id', id)
-        .maybeSingle();
-      const approval = target && await getAssetApproval(target.piece_type, target.asset_id);
-      if (approval?.status !== 'approved') {
-        return res.status(409).json({
-          error: 'Pool cannot be activated until its asset is approved for trading',
-          approval_status: approval?.status || 'pending',
-        });
-      }
+    if (status === 'active') {
+      return requirePiecesReleaseClearance(req, res);
     }
 
     if (USE_DEMO || !supabase) {
@@ -2604,7 +2603,7 @@ router.get('/gems/transactions', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/pools/:id/trade/gems-to-pieces - Trade Gems for Pieces
-router.post('/pools/:id/trade/gems-to-pieces', requireAuth, async (req, res) => {
+router.post('/pools/:id/trade/gems-to-pieces', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const poolId = req.params.id;
     const { gems_amount, min_pieces_out, slippage_tolerance } = req.body;
@@ -2667,7 +2666,7 @@ router.post('/pools/:id/trade/gems-to-pieces', requireAuth, async (req, res) => 
 });
 
 // POST /api/pieces/pools/:id/trade/pieces-to-gems - Trade Pieces for Gems
-router.post('/pools/:id/trade/pieces-to-gems', requireAuth, async (req, res) => {
+router.post('/pools/:id/trade/pieces-to-gems', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const poolId = req.params.id;
     const { pieces_amount, min_gems_out, slippage_tolerance } = req.body;
@@ -3013,7 +3012,7 @@ router.post('/admin/kyc/:id/reject', requireAuth, requireAdmin, async (req, res)
 // =====================================================
 
 // POST /api/pieces/mint/ipo - Launch Initial Piece Offering
-router.post('/mint/ipo', requireAuth, async (req, res) => {
+router.post('/mint/ipo', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const {
       piece_type,
@@ -3069,7 +3068,7 @@ router.post('/mint/ipo', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/mint/airdrop - Airdrop pieces to users
-router.post('/mint/airdrop', requireAuth, async (req, res) => {
+router.post('/mint/airdrop', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { piece_type, asset_id, recipients, from_pool } = req.body;
     
@@ -3190,7 +3189,7 @@ router.get('/dividends/history', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/dividends/claim - Claim unclaimed dividends
-router.post('/dividends/claim', requireAuth, async (req, res) => {
+router.post('/dividends/claim', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const userId = req.user.id;
     const { dividend_ids } = req.body;
@@ -3222,7 +3221,7 @@ router.get('/controls', requireAuth, async (_req, res) => {
   }
 });
 
-router.patch('/controls', requireAuth, requireAdmin, async (req, res) => {
+router.patch('/controls', requireAuth, requireAdmin, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const allowed = ['trading_enabled', 'amm_enabled', 'dividends_enabled', 'suspension_reason'];
     const updates = Object.fromEntries(Object.entries(req.body || {}).filter(([key]) => allowed.includes(key)));
@@ -3319,7 +3318,7 @@ router.get('/:pieceType/:id/proposals', async (req, res) => {
 });
 
 // POST /api/pieces/:pieceType/:id/proposals - Create governance proposal
-router.post('/:pieceType/:id/proposals', requireAuth, async (req, res) => {
+router.post('/:pieceType/:id/proposals', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const { pieceType, id } = req.params;
     const {
@@ -3398,7 +3397,7 @@ router.get('/proposals/:id', async (req, res) => {
 });
 
 // POST /api/pieces/proposals/:id/vote - Cast vote
-router.post('/proposals/:id/vote', requireAuth, async (req, res) => {
+router.post('/proposals/:id/vote', requireAuth, requirePiecesReleaseClearance, async (req, res) => {
   try {
     const proposalId = req.params.id;
     const { vote, reason } = req.body;

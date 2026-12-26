@@ -4,6 +4,7 @@
  * Seeds initial liquidity for new pieces and maintains orderly markets
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const pieceAMMService = require('./pieceAMMService');
 
@@ -50,6 +51,7 @@ async function seedInitialLiquidity({
   initialPrice,
   pieceIssuerId,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) {
     console.log('[MarketMaker] Skipping liquidity seed - no database');
     return { success: false, reason: 'No database' };
@@ -126,6 +128,7 @@ async function setupPoolMonitoring(poolId) {
  * Should be called by cron job every minute
  */
 async function runMarketMakingCycle() {
+  assertPiecesReleaseClearance();
   if (!supabase) return { processed: 0 };
   
   console.log('[MarketMaker] Running market making cycle...');
@@ -182,6 +185,7 @@ async function runMarketMakingCycle() {
  * Manage liquidity for a specific pool
  */
 async function managePoolLiquidity(seed) {
+  assertPiecesReleaseClearance();
   const pool = seed.pool;
   
   if (!pool || pool.status !== 'active') {
@@ -365,6 +369,7 @@ async function tightenSpread(pool, lpPosition) {
  * Handle large trades that might destabilize the market
  */
 async function handleLargeTrade(poolId, tradeSize, tradeType) {
+  assertPiecesReleaseClearance();
   // Check if this is a market maker intervention trade
   const { data: pool } = await supabase
     .from('piece_liquidity_pools')
@@ -396,6 +401,7 @@ async function handleLargeTrade(poolId, tradeSize, tradeType) {
  * Provide counter-liquidity after large moves
  */
 async function provideCounterLiquidity(poolId, lastTradeType) {
+  assertPiecesReleaseClearance();
   try {
     const pool = await pieceAMMService.getPool(poolId);
     if (!pool) return;
@@ -551,6 +557,7 @@ async function getPerformanceStats() {
  * Enable/disable market making for a pool
  */
 async function togglePoolMonitoring(poolId, isActive) {
+  if (isActive !== false) assertPiecesReleaseClearance();
   const { error } = await supabase
     .from('market_maker_seeds')
     .update({
