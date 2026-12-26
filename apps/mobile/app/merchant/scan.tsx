@@ -120,7 +120,7 @@ export default function MerchantScannerScreen() {
           try {
             const couponResult = await couponApi.validateMerchantCode(code);
             setLastValid({
-              title: couponResult.data?.offers?.title || 'PromoCard perk',
+              title: 'PromoCard perk',
               reference: couponResult.data?.redemption?.claim_code || code,
             });
             Alert.alert(

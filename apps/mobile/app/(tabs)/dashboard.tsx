@@ -6,7 +6,7 @@ import {
     STAKEHOLDER_RETURN_BLUEPRINTS,
     STAKEHOLDER_RETURN_METRICS,
     type StakeholderReturnMetricId,
-    type StakeholderReturnRole,
+    type StakeholderRole,
 } from '@promorang/shared';
 import { Text, View } from '@/components/Themed';
 import { Colors as DesignColors, Typography, Spacing } from '@/constants/DesignTokens';
@@ -479,7 +479,7 @@ function HostDashboardView({ isDark }: RoleViewProps) {
     );
 }
 
-function MobileReturnCard({ role, isDark }: { role: StakeholderReturnRole; isDark: boolean }) {
+function MobileReturnCard({ role, isDark }: { role: StakeholderRole; isDark: boolean }) {
     const { data, loading } = useStakeholderReturn(role);
     const blueprint = STAKEHOLDER_RETURN_BLUEPRINTS[role];
     const metricValue: Record<StakeholderReturnMetricId, number> = {

@@ -172,6 +172,10 @@ export function createAftrHrsInventory(initial?: {
     claimed: 0,
     claimsOpen: true,
   };
+  // The seeded empty release is only a placeholder in the in-memory model.
+  // As with the database's first release, its month must come from the first
+  // successful claim (or an explicit operator open), not the launch date.
+  let releaseMonthEstablished = false;
   let tail: Promise<unknown> = Promise.resolve();
 
   for (const ambassador of initial?.ambassadors || []) {
@@ -220,12 +224,12 @@ export function createAftrHrsInventory(initial?: {
     }
   }
 
-  function guestHeld(kind: AftrHrsGuestKind, email: string | null, phone: string | null) {
+  function guestHeld(kind: AftrHrsGuestKind, email: string | null, phone: string | null, monthKey: string) {
     return [...guests.values()].some((guest) => {
       if (guest.kind !== kind) return false;
       if (guest.status !== "active" && guest.status !== "redeemed") return false;
       if (kind === "rsvp" && guest.weekFriday !== edition.weekFriday) return false;
-      if (kind === "digital-pass" && guest.monthKey !== digitalRelease.monthKey) return false;
+      if (kind === "digital-pass" && guest.monthKey !== monthKey) return false;
       return (email && guest.email === email) || (phone && guest.phone === phone);
     });
   }
@@ -433,8 +437,11 @@ export function createAftrHrsInventory(initial?: {
     now?: Date | string | number;
   }) {
     return enqueue(() => {
-      applyWeeklyRollover(input.now);
-      expireStaleGuestPasses(input.now);
+      const now = input.now ?? new Date();
+      applyWeeklyRollover(now);
+      expireStaleGuestPasses(now);
+      const monthKey = aftrHrsMonthKey(now);
+      const releaseMonth = releaseMonthEstablished ? digitalRelease.monthKey : monthKey;
       const name = normalizeAftrHrsName(input.name);
       const email = normalizeAftrHrsIdentity(input.email);
       const phone = normalizeAftrHrsPhone(input.phone);
@@ -443,7 +450,7 @@ export function createAftrHrsInventory(initial?: {
         : remainingGuestSlots(digitalRelease.allocation, digitalRelease.claimed);
       const laneOpen = input.kind === "rsvp"
         ? remaining > 0
-        : digitalRelease.claimsOpen && remaining > 0;
+        : digitalRelease.claimsOpen && remaining > 0 && releaseMonth === monthKey;
       const decision = evaluateGuestEntry({
         kind: input.kind,
         name,
@@ -453,14 +460,13 @@ export function createAftrHrsInventory(initial?: {
         published: edition.published,
         laneOpen,
         remaining,
-        alreadyHeld: guestHeld(input.kind, email, phone),
+        alreadyHeld: guestHeld(input.kind, email, phone, monthKey),
       });
       if (!decision.ok) {
         return { ok: false as const, code: decision.code, message: decision.message, remaining };
       }
       const uniqueCode = code();
-      const friday = edition.weekFriday || aftrHrsClaimFriday(input.now);
-      const monthKey = aftrHrsMonthKey(input.now);
+      const friday = edition.weekFriday || aftrHrsClaimFriday(now);
       const entry: StoredGuestEntry = {
         id: id("guest"),
         kind: input.kind,
@@ -471,16 +477,17 @@ export function createAftrHrsInventory(initial?: {
         qrPayload: encodeAftrHrsPassPayload(uniqueCode),
         status: "active",
         weekFriday: input.kind === "rsvp" ? friday : null,
-        monthKey: input.kind === "digital-pass" ? monthKey : null,
+        monthKey: input.kind === "digital-pass" ? releaseMonth : null,
         releaseId: input.kind === "digital-pass" ? digitalRelease.id : null,
-        claimedAt: parseNow(input.now),
+        claimedAt: parseNow(now),
         redeemedAt: null,
       };
       guests.set(entry.id, entry);
       if (input.kind === "rsvp") {
         edition = { ...edition, rsvpClaimed: Number(edition.rsvpClaimed || 0) + 1 };
       } else {
-        digitalRelease = { ...digitalRelease, claimed: digitalRelease.claimed + 1 };
+        releaseMonthEstablished = true;
+        digitalRelease = { ...digitalRelease, monthKey: releaseMonth, claimed: digitalRelease.claimed + 1 };
         if (digitalRelease.claimed >= digitalRelease.allocation) {
           digitalRelease = { ...digitalRelease, claimsOpen: false };
         }
@@ -497,6 +504,7 @@ export function createAftrHrsInventory(initial?: {
 
   function closeDigitalRelease() {
     return enqueue(() => {
+      releaseMonthEstablished = true;
       digitalRelease = { ...digitalRelease, claimsOpen: false };
       return { ...digitalRelease };
     });
@@ -504,6 +512,7 @@ export function createAftrHrsInventory(initial?: {
 
   function openDigitalRelease(now?: Date | string | number) {
     return enqueue(() => {
+      releaseMonthEstablished = true;
       digitalRelease = {
         id: id("release"),
         monthKey: aftrHrsMonthKey(now ?? new Date()),

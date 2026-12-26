@@ -15,7 +15,7 @@ export default function GuildsScreen() {
   const guild = guildQuery.data;
 
   if (guildQuery.isLoading || crewQuery.isLoading) {
-    return <ExperienceShell eyebrow="Guild" title="Who coordinates the Scene" />;
+    return <ExperienceShell eyebrow="Guild" title="Who coordinates the Scene" children={null} />;
   }
 
   if (!crew) {
