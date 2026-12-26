@@ -22,6 +22,7 @@ import type { WorkspaceRole } from "@/lib/auth-roles";
 import { firstGivenName } from "@promorang/shared";
 import "@/components/participant/ParticipantReference.css";
 import { useMarket } from "@/contexts/MarketContext";
+import { participantShellNavHref } from "@/lib/participant-world-route";
 import { HeaderSearchPreview } from "@/components/HeaderSearchPreview";
 
 type ParticipantWorldLayoutProps = {
@@ -48,18 +49,19 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { city } = useMarket();
+  const { activeRole, roles, setActiveRole, signOut, profile, user } = useAuth();
+  const currentRole = activeRole || "participant";
+  const shellHref = (to: string) => participantShellNavHref(to, currentRole);
   const navItems = [
     { label: webT("hostDash.today"), to: "/today", icon: Home },
     { label: webT("drops.discover"), to: "/discover", icon: Compass },
-    { label: localizedText("reliability.ask-post.095c997"), to: "/demand?ask=1", icon: Plus },
+    { label: currentRole === "participant" ? localizedText("reliability.ask-post.095c997") : webT("lens.demand"), to: "/demand?ask=1", icon: Plus },
     { label: webT("publicHome.navCard"), to: "/card", icon: CreditCard },
     { label: webT("how.layer3Link3"), to: "/vault", icon: Vault },
   ];
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { activeRole, roles, setActiveRole, signOut, profile, user } = useAuth();
   const { data: wallet } = useUserBalance();
-  const currentRole = activeRole || "participant";
   const currentRoleLabel = roleLabels[currentRole]?.label || "Participant";
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
   const displayName = firstGivenName({
@@ -87,7 +89,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
   const isActive = (to: string) => {
     if (to === "/today") return pathname === "/today" || pathname === "/dashboard" || pathname === "/home";
-    if (to.includes("?")) return false;
+    if (to === "/demand?ask=1") return pathname === "/demand";
     if (to === "/vault") return ["/vault", "/memories"].some((root) => pathname === root || pathname.startsWith(`${root}/`));
     if (to === "/discover") {
       return discoveryRoots.some((root) => pathname === root || pathname.startsWith(`${root}/`));
@@ -108,12 +110,12 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
             <span className="participant-wordmark text-lg font-bold tracking-tight">PROMORANG</span>
           </NavLink>
 
-          <NavLink to="/discover" className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
+          <NavLink to={shellHref("/discover")} className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
             {navItems.map(({ label, to, icon: Icon }) => (
               <NavLink
                 key={to}
-                to={to}
+                to={shellHref(to)}
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 lg:gap-2 lg:px-4",
                   isActive(to)
@@ -238,7 +240,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
         {navItems.map(({ label, to, icon: Icon }) => (
           <NavLink
             key={to}
-            to={to}
+            to={shellHref(to)}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
               isActive(to) ? "text-orange-400" : "text-stone-500",

@@ -6,12 +6,14 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MyPromoCard from "./MyPromoCard";
+import { OwnerExperienceSessionError } from "@/lib/owner-experience-error";
 
 const { query, aimState } = vi.hoisted(() => ({
   query: {
     data: undefined as Record<string, unknown> | undefined,
     isLoading: false,
     isError: false,
+    error: null as Error | null,
     isFetching: false,
     refetch: vi.fn(),
   },
@@ -66,6 +68,7 @@ beforeEach(() => {
     data: undefined,
     isLoading: false,
     isError: false,
+    error: null,
     isFetching: false,
   });
   vi.clearAllMocks();
@@ -306,3 +309,14 @@ describe("PromoCard journey", () => {
 });
 
 it.each([["es-419","Mostrar código de Coffee on us","Muestra este código para canjear","1 beneficio vencido guardado en el historial."],["pt-BR","Mostrar código de Coffee on us","Mostre este código para resgatar","1 benefício expirado mantido no histórico."]] as const)("localizes code accessibility and expired history in %s",async(locale,showLabel,redeemLabel,history)=>{saveLocalePreference(locale);query.data={perks:[{id:"one",title:"Coffee on us",fulfillmentState:"claimed",redemptionCode:"SYNTHETIC-COFFEE"},{id:"expired",title:"Expired offer",expiresAt:"2000-01-01",redemptionCode:"EXPIRED-PRIVATE"}]};await renderCard();expect(container).toHaveTextContent(history);await click(showLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent(redeemLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent("SYNTHETIC-COFFEE");expect(document.querySelector('[role="dialog"]')).not.toHaveTextContent("EXPIRED-PRIVATE");});
+
+it("hides cached ownership credentials on owner-session rejection and offers explicit login",async()=>{
+ query.data={points:120,keys:2,perks:[{id:"one",title:"Private fixture",fulfillmentState:"claimed",redemptionCode:"PRIVATE-FIXTURE"}]};
+ query.error=new OwnerExperienceSessionError();query.isError=true;
+ await renderCard();
+ expect(container).not.toHaveTextContent("PRIVATE-FIXTURE");
+ expect(container).not.toHaveTextContent("Private fixture");
+ const link=Array.from(container.querySelectorAll("a")).find(x=>x.href.includes("reauth=1"));
+ expect(link?.getAttribute("href")).toContain("next=%2Fcard");
+ expect(button("Try again")).toBeInTheDocument();
+});

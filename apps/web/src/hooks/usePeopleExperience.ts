@@ -11,9 +11,9 @@ export function useExperienceHome() {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["experience-home", user?.id],
-    queryFn: () => peopleExperienceApi.home(),
+    queryFn: ({signal}) => peopleExperienceApi.home(user?.id || "", signal),
     enabled: Boolean(user),
-    retry: 1,
+    retry: false,
     staleTime: 30_000,
   });
 }
@@ -73,9 +73,9 @@ export function useMyPromoCard(aim?: string | null) {
   const { city, country } = useMarket();
   return useQuery({
     queryKey: ["experience-card", user?.id, aim || null, city.id, country.code],
-    queryFn: () => peopleExperienceApi.card(aim, marketPlace(city, country)),
+    queryFn: ({signal}) => peopleExperienceApi.card(user?.id || "", aim, marketPlace(city, country), signal),
     enabled: Boolean(user),
-    retry: 1,
+    retry: false,
   });
 }
 
