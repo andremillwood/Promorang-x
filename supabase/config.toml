@@ -1,1 +1,8 @@
 project_id = "dnysosmscoceplvcejkv"
+
+# Public discovery uses explicit handler authorization for protected routes.
+# Matches approved live agent-surface v3; never disable JWT verification globally.
+[functions.agent-surface]
+verify_jwt = false
+entrypoint = "./functions/agent-surface/index.ts"
+import_map = "./functions/agent-surface/deno.json"
