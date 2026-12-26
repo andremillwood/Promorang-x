@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHandler, PUBLIC_COLUMNS, ECONOMY_COLUMNS} from "./handler.ts";
+const OWN="11111111-1111-4111-8111-111111111111", OTHER="22222222-2222-4222-8222-222222222222", MOM="33333333-3333-4333-8333-333333333333", VEN="44444444-4444-4444-8444-444444444444";
+const TOKEN="aaa.bbb.ccc", FORGED="bad.fake.jwt";
+const row={id:MOM,slug:"example",title:"Public example",description:"Public description",category:"Music",city:"Kingston",country:"Jamaica",location:"Public venue",venue_id:VEN,venue_name:"Public venue",venue_slug:"public-venue",starts_at:"2027-01-01T10:00:00Z",ends_at:null,is_active:true,status:"scheduled",visibility:"open",timezone:"America/Jamaica",country_code:"JM",external_source_url:"https://example.test/event",host_id:OTHER,organizer_id:OTHER,claimed_by:OTHER,gate_rules:{private:true},payment_reference:"synthetic",venue:{owner_id:OTHER,email:"synthetic@example.test"}};
+function fixture(overrides={}){
+  const calls=[];
+  const handler=createHandler({configured:true,now:()=>"2026-12-26T00:00:00Z",
+    authenticate:async t=>{calls.push(["auth",t]);return {id:t===TOKEN?OWN:null}},
+    publicList:async l=>{calls.push(["list",l]);return {data:[row],count:1}},
+    publicDetail:async id=>{calls.push(["detail",id]);return {data:id===MOM?row:null}},
+    ownEconomy:async(t,id)=>{calls.push(["economy",t,id]);return {data:{points_balance:12,keys_balance:2,gems_balance:"1.25",user_tier:"starter",email:"synthetic@example.test"}}},
+    ...overrides});
+  return {handler,calls};
+}
+const request=(path,{token,method="GET",body,prefix="/functions/v1/agent-surface"}={})=>new Request("https://example.test"+prefix+path,{method,headers:token?{Authorization:"Bearer "+token}:{},...(body===undefined?{}:{body:JSON.stringify(body)})});
+async function result(f,path,status,options){const r=await f.handler(request(path,options));assert.equal(r.status,status);return r.status===204?null:await r.json();}
+test("health reports only implemented capabilities",async()=>{const f=fixture();const b=await result(f,"/health",200);assert.deepEqual(b.capabilities,["moments.discover","economy.query"]);assert.deepEqual(b.unavailable_capabilities,["checkin.submit","attributions.track"]);assert.equal(b.dependencies,"not_probed");assert.deepEqual(f.calls,[]);});
+test("configuration absent fails closed",async()=>{const f=fixture({configured:false});await result(f,"/health",503);await result(f,"/moments",503);assert.deepEqual(f.calls,[]);});
+test("public list uses bounded limit and safe fields",async()=>{const f=fixture();const b=await result(f,"/moments?limit=10",200);assert.deepEqual(f.calls,[["list",10]]);assert.equal(b.meta.total,1);assert.equal(b.data[0].title,row.title);assert.equal(b.data[0].external_source_url,row.external_source_url);for(const key of ["host_id","organizer_id","claimed_by","gate_rules","payment_reference"])assert.ok(!(key in b.data[0]));assert.ok(!("owner_id" in b.data[0].venue));});
+test("invalid and repeated query fields rejected before list query",async()=>{const f=fixture();for(const p of ["/moments?limit=0","/moments?limit=51","/moments?limit=-1","/moments?limit=1.5","/moments?limit=2&limit=3","/moments?x=1","/moments?limit="])await result(f,p,400);assert.deepEqual(f.calls,[]);});
+test("public list remains anonymous even with caller token",async()=>{const f=fixture();await result(f,"/moments",200,{token:FORGED});assert.deepEqual(f.calls,[["list",50]]);});
+test("private row, invalid count or data errors fail closed",async()=>{for(const out of [{data:[{...row,visibility:"private"}],count:1},{data:[{...row,status:"draft"}],count:1},{data:[row],count:null},{data:[row],count:0},{data:[row],count:1,error:{message:"synthetic"}}])await result(fixture({publicList:async()=>out}),"/moments",503);});
+test("public detail allowlists venue",async()=>{const f=fixture();const b=await result(f,"/moments/"+MOM,200);assert.equal(b.data.id,MOM);assert.equal(b.data.venue.id,VEN);assert.ok(!("organizer_id" in b.data));assert.ok(!("owner_id" in b.data.venue));});
+test("absent and private detail equally 404",async()=>{const a=await result(fixture({publicDetail:async()=>({data:{...row,visibility:"private"}})}),"/moments/"+MOM,404);const b=await result(fixture(),"/moments/"+OTHER,404);assert.deepEqual(a,b);});
+test("external source links reject invalid schemes and credentials",async()=>{for(const url of ["javascript:void(0)","https://user:pass@example.test","http://example.test"]){const f=fixture({publicDetail:async()=>({data:{...row,external_source_url:url}})});assert.equal((await result(f,"/moments/"+MOM,200)).data.external_source_url,null);}});
+test("invalid ID and unknown route do not read data",async()=>{const f=fixture();for(const p of ["/moments/abc","/moments/"+MOM+"/extra","/moments/"+MOM+"?x=1"])await result(f,p,400);await result(f,"/other",404);assert.deepEqual(f.calls,[]);});
+test("anonymous economy denied before data access",async()=>{const f=fixture();await result(f,"/economy/"+OWN,401);assert.deepEqual(f.calls,[]);});
+test("unverified JWT denied before data access",async()=>{const f=fixture();await result(f,"/economy/"+OWN,401,{token:FORGED});assert.deepEqual(f.calls,[["auth",FORGED]]);});
+test("different actor denied before account query",async()=>{const f=fixture();await result(f,"/economy/"+OTHER,403,{token:TOKEN});assert.deepEqual(f.calls,[["auth",TOKEN]]);});
+test("verified actor sees own exact balances via scoped token",async()=>{const f=fixture();const b=await result(f,"/economy/"+OWN,200,{token:TOKEN});assert.deepEqual(f.calls,[["auth",TOKEN],["economy",TOKEN,OWN]]);assert.deepEqual(b,{user_id:OWN,balances:{points:12,keys:2,gems:"1.25"},tier:"starter"});});
+test("missing account or database errors are not zero",async()=>{await result(fixture({ownEconomy:async()=>({data:null})}),"/economy/"+OWN,404,{token:TOKEN});const b=await result(fixture({ownEconomy:async()=>({error:{message:"synthetic"},data:null})}),"/economy/"+OWN,503,{token:TOKEN});assert.deepEqual(b,{error:"Economy unavailable"});});
+test("null balance preserved; incomplete values fail closed",async()=>{const f=fixture({ownEconomy:async()=>({data:{points_balance:null,keys_balance:0,gems_balance:null,user_tier:null}})});assert.deepEqual((await result(f,"/economy/"+OWN,200,{token:TOKEN})).balances,{points:null,keys:0,gems:null});await result(fixture({ownEconomy:async()=>({data:{points_balance:1}})}),"/economy/"+OWN,503,{token:TOKEN});});
+test("authentication outage is unavailable",async()=>{const f=fixture({authenticate:async()=>({id:null,unavailable:true})});await result(f,"/economy/"+OWN,503,{token:TOKEN});assert.deepEqual(f.calls,[]);});
+test("check-in disabled for anonymous, unverified and verified callers",async()=>{const f=fixture();await result(f,"/checkins",401,{method:"POST",body:{}});await result(f,"/checkins",401,{token:FORGED,method:"POST",body:{}});for(const user_id of [OWN,OTHER])await result(f,"/checkins",503,{token:TOKEN,method:"POST",body:{moment_id:MOM,user_id}});assert.deepEqual(f.calls,[["auth",FORGED],["auth",TOKEN],["auth",TOKEN]]);});
+test("internal error details are not returned",async()=>{const f=fixture({publicDetail:async()=>{throw Error("synthetic confidential error")}});assert.deepEqual(await result(f,"/moments/"+MOM,503),{error:"Service unavailable"});});
+test("no-store private response and CORS preflight",async()=>{const f=fixture();const r=await f.handler(request("/economy/"+OWN,{token:TOKEN}));assert.equal(r.headers.get("cache-control"),"no-store");await result(f,"/checkins",204,{method:"OPTIONS",prefix:"/agent-surface"});});
+test("adapter uses exact public and scoped account contracts only",()=>{const text=readFileSync(new URL("index.ts",import.meta.url),"utf8");assert.match(text,/SUPABASE_ANON_KEY/);assert.doesNotMatch(text,/SERVICE_ROLE|proof_submissions|agent_access_keys|\.insert\(|\.update\(|\.select\(\s*["']\*/);assert.match(text,/client\(token\)\.from\("users"\)\.select\(ECONOMY_COLUMNS\)\.eq\("id",id\)/);assert.match(text,/client\(\)\.from\("view_public_moment_directory"\)/);assert.doesNotMatch(PUBLIC_COLUMNS,/host_id|organizer_id|claimed_by|payment_reference/);assert.equal(ECONOMY_COLUMNS,"points_balance,keys_balance,gems_balance,user_tier");});
+

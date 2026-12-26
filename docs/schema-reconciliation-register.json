@@ -94,8 +94,12 @@
       "status": "pending_investigation",
       "classification": "Incomplete product implementation",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Current catalog and reviewed live function source comparison",
+        "reference": "supabase/functions/agent-surface/index.ts; docs/agent-surface/README.md",
+        "verifiedAt": "2026-12-26T03:09:18Z"
+      },
+      "verification": "Live limited Agent Surface v3 does not require this absent legacy relation. Repository alignment removes the identified previous caller. Repository-wide retirement and any separate token-management feature remain unverified; do not create this table or infer feature completion."
     },
     {
       "id": "DBR-008",
@@ -1255,6 +1259,40 @@
         "verifiedAt": "2026-12-25T21:53:00Z"
       },
       "verification": "Publisher enforces three specifically authorized source/event tuples, mandatory exact source scope and source-ID reassignment rejection. Existing role ACL and legacy behavior preserved, rollback tested. This safeguard itself does not publish events, transfer ownership or authorize any other source."
+    },
+    {
+      "id": "DBR-096",
+      "original": false,
+      "candidate": false,
+      "relation": "Agent Surface public and own-account availability contract",
+      "exampleCaller": "supabase/functions/agent-surface/index.ts",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P0",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Approved live function replacement, exact deployed source readback, bounded synthetic and public read tests",
+        "reference": "docs/agent-surface/README.md; supabase/functions/agent-surface/handler.test.mjs",
+        "verifiedAt": "2026-12-26T01:48:22Z"
+      },
+      "verification": "Exact v3 bundle verified active and scoped to public discovery and authenticated own-account economy reads. Unavailable actions remain disabled. 21 synthetic tests and public/anonymous live checks passed; no authenticated real-account probe or proof write. Repository parity source verified against live v3. No new credential, grants, or database objects."
+    },
+    {
+      "id": "DBR-097",
+      "original": false,
+      "candidate": false,
+      "relation": "public commerce directory stock availability and access contract",
+      "exampleCaller": "public.view_public_commerce_directory; apps/web/src/pages/Marketplace.tsx; apps/web/src/pages/CommerceDetail.tsx; apps/web/src/pages/VenueProfile.tsx",
+      "productionPresence": "existing_infrastructure",
+      "priority": "P2",
+      "status": "resolved",
+      "classification": "Security or data integrity issue",
+      "evidence": {
+        "method": "Merged production release, migration ledger and public hosted QA",
+        "reference": "https://github.com/andremillwood/Promorang-x/pull/210; supabase/migrations/20261226015655_reconcile_public_directory_inventory.sql",
+        "verifiedAt": "2026-12-26T03:09:18Z"
+      },
+      "verification": "Verified six existing public identities, prices and currencies, 54-column directory signature preserved, six actual zero stock rows and zero unlimited rows. CI and hosted public QA passed. No actual order, payment, inventory acquisition or merchant activation occurred. This is bounded availability and access correctness, not merchant adoption."
     }
   ],
   "reviewedContracts": [
@@ -1376,6 +1414,48 @@
       "reference": "public.view_public_commerce_directory relkind v; visibility text exists in current live view; security_invoker and anonymous SELECT preserved. Read-only anonymous public-active aggregate succeeded.",
       "checkedAt": "2026-12-26T01:52:06Z",
       "test": "Synthetic SQL fixture verifies unchanged public row identity/price/schema and scoped reach; frontend detail tests verify exact public active filters and unavailable inventory cannot initiate checkout."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"column\",\"public\",\"view_public_moment_directory\",\"starts_at\"]",
+      "method": "live_catalog",
+      "reference": "Live view_public_moment_directory is a verified anonymous-readable view; id and starts_at fields present. Public active/open directory filtering retained.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic bounded list/detail checks; live anonymous list and known public detail returned HTTP200, invalid limit rejected."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"dynamic\",\"public\",\"view_public_moment_directory\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "Live public directory view grants anon SELECT; PUBLIC_COLUMNS fixed twenty-column allowlist in handler.ts verified against live metadata. Excludes nonpublic ownership and internal state fields.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic public projection tests; live anonymous list and known public detail returned HTTP200. No private row probe."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"operation\",\"public\",\"view_public_moment_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Live view_public_moment_directory is a verified anonymous-readable view; id and starts_at fields present. Public active/open directory filtering retained.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic bounded list/detail checks; live anonymous list and known public detail returned HTTP200, invalid limit rejected."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"relation\",\"public\",\"view_public_moment_directory\",null]",
+      "method": "live_catalog",
+      "reference": "Live view_public_moment_directory is a verified anonymous-readable view; id and starts_at fields present. Public active/open directory filtering retained.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic bounded list/detail checks; live anonymous list and known public detail returned HTTP200, invalid limit rejected."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"column\",\"public\",\"view_public_moment_directory\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Live view_public_moment_directory is a verified anonymous-readable view; id and starts_at fields present. Public active/open directory filtering retained.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic bounded list/detail checks; live anonymous list and known public detail returned HTTP200, invalid limit rejected."
+    },
+    {
+      "key": "[\"supabase/functions/agent-surface/index.ts\",\"dynamic\",\"public\",\"users\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "Live users RLS enabled; authenticated SELECT and self policy confirmed. Fixed ECONOMY_COLUMNS constant selects four existing fields via authenticated caller-scoped client.",
+      "checkedAt": "2026-12-26T03:09:18Z",
+      "test": "Synthetic authenticated own balance, unavailable data, no-store and account mismatch tests; live anonymous denial verified. No actual authenticated account checked."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
