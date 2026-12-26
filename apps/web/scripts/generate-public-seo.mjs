@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import ts from "typescript";
 import { seoTranslatedMetadata, seoEquivalentLocales, seoDocumentLocale } from "../src/lib/seo-locale-policy.mjs";
 
 // Match Vite's production precedence so local verification can use pulled
@@ -16,6 +17,33 @@ for (const filename of [".env.production.local", ".env.local", ".env.production"
 
 // Production URLs are independent of the request host (including Vercel previews).
 const site = "https://www.promorang.co";
+
+// The web catalog is the source of published guides. Node 20 cannot import
+// TypeScript, so transpile only these trusted, repository-owned data modules
+// (their imports are type-only). Do not scrape prose from rendered HTML or
+// maintain a second hand-authored article list.
+async function loadSourceCatalog(relativePath, optional = false) {
+  let source;
+  try { source = await readFile(new URL(relativePath, import.meta.url), "utf8"); }
+  catch (error) { if (optional && error.code === "ENOENT") return null; throw error; }
+  const { outputText, diagnostics } = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, verbatimModuleSyntax: true },
+    reportDiagnostics: true,
+  });
+  if (diagnostics?.some(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error)) {
+    throw Error(`[public-seo] Invalid source catalog: ${relativePath}`);
+  }
+  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+}
+const [{ getKnowledgeArticles }, { knowledgeEn, knowledgeEs, knowledgePtBR }, marketingCatalog] = await Promise.all([
+  loadSourceCatalog("../src/i18n/knowledge-content.ts"),
+  loadSourceCatalog("../src/i18n/knowledge-copy.ts"),
+  // The V8 marketing catalog arrives with the separate UI candidate. Do
+  // not make legacy claim-heavy marketing copy indexable before it exists.
+  loadSourceCatalog("../src/i18n/public-participation-copy.ts", true),
+]);
+const marketing = marketingCatalog?.publicParticipationCopy?.en;
+if (marketingCatalog && !marketing) throw Error("[public-seo] Missing public participation marketing copy");
 const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "";
 const feedUrl = process.env.PUBLIC_MOMENT_FEED_URL || "https://api.promorang.co/api/moments/feed";
@@ -124,6 +152,121 @@ for (const [path, [title, description]] of Object.entries(staticCopy)) {
     ] : [],
   });
 }
+// Index only actual known public guide IDs. Missing/invalid or duplicate
+// catalog entries are a build error rather than a fabricated snapshot.
+const articles = getKnowledgeArticles("en");
+const guideIds = new Set();
+if (!Array.isArray(articles) || !articles.length) throw Error("[public-seo] Knowledge catalog is empty");
+for (const article of articles) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.id) || guideIds.has(article.id)
+    || !cleanText(article.title) || !cleanText(article.summary)
+    || !cleanText(knowledgeEn[`knowledge.role.${article.role}`])
+    || !Array.isArray(article.steps) || !article.steps.length || !article.steps.every(step => cleanText(step))
+    || !cleanText(article.action) || typeof article.playbook !== "boolean") {
+    throw Error("[public-seo] Invalid or duplicate Knowledge guide");
+  }
+  guideIds.add(article.id);
+}
+const k = key => {
+  const text = cleanText(knowledgeEn[`knowledge.${key}`]);
+  if (!text) throw Error(`[public-seo] Missing Knowledge copy: ${key}`);
+  return text;
+};
+const guidePath = article => `/guides/${article.id}`;
+const guideLink = article => ({ path: guidePath(article), title: article.title, description: article.summary });
+const knowledgeLabels = key => ({
+  es: knowledgeEs[`knowledge.${key}`],
+  pt: knowledgePtBR[`knowledge.${key}`],
+});
+const knowledgeNav = [
+  { path: "/help", title: k("faq") }, { path: "/guides", title: k("allGuides") },
+  { path: "/academy", title: k("academy") }, { path: "/playbooks", title: k("playbooks") },
+  { path: "/contact", title: k("support") },
+];
+const roles = [...new Set(articles.map(article => article.role))];
+const collect = (path, seoTitle, heading, description, visibleDescription, sections) => ({
+  path, title: seoTitle, heading, description, visibleDescription,
+  sourceOnly: true, type: "WebPage", links: knowledgeNav.filter(link => link.path !== path),
+  sections,
+  schema: webSchema(path, seoTitle, description),
+});
+const guideSections = [{ title: k("practical"), items: articles.map(guideLink) }];
+if (marketing) {
+  if (![marketing.guideIntroTitle, marketing.guideIntro, marketing.guidePublic, marketing.guideSuggested].every(cleanText)
+    || !Array.isArray(marketing.guideLinks) || !marketing.guideLinks.length
+    || !marketing.guideLinks.every(id => guideIds.has(id))) throw Error("[public-seo] Invalid public learning catalog");
+  guideSections.unshift(
+    { title: marketing.guideIntroTitle, paragraphs: [marketing.guideIntro, marketing.guidePublic] },
+    { title: marketing.guideSuggested, items: marketing.guideLinks.map(id => guideLink(articles.find(article => article.id === id))) },
+  );
+}
+add(collect("/guides", k("centre"), k("heading"), k("description"), k("libraryDescription"), guideSections));
+add(collect("/academy", k("articleTitle").replace("{{title}}", k("learnByRole")), k("learnByRole"),
+  k("academyDescription"), k("academyDescription"),
+  [{ title: k("learnByRole"), paragraphs: [k("intro")] },
+    ...roles.map(role => ({ title: k(`role.${role}`), items: articles.filter(article => article.role === role).map(guideLink) }))]));
+const playbooks = articles.filter(article => article.playbook);
+add(collect("/playbooks", k("articleTitle").replace("{{title}}", k("commercial")), k("commercial"),
+  k("playbookDescription"), k("playbookDescription"),
+  [{ title: k("commercial"), items: playbooks.map(guideLink) }]));
+
+// Only public action links belong in the crawlable snapshot; authenticated
+// studio/workspace destinations remain available after hydration if appropriate.
+const publicGuideActionPaths = new Set([
+  "/discover/rewards", "/discover/moments", "/for-creators", "/for-merchants", "/for-brands",
+  "/for-communities", "/for-agencies", "/business/start", "/promopush/info", "/organizer", "/hosts", "/pricing", "/contact",
+]);
+for (const article of articles) {
+  const path = guidePath(article), seoTitle = k("articleTitle").replace("{{title}}", article.title);
+  const related = articles.filter(other => other.role === article.role && other.id !== article.id).map(guideLink);
+  const action = publicGuideActionPaths.has(article.href) ? [{ path: article.href, title: article.action }] : [];
+  add({ path, title: seoTitle, heading: article.title, description: article.summary, sourceOnly: true, type: "WebPage",
+    links: knowledgeNav.filter(link => link.path !== path),
+    sections: [
+      { title: k("getStarted"), ordered: article.steps, items: action },
+      ...(related.length ? [{ title: k("related"), items: related }] : []),
+    ],
+    schema: webSchema(path, seoTitle, article.summary),
+  });
+}
+// Connect indexed knowledge to existing genuine public entry pages.
+pages.get("/").links.push({ path: "/guides", title: k("centre"), linkTitles: knowledgeLabels("centre") });
+pages.get("/help").links.push(...knowledgeNav.filter(link => link.path !== "/help"));
+pages.get("/for-merchants").links.push({ path: "/guides", title: k("allGuides"), linkTitles: knowledgeLabels("allGuides") }, { path: "/playbooks", title: k("playbooks"), linkTitles: knowledgeLabels("playbooks") });
+pages.get("/hosting").links.push({ path: "/guides", title: k("allGuides"), linkTitles: knowledgeLabels("allGuides") });
+
+// Actual V8 public marketing content only, not duplicate or aspirational
+// claims. Existing UI catalog is authoritative for titles, summary and body.
+if (marketing) {
+  const required = ["businessSeo", "businessSeoDescription", "businessTitle", "businessDescription", "businessPlan",
+    "pushSeo", "pushSeoDescription", "pushTitle", "pushDescription", "pushContext", "pushContextCopy",
+    "pushWays", "pushHow", "pushNoteTitle", "pushNote"];
+  if (!required.every(key => cleanText(marketing[key]))
+    || ![marketing.pushRoutes, marketing.pushSteps].every(items => Array.isArray(items) && items.length
+      && items.every(item => cleanText(item.title) && cleanText(item.copy)))) throw Error("[public-seo] Incomplete V8 marketing catalog");
+  add({ path: "/business/start", title: marketing.businessSeo, heading: marketing.businessTitle,
+    description: marketing.businessSeoDescription, visibleDescription: marketing.businessDescription, sourceOnly: true, type: "WebPage",
+    schema: webSchema("/business/start", marketing.businessSeo, marketing.businessSeoDescription),
+    sections: [{ title: marketing.businessKicker, paragraphs: [marketing.businessPlan], items: [
+      { path: "/solutions", title: marketing.businessSolutions },
+      { path: "/promopush/info", title: marketing.businessPromoPush },
+      { path: "/guides", title: k("allGuides") },
+    ] }],
+  });
+  add({ path: "/promopush/info", title: marketing.pushSeo, heading: marketing.pushTitle,
+    description: marketing.pushSeoDescription, visibleDescription: marketing.pushDescription, sourceOnly: true, type: "WebPage",
+    schema: webSchema("/promopush/info", marketing.pushSeo, marketing.pushSeoDescription),
+    links: [{ path: "/business/start", title: marketing.pushPrimary }, { path: "/guides", title: marketing.pushGuides }],
+    sections: [
+      { title: marketing.pushContext, paragraphs: [marketing.pushContextCopy] },
+      { title: marketing.pushWays, paragraphs: marketing.pushRoutes.map(item => `${item.title}: ${item.copy}`) },
+      { title: marketing.pushHow, ordered: marketing.pushSteps.map(item => `${item.title}: ${item.copy}`) },
+      { title: marketing.pushNoteTitle, paragraphs: [marketing.pushNote] },
+    ],
+  });
+  pages.get("/solutions").links.push({ path: "/business/start", title: marketing.businessSeo }, { path: "/promopush/info", title: marketing.pushSeo });
+}
+
 // Retain the archived share preview and cancelled-event schema without indexing closed participation.
 const AFTRHRS_OG = "/og/aftrhrs.jpg";
 const aftrHrsShare = {
@@ -367,8 +510,10 @@ function inject(page, locale) {
   const language = snapshotLocale(page, locale);
   const localized = seoTranslatedMetadata(page.path, locales[language].hreflang);
   const pageTitle = localized?.[0] || page.title;
-  const visibleDescription = localized?.[1] || page.description || "";
-  const description = visibleDescription.slice(0, 200);
+  const seoDescription = localized?.[1] || page.description || "";
+  const visibleDescription = localized?.[1] || page.visibleDescription || seoDescription;
+  const heading = localized?.[0] || page.heading || pageTitle;
+  const description = seoDescription.slice(0, 200);
   const canonicalLanguage = seoDocumentLocale(page.canonicalPath || page.path, locales[locale].hreflang);
   const canonicalLocale = Object.keys(locales).find(key => locales[key].hreflang === canonicalLanguage) || "en";
   const canonical = site + localizedPath(page.canonicalPath || page.path, canonicalLocale);
@@ -386,10 +531,10 @@ function inject(page, locale) {
     page.imageWidth ? rel("og:image:width", page.imageWidth, "property") : "",
     page.imageHeight ? rel("og:image:height", page.imageHeight, "property") : "",
     rel("twitter:site", "@promorang"), rel("twitter:card", "summary_large_image"), rel("twitter:title", pageTitle), rel("twitter:description", description), rel("twitter:image", image), rel("twitter:image:alt", page.imageAlt || pageTitle),
-    `<script data-rh="true" type="application/ld+json">${JSON.stringify(snapshotSchema(page, language, canonical, pageTitle, visibleDescription)).replace(/</g, "\\u003c")}</script>`,
+    `<script data-rh="true" type="application/ld+json">${JSON.stringify(snapshotSchema(page, language, canonical, pageTitle, seoDescription)).replace(/</g, "\\u003c")}</script>`,
   ].join("\n");
-  const renderLinks = items => items?.length ? `<ul>${items.map(item => `<li><a href="${escapeHtml(localizedPath(item.path, locale))}">${escapeHtml(item.linkTitles?.[language] || localizedLinks[language]?.[item.title] || item.title)}</a></li>`).join("")}</ul>` : "";
-  const visible = `<main data-public-seo-snapshot><article><h1>${escapeHtml(pageTitle)}</h1><p>${escapeHtml(visibleDescription)}</p>${page.location ? `<p>${escapeHtml(page.location)}</p>` : ""}${page.date ? `<p><time datetime="${escapeHtml(page.date)}">${escapeHtml(page.date)}</time></p>` : ""}${renderLinks(page.links)}${(page.sections || []).map(section => `<section><h2>${escapeHtml(section.title)}</h2>${renderLinks(section.items)}</section>`).join("")}</article></main>`;
+  const renderLinks = items => items?.length ? `<ul>${items.map(item => `<li><a href="${escapeHtml(localizedPath(item.path, page.sourceOnly ? language : locale))}">${escapeHtml(item.linkTitles?.[language] || localizedLinks[language]?.[item.title] || item.title)}</a>${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}</li>`).join("")}</ul>` : "";
+  const visible = `<main data-public-seo-snapshot><article><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(visibleDescription)}</p>${page.location ? `<p>${escapeHtml(page.location)}</p>` : ""}${page.date ? `<p><time datetime="${escapeHtml(page.date)}">${escapeHtml(page.date)}</time></p>` : ""}${renderLinks(page.links)}${(page.sections || []).map(section => `<section><h2>${escapeHtml(section.title)}</h2>${(section.paragraphs || []).map(text => `<p>${escapeHtml(text)}</p>`).join("")}${section.ordered?.length ? `<ol>${section.ordered.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}${renderLinks(section.items)}</section>`).join("")}</article></main>`;
   return cleanShell.replace(/<html lang="[^"]+"/, `<html lang="${locales[language].hreflang}"`).replace("</head>", meta + "\n</head>").replace('<div id="root"></div>', `<div id="root">${visible}</div>`);
 }
 async function emit(page, locale) {
@@ -404,6 +549,10 @@ for (let i = 0; i < jobs.length; i += 50) await Promise.all(jobs.slice(i, i + 50
 const indexable = [...pages.values()].filter(page => !page.noindex && (!page.canonicalPath || page.canonicalPath === page.path));
 const urls = indexable.flatMap(page => availableLocales(page).map(locale => `<url><loc>${escapeHtml(site + locales[locale].prefix + page.path)}</loc>${alternateLinks(page, "xhtml:link")}</url>`));
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n";
+// Immutable per-deployment fallback for a later separately reviewed runtime
+// overlay. No route points to a runtime generator yet; both files contain the
+// exact same successfully generated canonical sitemap.
+await writeFile(join(dist, "sitemap-snapshot.xml"), xml);
 await writeFile(join(dist, "sitemap.xml"), xml);
 console.log(`[public-seo] ${jobs.length} snapshots; ${urls.length} eligible sitemap URLs; ${moments.length} current events; ${venues.length} venue records; ${[...duplicateCandidates.values()].filter(v => v.length > 1).length} possible exact duplicate venue groups (review required).`);
 

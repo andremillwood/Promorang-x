@@ -9,8 +9,8 @@ import { HomeOpportunityCard } from "./HomeOpportunityCard";
 import { HomeOfferRequest } from "./HomeValueEntry";
 import { buildHomeOpportunities, type HomeMission, type OpportunityKind } from "./home-opportunities";
 
-export function HomeOpportunities({ market, moments, momentsLoading, momentsError, retryMoments }: {
-  market: string; moments: CanonicalMoment[]; momentsLoading: boolean; momentsError: boolean; retryMoments: () => unknown;
+export function HomeOpportunities({ market, moments, momentsLoading, momentsError, retryMoments, compact = false }: {
+  market: string; moments: CanonicalMoment[]; momentsLoading: boolean; momentsError: boolean; retryMoments: () => unknown; compact?: boolean;
 }) {
   const { t } = useI18n();
   const offers = usePublicOffers();
@@ -46,7 +46,7 @@ export function HomeOpportunities({ market, moments, momentsLoading, momentsErro
   }, []);
   const [now, setNow] = useState(Date.now);
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
-  const inventory = buildHomeOpportunities(offers.data || [], moments, missions.data || [], now);
+  const inventory = buildHomeOpportunities(compact && offers.isError ? [] : offers.data || [], compact && momentsError ? [] : moments, compact && missions.isError ? [] : missions.data || [], now);
   const allLoading = offers.isLoading || momentsLoading || missions.isFetching;
   const kind = selected || inventory[0]?.kind || (allLoading ? "offers" : "request");
   const entries = inventory.filter(item => item.kind === kind);
@@ -57,7 +57,7 @@ export function HomeOpportunities({ market, moments, momentsLoading, momentsErro
 
   // Rotate real inventory only. Requests are never replaced while somebody is composing one.
   const rotationKey = inventory.map(entry => `${entry.kind}:${entry.id}`).join("|");
-  const canRotate = inventory.length > 1 && kind !== "request";
+  const canRotate = !compact && inventory.length > 1 && kind !== "request";
   useEffect(() => {
     if (!canRotate || paused || hovered || focused || reducedMotion) return;
     const timer = window.setInterval(() => {
@@ -76,7 +76,7 @@ export function HomeOpportunities({ market, moments, momentsLoading, momentsErro
   const move = (direction: number) => { setPaused(true); setIndex(current => (current + direction + entries.length) % Math.max(1, entries.length)); };
   const position = t("homeOpportunity.position", { current: index % Math.max(1, entries.length) + 1, total: entries.length });
 
-  return <div className="home-opportunities"
+  return <div className={compact ? "home-opportunities home-opportunities--compact" : "home-opportunities"}
     onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
@@ -116,8 +116,8 @@ export function HomeOpportunities({ market, moments, momentsLoading, momentsErro
         if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
       }}
     >
-      <HomeOpportunityCard key={`${item.kind}:${item.id}`} item={item} />
-    </div> : <div><p className="home-opportunity-empty">{t("homeOpportunity.empty")}</p><HomeOfferRequest market={market} /></div>}
+      <HomeOpportunityCard key={`${item.kind}:${item.id}`} item={item} compact={compact} />
+    </div> : <div>{!compact || !error ? <p className="home-opportunity-empty">{t("homeOpportunity.empty")}</p> : null}<HomeOfferRequest market={market} /></div>}
     {entries.length > 1 ? <div className="home-opportunity-controls">
       <button type="button" aria-label={t("homeOpportunity.previous")} onClick={() => move(-1)}><ArrowLeft size={16} aria-hidden="true" /></button>
       <span role="status" aria-live={paused || focused ? "polite" : "off"} aria-atomic="true"><span aria-hidden="true">{index % entries.length + 1} / {entries.length}</span><span className="sr-only">{position}: {item?.title}</span></span>

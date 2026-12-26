@@ -1,0 +1,82 @@
+/* Installed entry is a presentation layer; no timed splash or overlay. */
+.installed-launch-screen {
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;
+  background:#111;color:#f8f2e8;font-family:var(--promorang-font-ui);font-size:.92rem;font-weight:600;
+}
+.installed-launch-screen img { width:104px;height:104px;border-radius:22px; }
+.installed-welcome,.promorang-auth-entry {
+  --entry-bg:#f7f2e8;--entry-ink:#171512;--entry-muted:#5f574b;--entry-line:#d4cabe;--entry-input:#fffdf8;
+  --entry-accent:#a13a00;--entry-button:#fe5c08;--entry-button-ink:#171512;
+  color:var(--entry-ink);background:var(--entry-bg);font-family:var(--promorang-font-ui);
+  font-style:normal;min-height:100vh;min-height:100dvh;min-width:0;
+}
+.dark :is(.installed-welcome,.promorang-auth-entry) {
+  --entry-bg:#151413;--entry-ink:#f7f2e8;--entry-muted:#ccc2b3;--entry-line:#5e574e;--entry-input:#211f1c;
+  --entry-accent:#ff995c;--entry-button:#fe6a19;--entry-button-ink:#171512;
+}
+.installed-welcome {display:grid;grid-template-columns:minmax(0,1fr); }
+.welcome-art {min-width:0;position:relative;overflow:hidden;min-height:clamp(220px,38svh,420px);background:#111;isolation:isolate;}
+.welcome-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.welcome-art::after {position:absolute;content:"";inset:0;background:linear-gradient(180deg,rgba(0,0,0,.68),transparent 42%,rgba(3,3,3,.2));z-index:0;}
+.welcome-art.welcome-card .welcome-image {object-fit:contain;padding:2.4rem 2rem 1rem;}
+.welcome-art-caption {position:absolute;z-index:1;top: max(1rem,env(safe-area-inset-top));left:clamp(1rem,4vw,2.5rem);display:flex;gap:.8rem;align-items:center;color:#fff;font-weight:800;font-size:1rem;letter-spacing:.05em;}
+.welcome-art-caption img {width:46px;height:46px;border-radius:9px;}
+.welcome-editorial {min-width:0;display:flex;flex-direction:column;padding:clamp(1.2rem,5vw,3.75rem);padding-bottom:max(1.5rem,calc(env(safe-area-inset-bottom) + 1rem));}
+.welcome-toolbar {display:flex;gap:1rem;align-items:center;justify-content:space-between;}
+.welcome-progress {display:flex;gap:.3rem;flex:1;max-width:130px;}
+.welcome-progress span {height:3px;flex:1;background:var(--entry-line);}
+.welcome-progress span[data-active="true"] {background:var(--entry-accent);}
+.welcome-subtle,.welcome-choices button,.welcome-choices a {min-height:44px;color:var(--entry-accent);font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;}
+.welcome-step {font-size:.76rem;color:var(--entry-muted);margin:.15rem 0 1.35rem;}
+.welcome-story {max-width:34rem;}
+.welcome-eyebrow,.auth-entry-eyebrow {font-size:.76rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--entry-accent);margin:0 0 .65rem;}
+.installed-welcome h1,.promorang-auth-entry h1,.auth-entry-visual h2 {font-family:var(--promorang-font-display);font-style:normal;font-weight:800;letter-spacing:-.035em;line-height:1.08;}
+.installed-welcome h1 {font-size:clamp(2.08rem,8vw,4rem);margin:0;overflow-wrap:anywhere;}
+.installed-welcome h1:focus {outline:none;}
+.welcome-copy {margin:1rem 0 1.8rem;font-size:clamp(.96rem,3.9vw,1.12rem);line-height:1.6;color:var(--entry-muted); }
+.welcome-actions {margin-top:auto;max-width:34rem;}
+.welcome-move {display:flex;gap:.65rem;align-items:stretch;}
+.welcome-primary,.welcome-back {min-height:52px;display:flex;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;font-weight:800;}
+.welcome-primary {flex:1;background:var(--entry-button);color:var(--entry-button-ink);padding:.85rem 1.15rem;justify-content:space-between;border-radius:3px;text-align:left;}
+.welcome-back {width:54px;flex:none;border:1px solid var(--entry-line);border-radius:3px;}
+.welcome-choices {display:flex;gap:.25rem 1.2rem;flex-wrap:wrap;margin-top:.55rem;align-items:center;}
+.welcome-choices button,.welcome-choices a {font-size:.88rem;}
+:is(.installed-welcome,.promorang-auth-entry) :is(button,a,input):focus-visible {outline:3px solid var(--entry-accent);outline-offset:3px;}
+.promorang-auth-entry {display:flex;align-items:stretch;min-width:0;}
+.auth-entry-form {flex:1;min-width:0;padding:max(1.2rem,env(safe-area-inset-top)) clamp(1.2rem,5vw,3rem) max(2rem,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-start;}
+.auth-entry-panel {width:100%;max-width:440px;min-width:0;}
+.auth-entry-back {color:var(--entry-muted);font-size:.83rem;min-height:44px;display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;font-weight:600;}
+.auth-entry-brand {display:flex;gap:.7rem;align-items:center;font-size:1.03rem;letter-spacing:.07em;font-weight:800;margin-bottom:1.8rem;}
+.auth-entry-brand img {width:42px;height:42px;border-radius:8px;}
+.promorang-auth-entry h1 {font-size:clamp(2rem,6vw,3rem);margin:0 0 .75rem;color:var(--entry-ink);}
+.auth-entry-description {color:var(--entry-muted);font-size:.95rem;line-height:1.6;margin-bottom:1.5rem;}
+.promorang-auth-entry input {min-height:50px;background:var(--entry-input);color:var(--entry-ink);border:1px solid var(--entry-line);border-radius:3px;font-size:16px;padding:.75rem;}
+.promorang-auth-entry input::placeholder {color:var(--entry-muted);opacity:.87;}
+.promorang-auth-entry label {color:var(--entry-ink);font-weight:600;}
+.promorang-auth-entry .text-muted-foreground {color:var(--entry-muted);}
+.auth-entry-divider {display:flex;align-items:center;gap:.7rem;color:var(--entry-muted);font-size:.78rem;margin:1.35rem 0;}
+.auth-entry-divider::before,.auth-entry-divider::after {content:"";height:1px;background:var(--entry-line);flex:1;}
+.auth-entry-submit {background:var(--entry-button)!important;color:var(--entry-button-ink)!important;font-weight:800;min-height:50px;border-radius:3px;}
+.auth-entry-google {border:1px solid var(--entry-line)!important;background:var(--entry-input)!important;color:var(--entry-ink)!important;min-height:50px;border-radius:3px;font-weight:600;}
+.auth-entry-legal {display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem;font-size:.8rem;}
+.auth-entry-legal a {display:flex;align-items:center;min-height:44px;color:var(--entry-muted);text-decoration:underline;text-underline-offset:.2em;}
+.auth-entry-visual {display:none;position:relative;isolation:isolate;min-width:0;background:#111;color:#fff;overflow:hidden;flex:1;}
+.auth-entry-visual>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;}
+.auth-entry-visual:before {position:absolute;content:"";inset:0;background:linear-gradient(10deg,#10100fea,rgba(16,16,15,.45) 55%,rgba(16,16,15,.08));z-index:-1;}
+.auth-entry-visual>div {max-width:38rem;padding:clamp(2rem,6vw,5rem);align-self:flex-end;}
+.auth-entry-visual h2 {font-size:clamp(2.2rem,4vw,4rem);margin:.6rem 0 1rem;}
+.auth-entry-visual p {color:#f7f2e8;font-size:1.05rem;line-height:1.55;}
+.auth-entry-visual .auth-entry-eyebrow {color:#ffb68b;font-size:.78rem;}
+.auth-entry-role-summary {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--entry-line);border-bottom:1px solid var(--entry-line);margin-bottom:1.25rem;}
+.auth-entry-role-summary p {color:var(--entry-muted);}
+.auth-entry-note,.auth-entry-role-option {border:1px solid var(--entry-line);background:var(--entry-input);border-radius:3px;}
+.auth-entry-role-option[aria-pressed="true"] {border-color:var(--entry-accent);box-shadow:inset 0 0 0 1px var(--entry-accent);}
+.promorang-auth-entry .text-primary {color:var(--entry-accent);}
+@media(min-width:920px) {
+  .installed-welcome {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:100vh;min-height:100dvh;}
+  .welcome-art {min-height:100%;}.welcome-editorial {padding:clamp(2rem,5vw,5rem);justify-content:center;}.welcome-story{margin:auto 0;}.welcome-actions{margin-top:2rem;}
+  .auth-entry-visual {display:flex;}.auth-entry-form {align-items:center;padding-block:2.5rem;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .installed-welcome *, .promorang-auth-entry * {transition:none!important;animation:none!important;scroll-behavior:auto!important;}
+}

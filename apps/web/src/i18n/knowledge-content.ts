@@ -19,14 +19,14 @@ const english = [
   {
     "id": "buy-tickets-or-rsvp",
     "role": "consumers",
-    "title": "Buy tickets or RSVP",
-    "summary": "Understand the difference between access and attendance.",
+    "title": "Find event access or save a plan",
+    "summary": "Distinguish an official ticket, RSVP, private plan and verified attendance.",
     "href": "/discover/moments",
     "action": "Find an event",
     "steps": [
-      "Open the event and review its access options.",
-      "Check whether payment or RSVP is required.",
-      "Keep your confirmation and follow entry instructions."
+      "Read the event date, location and actual access terms. If tickets are external, use the official event source.",
+      "A private saved plan, a shared link or interest does not reserve a seat, confirm payment or prove attendance.",
+      "Keep a real ticket or reservation receipt and follow the organizer’s instructions. Only independently verified participation establishes attendance."
     ],
     "playbook": false
   },
@@ -47,14 +47,14 @@ const english = [
   {
     "id": "earn-through-referrals",
     "role": "promoters",
-    "title": "Earn through referrals",
-    "summary": "Promote relevant opportunities with attributable links.",
+    "title": "Share and track referrals",
+    "summary": "Promote useful opportunities and distinguish an attributed outcome from a click.",
     "href": "/promopush/info",
     "action": "Explore PromoPush",
     "steps": [
-      "Review the campaign and commission conditions.",
-      "Use the assigned referral link when sharing.",
-      "Check confirmed outcomes rather than counting clicks as earnings."
+      "Choose a genuine opportunity that suits your audience; review eligibility and actual campaign terms before sharing.",
+      "Use the assigned campaign link or QR code. A click or scan is an observation, not a verified referral, proof of attendance or earning.",
+      "Check independently verified eligible outcomes and any approved commission terms. Do not assume every share, signup or sale qualifies."
     ],
     "playbook": false
   },
@@ -76,13 +76,13 @@ const english = [
     "id": "generate-qualified-leads",
     "role": "merchants",
     "title": "Generate qualified leads",
-    "summary": "Define the customer you want to acquire.",
+    "summary": "Define a real customer action and capture interest with consent.",
     "href": "/business/start",
     "action": "Start a business journey",
     "steps": [
-      "Define the service and target customer.",
-      "Specify what qualifies as an accepted lead.",
-      "Review and follow up on leads promptly."
+      "Define the service, intended audience, location and availability. Choose what makes an accepted lead useful.",
+      "Present a clear offer and request only the data needed for an interested customer to respond. Keep consent for marketing and follow-up separate.",
+      "Review and follow up only through an authorized channel. Record accepted leads, bookings and fulfilled outcomes separately from clicks and submitted forms."
     ],
     "playbook": false
   },
@@ -131,28 +131,28 @@ const english = [
   {
     "id": "recruit-event-promoters",
     "role": "organizers",
-    "title": "Recruit event promoters",
-    "summary": "Connect promotion to measurable outcomes.",
+    "title": "Plan event promotion and QR attribution",
+    "summary": "Coordinate authorized event promotion and distinguish exposure from attendance.",
     "href": "/promopush/info",
     "action": "Explore promoter tools",
     "steps": [
-      "Define the audience and promotion objective.",
-      "Agree commission and attribution conditions.",
-      "Review confirmed sales before settling commissions."
+      "Confirm the event owner, actual date, location, access conditions and the audience you want to reach.",
+      "Plan approved promoter assignments and use a campaign-specific link or QR code. Agree compensation terms separately; a QR scan is not a ticket or check-in.",
+      "Reconcile genuine confirmed participation and eligible conversions before any approved settlement. Do not count every visitor as an attendee."
     ],
     "playbook": false
   },
   {
     "id": "launch-a-brand-activation",
     "role": "brands",
-    "title": "Launch a brand activation",
-    "summary": "Translate a marketing objective into a measurable action.",
+    "title": "Plan a brand activation",
+    "summary": "Connect a genuine product, offer or event to a measurable outcome.",
     "href": "/for-brands",
     "action": "Explore brand solutions",
     "steps": [
-      "Choose awareness, trial, lead or sales objectives.",
-      "Define audience, budget and acceptable proof.",
-      "Review confirmed participation and campaign costs."
+      "Choose the real customer action, audience and source object. Use native discovery, an eligible location, or approved channels where relevant.",
+      "Define genuine inventory, location, timing, consent and proof requirements. Review quote, funding and permission before any paid distribution or incentive.",
+      "A saved plan is not a published activation. Measure actual verified outcomes and costs separately from exposure, projected results and unverified interest."
     ],
     "playbook": true
   },
@@ -173,14 +173,14 @@ const english = [
   {
     "id": "run-a-product-sampling-campaign",
     "role": "fmcg",
-    "title": "Run a product sampling campaign",
-    "summary": "Measure product trial rather than distribution alone.",
+    "title": "Plan a store or product trial campaign",
+    "summary": "Connect actual stock, location and scheduled promotion to a measurable product trial.",
     "href": "/for-brands",
     "action": "Explore activation solutions",
     "steps": [
-      "Choose locations and eligible participants.",
-      "Define stock, sampling instructions and evidence.",
-      "Measure confirmed trials and subsequent purchase where available."
+      "Choose participating stores, plazas or events with authorization, confirmed stock and an actual schedule. Agree staffing and geographic coverage.",
+      "Set sampling terms and eligibility; plan native discovery, labeled sponsored placement, QR or approved channel distribution without inventing availability.",
+      "Measure recorded trials separately from exposures and later purchases. Only independently verified outcomes satisfy agreed campaign terms."
     ],
     "playbook": false
   },
@@ -215,14 +215,14 @@ const english = [
   {
     "id": "monetize-community-activity",
     "role": "communities",
-    "title": "Monetize community activity",
-    "summary": "Create value through transparent partnerships.",
+    "title": "Build useful community partnerships",
+    "summary": "Create meaningful participation and consider transparent commercial partnerships separately.",
     "href": "/for-communities",
     "action": "Explore community partnerships",
     "steps": [
-      "Identify member needs and relevant partners.",
-      "Disclose incentives and agree attribution terms.",
-      "Track confirmed outcomes and distribute agreed rewards."
+      "Listen to real member needs and use Scenes or community activity to identify relevant partners; belonging does not imply a paid outcome.",
+      "Disclose sponsorship and agree actual participation, proof, consent and attribution terms. A private plan, share or contribution does not automatically earn cash.",
+      "Review verified participation and community benefit first. Any Points, Keys, Pieces or funded reward must follow separate approved eligibility and rights; no guaranteed value."
     ],
     "playbook": false
   },
@@ -398,13 +398,13 @@ const english = [
     "id": "run-a-weekly-participation-playbook",
     "role": "communities",
     "title": "Run a weekly participation playbook",
-    "summary": "Create a repeatable community activation cadence.",
+    "summary": "Help members discover, contribute, share and return through a useful recurring ritual.",
     "href": "/for-communities",
     "action": "Explore community tools",
     "steps": [
-      "Ask members what they need.",
-      "Source one relevant opportunity and communicate its terms.",
-      "Measure participation and use feedback to choose the next opportunity."
+      "Invite a genuine Ask or Want and review relevant Moments, Content and Places. A submitted request is not verified demand or a guaranteed order.",
+      "Choose one source-backed opportunity with clear availability, ownership and terms. Make sharing and private planning useful even when tickets come from elsewhere.",
+      "Review actual contributions, verified outcomes and feedback before choosing the next action. A Memory requires independently verified participation; no promised benefit from a click."
     ],
     "playbook": true
   },
@@ -412,13 +412,13 @@ const english = [
     "id": "report-campaign-performance",
     "role": "agencies",
     "title": "Report campaign performance",
-    "summary": "Separate reach from verified commercial outcomes.",
+    "summary": "Separate native discovery, QR and other exposures from verified commercial outcomes.",
     "href": "/for-agencies",
     "action": "Explore agency solutions",
     "steps": [
-      "Agree measurement definitions with the client.",
-      "Report spend, reach and confirmed actions separately.",
-      "Explain attribution limitations and recommend the next experiment."
+      "Agree the campaign, channel, audience, attribution and measurement definitions with the client. Clearly label paid placement and use approved consent and funding.",
+      "Report spend, impressions, clicks, signups, independently accepted leads, fulfilled orders and verified participation independently. Do not treat historical case-study figures as current results.",
+      "Reconcile confirmed outcomes and reversals against actual costs, explain source and attribution limits, and recommend the next measured experiment."
     ],
     "playbook": true
   }
@@ -435,13 +435,13 @@ const spanish = {
     ]
   },
   "buy-tickets-or-rsvp": {
-    "title": "Compra entradas o confirma asistencia",
-    "summary": "Entiende la diferencia entre acceso y asistencia.",
+    "title": "Encuentra acceso a un evento o guarda un plan",
+    "summary": "Distingue una entrada oficial, una reserva, un plan privado y la asistencia verificada.",
     "action": "Encontrar un evento",
     "steps": [
-      "Abre el evento y revisa sus opciones de acceso.",
-      "Verifica si se requiere pago o confirmación de asistencia.",
-      "Guarda tu confirmación y sigue las instrucciones de entrada."
+      "Revisa la fecha, lugar y condiciones reales de acceso. Si las entradas son externas, usa la fuente oficial del evento.",
+      "Guardar un plan privado, compartir un enlace o expresar interés no reserva un lugar, confirma un pago ni demuestra asistencia.",
+      "Conserva la entrada o el comprobante real de reserva y sigue las instrucciones del organizador. Solo la participación verificada independientemente demuestra asistencia."
     ]
   },
   "find-creator-opportunities": {
@@ -455,13 +455,13 @@ const spanish = {
     ]
   },
   "earn-through-referrals": {
-    "title": "Gana con referidos",
-    "summary": "Promueve oportunidades relevantes mediante enlaces con atribución.",
+    "title": "Comparte y sigue las referencias",
+    "summary": "Promueve oportunidades útiles y distingue un resultado atribuido de un clic.",
     "action": "Explorar PromoPush",
     "steps": [
-      "Revisa las condiciones de la campaña y de la comisión.",
-      "Usa el enlace de referido asignado al compartir.",
-      "Revisa los resultados confirmados en vez de contar clics como ganancias."
+      "Elige una oportunidad genuina para tu público; revisa la elegibilidad y los términos reales de la campaña antes de compartir.",
+      "Usa el enlace de campaña o código QR asignado. Un clic o escaneo es una observación, no una referencia verificada, prueba de asistencia ni ganancia.",
+      "Comprueba los resultados elegibles verificados independientemente y cualquier comisión aprobada. No supongas que toda publicación, registro o venta califica."
     ]
   },
   "launch-a-customer-offer": {
@@ -475,13 +475,13 @@ const spanish = {
     ]
   },
   "generate-qualified-leads": {
-    "title": "Genera clientes potenciales calificados",
-    "summary": "Define el cliente que quieres captar.",
+    "title": "Genera prospectos calificados",
+    "summary": "Define una acción real del cliente y capta interés con consentimiento.",
     "action": "Iniciar un recorrido comercial",
     "steps": [
-      "Define el servicio y el cliente objetivo.",
-      "Especifica qué cuenta como cliente potencial aceptado.",
-      "Revisa y da seguimiento a los contactos rápidamente."
+      "Define el servicio, público, ubicación y disponibilidad. Decide qué hace útil a un prospecto aceptado.",
+      "Presenta una oferta clara y solicita solo los datos necesarios para que el cliente interesado responda. Mantén separado el consentimiento para marketing y seguimiento.",
+      "Revisa y da seguimiento solo por un canal autorizado. Registra prospectos aceptados, reservas y resultados cumplidos por separado de clics y formularios."
     ]
   },
   "increase-repeat-purchases": {
@@ -515,23 +515,23 @@ const spanish = {
     ]
   },
   "recruit-event-promoters": {
-    "title": "Recluta promotores de eventos",
-    "summary": "Vincula la promoción a resultados medibles.",
+    "title": "Planifica la promoción de eventos y atribución QR",
+    "summary": "Coordina promoción autorizada y distingue la exposición de la asistencia.",
     "action": "Explorar herramientas para promotores",
     "steps": [
-      "Define la audiencia y el objetivo de promoción.",
-      "Acuerda las condiciones de comisión y atribución.",
-      "Revisa las ventas confirmadas antes de liquidar las comisiones."
+      "Confirma el dueño del evento, fecha real, ubicación, condiciones de acceso y público al que deseas llegar.",
+      "Planifica asignaciones aprobadas y usa enlaces o códigos QR específicos de la campaña. Acuerda compensación por separado; escanear un QR no es una entrada ni registro.",
+      "Concilia participación genuina confirmada y conversiones elegibles antes de cualquier liquidación aprobada. No cuentes cada visitante como asistente."
     ]
   },
   "launch-a-brand-activation": {
-    "title": "Lanza una activación de marca",
-    "summary": "Convierte un objetivo de marketing en una acción medible.",
+    "title": "Planifica una activación de marca",
+    "summary": "Conecta un producto, oferta o evento genuino con un resultado medible.",
     "action": "Explorar soluciones para marcas",
     "steps": [
-      "Elige objetivos de reconocimiento, prueba, contactos o ventas.",
-      "Define audiencia, presupuesto y pruebas aceptables.",
-      "Revisa la participación confirmada y los costos de campaña."
+      "Elige una acción real del cliente, público y objeto de origen. Usa descubrimiento nativo, una ubicación elegible o canales aprobados según corresponda.",
+      "Define inventario genuino, ubicación, horario, consentimiento y pruebas. Revisa cotización, financiación y permiso antes de distribución o incentivos pagados.",
+      "Un plan guardado no es una activación publicada. Mide resultados verificados y costos por separado de exposición, proyecciones e interés sin verificar."
     ]
   },
   "find-sponsorship-opportunities": {
@@ -545,13 +545,13 @@ const spanish = {
     ]
   },
   "run-a-product-sampling-campaign": {
-    "title": "Realiza una campaña de muestras de producto",
-    "summary": "Mide la prueba del producto en vez de solo su distribución.",
+    "title": "Planifica una campaña en tienda o prueba de producto",
+    "summary": "Conecta inventario real, ubicación y promoción programada con una prueba medible.",
     "action": "Explorar soluciones de activación",
     "steps": [
-      "Elige ubicaciones y participantes elegibles.",
-      "Define inventario, instrucciones de muestreo y pruebas.",
-      "Mide las pruebas confirmadas y las compras posteriores cuando sea posible."
+      "Elige tiendas, plazas o eventos autorizados con inventario confirmado y horario real. Acuerda personal y cobertura geográfica.",
+      "Define términos y elegibilidad; planifica descubrimiento nativo, posiciones patrocinadas identificadas, QR o distribución autorizada sin inventar disponibilidad.",
+      "Mide las pruebas registradas por separado de exposiciones y compras posteriores. Solo resultados verificados independientemente cumplen los términos acordados."
     ]
   },
   "drive-retail-conversion": {
@@ -575,13 +575,13 @@ const spanish = {
     ]
   },
   "monetize-community-activity": {
-    "title": "Monetiza la actividad comunitaria",
-    "summary": "Crea valor mediante alianzas transparentes.",
+    "title": "Construye alianzas comunitarias útiles",
+    "summary": "Crea participación significativa y considera por separado alianzas comerciales transparentes.",
     "action": "Explorar alianzas comunitarias",
     "steps": [
-      "Identifica las necesidades de los miembros y socios relevantes.",
-      "Informa los incentivos y acuerda condiciones de atribución.",
-      "Registra resultados confirmados y distribuye las recompensas acordadas."
+      "Escucha necesidades reales y usa Escenas o actividad comunitaria para identificar socios; pertenecer no implica un resultado pagado.",
+      "Divulga patrocinios y acuerda participación real, pruebas, consentimiento y atribución. Un plan privado, publicación o aporte no genera dinero automáticamente.",
+      "Revisa primero participación verificada y beneficio comunitario. Los Puntos, Llaves, Piezas o recompensas financiadas requieren elegibilidad y derechos aprobados por separado; no hay valor garantizado."
     ]
   },
   "plan-a-client-campaign": {
@@ -705,23 +705,23 @@ const spanish = {
     ]
   },
   "run-a-weekly-participation-playbook": {
-    "title": "Ejecuta un plan semanal de participación",
-    "summary": "Crea un ritmo repetible de activación comunitaria.",
+    "title": "Ejecuta una rutina semanal de participación",
+    "summary": "Ayuda a los miembros a descubrir, contribuir, compartir y volver mediante un ritual útil.",
     "action": "Explorar herramientas comunitarias",
     "steps": [
-      "Pregunta a los miembros qué necesitan.",
-      "Busca una oportunidad relevante y comunica sus condiciones.",
-      "Mide la participación y usa los comentarios para elegir la próxima oportunidad."
+      "Invita una pregunta o necesidad genuina y revisa Momentos, Contenido y Lugares relevantes. Una solicitud no es demanda verificada ni un pedido garantizado.",
+      "Elige una oportunidad respaldada por una fuente, con disponibilidad, propiedad y términos claros. Compartir y planificar en privado es útil aun con entradas externas.",
+      "Revisa aportes reales, resultados verificados y comentarios antes de elegir la siguiente acción. Una Memoria requiere participación verificada independientemente; un clic no promete beneficios."
     ]
   },
   "report-campaign-performance": {
-    "title": "Informa el rendimiento de la campaña",
-    "summary": "Separa el alcance de los resultados comerciales verificados.",
+    "title": "Reporta el rendimiento de campañas",
+    "summary": "Separa el descubrimiento nativo, QR y otras exposiciones de resultados comerciales verificados.",
     "action": "Explorar soluciones para agencias",
     "steps": [
-      "Acuerda con el cliente las definiciones de medición.",
-      "Informa por separado el gasto, el alcance y las acciones confirmadas.",
-      "Explica las limitaciones de atribución y recomienda el próximo experimento."
+      "Acuerda campaña, canal, público, atribución y definiciones de medición con el cliente. Identifica posiciones pagadas y usa consentimiento y financiación aprobados.",
+      "Reporta gasto, impresiones, clics, registros, prospectos aceptados independientemente, pedidos cumplidos y participación verificada por separado. No trates cifras históricas como resultados actuales.",
+      "Concilia resultados confirmados y reversiones con costos reales, explica límites de fuentes y atribución, y recomienda el siguiente experimento medido."
     ]
   }
 };
@@ -737,13 +737,13 @@ const portuguese = {
     ]
   },
   "buy-tickets-or-rsvp": {
-    "title": "Compre ingressos ou confirme presença",
-    "summary": "Entenda a diferença entre acesso e presença.",
+    "title": "Encontre acesso a um evento ou salve um plano",
+    "summary": "Diferencie ingresso oficial, reserva, plano privado e presença verificada.",
     "action": "Encontrar um evento",
     "steps": [
-      "Abra o evento e confira as opções de acesso.",
-      "Verifique se é necessário pagar ou confirmar presença.",
-      "Guarde sua confirmação e siga as instruções de entrada."
+      "Confira data, local e condições reais de acesso. Se os ingressos forem externos, use a fonte oficial do evento.",
+      "Salvar um plano privado, compartilhar um link ou demonstrar interesse não reserva lugar, confirma pagamento nem comprova presença.",
+      "Guarde o ingresso ou comprovante real de reserva e siga as orientações do organizador. Somente participação verificada de forma independente comprova presença."
     ]
   },
   "find-creator-opportunities": {
@@ -757,13 +757,13 @@ const portuguese = {
     ]
   },
   "earn-through-referrals": {
-    "title": "Ganhe com indicações",
-    "summary": "Promova oportunidades relevantes com links rastreáveis.",
+    "title": "Compartilhe e acompanhe indicações",
+    "summary": "Promova oportunidades úteis e diferencie um resultado atribuído de um clique.",
     "action": "Explorar PromoPush",
     "steps": [
-      "Confira as condições da campanha e da comissão.",
-      "Use o link de indicação atribuído ao compartilhar.",
-      "Confira os resultados confirmados, sem contar cliques como ganhos."
+      "Escolha uma oportunidade genuína adequada ao público; revise elegibilidade e termos reais da campanha antes de compartilhar.",
+      "Use o link de campanha ou QR code atribuído. Um clique ou escaneamento é uma observação, não uma indicação verificada, prova de presença ou ganho.",
+      "Confira resultados elegíveis verificados independentemente e qualquer comissão aprovada. Não presuma que todo compartilhamento, cadastro ou venda se qualifica."
     ]
   },
   "launch-a-customer-offer": {
@@ -777,13 +777,13 @@ const portuguese = {
     ]
   },
   "generate-qualified-leads": {
-    "title": "Gere leads qualificados",
-    "summary": "Defina o cliente que deseja conquistar.",
-    "action": "Iniciar jornada comercial",
+    "title": "Gere contatos qualificados",
+    "summary": "Defina uma ação real do cliente e capte interesse com consentimento.",
+    "action": "Iniciar uma jornada comercial",
     "steps": [
-      "Defina o serviço e o cliente-alvo.",
-      "Especifique o que conta como lead aceito.",
-      "Revise e acompanhe os contatos rapidamente."
+      "Defina serviço, público, local e disponibilidade. Escolha o que torna útil um contato aceito.",
+      "Apresente uma oferta clara e solicite apenas os dados necessários para o interessado responder. Mantenha separado o consentimento para marketing e acompanhamento.",
+      "Revise e acompanhe apenas por um canal autorizado. Registre contatos aceitos, reservas e resultados cumpridos separadamente de cliques e formulários."
     ]
   },
   "increase-repeat-purchases": {
@@ -817,23 +817,23 @@ const portuguese = {
     ]
   },
   "recruit-event-promoters": {
-    "title": "Recrute promotores de eventos",
-    "summary": "Vincule a promoção a resultados mensuráveis.",
+    "title": "Planeje promoção de eventos e atribuição QR",
+    "summary": "Coordene promoção autorizada e diferencie exposição de presença.",
     "action": "Explorar ferramentas para promotores",
     "steps": [
-      "Defina o público e o objetivo da promoção.",
-      "Acorde as condições de comissão e atribuição.",
-      "Confira as vendas confirmadas antes de liquidar as comissões."
+      "Confirme o responsável pelo evento, data real, local, condições de acesso e público que deseja alcançar.",
+      "Planeje atribuições aprovadas e use links ou QR codes específicos da campanha. Combine remuneração separadamente; escanear QR não é ingresso nem check-in.",
+      "Concilie participação genuína confirmada e conversões elegíveis antes de qualquer pagamento aprovado. Não conte todo visitante como participante."
     ]
   },
   "launch-a-brand-activation": {
-    "title": "Lance uma ativação de marca",
-    "summary": "Transforme um objetivo de marketing em uma ação mensurável.",
+    "title": "Planeje uma ativação de marca",
+    "summary": "Conecte um produto, oferta ou evento genuíno a um resultado mensurável.",
     "action": "Explorar soluções para marcas",
     "steps": [
-      "Escolha objetivos de reconhecimento, experimentação, leads ou vendas.",
-      "Defina público, orçamento e evidências aceitáveis.",
-      "Confira a participação confirmada e os custos da campanha."
+      "Escolha a ação real do cliente, público e objeto de origem. Use descoberta nativa, local elegível ou canais aprovados quando relevante.",
+      "Defina estoque genuíno, local, horário, consentimento e provas. Revise orçamento, financiamento e permissão antes de distribuição ou incentivos pagos.",
+      "Um plano salvo não é uma ativação publicada. Meça resultados verificados e custos separadamente de exposição, projeções e interesse não verificado."
     ]
   },
   "find-sponsorship-opportunities": {
@@ -847,13 +847,13 @@ const portuguese = {
     ]
   },
   "run-a-product-sampling-campaign": {
-    "title": "Realize uma campanha de amostras de produto",
-    "summary": "Meça a experimentação do produto, não apenas a distribuição.",
+    "title": "Planeje uma campanha em loja ou teste de produto",
+    "summary": "Conecte estoque real, local e promoção programada a um teste mensurável.",
     "action": "Explorar soluções de ativação",
     "steps": [
-      "Escolha locais e participantes elegíveis.",
-      "Defina estoque, instruções de amostragem e evidências.",
-      "Meça as experimentações confirmadas e compras posteriores quando possível."
+      "Escolha lojas, praças ou eventos autorizados com estoque confirmado e agenda real. Combine pessoal e cobertura geográfica.",
+      "Defina condições e elegibilidade; planeje descoberta nativa, posições patrocinadas identificadas, QR ou distribuição autorizada sem inventar disponibilidade.",
+      "Meça testes registrados separadamente de exposições e compras posteriores. Somente resultados verificados independentemente cumprem os termos acordados."
     ]
   },
   "drive-retail-conversion": {
@@ -877,13 +877,13 @@ const portuguese = {
     ]
   },
   "monetize-community-activity": {
-    "title": "Monetize a atividade da comunidade",
-    "summary": "Crie valor por meio de parcerias transparentes.",
+    "title": "Crie parcerias comunitárias úteis",
+    "summary": "Crie participação significativa e considere separadamente parcerias comerciais transparentes.",
     "action": "Explorar parcerias comunitárias",
     "steps": [
-      "Identifique necessidades dos membros e parceiros relevantes.",
-      "Informe os incentivos e acorde condições de atribuição.",
-      "Registre resultados confirmados e distribua as recompensas acordadas."
+      "Ouça necessidades reais e use Cenas ou atividade comunitária para identificar parceiros; pertencer não implica resultado pago.",
+      "Divulgue patrocínios e combine participação real, provas, consentimento e atribuição. Um plano privado, compartilhamento ou contribuição não gera dinheiro automaticamente.",
+      "Revise primeiro participação verificada e benefício comunitário. Pontos, Chaves, Peças ou recompensas financiadas exigem elegibilidade e direitos aprovados separadamente; não há valor garantido."
     ]
   },
   "plan-a-client-campaign": {
@@ -1007,23 +1007,23 @@ const portuguese = {
     ]
   },
   "run-a-weekly-participation-playbook": {
-    "title": "Execute um plano semanal de participação",
-    "summary": "Crie um ritmo repetível de ativação comunitária.",
+    "title": "Execute uma rotina semanal de participação",
+    "summary": "Ajude membros a descobrir, contribuir, compartilhar e retornar por meio de um ritual útil.",
     "action": "Explorar ferramentas comunitárias",
     "steps": [
-      "Pergunte aos membros o que precisam.",
-      "Busque uma oportunidade relevante e comunique suas condições.",
-      "Meça a participação e use o retorno para escolher a próxima oportunidade."
+      "Convide uma pergunta ou necessidade genuína e revise Momentos, Conteúdo e Lugares relevantes. Um pedido não é demanda verificada nem compra garantida.",
+      "Escolha uma oportunidade respaldada por fonte com disponibilidade, titularidade e termos claros. Compartilhar e planejar em privado é útil mesmo com ingressos externos.",
+      "Revise contribuições reais, resultados verificados e feedback antes da próxima ação. Uma Memória exige participação verificada independentemente; um clique não promete benefício."
     ]
   },
   "report-campaign-performance": {
-    "title": "Relate o desempenho da campanha",
-    "summary": "Separe o alcance dos resultados comerciais verificados.",
+    "title": "Relate o desempenho de campanhas",
+    "summary": "Separe descoberta nativa, QR e outras exposições de resultados comerciais verificados.",
     "action": "Explorar soluções para agências",
     "steps": [
-      "Acorde com o cliente as definições de medição.",
-      "Relate separadamente gastos, alcance e ações confirmadas.",
-      "Explique as limitações de atribuição e recomende o próximo experimento."
+      "Combine campanha, canal, público, atribuição e definições de medição com o cliente. Identifique posições pagas e use consentimento e financiamento aprovados.",
+      "Relate gastos, impressões, cliques, cadastros, contatos aceitos independentemente, pedidos cumpridos e participação verificada separadamente. Não trate números históricos como resultados atuais.",
+      "Concilie resultados confirmados e reversões com custos reais, explique limites de fontes e atribuição e recomende o próximo experimento mensurado."
     ]
   }
 };

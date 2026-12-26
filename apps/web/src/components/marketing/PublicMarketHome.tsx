@@ -1,22 +1,12 @@
-import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
+import { useLocalizedText as useGrowthText, useI18n } from "@/i18n/I18nContext";
 import { BrandImage } from "@/components/media/BrandImage";
-import foodPhoto from "@/assets/moments/cooking-class.jpg";
-import musicPhoto from "@/assets/moments/jazz-night.jpg";
-import wellnessPhoto from "@/assets/moments/yoga-park.jpg";
-import culturePhoto from "@/assets/moments/pottery.jpg";
-import { PromoCardFace } from "@/components/promorang/SignatureObjects";
+import { ParticipantShare } from "@/components/participant/ParticipantShare";
+import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { matchesCityHub } from "@/lib/city-hubs";
-import { HomeIntroduction } from "./HomeIntroduction";
 import { HomeOpportunities } from "./HomeOpportunities";
 import type { TranslationKey } from "@/i18n/translations";
 import { useMemo } from "react";
-import {
-  ArrowRight,
-  CalendarDays,
-  MapPin,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Camera, Compass, Heart, MapPin, Megaphone, MoonStar, Palette, Radio, ShoppingBag, Store, UtensilsCrossed, WalletCards } from "lucide-react";
 import { Link } from "react-router-dom";
 import { discoveryLocation, formatDiscoveryCategory } from "@promorang/shared";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
@@ -26,131 +16,145 @@ import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { useDiscoveries } from "@/hooks/useDiscoveries";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { useScenes } from "@/hooks/useScenes";
-import { useI18n } from "@/i18n/I18nContext";
 import { discoverPathHref } from "@/lib/discovery-path";
+import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import type { CanonicalMoment } from "@/services/moment-feed";
+import "./PublicMarketHome.css";
 
 const categories = [
-  { key: "nightlife", image: musicPhoto },
-  { key: "food", image: foodPhoto },
-  { key: "wellness", image: wellnessPhoto },
-
-  { key: "culture", image: culturePhoto },
-
-
-];
+  { key: "nightlife", icon: MoonStar }, { key: "food", icon: UtensilsCrossed },
+  { key: "wellness", icon: Heart }, { key: "culture", icon: Palette },
+] as const;
+const paths = [
+  { key: "people", href: "/scenes", icon: Compass },
+  { key: "merchants", href: "/for-merchants", icon: Store },
+  { key: "creators", href: "/for-creators", icon: Camera },
+  { key: "brands", href: "/for-brands", icon: Megaphone },
+] as const;
 
 function momentHref(moment: CanonicalMoment) {
-  return moment.slug ? `/moments/${moment.slug}` : `/moments/${moment.id}`;
+  return `/moments/${encodeURIComponent(moment.slug || moment.id)}`;
 }
 
-function momentDate(moment: CanonicalMoment, locale: string) {
-  if (!moment.starts_at) return null;
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: moment.recurrence_timezone || moment.timezone || undefined, timeZoneName: "short" }).format(new Date(moment.starts_at));
+/** Source precision is preserved; an imported date-only listing never becomes
+ * a specific local time simply because the viewer's browser has a timezone. */
+export function publicHomeMomentDate(moment: CanonicalMoment, locale: string) {
+  if (!moment.starts_at || !Number.isFinite(Date.parse(moment.starts_at))) return "";
+  const imported = moment.content_origin === "imported" || moment.content_origin === "scraped";
+  const zone = moment.recurrence_timezone || moment.timezone;
+  const exact = Boolean(zone && moment.schedule_precision !== "date" && (!imported || moment.schedule_precision === "exact"));
+  try {
+    return new Intl.DateTimeFormat(locale, { month:"short", day:"numeric", ...(exact ? {hour:"numeric", minute:"2-digit", timeZoneName:"short"} : {}), timeZone:zone || "UTC" }).format(new Date(moment.starts_at));
+  } catch { return ""; }
 }
 
-function MomentTile({ moment, locale, labels }: { moment: CanonicalMoment; locale: string; labels: { live: string; soon: string; upcoming: string; moment: string; going: string; open: string } }) {
-  const lifecycle = moment.lifecycle === "live" ? labels.live : moment.lifecycle === "upcoming" ? labels.upcoming : labels.soon;
-  return (
-    <Link to={momentHref(moment)} className="home-moment-poster group relative block snap-start overflow-hidden bg-[#121212]">
-      <div className="relative aspect-[1.45/1] overflow-hidden">
-        <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" labelClassName="brand-image-label--top" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/15 to-transparent" />
-        <span className="absolute left-3 top-3 rounded-sm bg-orange-500 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.08em] text-black">{lifecycle}</span>
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <p className="text-[10px] font-black uppercase tracking-[.12em] text-orange-300">{moment.category || labels.moment}</p>
-          <h3 className="mt-1 text-xl font-black leading-tight text-white">{moment.title}</h3>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/75">
-            {momentDate(moment, locale) ? <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />{momentDate(moment, locale)}</span> : null}
-            {moment.venue_name || moment.location ? <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span> : null}
-            {moment.participant_count > 0 ? <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5" />{moment.participant_count} {labels.going}</span> : null}
-          </div>
-        </div>
-      </div>
-      <span className="flex min-h-11 items-center justify-between border-t border-white/10 px-4 text-xs font-black uppercase tracking-[.08em] text-white">{labels.open}<ArrowRight className="h-4 w-4 text-orange-400" /></span>
-    </Link>
-  );
+function MomentRow({ moment, lead = false }: { moment: CanonicalMoment; lead?: boolean }) {
+  const { t, locale } = useI18n();
+  const date = publicHomeMomentDate(moment, locale);
+  const lifecycle = moment.lifecycle === "live" ? t("publicHome.lifecycleLive") : moment.lifecycle === "starting_soon" ? t("publicHome.lifecycleSoon") : date ? "" : t("publicHome.lifecycleUpcoming");
+  const href = momentHref(moment);
+  return <div className={lead ? "public-home-item public-home-item--lead" : "public-home-item"}>
+    <ParticipationLinkRow to={href} title={moment.title} lead={lead}
+      media={moment.image_url ? <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 52vw" : "112px"} /> : <span className="public-home-media-mark"><CalendarDays aria-hidden="true" size={28} /></span>}
+      metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
+      context={<>{moment.venue_name || moment.location || t("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
+      actionLabel={t("publicHome.openMoment")} />
+    <div className="public-home-share"><ParticipantShare title={moment.title} href={href} /></div>
+  </div>;
 }
 
 export default function PublicMarketHome() {
   const growthT = useGrowthText();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { user } = useAuth();
   const { city, country } = useMarket();
   const marketName = city.name === "All Jamaica" ? "Jamaica" : city.name;
   const cityFilter = city.id === "all-jamaica" ? undefined : city.name;
   const { data: momentFeed, isLoading: momentsLoading, isError: momentsError, refetch: retryMoments } = useCanonicalMomentFeed();
   const { data: discoveries = [], isLoading: discoveriesLoading, isError: discoveriesError, refetch: retryDiscoveries } = useDiscoveries({ city: cityFilter, limit: 12 });
-  const { data: scenes = [] } = useScenes({ city: cityFilter, country: country.slug || "jamaica", limit: 8 });
-  const { inbox } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
-  const moments = useMemo(() => (momentFeed?.moments || []).filter((moment) => moment.lifecycle !== "recently_ended").filter((moment) => matchesCityHub(moment, city)).sort((a, b) => Number(b.lifecycle === "live") - Number(a.lifecycle === "live") || Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0, 10), [momentFeed?.moments, city]);
-  const wants = useMemo(() => inbox.questions.slice(0, 8), [inbox.questions]);
-  const hasInventory = moments.length + discoveries.length > 0;
+  const { data: scenes = [], isLoading: scenesLoading, isError: scenesError } = useScenes({ city: cityFilter, country: country.slug || "jamaica", limit: 8 });
+  const { inbox, isLoading: wantsLoading, isError: wantsError } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
+  const moments = useMemo(() => momentsLoading || momentsError ? [] : (momentFeed?.moments || [])
+    .filter(moment => ["live","starting_soon","upcoming"].includes(moment.lifecycle) && Date.parse(moment.effective_ends_at) > Date.now() && matchesCityHub(moment, city))
+    .sort((a,b) => Number(b.lifecycle === "live") - Number(a.lifecycle === "live") || Date.parse(a.starts_at) - Date.parse(b.starts_at)).slice(0,10), [momentFeed?.moments, city, momentsLoading, momentsError]);
+  const places = discoveriesLoading || discoveriesError ? [] : discoveries;
+  const publicScenes = scenesLoading || scenesError ? [] : scenes;
+  // The public poll questions only; no anonymous IDs, personal intent text or
+  // actor-specific support/response metadata is rendered on this homepage.
+  const wants = wantsLoading || wantsError ? [] : inbox.questions.slice(0,8);
+  const hasInventory = moments.length + places.length > 0;
   const inventoryLoading = momentsLoading || discoveriesLoading;
   const inventoryError = momentsError || discoveriesError;
-  const loginHref = (next: string) => user ? next : `/auth?mode=login&role=participant&next=${encodeURIComponent(next)}`;
 
   return (
-    <main className="promorang-discovery-home min-h-screen min-w-0 bg-[#111511] pb-0 text-white selection:bg-orange-500 selection:text-black md:pb-0">
-      <HomeIntroduction market={marketName} opportunities={<HomeOpportunities market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />}>
-      <nav aria-label={growthT("growth.quick-actions")} className="mx-auto flex max-w-[1360px] flex-wrap gap-5 px-5 py-4 text-sm font-semibold"><Link className="text-orange-300" to="/opportunities">{growthT("growth.tickets-bookings-offers")}</Link><Link to="/my-requests">{growthT("growth.my-requests")}</Link><Link to="/my-distribution">{growthT("growth.promote")}</Link></nav>
-      <section id="ask" className="home-category-guide scroll-mt-32">
-        <div className="mx-auto max-w-[1360px]">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-sans text-2xl font-semibold">{t("homeIntro.local")}</h2><p className="mt-2 text-sm leading-6 text-white/70">{t("homeIntro.localCopy", { market: marketName })}</p></div><Link to="/scenes" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-orange-300">{t("homeValue.allScenes")}<ArrowRight className="h-4 w-4" /></Link></div>
-            <nav aria-label={t("publicHome.categoryNavigation")} className="home-category-gallery">
-              {categories.map(({ key, image }) => <Link key={key} to={`/discover?category=${key}`}><img src={image} alt="" loading="lazy" /><span>{t(`publicHome.category.${key}` as TranslationKey)}<ArrowRight size={20} aria-hidden="true" /></span></Link>)}
-            </nav>
-            <FindOrAskEntry source="home" city={marketName} compact className="home-guide-search mt-5" />
+    <main className="promorang-discovery-home public-home-first participation-surface min-h-screen min-w-0">
+      <div className="public-home-wrap">
+        <header className="public-home-intro" aria-labelledby="home-intro-title">
+          <p className="public-home-market"><MapPin size={16} aria-hidden="true" />{marketName}</p>
+          <h1 data-pm="hero" id="home-intro-title">{t("homeIntro.title")} <span>{t("homeIntro.accent")}</span></h1>
+          <p className="public-home-intro-copy">{t("homeIntro.intro")}</p>
+          <div id="ask" className="public-home-discover-tools">
+            <FindOrAskEntry source="home" city={marketName} compact className="public-home-search" />
+            <Link to="/discover" className="public-home-primary">{t("homeIntro.explore")}<ArrowRight size={18} aria-hidden="true" /></Link>
           </div>
+          <nav aria-label={t("publicHome.categoryNavigation")} className="public-home-categories">
+            {categories.map(({ key, icon: Icon }) => <Link key={key} to={`/discover?category=${key}`}><Icon size={18} aria-hidden="true" />{t(`publicHome.category.${key}` as TranslationKey)}</Link>)}
+          </nav>
+        </header>
 
+        <div id="feed-start" className="public-home-feed">
+          {inventoryLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : null}
+          {inventoryError ? <div className="public-home-notice" role="status"><p>{t("compression.inventoryError")}</p><button type="button" onClick={() => { void Promise.allSettled([retryMoments(),retryDiscoveries()]); }}>{t("compression.retry")}</button></div> : null}
+
+          {moments.length ? <section id="moments" aria-labelledby="public-home-event-title" className="public-home-section">
+            <header className="public-home-section-head"><div><h2 id="public-home-event-title">{t("publicHome.happening")}</h2><p>{t("publicHome.happeningCopy",{market:marketName})}</p></div><Link to="/live" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-events"><MomentRow moment={moments[0]} lead />{moments.length > 1 ? <div className="public-home-followups">{moments.slice(1,4).map(moment => <MomentRow key={moment.id} moment={moment} />)}</div> : null}</div>
+          </section> : null}
+
+          {places.length ? <section id="discoveries" aria-labelledby="public-home-places-title" className="public-home-section">
+            <header className="public-home-section-head"><div><h2 id="public-home-places-title">{t("findOrAsk.resultDiscoveries")}</h2><p>{t("publicHome.forYouCopy")}</p></div><Link to="/discover" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-row-grid">{places.slice(0,6).map(item => { const href=`/discoveries/${encodeURIComponent(item.slug)}`;return <div className="public-home-item" key={item.id}><ParticipationLinkRow to={href} title={item.title}
+              media={item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <span className="public-home-media-mark"><MapPin size={28} aria-hidden="true" /></span>}
+              metadata={formatDiscoveryCategory(item.category)} context={discoveryLocation(item)} actionLabel={t("auth.open")} />
+              <div className="public-home-share"><ParticipantShare title={item.title} href={href} /></div></div>; })}</div>
+          </section> : null}
+
+          {!hasInventory && !inventoryLoading && !inventoryError ? <section className="public-home-section public-home-empty" aria-labelledby="public-home-empty-title">
+            <p>{t("publicHome.noLiveListings")}</p><h2 id="public-home-empty-title">{t("publicHome.sparseTitle",{market:marketName})}</h2><p>{t("publicHome.sparseCopy")}</p><Link to="/live" className="public-home-link">{t("publicHome.browseMoments")}<ArrowRight size={16} aria-hidden="true" /></Link>
+          </section> : null}
+
+          <section className="public-home-section public-home-opportunities" aria-labelledby="public-home-opportunities-title">
+            <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{t("homeIntro.boardTitle")}</h2><p>{t("homeOpportunity.intro")}</p></div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
+            <HomeOpportunities compact market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
+          </section>
+
+          {wantsLoading ? <p className="public-home-notice" role="status">{t("publicDiscover.loadingWants")}</p> : wantsError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : wants.length ? <section id="wanted" aria-labelledby="public-home-wants-title" className="public-home-section">
+            <header className="public-home-section-head"><div><h2 id="public-home-wants-title">{t("publicHome.peopleWant",{market:marketName})}</h2><p>{t("publicHome.peopleWantCopy")}</p></div><Link to="/discover?tab=wants" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-row-grid">{wants.map(signal => <ParticipationLinkRow key={signal.poll.id} to={discoverPathHref(signal.poll.question)} title={signal.poll.question} media={<span className="public-home-media-mark"><Radio size={28} aria-hidden="true" /></span>} metadata={t("publicHome.wanted")} actionLabel={t("auth.open")} />)}</div>
+          </section> : null}
+
+          {scenesLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : scenesError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : publicScenes.length ? <section id="scenes" aria-labelledby="public-home-scenes-title" className="public-home-section">
+            <header className="public-home-section-head"><div><h2 id="public-home-scenes-title">{t("publicHome.scenes")}</h2><p>{t("publicHome.scenesCopy",{market:marketName})}</p></div><Link to="/scenes" className="public-home-link">{t("homeValue.allScenes")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
+            <div className="public-home-row-grid">{publicScenes.slice(0,6).map(scene => <ParticipationLinkRow key={scene.id} to={`/scenes/${encodeURIComponent(scene.slug)}`} title={scene.title} media={scene.image_url ? <BrandImage selectionKey={scene.id} src={scene.image_url} title={scene.title} description={scene.description} kind="scene" sizes="112px" /> : <span className="public-home-media-mark"><Compass size={28} aria-hidden="true" /></span>} metadata={t("publicHome.scene")} context={scene.metadata?.tagline || scene.description} actionLabel={t("publicHome.enterScene")} />)}</div>
+          </section> : null}
+
+          <section aria-labelledby="public-shop-title" className="public-home-section public-home-utility">
+            <div><ShoppingBag size={24} aria-hidden="true" /><h2 id="public-shop-title">{t("shopEntry.title")}</h2><p>{t("shopEntry.copy")}</p><p>{t("shopEntry.account")}</p></div>
+            <nav aria-label={t("shopEntry.title")}>{[["/shop","shopEntry.browse"],["/shop/category/products","shopEntry.products"],["/shop/category/services","shopEntry.services"]].map(([href,label]) => <Link key={href} to={href} className="public-home-link">{t(label as TranslationKey)}<ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
+          </section>
+
+          <section className="public-home-section public-home-utility" aria-labelledby="public-home-card-title">
+            <div><WalletCards size={24} aria-hidden="true" /><h2 id="public-home-card-title">{t("homeValue.accountTitle")}</h2><p>{t("homeValue.accountCopy")}</p></div>
+            <div className="public-home-utility-actions"><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="public-home-link">{user ? t("homeValue.open") : t("homeValue.join")}<ArrowRight size={16} aria-hidden="true" /></Link><nav aria-label={growthT("growth.quick-actions")}><Link to="/my-requests" className="public-home-link">{growthT("growth.my-requests")}<ArrowRight size={16} aria-hidden="true" /></Link><Link to="/my-distribution" className="public-home-link">{growthT("growth.promote")}<ArrowRight size={16} aria-hidden="true" /></Link></nav></div>
+          </section>
+
+          <section className="public-home-section" aria-labelledby="home-paths-title">
+            <header className="public-home-section-head"><div><h2 id="home-paths-title">{t("homeIntro.paths")}</h2><p>{t("homeIntro.pathsCopy")}</p></div></header>
+            <div className="public-home-path-grid">{paths.map(({key,href,icon:Icon}) => <Link key={key} to={href} className="public-home-path"><Icon size={22} aria-hidden="true" /><div><p>{t(`homeIntro.${key}` as TranslationKey)}</p><h3>{t(`homeIntro.${key}Title` as TranslationKey)}</h3><span>{t(`homeIntro.${key}Copy` as TranslationKey)}</span></div><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>
+            <nav className="public-home-partner-links" aria-label={t("homeIntro.business")}><Link to="/solutions" className="public-home-link">{t("homeIntro.business")}<ArrowRight size={16} aria-hidden="true" /></Link>{[["/hosting","hosts"],["/for-communities","communities"],["/for-agencies","agencies"]].map(([href,key]) => <Link key={href} to={href} className="public-home-link">{t(`homeIntro.${key}` as TranslationKey)}<ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
+          </section>
         </div>
-      </section>
-
-      <div id="feed-start" className="mx-auto max-w-[1360px] scroll-mt-32 space-y-12 px-4 py-9 sm:px-6 sm:py-12 md:space-y-16">
-        {inventoryLoading && !hasInventory ? <p role="status" className="text-sm text-white/60">{t("people.homeLoad")}</p> : null}
-        {moments.length ? <section id="moments" className="scroll-mt-40">
-          <header className="mb-5 flex items-end justify-between gap-4"><div><h2 className="font-sans text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("publicHome.happening")}</h2><p className="mt-1 text-sm text-white/50">{t("publicHome.happeningCopy", { market: marketName })}</p></div><Link to="/live" className="shrink-0 text-xs font-black uppercase tracking-[.08em] text-orange-400">{t("publicHome.seeAll")} <ArrowRight className="ml-1 inline h-4 w-4" /></Link></header>
-          <div className="home-moment-posters">{moments.slice(0, 7).map((moment) => <MomentTile key={moment.id} moment={moment} locale={locale} labels={{ live: t("publicHome.lifecycleLive"), soon: t("publicHome.lifecycleSoon"), upcoming: t("publicHome.lifecycleUpcoming"), moment: t("publicHome.moment"), going: t("publicHome.going"), open: t("publicHome.openMoment") }} />)}</div>
-        </section> : null}
-
-        {discoveries.length ? <section id="discoveries" className="scroll-mt-40">
-          <header className="mb-5 flex items-end justify-between gap-4"><div><h2 className="font-sans text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("publicHome.forYou")}</h2><p className="mt-1 text-sm text-white/50">{t("publicHome.forYouCopy")}</p></div><Link to="/discover" className="shrink-0 text-xs font-black uppercase tracking-[.08em] text-orange-400">{t("publicHome.seeAll")} <ArrowRight className="ml-1 inline h-4 w-4" /></Link></header>
-          <div className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{discoveries.slice(0, 8).map((item) => <Link key={item.id} to={`/discoveries/${item.slug}`} className="group min-w-[68vw] snap-start overflow-hidden rounded-sm  bg-[#101010] sm:min-w-[18rem]"><div className="relative aspect-[1.35/1] overflow-hidden">{item.cover_image ? <img src={item.cover_image} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="h-full w-full bg-gradient-to-br from-orange-500/30 to-black" />}<div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" /><span className="absolute left-3 top-3 rounded-sm bg-orange-500 px-2.5 py-1 text-[9px] font-black uppercase text-black">{formatDiscoveryCategory(item.category)}</span></div><div className="p-4"><h3 className="text-lg font-black">{item.title}</h3><p className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/55"><MapPin className="h-3.5 w-3.5" />{discoveryLocation(item)}</p>{item.save_count > 0 ? <p className="mt-3 text-[11px] font-bold text-white/45">{item.save_count} {t("publicHome.saved")}</p> : null}</div></Link>)}</div>
-        </section> : null}
-
-        {inventoryError ? <div role="status" className="rounded-sm border border-orange-300/20 p-4"><p className="text-sm text-white/65">{t("compression.inventoryError")}</p><button type="button" onClick={() => { void Promise.allSettled([retryMoments(), retryDiscoveries()]); }} className="mt-3 inline-flex min-h-11 items-center rounded-sm  px-4 text-sm font-bold">{t("compression.retry")}</button></div> : null}
-        {!hasInventory && !inventoryLoading && !inventoryError ? <section className="home-market-note px-5 py-9 text-left"><p className="text-[10px] font-black uppercase tracking-[.16em] text-orange-300">{t("publicHome.noLiveListings")}</p><h2 className="mt-3 font-sans text-2xl font-black">{t("publicHome.sparseTitle", { market: marketName })}</h2><p className="mt-2 max-w-lg text-sm leading-6 text-white/50">{t("publicHome.sparseCopy")}</p><div className="mt-5 flex flex-wrap gap-2"><Link to="/live" className="rounded-sm  px-4 py-2 text-[10px] font-black uppercase tracking-[.08em]">{t("publicHome.browseMoments")}</Link><Link to="/discover" className="rounded-sm bg-orange-500 px-4 py-2 text-[10px] font-black uppercase tracking-[.08em] text-black">{t("publicHome.browseDiscoveries")}</Link></div></section> : null}
-
-        {wants.length ? <section id="wanted" className="scroll-mt-40">
-          <header className="mb-5 flex items-end justify-between gap-4"><div><h2 className="font-sans text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("publicHome.peopleWant", { market: marketName })}</h2><p className="mt-1 text-sm text-white/50">{t("publicHome.peopleWantCopy")}</p></div><Link to="/discover?tab=wants" className="shrink-0 text-xs font-black uppercase tracking-[.08em] text-orange-400">{t("publicHome.seeAll")} <ArrowRight className="ml-1 inline h-4 w-4" /></Link></header>
-          <div className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{wants.map((signal) => { const href = discoverPathHref(signal.poll.question); return <Link key={signal.poll.id} to={loginHref(href)} className="min-w-[72vw] snap-start rounded-sm  bg-[linear-gradient(135deg,rgba(249,115,22,.15),rgba(255,255,255,.035))] p-4 sm:min-w-[19rem]"><div className="flex items-start justify-between gap-4"><span className="rounded-sm border border-orange-400/35 px-2.5 py-1 text-[9px] font-black uppercase tracking-[.08em] text-orange-300">{t("publicHome.wanted")}</span><Sparkles className="h-4 w-4 text-orange-400" /></div><h3 className="mt-5 text-xl font-black leading-tight">{signal.poll.question}</h3><p className="mt-3 text-xs text-white/50">{signal.poll.totalVotes || 0} {t("publicHome.people")}</p><span className="mt-5 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.08em] text-orange-300">{t("publicHome.wantThis")}<ArrowRight className="h-3.5 w-3.5" /></span></Link>; })}</div>
-        </section> : null}
-
-        {scenes.length ? <section id="scenes" className="scroll-mt-40">
-          <header className="mb-5"><h2 className="font-sans text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("publicHome.scenes")}</h2><p className="mt-1 text-sm text-white/50">{t("publicHome.scenesCopy", { market: marketName })}</p></header>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{scenes.slice(0, 8).map((scene) => <Link key={scene.id} to={`/scenes/${scene.slug}`} className="group relative min-h-56 overflow-hidden rounded-sm  bg-[#111]"><BrandImage selectionKey={scene.id} src={scene.image_url} title={scene.title} description={scene.description} kind="scene" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" labelClassName="brand-image-label--top" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-4"><p className="text-[9px] font-black uppercase tracking-[.12em] text-orange-300">{t("publicHome.scene")}</p><h3 className="mt-1 text-xl font-black">{scene.title}</h3><p className="mt-2 line-clamp-2 text-xs text-white/60">{scene.metadata?.tagline || scene.description}</p><span className="mt-3 inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[.08em]">{t("publicHome.enterScene")}<ArrowRight className="h-3.5 w-3.5 text-orange-400" /></span></div></Link>)}</div>
-        </section> : null}
-
-
-
-      <section aria-labelledby="public-shop-title" className="home-shop-feature scroll-mt-40">
-        <div className="home-shop-image"><img src={culturePhoto} alt="" loading="lazy" /></div><div className="home-shop-copy">
-          <h2 id="public-shop-title" className="font-sans text-2xl font-semibold tracking-tight sm:text-3xl">{t("shopEntry.title")}</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80">{t("shopEntry.copy")}</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {[["/shop", "shopEntry.browse"], ["/shop/category/products", "shopEntry.products"], ["/shop/category/services", "shopEntry.services"]].map(([href, label]) => <Link key={href} to={href} className="inline-flex min-h-11 items-center gap-2 rounded-sm  px-4 text-sm font-bold text-white hover:bg-white/10">{t(label as TranslationKey)}<ArrowRight className="h-4 w-4 text-orange-300" /></Link>)}
-          </div>
-          <p className="mt-5 max-w-3xl text-sm leading-7 text-white/75">{t("shopEntry.account")}</p>
-        </div>
-      </section>
-
-        <section className="home-card-invitation">
-          <div className="home-card-object"><PromoCardFace interactive={false} compact /></div>
-          <div className="max-w-3xl"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-orange-300">{t("publicHome.keepIt")}</p><h2 className="mt-3 max-w-xl font-sans text-2xl font-semibold tracking-[-.025em] sm:text-3xl">{t("homeValue.accountTitle")}</h2><p className="mt-3 max-w-xl text-sm leading-7 text-white/55">{t("homeValue.accountCopy")}</p><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-sm bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black">{user ? t("homeValue.open") : t("homeValue.join")}<ArrowRight className="h-4 w-4" /></Link></div></div>
-        </section>
       </div>
-      </HomeIntroduction>
     </main>
   );
 }

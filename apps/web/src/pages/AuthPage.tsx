@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Users, Sparkles, Building2, Store, ArrowLeft, Eye, EyeOff, PlayCircle, Briefcase, Mail } from "lucide-react";
-import logo from "@/assets/promorang-logo-full.png";
+import authHero from "@/assets/public-home-nightlife-hero.jpg";
+import { InstalledWelcome, hasInstalledWelcomeEntry, markInstalledWelcomeSeen } from "@/components/welcome/InstalledWelcome";
 import { z } from "zod";
 import { DEMO_EMAIL_STORAGE_KEY, DemoRole } from "@/lib/demo-session";
 import { captureGrowthAttribution, markPendingSignup, trackGrowthEvent } from "@/lib/marketing-attribution";
@@ -46,6 +47,8 @@ const AuthPage = () => {
   const [showDemoAccess, setShowDemoAccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const authHeading = useRef<HTMLHeadingElement>(null);
 
   const { signIn, signUp, demoSignIn, signInWithGoogle, user, loading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -218,6 +221,8 @@ const AuthPage = () => {
           );
         }
       }
+    } catch {
+      toast({ title: mode === "login" ? t("auth.signInError") : t("auth.signUpError"), description: t("installedWelcome.authRetry"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -237,6 +242,8 @@ const AuthPage = () => {
           variant: "destructive",
         });
       }
+    } catch {
+      toast({ title: t("auth.googleError"), description: t("installedWelcome.authRetry"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -281,33 +288,46 @@ const AuthPage = () => {
       } else {
         navigate("/post-login?demo=1", { replace: true });
       }
+    } catch {
+      toast({ title: t("auth.demoFailed"), description: t("installedWelcome.authRetry"), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
   };
 
+  const chooseWelcomeAction = (choice: "login" | "signup") => {
+    markInstalledWelcomeSeen();
+    setWelcomeDismissed(true);
+    setMode(choice);
+    window.requestAnimationFrame(() => authHeading.current?.focus());
+  };
+
+  if (!authLoading && !user && !welcomeDismissed && hasInstalledWelcomeEntry(nextPath, nextFromState, location.search, location.hash)) {
+    return <InstalledWelcome onChoose={chooseWelcomeAction} />;
+  }
+
+  const submitting = isLoading || authLoading;
+
   return (
-    <div className="min-h-screen min-h-dvh bg-[#f3efe6] flex text-[#171512]">
-      {/* Left Panel - Form */}
-      <div className="flex-1 flex items-start justify-center px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 sm:p-8 lg:items-center">
-        <div className="w-full max-w-md">
-          {/* Back to Home */}
+    <main className="promorang-auth-entry">
+      <div className="auth-entry-form">
+        <div className="auth-entry-panel">
           <Link
             to={returnOffer ? returnOffer : nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? "/aftrhrs" : "/"}
-            className="inline-flex min-h-11 items-center gap-2 text-sm text-[#6d645a] transition-colors mb-4 sm:mb-8"
+            className="auth-entry-back"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             {nextPath?.startsWith("/aftrhrs") || nextPath?.startsWith("/moments/aftrhrs") ? t("auth.backAftrHrs") : t("auth.back")}
           </Link>
 
-          {/* Logo */}
-          <img src={logo} alt="Promorang" className="h-8 mb-7 sm:h-10 sm:mb-8" />
+          <div className="auth-entry-brand"><img src="/pwa-192-v2.png" alt="" width={42} height={42} /><span>PROMORANG</span></div>
+          <p className="auth-entry-eyebrow">{t("installedWelcome.authEyebrow")}</p>
 
           {/* Header */}
-          <h1 className="font-serif text-[2.35rem] leading-none font-black text-[#171512] mb-3 sm:text-3xl">
+          <h1 ref={authHeading} tabIndex={-1}>
             {returnOffer ? t("growth.confirm-your-identity") : aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
           </h1>
-          <p className="text-[#6d645a] leading-6 mb-7">
+          <p className="auth-entry-description">
             {returnOffer ? t("growth.return-to-your-selected-offer-after-signing-in-review-y") : aftrHrsAuth
               ? AFTRHRS_COPY.authBody
               : mode === "login"
@@ -323,7 +343,7 @@ const AuthPage = () => {
                     : t("auth.signupCopy")}
           </p>
           {intendedLens && intendedRole && intendedRole !== "participant" ? (
-            <div className="mb-6 rounded-xl border border-primary/25 bg-primary/[0.07] p-4">
+            <div className="auth-entry-note mb-5 p-4">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                 {t("auth.intendedWorkspace", { role: intendedLens.workspaceLabel })}
               </p>
@@ -333,7 +353,7 @@ const AuthPage = () => {
             </div>
           ) : null}
           {unlockAim && (
-            <div className="mb-6 rounded-xl border border-primary/25 bg-primary/[0.07] p-4">
+            <div className="auth-entry-note mb-5 p-4">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">{t("auth.unlockThis")}</p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {unlockAim.cardLine} {t("auth.unlockWatch")}
@@ -341,7 +361,7 @@ const AuthPage = () => {
             </div>
           )}
           {!aftrHrsAuth && hasBusinessIntent && !(intendedLens && intendedRole && intendedRole !== "participant") && (
-            <div className="mb-6 rounded-xl border border-primary/25 bg-primary/[0.07] p-4">
+            <div className="auth-entry-note mb-5 p-4">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                 {selectedRole === "brand"
                   ? t("auth.brandContinueBadge")
@@ -363,8 +383,8 @@ const AuthPage = () => {
 
           {/* Role Selection (Signup only) */}
           {mode === "signup" && !aftrHrsAuth && !showRolePicker && (
-            <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#171512]/10 bg-white/55 px-4 py-3">
-              <div><p className="text-sm font-black">{t("auth.personalMembership")}</p><p className="text-xs text-[#756b5f]">{t("auth.personalCopy")}</p></div>
+            <div className="auth-entry-role-summary">
+              <div><p className="text-sm font-black">{t("auth.personalMembership")}</p><p className="text-xs">{t("auth.personalCopy")}</p></div>
               <button type="button" onClick={() => setShowRolePicker(true)} className="min-h-11 shrink-0 text-xs font-black text-primary">{t("auth.business")}</button>
             </div>
           )}
@@ -378,10 +398,8 @@ const AuthPage = () => {
                       key={role}
                       type="button"
                       onClick={() => setSelectedRole(role)}
-                      className={`min-h-[5.5rem] p-3 rounded-xl border text-left transition-[color,background-color,border-color,opacity,box-shadow,transform,filter] ${selectedRole === role
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50"
-                        }`}
+                      aria-pressed={selectedRole === role}
+                      className="auth-entry-role-option min-h-[5.5rem] p-3 text-left"
                     >
                       <info.icon className={`w-5 h-5 mb-2 ${selectedRole === role ? "text-primary" : "text-muted-foreground"
                         }`} />
@@ -402,13 +420,16 @@ const AuthPage = () => {
                 <Input
                   id="fullName"
                   type="text"
+                  autoComplete="name"
+                  aria-invalid={Boolean(errors.fullName)}
+                  aria-describedby={errors.fullName ? "auth-name-error" : undefined}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={t("auth.name")}
                   className={errors.fullName ? "border-destructive" : ""}
                 />
                 {errors.fullName && (
-                  <p className="text-destructive text-sm mt-1">{errors.fullName}</p>
+                  <p id="auth-name-error" role="alert" className="text-destructive text-sm mt-1">{errors.fullName}</p>
                 )}
               </div>
             )}
@@ -418,13 +439,16 @@ const AuthPage = () => {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "auth-email-error" : undefined}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 className={errors.email ? "border-destructive" : ""}
               />
               {errors.email && (
-                <p className="text-destructive text-sm mt-1">{errors.email}</p>
+                <p id="auth-email-error" role="alert" className="text-destructive text-sm mt-1">{errors.email}</p>
               )}
             </div>
 
@@ -434,6 +458,9 @@ const AuthPage = () => {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? "auth-password-error" : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -444,39 +471,28 @@ const AuthPage = () => {
                   aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-destructive text-sm mt-1">{errors.password}</p>
+                <p id="auth-password-error" role="alert" className="text-destructive text-sm mt-1">{errors.password}</p>
               )}
             </div>
 
-            <Button type="submit" className="w-full" variant="hero" size="lg" disabled={isLoading}>
-              {isLoading ? t("auth.wait") : mode === "login" ? t("auth.signIn") : t("auth.create")}
+            <Button type="submit" className="auth-entry-submit w-full" variant="hero" size="lg" disabled={submitting} aria-busy={submitting}>
+              {submitting ? t("auth.wait") : mode === "login" ? t("auth.signIn") : t("auth.create")}
             </Button>
           </form>
 
-          {/* Social Auth */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                {t("auth.continueWith")}
-              </span>
-            </div>
-          </div>
-
+          <div className="auth-entry-divider">{t("auth.continueWith")}</div>
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="auth-entry-google w-full"
             onClick={handleGoogleSignIn}
-            disabled={isLoading}
+            disabled={submitting}
           >
             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
               <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
@@ -489,12 +505,18 @@ const AuthPage = () => {
             {mode === "login" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
             <button
               type="button"
-              onClick={() => setMode(mode === "login" ? "signup" : "login")}
-              className="text-primary font-medium hover:underline"
+              onClick={() => { setMode(mode === "login" ? "signup" : "login"); setErrors({}); }}
+              disabled={submitting}
+              className="min-h-11 text-primary font-semibold hover:underline"
             >
               {mode === "login" ? t("auth.signUp") : t("auth.signIn")}
             </button>
           </p>
+
+          <nav className="auth-entry-legal">
+            <Link to="/terms">{t("installedWelcome.terms")}</Link>
+            <Link to="/privacy">{t("installedWelcome.privacy")}</Link>
+          </nav>
 
           {/* Demo Accounts */}
           {hasBusinessIntent && <div className="mt-8 pt-6 border-t border-[#171512]/10">
@@ -601,20 +623,15 @@ const AuthPage = () => {
         </div>
       </div>
 
-      {/* Right Panel - Visual */}
-      <div className="hidden lg:flex flex-1 bg-gradient-sunset items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yLjIwOS0xLjc5MS00LTQtNHMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6bTAtMThDMzYgMTMuNzkxIDM0LjIwOSAxMiAzMiAxMnMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6bS0xOCAxOGMwLTIuMjA5LTEuNzkxLTQtNC00cy00IDEuNzkxLTQgNCAxLjc5MSA0IDQgNCA0LTEuNzkxIDQtNHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
-
-        <div className="relative z-10 text-center text-primary-foreground max-w-md">
-          <h2 className="font-serif text-4xl font-bold mb-4">
-            {t("auth.visualTitle")}
-          </h2>
-          <p className="text-primary-foreground/80 text-lg">
-            {t("auth.visualCopy")}
-          </p>
+      <aside className="auth-entry-visual" aria-hidden="true">
+        <img src={authHero} alt="" />
+        <div>
+          <p className="auth-entry-eyebrow">PROMORANG</p>
+          <h2>{t("installedWelcome.authVisual")}</h2>
+          <p>{t("installedWelcome.authVisualCopy")}</p>
         </div>
-      </div>
-    </div>
+      </aside>
+    </main>
   );
 };
 

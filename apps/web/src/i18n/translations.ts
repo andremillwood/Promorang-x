@@ -1,3 +1,4 @@
+import { installedWelcomeEn, installedWelcomeEs, installedWelcomePtBR } from "./installed-welcome-copy";
 import { customerDiscoveryEn, customerDiscoveryEs, customerDiscoveryPtBR } from "./customer-discovery-copy";
 import { activationEn, activationEs, activationPtBR } from "./activation-copy";
 import { growthEn, growthEs, growthPtBR } from "./growth-copy";
@@ -587,7 +588,7 @@ const en = {
   "auth.back": "Back to home",
   "auth.welcomeBack": "Welcome back",
   "auth.join": "Join Promorang",
-  "auth.loginCopy": "Sign in to your account or enter a guided demo workspace.",
+  "auth.loginCopy": "Sign in to continue to your account.",
   "auth.signupCopy": "Create your account to start discovering moments.",
   "auth.saved": "Your selection is saved",
   "auth.brandContinueBadge": "Brand path",
@@ -5936,7 +5937,7 @@ const es: Record<CoreTranslationKey, string> = {
   "auth.back": "Volver al inicio",
   "auth.welcomeBack": "Te damos la bienvenida",
   "auth.join": "Únete a Promorang",
-  "auth.loginCopy": "Inicia sesión en tu cuenta o entra a un espacio de demostración guiado.",
+  "auth.loginCopy": "Inicia sesión para continuar a tu cuenta.",
   "auth.signupCopy": "Crea tu cuenta para comenzar a descubrir momentos.",
   "auth.saved": "Tu selección está guardada",
   "auth.brandContinueBadge": "Ruta de marca",
@@ -11283,7 +11284,7 @@ const ptBR: Record<CoreTranslationKey, string> = {
   "auth.back": "Voltar ao início",
   "auth.welcomeBack": "Boas-vindas de volta",
   "auth.join": "Participe da Promorang",
-  "auth.loginCopy": "Entre na sua conta ou acesse um espaço de demonstração guiado.",
+  "auth.loginCopy": "Entre para continuar na sua conta.",
   "auth.signupCopy": "Crie sua conta para começar a descobrir momentos.",
   "auth.saved": "Sua seleção está salva",
   "auth.brandContinueBadge": "Caminho de marca",
@@ -16061,10 +16062,10 @@ const ptBR: Record<CoreTranslationKey, string> = {
   "dashboard.accountSettings": "Configurações da conta",
 };
 
-export type TranslationKey = keyof typeof customerDiscoveryEn | keyof typeof growthEn | keyof typeof webEn | CoreTranslationKey | keyof typeof moreEn | keyof typeof commercialEn | keyof typeof funnelEn | keyof typeof releaseEn | keyof typeof activationEn;
+export type TranslationKey = keyof typeof installedWelcomeEn | keyof typeof customerDiscoveryEn | keyof typeof growthEn | keyof typeof webEn | CoreTranslationKey | keyof typeof moreEn | keyof typeof commercialEn | keyof typeof funnelEn | keyof typeof releaseEn | keyof typeof activationEn;
 
 export const translations: Record<Locale, Record<TranslationKey, string>> = {
-  en: { ...en, ...moreEn, ...commercialEn, ...funnelEn, ...releaseEn, ...webEn, ...activationEn, ...growthEn, ...customerDiscoveryEn },
-  "es-419": { ...es, ...moreEs, ...commercialEs, ...funnelEs, ...releaseEs, ...webEs, ...activationEs, ...growthEs, ...customerDiscoveryEs },
-  "pt-BR": { ...ptBR, ...morePtBR, ...commercialPtBR, ...funnelPtBR, ...releasePtBR, ...webPtBR, ...activationPtBR, ...growthPtBR, ...customerDiscoveryPtBR },
+  en: { ...en, ...moreEn, ...commercialEn, ...funnelEn, ...releaseEn, ...webEn, ...activationEn, ...growthEn, ...customerDiscoveryEn, ...installedWelcomeEn },
+  "es-419": { ...es, ...moreEs, ...commercialEs, ...funnelEs, ...releaseEs, ...webEs, ...activationEs, ...growthEs, ...customerDiscoveryEs, ...installedWelcomeEs },
+  "pt-BR": { ...ptBR, ...morePtBR, ...commercialPtBR, ...funnelPtBR, ...releasePtBR, ...webPtBR, ...activationPtBR, ...growthPtBR, ...customerDiscoveryPtBR, ...installedWelcomePtBR },
 };
