@@ -3,6 +3,7 @@
  * Handles initial issuance (IPO), additional minting, airdrops, and lockups
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 
 const supabase = global.supabase || serviceSupabase || null;
@@ -30,6 +31,7 @@ async function launchIPO({
   initialPrice,
   options = {},
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Verify asset exists and issuer owns it
@@ -244,6 +246,7 @@ async function mintInitialPositions({ pieceType, assetId, issuerId, allocation, 
  * Create a lockup/vesting schedule
  */
 async function createLockup({ pieceType, assetId, holderId, lockedPieces, lockSchedule, lockupType }) {
+  assertPiecesReleaseClearance();
   const now = new Date();
   const endDate = new Date(lockSchedule[lockSchedule.length - 1]?.date || now);
   
@@ -276,6 +279,7 @@ async function airdropPieces({
   recipients, // Array of { userId, quantity, reason }
   fromPool = 'community', // 'community', 'platform', or specific holder
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   const config = getTableConfig(pieceType);
@@ -353,6 +357,7 @@ async function mintRewardPieces({
   reason,
   activityType, // 'engagement', 'referral', 'loyalty', etc.
 }) {
+  assertPiecesReleaseClearance();
   return airdropPieces({
     pieceType,
     assetId,
@@ -376,6 +381,7 @@ async function mintAdditional({
   reason,
   governanceProposalId, // Must pass governance vote
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Verify governance approval
@@ -455,6 +461,7 @@ async function mintAdditional({
  * Process unlocks for vested pieces
  */
 async function processVestingUnlocks() {
+  assertPiecesReleaseClearance();
   if (!supabase) return { processed: 0 };
   
   const now = new Date().toISOString();

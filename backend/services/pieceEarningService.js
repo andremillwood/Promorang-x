@@ -2,6 +2,9 @@ const { supabase: serviceSupabase } = require('../lib/supabase');
 
 const supabase = global.supabase || serviceSupabase || null;
 
+// Fail closed until a separately reviewed founder-authorized release.
+const PIECES_ISSUANCE_ON_HOLD = true;
+
 const TABLES = {
   content: { positions: 'content_piece_positions', stats: 'content_piece_stats', idColumn: 'content_id' },
   moment: { positions: 'moment_piece_positions', stats: 'moment_piece_stats', idColumn: 'moment_id' },
@@ -99,6 +102,9 @@ async function updatePosition({ pieceType, assetId, userId, quantity }) {
 }
 
 async function recordEarning({ userId, pieceType, assetId, quantity, reason, sourceType, sourceId, metadata = {} }) {
+  // Founder hold: do not issue unvalidated Pieces. Preserve callers' existing
+  // no-award contract so participation, proof and receipt processing can continue.
+  if (PIECES_ISSUANCE_ON_HOLD) return null;
   if (!supabase || !userId || !assetId || !sourceType || !sourceId) return null;
 
   const normalizedQuantity = toNumber(quantity);

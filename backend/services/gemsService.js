@@ -5,6 +5,7 @@
  * Stripe-safe: Only handles Gems, never touches Pieces directly
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 
 const supabase = global.supabase || serviceSupabase || null;
@@ -578,6 +579,7 @@ async function processWithdrawal(withdrawalId, adminId) {
  * Execute trade: Gems → Pieces
  */
 async function tradeGemsForPieces(userId, poolId, gemsAmount, minPiecesOut, slippageTolerance = 0.01) {
+  assertPiecesReleaseClearance();
   if (!supabase) {
     return {
       success: true,
@@ -631,6 +633,7 @@ async function tradeGemsForPieces(userId, poolId, gemsAmount, minPiecesOut, slip
  * Execute trade: Pieces → Gems
  */
 async function tradePiecesForGems(userId, poolId, piecesAmount, minGemsOut, slippageTolerance = 0.01) {
+  assertPiecesReleaseClearance();
   if (!supabase) {
     return {
       success: true,

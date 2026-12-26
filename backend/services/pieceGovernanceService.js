@@ -3,6 +3,7 @@
  * Handles voting and governance for piece holders
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 
 const supabase = global.supabase || serviceSupabase || null;
@@ -25,6 +26,7 @@ async function createProposal({
   minParticipation = 10,   // 10% of holders must vote
   votingDurationDays = 7,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Verify proposer holds pieces
@@ -74,6 +76,7 @@ async function castVote({
   vote, // 'for', 'against', 'abstain'
   voteReason = null,
 }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Get proposal
@@ -209,6 +212,7 @@ async function updateProposalVoteCounts(proposalId) {
  * Finalize a proposal after voting ends
  */
 async function finalizeProposal(proposalId) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Get proposal
@@ -294,6 +298,7 @@ async function queueProposalExecution(proposal) {
  * Execute a passed proposal (admin only)
  */
 async function executeProposal(proposalId, adminId) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // 1. Verify admin
@@ -523,6 +528,7 @@ async function getGovernanceStats(pieceType, assetId) {
  * Should be called by cron job
  */
 async function autoFinalizeProposals() {
+  assertPiecesReleaseClearance();
   if (!supabase) return { finalized: 0 };
   
   const now = new Date().toISOString();

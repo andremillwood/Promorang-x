@@ -3,6 +3,7 @@
  * Handles order matching, trade execution, fee distribution, and liquidity
  */
 
+const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const creatorEconomicsService = require('./creatorEconomicsService');
 
@@ -63,6 +64,7 @@ const TABLE_MAP = {
  * @returns {Promise<Object>} Trade result
  */
 async function executeMarketBuy({ pieceType, assetId, buyerId, quantity, maxPrice }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   const config = TABLE_MAP[pieceType];
@@ -310,6 +312,7 @@ async function updateListingQuantity(listingId, newQuantity) {
  * Create a sell listing
  */
 async function createSellListing({ pieceType, assetId, sellerId, quantity, pricePerPiece, expiresAt }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Verify seller has enough pieces
@@ -349,6 +352,7 @@ async function createSellListing({ pieceType, assetId, sellerId, quantity, price
  * Create a buy listing (limit order)
  */
 async function createBuyListing({ pieceType, assetId, buyerId, quantity, pricePerPiece, expiresAt }) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Create listing
@@ -375,6 +379,7 @@ async function createBuyListing({ pieceType, assetId, buyerId, quantity, pricePe
  * Cancel a listing
  */
 async function cancelListing(listingId, userId) {
+  assertPiecesReleaseClearance();
   if (!supabase) throw new Error('Database not available');
   
   // Verify ownership
