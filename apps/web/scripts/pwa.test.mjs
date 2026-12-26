@@ -52,3 +52,31 @@ test('a cache quota failure does not discard a successful asset response', async
   const w = worker(); w.cache.put = async () => { throw new Error('quota'); };
   assert.equal(await (await w.request('/assets/app.js', 'cors')).text(), 'network');
 });
+
+
+test('both production aliases preserve same-origin application resources and canonical SEO', () => {
+  for (const configPath of ['../../../vercel.json', '../vercel.json']) {
+    const config = JSON.parse(fs.readFileSync(new URL(configPath, import.meta.url), 'utf8'));
+    assert.equal(config.redirects.some(rule => rule.has?.some(condition => condition.type === 'host' && condition.value === 'promorang.co')), false);
+    assert.deepEqual(config.redirects, [
+      { source: '/venues/ac-marriot-hotel-ff1b2ea5', destination: '/venues/ac-marriott-hotel-3e96489d', permanent: true },
+      { source: '/es/venues/ac-marriot-hotel-ff1b2ea5', destination: '/es/venues/ac-marriott-hotel-3e96489d', permanent: true },
+      { source: '/pt-br/venues/ac-marriot-hotel-ff1b2ea5', destination: '/pt-br/venues/ac-marriott-hotel-3e96489d', permanent: true },
+    ]);
+    assert.ok(config.rewrites.some(rule => rule.source === '/api/backend/:path*' && rule.destination === 'https://api.promorang.co/api/:path*'));
+    const spaRule = config.rewrites.find(rule => rule.destination === '/spa.html');
+    assert.ok(spaRule);
+    const spaPattern = new RegExp('^' + spaRule.source + '$');
+    for (const route of ['/assets/app.js', '/sw.js', '/manifest.webmanifest', '/api/backend/experience/card']) assert.equal(spaPattern.test(route), false, route);
+    assert.equal(spaPattern.test('/discover'), true);
+    assert.equal(spaPattern.test('/today'), true);
+    assert.ok(config.headers.some(rule => rule.source === '/sw.js' && rule.headers.some(header => header.key === 'Service-Worker-Allowed' && header.value === '/')));
+  }
+  const seo = fs.readFileSync(new URL('../src/components/SEO.tsx', import.meta.url), 'utf8');
+  const robots = fs.readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  assert.match(seo, /const SITE = ["']https:\/\/www\.promorang\.co["']/);
+  assert.match(robots, /Sitemap:\s*https:\/\/www\.promorang\.co\/sitemap\.xml/);
+  const manifest = JSON.parse(fs.readFileSync(new URL('../public/manifest.webmanifest', import.meta.url)));
+  assert.equal(manifest.start_url, '/today?source=pwa');
+  assert.equal(manifest.scope, '/');
+});

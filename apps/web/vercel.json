@@ -71,17 +71,6 @@
   },
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "promorang.co"
-        }
-      ],
-      "destination": "https://www.promorang.co/:path*",
-      "permanent": true
-    },
-    {
       "source": "/venues/ac-marriot-hotel-ff1b2ea5",
       "destination": "/venues/ac-marriott-hotel-3e96489d",
       "permanent": true
