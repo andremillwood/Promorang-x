@@ -111,6 +111,7 @@ describe("PromoCard journey", () => {
     await renderCard();
     await click("Try again");
     expect(query.refetch).toHaveBeenCalledOnce();
+    expect(container.querySelector('a[href="/my-requests"]')).toBeInTheDocument();
     expect(container).not.toHaveTextContent("0 pts");
   });
 
@@ -306,3 +307,59 @@ describe("PromoCard journey", () => {
 });
 
 it.each([["es-419","Mostrar código de Coffee on us","Muestra este código para canjear","1 beneficio vencido guardado en el historial."],["pt-BR","Mostrar código de Coffee on us","Mostre este código para resgatar","1 benefício expirado mantido no histórico."]] as const)("localizes code accessibility and expired history in %s",async(locale,showLabel,redeemLabel,history)=>{saveLocalePreference(locale);query.data={perks:[{id:"one",title:"Coffee on us",fulfillmentState:"claimed",redemptionCode:"SYNTHETIC-COFFEE"},{id:"expired",title:"Expired offer",expiresAt:"2000-01-01",redemptionCode:"EXPIRED-PRIVATE"}]};await renderCard();expect(container).toHaveTextContent(history);await click(showLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent(redeemLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent("SYNTHETIC-COFFEE");expect(document.querySelector('[role="dialog"]')).not.toHaveTextContent("EXPIRED-PRIVATE");});
+
+describe("V8 distinct participation instruments", () => {
+  it("never promotes an ambiguous card wallet response to a reconciled balance", async () => {
+    query.data = { givenName: "Ada", points: 123456, keys: 876543, gems: 987654, perks: [], used: [] };
+    await renderCard();
+    const ledger = container.querySelector(".card-v8-economy-grid");
+    expect(ledger).toHaveTextContent("PromoPoints");
+    expect(ledger).toHaveTextContent("PromoKeys");
+    expect(ledger).toHaveTextContent("PromoGems");
+    expect(ledger).toHaveTextContent("Pieces");
+    expect(ledger).toHaveTextContent("Reconciliation needed");
+    expect(ledger).toHaveTextContent("Holdings not verified");
+    expect(container).not.toHaveTextContent(/123,?456|876,?543|987,?654/);
+    expect(container).not.toHaveTextContent("Available to spend");
+    expect(container.querySelectorAll(".card-v8-economy-unit")).toHaveLength(4);
+    expect(container.querySelector('a[href="/my-requests"]')).toBeInTheDocument();
+    expect(container).toHaveTextContent("Draw eligibility is separate from event admission");
+    expect(container.querySelector('a[href="/promoshare"]')).toBeNull();
+    expect(container).toHaveTextContent("No recent access records returned");
+  });
+
+  it("distinguishes stale access from an authoritative zero or empty history", async () => {
+    query.data = { points: 0, keys: 0, gems: 0, perks: [], used: [] };
+    query.isError = true;
+    await renderCard();
+    expect(container.querySelector(".card-v8-economy-grid")).toHaveTextContent("Unavailable");
+    expect(container).toHaveTextContent("Access history is unavailable");
+    expect(container).not.toHaveTextContent("No recent access records returned");
+    expect(container).toHaveTextContent("These are your last loaded details");
+  });
+
+  it("reports bounded access history and deduplicates returned issuance records", async () => {
+    const ready = { id: "issued", title: "Cafe pass", fulfillmentState: "claimed", redemptionCode: "TEST-CODE" };
+    const used = { id: "used", title: "Past benefit", fulfillmentState: "redeemed", redemption: { recorded: true } };
+    query.data = { perks: [ready], used: [used], benefits: [ready], useThis: ready };
+    await renderCard();
+    const history = container.querySelector(".card-v8-history");
+    expect(history).toHaveTextContent("Ready1");
+    expect(history).toHaveTextContent("Used1");
+    expect(container).toHaveTextContent("not a lifetime balance or a reward statement");
+    expect(container.querySelector('[aria-label="Show code for Cafe pass"]')).toBeInTheDocument();
+  });
+
+  it.each([
+    ["es-419", "Tu economía de participación", "Conciliación pendiente", "Tenencias sin verificar"],
+    ["pt-BR", "Sua economia de participação", "Conciliação pendente", "Posições não verificadas"],
+  ] as const)("localizes reconciliation state and all instrument labels in %s", async (locale, title, status, pieces) => {
+    saveLocalePreference(locale);
+    query.data = { points: 0, keys: 0, gems: 0, perks: [], used: [] };
+    await renderCard();
+    expect(container).toHaveTextContent(title);
+    expect(container).toHaveTextContent(status);
+    expect(container).toHaveTextContent(pieces);
+    expect(container.textContent).not.toContain("customer.card.v8.");
+  });
+});

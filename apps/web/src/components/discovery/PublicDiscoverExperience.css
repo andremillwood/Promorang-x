@@ -96,3 +96,31 @@
 .public-home-bar--discover { font-family:var(--promorang-font-ui); }
 
 @media(max-width:359px){ .public-discover-world .discover-guide-title { font-size:1.75rem; } }
+
+/* First-principles guide exemplar. Existing marketing modules and header/nav
+   remain unchanged until their own theme/permission review. */
+.public-discover-world > .participation-surface {
+  --guide-canvas:var(--participation-paper);
+  --guide-panel:var(--participation-wash);
+  --guide-ink:var(--participation-ink);
+  --guide-muted:var(--participation-muted);
+  --guide-accent:var(--participation-accent);
+  --guide-rule:var(--participation-rule);
+  --guide-target:var(--participation-target);
+  --guide-type:var(--participation-type);
+  background:var(--guide-canvas);
+  color:var(--guide-ink);
+  border-color:var(--guide-rule);
+}
+.public-discover-world .participation-surface .discover-guide-search { border-bottom-color:var(--guide-rule); }
+.public-discover-world .participation-surface .discover-guide-search:focus-within { border-color:var(--guide-accent); }
+.participation-surface .discover-guide-muted { color:var(--guide-muted); }
+.participation-surface .discover-guide-action,
+.participation-surface .discover-guide-section-head a,
+.participation-surface .discover-guide-secondary-link { color:var(--guide-accent); }
+.participation-surface .discover-guide-section-head a { min-height:var(--guide-target); }
+.discover-guide-followups .participation-row:first-child { padding-top:0; }
+@media(max-width:359px) {
+  .participation-row { grid-template-columns:minmax(70px,86px) minmax(0,1fr) 16px; }
+  .participation-row--lead { grid-template-columns:minmax(0,1fr) 18px; }
+}

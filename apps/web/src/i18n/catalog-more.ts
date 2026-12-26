@@ -1317,6 +1317,7 @@ export const moreEn = {
 
   "wallet.somethingWrong": "Something went wrong",
   "wallet.unavailable": "Wallet unavailable",
+  "wallet.shellBalancesUnverified": "Balances not verified",
   "wallet.loadGemsFailed": "Could not load Gems balance.",
   "wallet.txUnavailable": "Transactions unavailable",
   "wallet.loadTxFailed": "Could not load Gems transactions.",
@@ -3066,6 +3067,7 @@ export const moreEs: Record<MoreTranslationKey, string> = {
 
   "wallet.somethingWrong": "Algo salió mal",
   "wallet.unavailable": "Billetera no disponible",
+  "wallet.shellBalancesUnverified": "Saldos sin verificar",
   "wallet.loadGemsFailed": "No se pudo cargar el saldo de Gemas.",
   "wallet.txUnavailable": "Movimientos no disponibles",
   "wallet.loadTxFailed": "No se pudieron cargar los movimientos de Gemas.",
@@ -4813,6 +4815,7 @@ export const morePtBR: Record<MoreTranslationKey, string> = {
 
   "wallet.somethingWrong": "Algo deu errado",
   "wallet.unavailable": "Carteira indisponível",
+  "wallet.shellBalancesUnverified": "Saldos não verificados",
   "wallet.loadGemsFailed": "Não foi possível carregar o saldo de Gemas.",
   "wallet.txUnavailable": "Movimentações indisponíveis",
   "wallet.loadTxFailed": "Não foi possível carregar as movimentações de Gemas.",

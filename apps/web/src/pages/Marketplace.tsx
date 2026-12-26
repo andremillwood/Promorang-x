@@ -1,7 +1,7 @@
 import SEO from "@/components/SEO";
 import { seoText } from "@/i18n/seo-copy";
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Store, ShoppingBag, MapPin, Search, ArrowRight, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import "./MarketplaceClarity.css";
 import "./CommercePremium.css";
 import { CommercePhoto } from "@/components/commerce/CommercePhoto";
 import { commerceDisplayPrice } from "@/lib/commerce-display-price";
+import { MarketOffers, MarketTickets } from "@/components/commerce/MarketBrowseSections";
+import "./MarketV8.css";
 
 export type CommerceListing = Tables<"view_public_commerce_directory">;
 
@@ -117,13 +119,13 @@ export const KINGSTON_EXPERIENCE_LISTINGS: (CommerceListing & { preview_only: tr
     }
 ];
 
-const Marketplace = () => {
+const ShopCatalog = ({ bookingOnly = false }: { bookingOnly?: boolean }) => {
     const { t, locale } = useI18n();
     const clarity = interfaceClarityCopy(locale);
     const { category: categoryParam } = useParams();
     const [searchQuery, setSearchQuery] = useState("");
     const [showSamples, setShowSamples] = useState(false);
-    const activeCategory = categoryParam || "all";
+    const activeCategory = bookingOnly ? "all" : (categoryParam || "all");
 
     const commerceQuery = useQuery({
         queryKey: ["marketplace-commerce-directory"],
@@ -137,12 +139,14 @@ const Marketplace = () => {
                 .limit(80);
 
             if (error) throw error;
-            return (data || []) as CommerceListing[];
+            if (!Array.isArray(data)) throw new Error(t("release.58"));
+            return data as CommerceListing[];
         },
     });
 
     const categories = useMemo(() => {
         const dbValues = (commerceQuery.data || [])
+            .filter(listing => !isSampleCommerceListing(listing))
             .map((listing) => listing.category)
             .filter(Boolean)
             .map((category) => String(category));
@@ -162,13 +166,13 @@ const Marketplace = () => {
     }, [commerceQuery.data, showSamples]);
 
     const realListings = useMemo(() => {
-        return (commerceQuery.data || []).filter((listing) => !isSampleCommerceListing(listing));
-    }, [commerceQuery.data]);
+        return (commerceQuery.data || []).filter((listing) => !isSampleCommerceListing(listing) && (!bookingOnly || listing.listing_kind === "service" || Boolean(listing.booking_url)));
+    }, [commerceQuery.data, bookingOnly]);
     const sampleListings = useMemo(() => {
         const dbSamples = (commerceQuery.data || []).filter(isSampleCommerceListing);
         return dbSamples.length > 0 ? dbSamples : KINGSTON_EXPERIENCE_LISTINGS;
     }, [commerceQuery.data]);
-    const sampleMode = realListings.length === 0 && showSamples;
+    const sampleMode = !bookingOnly && realListings.length === 0 && showSamples;
     const sourceListings = realListings.length > 0 ? realListings : (sampleMode ? sampleListings : []);
 
     const listings = useMemo(() => {
@@ -211,14 +215,12 @@ const Marketplace = () => {
     };
 
     return (
-        <main className="dark marketplace-clarity commerce-premium min-h-screen">
-            <SEO title={seoText(categoryParam === "products" ? "productsTitle" : categoryParam === "services" ? "servicesTitle" : "shopTitle")} description={seoText("shopDescription")} noindex={Boolean(categoryParam && !["products", "services"].includes(categoryParam))} />
-          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
+        <div className="marketplace-clarity commerce-premium market-catalog">
             <header className="marketplace-heading border-b border-white/15 pb-5">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                 <div className="min-w-0">
-                  <h1 className="commerce-title">{t("market.title")}</h1>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">{t("market.copy")}</p>
+                  <h2 className="market-section-title">{bookingOnly ? t("market.v8.bookings") : t("market.title")}</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">{bookingOnly ? t("market.v8.bookingCopy") : t("market.copy")}</p>
                 </div>
                 <Link to="/shop/cart" className="market-bag inline-flex min-h-11 items-center gap-2 font-semibold commerce-link">
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />{t("shopEntry.bag")}
@@ -236,7 +238,7 @@ const Marketplace = () => {
                 {searchQuery && <button type="button" className="min-h-11 px-3 text-sm text-orange-300 underline underline-offset-4" onClick={() => setSearchQuery("")}>{clarity.clearSearch}</button>}
               </div>
             </header>
-            <nav aria-label={clarity.shopCategories} className="marketplace-filters flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/15 py-2">
+            {!bookingOnly && <nav aria-label={clarity.shopCategories} className="marketplace-filters flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-white/15 py-2">
               {categories.map((cat) => {
                 const slug = commerceCategorySlug(cat);
                 return <Link key={slug} aria-current={activeCategory === slug ? "page" : undefined}
@@ -245,7 +247,7 @@ const Marketplace = () => {
                     {listingCategory(cat)}
                 </Link>;
               })}
-            </nav>
+            </nav>}
 
             <div className="marketplace-results mt-6" aria-busy={commerceQuery.isLoading}>
               {commerceQuery.isLoading ? (
@@ -262,11 +264,11 @@ const Marketplace = () => {
                 </section>
               ) : realListings.length === 0 && !sampleMode ? (
                 <section role="status" className="marketplace-state">
-                  <h2>{clarity.shopEmpty}</h2>
-                  <p>{t("market.noInventoryCopy")}</p>
+                  <h2>{bookingOnly ? t("market.v8.noBookings") : clarity.shopEmpty}</h2>
+                  <p>{bookingOnly ? t("market.v8.bookingEmpty") : t("market.noInventoryCopy")}</p>
                   <div className="flex flex-wrap items-center gap-4">
                     <Link className="inline-flex min-h-11 items-center gap-2 text-orange-300 underline underline-offset-4" to="/for-merchants">{clarity.merchantProfile}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    {sampleListings.length > 0 && <Button type="button" variant="outline" className="min-h-11 rounded-sm" onClick={() => setShowSamples(true)}>{t("market.showSamples")}</Button>}
+                    {!bookingOnly && sampleListings.length > 0 && <Button type="button" variant="outline" className="min-h-11 rounded-sm" onClick={() => setShowSamples(true)}>{t("market.showSamples")}</Button>}
                   </div>
                 </section>
               ) : (
@@ -290,13 +292,13 @@ const Marketplace = () => {
                         const actionable = hasActionableCommerceListing(listing);
                         const href = `/shop/${encodeURIComponent(listing.listing_id || "")}`;
                         return (
-                          <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive"}`}>
-                            <div className="commerce-photo-frame">
+                          <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive market-real-row"}`}>
+                            <div className="commerce-photo-frame market-catalog-photo">
                               <CommercePhoto src={listing.image_url} name={listing.name} />
                               {sample && <span className="absolute left-3 top-3 bg-[#171714] border-2 border-[#f5f0e7] px-2 py-1 text-xs font-bold text-[#f5f0e7]">{t("market.sample")}</span>}
                             </div>
                             <div className="flex min-w-0 flex-1 flex-col gap-2 px-2 pb-4 pt-3">
-                              <div className="flex items-start gap-1 text-xs text-slate-300"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true"/>{listing.venue_name || listing.merchant_name || t("market.localMerchant")}</div>
+                              {(listing.venue_name || listing.merchant_name) && <div className="flex items-start gap-1 text-xs text-slate-300"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true"/>{listing.venue_name || listing.merchant_name}</div>}
                               <div className="marketplace-listing-title flex flex-col items-start gap-1">
                                 <h2 className="min-w-0 text-lg font-bold leading-snug break-words">
                                   {sample ? (listing.name || t("market.sample")) : <Link to={href} className="marketplace-listing-link">{listing.name || clarity.shopDetails}</Link>}
@@ -309,11 +311,11 @@ const Marketplace = () => {
                                 <span>{listing.listing_kind === "service" ? t("market.service") : t("market.product")}</span>
                                 {listing.fulfillment_mode && <span className="capitalize">{String(listing.fulfillment_mode).replace(/_/g, " ")}</span>}
                                 {!sample && actionable && listing.is_redeemable_with_points && <span title={clarity.pointsTerms} className="font-semibold text-amber-200">{clarity.pointsEligible}</span>}
-                                {!sample && actionable && (listing.booking_url || listing.listing_kind === "service") && <span className="font-semibold text-orange-200">{listing.booking_url ? clarity.bookable : clarity.serviceAccess}</span>}
+                                {!sample && actionable && (listing.booking_url || listing.listing_kind === "service") && <span className="font-semibold text-orange-200">{listing.booking_url ? t("market.v8.bookingDetails") : clarity.serviceAccess}</span>}
                               </p>
                               <div className="flex flex-wrap items-center gap-3">
-                                {listing.category && (sample ? <span className="text-xs text-slate-300">{listingCategory(listing.category)}</span> : <Link to={`/shop/category/${commerceCategorySlug(listing.category)}`} className="marketplace-nested inline-flex min-h-11 items-center text-xs text-slate-200 underline underline-offset-2">{listingCategory(listing.category)}</Link>)}
-                                {!sample && listing.merchant_user_id && <Link to={`/storefront/${encodeURIComponent(listing.merchant_user_id)}`} className="marketplace-nested inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300 underline underline-offset-2"><Store className="h-4 w-4" aria-hidden="true"/>{t("shopEntry.store")} · {listing.merchant_name || t("market.localMerchant")}</Link>}
+                                {listing.category && (sample || bookingOnly ? <span className="text-xs text-slate-300">{listingCategory(listing.category)}</span> : <Link to={`/shop/category/${commerceCategorySlug(listing.category)}`} className="marketplace-nested inline-flex min-h-11 items-center text-xs text-slate-200 underline underline-offset-2">{listingCategory(listing.category)}</Link>)}
+                                {!sample && listing.merchant_user_id && <Link to={`/storefront/${encodeURIComponent(listing.merchant_user_id)}`} className="marketplace-nested inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300 underline underline-offset-2"><Store className="h-4 w-4" aria-hidden="true"/>{t("shopEntry.store")} {listing.merchant_name ? ` · ${listing.merchant_name}` : ""}</Link>}
                               </div>
                             </div>
                           </article>
@@ -325,14 +327,40 @@ const Marketplace = () => {
               )}
             </div>
 
-            <section className="mt-10 border-t border-white/15 py-6">
+            {!bookingOnly && <section className="mt-10 border-t border-white/15 py-6">
                 <h2 className="text-xl font-semibold text-white">{clarity.rewardsTitle}</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">{t("shopEntry.account")}</p>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{t("market.valueCopy")}</p>
-            </section>
-          </div>
-        </main>
+            </section>}
+        </div>
     );
+};
+
+const Marketplace = () => {
+    const { t } = useI18n();
+    const { category: categoryParam } = useParams();
+    const [search] = useSearchParams();
+    const requested = search.get("view");
+    const view = requested === "tickets" || requested === "offers" || requested === "bookings" ? requested : "shop";
+    const sections = [
+      { id: "tickets", label: t("market.v8.tickets"), href: "/shop?view=tickets" },
+      { id: "offers", label: t("market.v8.offers"), href: "/shop?view=offers" },
+      { id: "shop", label: t("market.title"), href: "/shop" },
+      { id: "bookings", label: t("market.v8.bookings"), href: "/shop?view=bookings" },
+    ];
+    return <main className="market-v8 min-h-screen">
+      <SEO title={seoText(categoryParam === "products" ? "productsTitle" : categoryParam === "services" ? "servicesTitle" : "shopTitle")} description={seoText("shopDescription")} noindex={Boolean(requested || (categoryParam && !["products", "services"].includes(categoryParam)))} />
+      <div className="market-shell mx-auto max-w-[1200px]">
+        <header className="market-v8-heading">
+          <h1>{t("market.v8.title")}</h1>
+          <p>{t("market.v8.intro")}</p>
+          <nav aria-label={t("market.v8.navigation")} className="market-v8-nav">
+            {sections.map(section => <Link key={section.id} to={section.href} aria-current={view === section.id ? "page" : undefined}>{section.label}</Link>)}
+          </nav>
+        </header>
+        {view === "tickets" ? <MarketTickets /> : view === "offers" ? <MarketOffers /> : <ShopCatalog key={view} bookingOnly={view === "bookings"} />}
+      </div>
+    </main>;
 };
 
 export default Marketplace;

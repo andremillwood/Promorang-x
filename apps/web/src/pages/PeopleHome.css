@@ -122,3 +122,63 @@
  .member-journey-progress { padding: 0; }
  .dashboard-home .pr-world-canvas { margin-top: 20px; }
 }
+
+/* Member visual tranche: scoped theme, real rows, separate action targets.
+   The surrounding operator and legacy modules retain their prior roles/styles. */
+.dashboard-home .member-journey.participation-surface {
+  --journey-ink:var(--participation-ink);
+  --journey-muted:var(--participation-muted);
+  --journey-orange:var(--participation-accent);
+  padding:20px;
+  font-family:var(--participation-type);
+}
+.dashboard-home .member-journey-next {
+  background:var(--participation-panel);
+  color:var(--journey-ink);
+  border:1px solid var(--participation-rule);
+  border-radius:8px;
+}
+.dashboard-home .member-journey-next :is(h2,.member-journey-label,.member-journey-detail,[role="status"]) { color:var(--journey-ink); }
+.dashboard-home .member-journey-next :is(.member-journey-label,.member-journey-detail,[role="status"]) { color:var(--journey-muted); }
+.dashboard-home .member-journey-action { color:#171715; background:#ff9b65; min-height:48px; border-radius:6px; }
+.dashboard-home .member-journey-action:hover { background:#ffb890; }
+.dashboard-home .member-journey-receipts li { border-color:var(--participation-rule); }
+.dashboard-home .member-receipt-mark.is-recorded { color:var(--participation-paper); }
+.dashboard-home .member-journey [role="status"] button { color:var(--participation-accent); }
+.dashboard-home .participant-category-rail.participation-surface { padding:12px 12px 16px; gap:16px; }
+.dashboard-home .participant-category-rail.participation-surface > a { color:var(--participation-ink); min-height:48px; }
+.dashboard-home .participant-category-rail.participation-surface > a > span { background:var(--participation-wash); box-shadow:none; color:var(--participation-ink); }
+.dashboard-home .participant-category-rail.participation-surface > a:hover > span { color:var(--participation-accent); box-shadow:inset 0 0 0 2px var(--participation-accent); }
+.dashboard-home .member-calendar.participation-surface { padding:20px; min-width:0; }
+.dashboard-home .member-calendar .dashboard-section-heading h2 { color:var(--participation-ink); margin:0; font-size:clamp(1.5rem,3vw,2rem); }
+.dashboard-home .member-calendar .pr-world-link { color:var(--participation-accent); min-height:48px; }
+.dashboard-home .member-calendar-list { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+.dashboard-home .member-calendar-row { border-bottom:1px solid var(--participation-rule); padding:0 0 8px; }
+.dashboard-home .member-calendar-row:last-child { border-bottom:0; }
+.dashboard-home .member-calendar-row .participation-row { border-bottom:0; }
+.dashboard-home .member-calendar-row .member-row-tools { position:static; justify-content:flex-end; align-items:center; gap:8px; }
+.dashboard-home .member-calendar-row .member-row-tools .participant-save,.dashboard-home .member-calendar-row .member-row-tools .participant-share > button { background:var(--participation-wash); color:var(--participation-ink); width:48px; height:48px; min-height:48px; }
+.dashboard-home .member-calendar .pr-world-empty { color:var(--participation-ink); background:var(--participation-wash); box-shadow:none; }
+.dashboard-home .member-calendar .pr-world-empty p { color:var(--participation-muted); }
+.dashboard-home .member-calendar [role="status"] { background:var(--participation-wash); }
+.dashboard-home :is(.member-journey,.member-calendar,.participant-category-rail).participation-surface :is(a,button):focus-visible { outline:2px solid var(--participation-focus); outline-offset:3px; }
+@media(max-width:639px) {
+ .dashboard-home .member-journey.participation-surface,.dashboard-home .member-calendar.participation-surface { padding:16px 12px; }
+}
+
+/* Audited member canvas follows the existing resolved theme. Legacy child
+   modules keep an explicit dark island until each receives its own review. */
+.experience-shell.dashboard-home.participation-surface,
+.participant-reference-shell .experience-shell.dashboard-home.participation-surface {
+  background:var(--participation-paper); color:var(--participation-ink);
+}
+.light .experience-shell.dashboard-home.participation-surface { color-scheme:light; }
+.dark .experience-shell.dashboard-home.participation-surface { color-scheme:dark; }
+.dashboard-home.participation-surface .member-legacy-region { background:#151512; color:#f7f3eb; color-scheme:dark; padding:20px; }
+.dashboard-home.participation-surface .member-home-notice { color:var(--participation-accent); }
+.dashboard-home.participation-surface .member-search form { background:var(--participation-panel); border-color:var(--participation-rule); }
+.dashboard-home.participation-surface .member-search input { color:var(--participation-ink); }
+.dashboard-home.participation-surface .member-search input::placeholder { color:var(--participation-muted); }
+.dashboard-home.participation-surface .member-search form > svg { color:var(--participation-accent); }
+.dashboard-home.participation-surface .member-search button { min-height:48px; }
+@media(max-width:639px){ .dashboard-home.participation-surface .member-legacy-region { padding:16px 12px; } }

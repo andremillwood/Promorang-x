@@ -23,6 +23,7 @@ import { EditorialWorldRail } from "@/components/marketing/EditorialWorldRail";
 import { momentLifecycleLabel, type CanonicalMoment } from "@/services/moment-feed";
 import { getSiteUrl } from "@/lib/discovery";
 import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
+import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import "./PublicDiscoverExperience.css";
 
 function offerAvailability(t: ReturnType<typeof useI18n>["t"], formatNumber: ReturnType<typeof useI18n>["formatNumber"], quantityTotal?: number | null, quantityReserved = 0, quantityRedeemed = 0) {
@@ -201,11 +202,12 @@ export function PublicDiscoverExperience() {
     const date = moment.starts_at ? formatDate(moment.starts_at, { month: "short", day: "numeric", ...(exactTime ? { hour: "numeric", minute: "2-digit", timeZoneName: "short" } : {}), timeZone: moment.timezone || "UTC" }) : "";
     const externalListing = isUnclaimedImportedMoment(moment);
     const lifecycle = moment.lifecycle === "upcoming" && date ? null : momentLifecycleLabel(moment.lifecycle);
-    return <Link key={moment.id} to={`/moments/${moment.slug || moment.id}`} className={lead ? "discover-guide-row discover-guide-lead group" : "discover-guide-row group"}>
-      <div className="discover-guide-photo"><BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 52vw" : "140px"} /></div>
-      <div className="discover-guide-row-body"><p className="discover-guide-row-meta">{lifecycle}{lifecycle && date ? <> · </> : null}{date}</p><h3>{moment.title}</h3><p className="discover-guide-row-location">{moment.venue_name || moment.location || webT("web.locationOnMoment")}{externalListing ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</p>{!imported && moment.reward ? <p className="discover-guide-row-meta">{moment.reward}</p> : null}</div>
-      <ArrowRight aria-hidden="true" className="discover-guide-arrow" />
-    </Link>;
+    return <ParticipationLinkRow key={moment.id}
+      to={`/moments/${moment.slug || moment.id}`} title={moment.title} lead={lead}
+      media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 52vw" : "140px"} />}
+      metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
+      context={<><p>{moment.venue_name || moment.location || webT("web.locationOnMoment")}{externalListing ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</p>{!imported && moment.reward ? <p className="participation-row__meta">{moment.reward}</p> : null}</>}
+    />;
   };
   const liveSignals = filteredSignals.slice(0, 4);
 
@@ -217,7 +219,7 @@ export function PublicDiscoverExperience() {
         url={getSiteUrl("/discover")}
       />
 
-      <section className="discover-guide-controls px-4 pt-4 sm:px-6 md:pt-8" aria-label={t("publicDiscover.filtersLabel")}>
+      <section className="participation-surface discover-guide-controls px-4 pt-4 sm:px-6 md:pt-8" aria-label={t("publicDiscover.filtersLabel")}>
         <div className="discover-guide-inner">
           <div className="discover-guide-masthead"><h1 className="discover-guide-title">{t("publicNav.discover")}</h1>
             <div className="discover-guide-category">
@@ -228,9 +230,9 @@ export function PublicDiscoverExperience() {
           <div className="discover-guide-search-row mt-3">
             <label htmlFor="public-discover-search" className="sr-only">{webT("web.searchPromorang")}</label>
             <form className="discover-guide-search" role="search" onSubmit={(event) => { event.preventDefault(); updateParam("q", query.trim(), true); }}>
-              <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-white/65" />
+              <Search aria-hidden="true" className="h-5 w-5 shrink-0 discover-guide-muted" />
               <input id="public-discover-search" type="search" enterKeyHint="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("publicDiscover.guideSearch")} />
-              {query ? <button type="button" onClick={clearSearch} aria-label={t("publicDiscover.clearSearch")} className="grid h-11 w-11 shrink-0 place-items-center text-white/75"><X aria-hidden="true" className="h-4 w-4" /></button> : null}
+              {query ? <button type="button" onClick={clearSearch} aria-label={t("publicDiscover.clearSearch")} className="grid h-12 w-12 shrink-0 place-items-center discover-guide-muted"><X aria-hidden="true" className="h-4 w-4" /></button> : null}
             </form>
           </div>
           <div className="discover-guide-types-wrap">
@@ -239,44 +241,44 @@ export function PublicDiscoverExperience() {
             </div>
             {railState.overflow ? <button type="button" className="discover-guide-rail-arrow" onClick={revealTypes} aria-label={t(railState.atEnd ? "publicDiscover.guidePrevious" : "publicDiscover.guideMore")}>{railState.atEnd ? <ChevronLeft aria-hidden="true" size={18} /> : <ChevronRight aria-hidden="true" size={18} />}</button> : null}
           </div>
-          {hasFilters ? <div className="discover-guide-filter-tools"><button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/75"><X aria-hidden="true" className="h-4 w-4" />{t("publicDiscover.reset")}</button></div> : null}
+          {hasFilters ? <div className="discover-guide-filter-tools"><button type="button" onClick={clearFilters} className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold discover-guide-muted"><X aria-hidden="true" className="h-4 w-4" />{t("publicDiscover.reset")}</button></div> : null}
         </div>
       </section>
 
-      {(resultType === "all" || resultType === "moments") && <section className="discover-guide-section discover-guide-events px-4 pt-5 pb-6 sm:px-6 md:py-8">
+      {(resultType === "all" || resultType === "moments") && <section className="participation-surface discover-guide-section discover-guide-events px-4 pt-5 pb-6 sm:px-6 md:py-8">
         <div className="mx-auto max-w-[1440px]">
           <div className="discover-guide-section-head"><h2>{t("publicDiscover.guideEvents")}</h2><Link to="/discover/moments">{t("publicHome.browseMoments")} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link></div>
 
           {momentsQuery.isLoading ? (
             <div className="discover-guide-editorial" aria-busy="true" aria-label={t("common.loading")}><div className="discover-guide-row discover-guide-lead discover-guide-skeleton"><span /><span /></div><div className="discover-guide-followups">{[0,1,2].map((item) => <div key={item} className="discover-guide-row discover-guide-skeleton"><span /><span /></div>)}</div></div>
           ) : momentsQuery.isError ? (
-            <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => momentsQuery.refetch()} className="min-h-11 text-orange-300 underline">{t("release.18")}</button></div>
+            <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => momentsQuery.refetch()} className="min-h-12 discover-guide-action underline">{t("release.18")}</button></div>
           ) : filteredMoments.length ? (
             <div className="discover-guide-editorial">
               {eventCard(filteredMoments[0], true)}
               {filteredMoments.length > 1 ? <div className="discover-guide-followups">{filteredMoments.slice(1,4).map(moment => eventCard(moment))}</div> : null}
             </div>
           ) : (
-            <div className="discover-guide-state" role="status"><p>{webT("web.noMomentsInView")}</p><p className="text-sm text-white/65">{webT("web.tryMomentFilter")}</p></div>
+            <div className="discover-guide-state" role="status"><p>{webT("web.noMomentsInView")}</p><p className="text-sm discover-guide-muted">{webT("web.tryMomentFilter")}</p></div>
           )}
         </div>
       </section>}
 
-      {(resultType === "all" || resultType === "discoveries") && <section className="discover-guide-section px-4 py-5 sm:px-6 md:py-8">
+      {(resultType === "all" || resultType === "discoveries") && <section className="participation-surface discover-guide-section px-4 py-5 sm:px-6 md:py-8">
         <div className="mx-auto max-w-[1440px]">
           <div className="discover-guide-section-head"><h2>{t("findOrAsk.resultDiscoveries")}</h2></div>
 
           {discoveriesQuery.isLoading ? (
             <div className="discover-guide-grid" aria-busy="true" aria-label={t("common.loading")}>{[0,1,2,3].map((item) => <div key={item} className="discover-guide-row discover-guide-skeleton"><span /><span /></div>)}</div>
           ) : discoveriesQuery.isError ? (
-            <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => discoveriesQuery.refetch()} className="min-h-11 text-orange-300 underline">{t("release.18")}</button></div>
+            <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => discoveriesQuery.refetch()} className="min-h-12 discover-guide-action underline">{t("release.18")}</button></div>
           ) : filteredDiscoveries.length ? (
             <div className="discover-guide-grid">
               {filteredDiscoveries.slice(0, 6).map((item) => (
-                <Link key={item.id} to={`/discoveries/${item.slug}`} className="discover-guide-row group">
-                  <div className="discover-guide-photo">{item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <div className="grid h-full place-items-center"><Compass aria-hidden="true" className="h-7 w-7 text-white/30" /></div>}</div>
-                  <div className="discover-guide-row-body"><p className="discover-guide-row-meta">{formatDiscoveryCategory(item.category)}</p><h3>{item.title}</h3><p className="discover-guide-row-location">{discoveryLocation(item)}</p></div><ArrowRight aria-hidden="true" className="discover-guide-arrow" />
-                </Link>
+                <ParticipationLinkRow key={item.id} to={`/discoveries/${item.slug}`} title={item.title}
+                  media={item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <div className="grid h-full place-items-center"><Compass aria-hidden="true" className="h-7 w-7 discover-guide-muted" /></div>}
+                  metadata={formatDiscoveryCategory(item.category)} context={discoveryLocation(item)}
+                />
               ))}
             </div>
           ) : (
@@ -384,7 +386,7 @@ export function PublicDiscoverExperience() {
         </div>
       </section>}
 
-      <section className="discover-guide-section px-4 py-6 sm:px-6 md:py-8">
+      <section className="participation-surface discover-guide-section px-4 py-6 sm:px-6 md:py-8">
         <div className="discover-guide-inner"><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="discover-guide-secondary-link"><WalletCards aria-hidden="true" className="h-5 w-5 shrink-0" /><span>{t("clarity.getMyCard")}</span><ArrowRight aria-hidden="true" className="ml-auto h-4 w-4 shrink-0" /></Link></div>
       </section>
     </main>

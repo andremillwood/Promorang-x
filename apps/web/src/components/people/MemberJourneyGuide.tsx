@@ -94,7 +94,7 @@ function GuideView({ greeting, city, moment, preview, receipt, access, cardNotic
         ? { title: moment.title, label: localizedText("reliability.see-moment.c55ad4d"), href: moment.href, detail: null }
         : { title: t("activation.memberDiscover"), label: t("homeIntro.explore"), href: "/discover", detail: null };
   return (
-    <section className="member-journey" aria-labelledby="member-journey-heading">
+    <section className="member-journey participation-surface" aria-labelledby="member-journey-heading">
       <header className="member-journey-heading">
         <p>{t("publicHome.rightNow", { market: city })}</p>
         <h1 id="member-journey-heading" data-pm="hero">{greeting}</h1>

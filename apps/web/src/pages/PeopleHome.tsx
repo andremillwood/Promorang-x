@@ -6,7 +6,7 @@ import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useState } from "react";
 import type { TranslationKey } from "@/i18n/translations";
-import { Archive, ArrowRight, CalendarDays, Dumbbell, MapPin, MoonStar, Music2, Palette, Radio, ShieldCheck, UtensilsCrossed, Users } from "lucide-react";
+import { Archive, ArrowRight, Dumbbell, MoonStar, Music2, Palette, Radio, ShieldCheck, UtensilsCrossed, Users } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   firstGivenName,
@@ -37,7 +37,9 @@ import { FindOrAskDemandRail } from "@/components/discovery/FindOrAskDemandRail"
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
 import { useContentDrops } from "@/hooks/useContentDistribution";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
-import { momentLifecycleLabel } from "@/services/moment-feed";
+import { momentLifecycleLabel, type CanonicalMoment } from "@/services/moment-feed";
+import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
+import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { completedStakeholderActionIds } from "@/lib/stakeholder-action-progress";
 import heroMoments from "@/assets/hero-moments.jpg";
 import jazzNight from "@/assets/moments/jazz-night.jpg";
@@ -48,6 +50,17 @@ import boardGames from "@/assets/moments/board-games.jpg";
 import openMic from "@/assets/moments/open-mic.jpg";
 import coffeeCode from "@/assets/moments/coffee-code.jpg";
 import concert from "@/assets/moment-concert.jpg";
+
+// Display only the source precision. Date-only or missing zone must not
+// become a precise local time; an invalid timestamp contributes no label.
+export function memberMomentDate(moment: CanonicalMoment, locale: string) {
+  if (!moment.starts_at || !Number.isFinite(Date.parse(moment.starts_at))) return "";
+  const imported = moment.content_origin === "imported" || moment.content_origin === "scraped";
+  const exact = Boolean(moment.timezone && moment.schedule_precision !== "date" && (!imported || moment.schedule_precision === "exact"));
+  try {
+    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", ...(exact ? { hour: "numeric", minute: "2-digit", timeZoneName: "short" } : {}), timeZone: moment.timezone || "UTC" }).format(new Date(moment.starts_at));
+  } catch { return ""; }
+}
 
 const money = (value: number) => value ? `J$${Math.round(value).toLocaleString(currentUiLocale())}` : "J$0";
 const OPERATOR_GUIDE_OPEN_KEY = "promorang.operator-guide-open";
@@ -201,7 +214,7 @@ export default function PeopleHome() {
 
     return (
       <ExperienceShell
-        className="dashboard-home reference-participant"
+        className="dashboard-home reference-participant participation-surface"
         title={greeting}
         seoTitle={t("people.homeSeo")}
         description={description}
@@ -213,39 +226,42 @@ export default function PeopleHome() {
         )}
       >
         <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
-        <nav className="participant-category-rail" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
-        {home.isError ? <p role="status" className="text-sm text-amber-200">{t("compression.refreshError")}</p> : null}
+        <nav className="participant-category-rail participation-surface" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
+        {home.isError ? <p role="status" className="text-sm member-home-notice">{t("compression.refreshError")}</p> : null}
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">
             {PREVIEW_ROLES.map((item) => <Link key={item} to={`/app-preview?role=${item}`} data-active={lens.role === item} className="pr-world-chip">{item}</Link>)}
           </nav>
         ) : null}
 
-        {(liveMoments.length > 0 || momentFeed.isLoading || momentFeed.isError) ? <section aria-labelledby="now-next-title" className="member-calendar">
+        {(liveMoments.length > 0 || momentFeed.isLoading || momentFeed.isError) ? <section aria-labelledby="now-next-title" className="member-calendar participation-surface">
           <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div><p className="pr-world-kicker">{t("publicHome.lifecycleSoon")}</p><h2 id="now-next-title" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">{t("web.happeningNowNext")}</h2></div>
             <Link to="/discover?tab=moments" className="pr-world-link">{t("publicHome.browseMoments")}</Link>
           </div>
           <div className="mt-5">
             {momentFeed.isLoading ? <div role="status" aria-label={t("people.homeLoad")} className="h-48 motion-safe:animate-pulse rounded-sm  bg-white/[.03]" /> : momentFeed.isError ? <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={momentFeed.isFetching} onClick={() => void momentFeed.refetch()} className="pr-world-primary disabled:opacity-50">{momentFeed.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} /> : liveMoments.length ? (
-              <div className="grid gap-4 sm:grid-cols-2">{liveMoments.map((moment) => (
-                <div key={moment.id} className="participant-moment-item"><Link to={`/moments/${moment.slug || moment.id}`} className="dashboard-moment pr-world-object group flex flex-col overflow-hidden rounded-sm">
-                  <div className="relative flex flex-1 flex-col justify-end pt-36">
-                    <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" className="dashboard-image absolute inset-0 h-full w-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
-                    <div className="relative p-5 sm:p-6"><p className={`text-[9px] font-black uppercase tracking-[.18em] ${moment.lifecycle === "live" ? "text-emerald-300" : "text-[#ff8a57]"}`}>{momentLifecycleLabel(moment.lifecycle)}</p><h3 className="mt-2 font-sans text-3xl font-bold leading-[.95] tracking-[-.04em] text-white">{moment.title}</h3><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/45"><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{new Date(moment.starts_at).toLocaleString(locale, { timeZone: "America/Jamaica", weekday: "short", hour: "numeric", minute: "2-digit" })}</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span></div><span className="participant-context-action">{localizedText("reliability.see-moment.c55ad4d")}{" "}<ArrowRight size={16} aria-hidden="true" /></span></div>
-                  </div>
-                </Link><div className="participant-card-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${moment.slug || moment.id}`} /></div></div>
-              ))}</div>
+              <div className="member-calendar-list">{liveMoments.map((moment) => {
+                const date = memberMomentDate(moment, locale);
+                const lifecycle = moment.lifecycle === "upcoming" && date ? null : momentLifecycleLabel(moment.lifecycle);
+                return <div key={moment.id} className="participant-moment-item member-calendar-row">
+                  <ParticipationLinkRow to={`/moments/${moment.slug || moment.id}`} title={moment.title}
+                    media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="112px" />}
+                    metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
+                    context={<>{moment.venue_name || moment.location || webT("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
+                    actionLabel={localizedText("reliability.see-moment.c55ad4d")} />
+                  <div className="participant-card-tools member-row-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${moment.slug || moment.id}`} /></div>
+                </div>;
+              })}</div>
             ) : <QuietEmpty title={t("release.82")} copy={t("compression.interestsCopy")} />}
           </div>
         </section> : null}
 
         <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty={liveMoments.length === 0} /></div>
 
-        <section className="participant-wants" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
+        <section className="participant-wants member-legacy-region" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
 
-        <section className="member-kept">
+        <section className="member-kept member-legacy-region">
           <div className="pr-world-object-grid mt-4">
             {firstScene ? (
               <Link to={`/scenes/${firstScene.slug}`} className="pr-world-panel pr-world-panel--signal pr-world-object--wide group p-6 sm:p-8">
@@ -259,16 +275,16 @@ export default function PeopleHome() {
           </div>
         </section>
 
-        {world?.latestReturn ? <section><p className="pr-world-kicker">{t("compression.latest")}</p><div className="mt-4"><ConsequenceReceipt receipt={world.latestReturn} /></div></section> : null}
+        {world?.latestReturn ? <section className="member-legacy-region"><p className="pr-world-kicker">{t("compression.latest")}</p><div className="mt-4"><ConsequenceReceipt receipt={world.latestReturn} /></div></section> : null}
 
-        <details className="rounded-sm  p-5">
+        <details className="rounded-sm p-5 member-legacy-region">
           <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("compression.optional")}</summary>
           <LiveReleaseSignal drops={releaseDrops} />
           {!world?.identity?.line ? <WorldInvitationCard invitation={invitation} /> : null}
         </details>
 
         {workspaceRoles.length ? (
-          <section className="border-t border-white/10 pt-6">
+          <section className="border-t border-white/10 pt-6 member-legacy-region">
             <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="pr-world-kicker">You also operate</p><p className="mt-2 text-sm leading-6 text-white/45">Your participant home stays personal. Work happens in the operator workspace.</p></div><Link to="/dashboard?view=studio" className="pr-world-chip">Open workspace <ArrowRight className="h-3.5 w-3.5" /></Link></div>
           </section>
         ) : null}
