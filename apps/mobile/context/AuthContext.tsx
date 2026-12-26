@@ -8,6 +8,9 @@ import * as AppleAuthentication from 'expo-apple-authentication'
 import { deleteSecureItem, getSecureItem, setSecureItem } from '@/lib/secureStore'
 import * as Crypto from 'expo-crypto'
 import { Platform } from 'react-native'
+import { resolveMobileActiveRole, resolveMobileWorkspaceRoles, type UserRole } from '@/lib/workspaceRoles'
+export { ALL_WORKSPACE_ROLES } from '@/lib/workspaceRoles'
+export type { UserRole } from '@/lib/workspaceRoles'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -32,10 +35,6 @@ function extractParamsFromUrl(url: string) {
     }
     return params;
 }
-
-export type UserRole = "participant" | "creator" | "host" | "brand" | "merchant" | "agency" | "admin";
-
-export const ALL_WORKSPACE_ROLES: UserRole[] = ["participant", "creator", "host", "brand", "merchant", "agency", "admin"];
 
 type AuthContextType = {
     session: Session | null
@@ -123,45 +122,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return clients;
     };
 
-const mapRole = (r: string): UserRole => {
-    const role = r.toLowerCase().trim();
-    if (role === 'master_admin' || role === 'super_admin' || role === 'admin') return 'admin';
-    if (role === 'advertiser' || role === 'sponsor') return 'brand';
-    if (role === 'organizer') return 'host';
-    if (role === 'user' || role === 'consumer') return 'participant';
-    if (ALL_WORKSPACE_ROLES.includes(role as UserRole)) {
-        return role as UserRole;
-    }
-    return 'participant';
-};
-
-    const fetchUserRoles = async (userId: string, sessionUser?: User | null) => {
+    const fetchUserRoles = async (userId: string): Promise<UserRole[]> => {
         const { data, error } = await supabase
             .from("user_roles")
-            .select("role")
-            .eq("user_id", userId);
+            .select("role,revoked_at")
+            .eq("user_id", userId)
+            .is("revoked_at", null);
 
         if (error) {
             console.error("Error fetching roles:", error);
+            return resolveMobileWorkspaceRoles(null);
         }
 
-        const rawRoles = (data || []).map((r) => String(r.role || '').toLowerCase().trim());
-
-        if (
-            rawRoles.includes("admin") ||
-            rawRoles.includes("master_admin") ||
-            (sessionUser?.app_metadata as any)?.role === "master_admin" ||
-            (sessionUser?.user_metadata as any)?.role === "master_admin" ||
-            sessionUser?.email?.trim().toLowerCase() === "andremillwood@gmail.com"
-        ) {
-            return ALL_WORKSPACE_ROLES;
-        }
-
-        const mappedRoles = Array.from(new Set(rawRoles.map(mapRole)));
-        if (!mappedRoles.includes("participant")) {
-            mappedRoles.unshift("participant");
-        }
-        return mappedRoles;
+        return resolveMobileWorkspaceRoles(data);
     };
 
     const fetchUserOrganizations = async (userId: string) => {
@@ -210,12 +183,16 @@ const mapRole = (r: string): UserRole => {
     };
 
     const setActiveRole = async (role: UserRole) => {
+        // Brand/merchant workspace presentation can be delegated by an agency.
+        // Admin never is; its visibility requires an active canonical grant.
+        if (role === 'admin' && !roles.includes('admin')) return;
         setActiveRoleState(role);
         await setSecureItem("promorang_active_role", role);
     };
 
     const chooseRole = async (role: UserRole) => {
         if (!user) return { error: new Error('Sign in before choosing a role.') };
+        if (role === 'admin') return { error: new Error('Administrative access must be granted by an authorized administrator.') };
         const { error } = await supabase
             .from('user_roles')
             .upsert({ user_id: user.id, role }, { onConflict: 'user_id,role' });
@@ -262,18 +239,12 @@ const mapRole = (r: string): UserRole => {
             setUser(session?.user ?? null);
 
             if (session?.user) {
-                const fetchedRoles = await fetchUserRoles(session.user.id, session.user);
+                const fetchedRoles = await fetchUserRoles(session.user.id);
                 setRoles(fetchedRoles);
                 await fetchUserOrganizations(session.user.id);
 
-                const savedRole = await getSecureItem("promorang_active_role") as UserRole;
-                if (savedRole && fetchedRoles.includes(savedRole)) {
-                    setActiveRoleState(savedRole);
-                } else if (fetchedRoles.length > 0) {
-                    setActiveRoleState(fetchedRoles[0]);
-                } else {
-                    setActiveRoleState("participant");
-                }
+                const savedRole = await getSecureItem("promorang_active_role");
+                setActiveRoleState(resolveMobileActiveRole(fetchedRoles, savedRole));
             }
             setIsLoading(false);
         };
@@ -285,16 +256,12 @@ const mapRole = (r: string): UserRole => {
             setUser(session?.user ?? null)
 
             if (session?.user) {
-                const fetchedRoles = await fetchUserRoles(session.user.id, session.user);
+                const fetchedRoles = await fetchUserRoles(session.user.id);
                 setRoles(fetchedRoles);
                 await fetchUserOrganizations(session.user.id);
 
-                const savedRole = await getSecureItem("promorang_active_role") as UserRole;
-                if (savedRole && fetchedRoles.includes(savedRole)) {
-                    setActiveRoleState(savedRole);
-                } else if (fetchedRoles.length > 0) {
-                    setActiveRoleState(fetchedRoles[0]);
-                }
+                const savedRole = await getSecureItem("promorang_active_role");
+                setActiveRoleState(resolveMobileActiveRole(fetchedRoles, savedRole));
             } else {
                 setRoles([]);
                 setOrganizations([]);

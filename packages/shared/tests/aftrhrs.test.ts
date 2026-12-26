@@ -513,6 +513,80 @@ describe("AftrHrs public guest RSVP", () => {
     expect(nextDrop.ok).toBe(true);
   });
 
+  it("binds a late first claim to its release month and rejects concurrent same-email or same-phone duplicates", async () => {
+    const store = createAftrHrsInventory();
+    const original = {
+      kind: "digital-pass" as const, name: "Synthetic Guest",
+      email: "fixture@example.test", phone: "8765551111", termsAccepted: true,
+      now: "2026-12-25T20:00:00-05:00",
+    };
+    const first = await store.guestRsvp(original);
+    expect(first.ok).toBe(true);
+    if (!first.ok) throw new Error("initial synthetic pass failed");
+    expect(first.entry.monthKey).toBe("2026-12");
+    expect(store.snapshot().digitalRelease.monthKey).toBe(first.entry.monthKey);
+    const duplicates = await Promise.all([
+      store.guestRsvp({ ...original, email: " FIXTURE@EXAMPLE.TEST ", phone: "8765551112" }),
+      store.guestRsvp({ ...original, email: "second@example.test", phone: "+1 (876) 555-1111" }),
+      store.guestRsvp(original),
+    ]);
+    for (const duplicate of duplicates) {
+      expect(duplicate.ok).toBe(false);
+      if (!duplicate.ok) expect(duplicate.code).toBe("already_claimed");
+    }
+    expect(store.snapshot().digitalRelease.claimed).toBe(1);
+    expect(store.snapshot().guests).toHaveLength(1);
+    expect(store.snapshot().guests[0].uniqueCode).toBe(first.entry.uniqueCode);
+    await store.redeemPass(first.entry.uniqueCode, original.now);
+    await store.openDigitalRelease(original.now);
+    const repeatedAfterBatch = await store.guestRsvp(original);
+    expect(repeatedAfterBatch.ok).toBe(false);
+    if (!repeatedAfterBatch.ok) expect(repeatedAfterBatch.code).toBe("already_claimed");
+    expect(store.snapshot().digitalRelease.claimed).toBe(0);
+    expect(store.snapshot().guests).toHaveLength(1);
+  });
+
+  it("does not silently reopen a stale monthly release or an explicitly closed release", async () => {
+    const store = createAftrHrsInventory();
+    const claim = {
+      kind: "digital-pass" as const, name: "Synthetic Guest",
+      email: "fixture@example.test", phone: "8765551111", termsAccepted: true,
+      now: "2026-12-25T20:00:00-05:00",
+    };
+    expect((await store.guestRsvp(claim)).ok).toBe(true);
+    const nextMonth = { ...claim, now: "2027-01-08T20:00:00-05:00" };
+    const stale = await store.guestRsvp(nextMonth);
+    expect(stale.ok).toBe(false);
+    if (!stale.ok) expect(stale.code).toBe("closed");
+    expect(store.snapshot().digitalRelease.claimed).toBe(1);
+    expect(store.snapshot().guests).toHaveLength(1);
+    expect(store.snapshot().guests[0].status).toBe("expired");
+    const opened = await store.openDigitalRelease(nextMonth.now);
+    const valid = await store.guestRsvp(nextMonth);
+    expect(valid.ok).toBe(true);
+    if (valid.ok) expect(valid.entry.releaseId).toBe(opened.id);
+    expect(store.snapshot().digitalRelease.monthKey).toBe("2027-01");
+    expect(store.snapshot().digitalRelease.claimed).toBe(1);
+    const closedStore = createAftrHrsInventory();
+    await closedStore.closeDigitalRelease();
+    const closed = await closedStore.guestRsvp(claim);
+    expect(closed.ok).toBe(false);
+    if (!closed.ok) expect(closed.code).toBe("closed");
+    expect(closedStore.snapshot().guests).toHaveLength(0);
+  });
+
+  it("leaves an unpublished edition's digital inventory untouched", async () => {
+    const store = createAftrHrsInventory({ edition: { published: false, weekFriday: "2026-12-25" } });
+    const result = await store.guestRsvp({
+      kind: "digital-pass", name: "Synthetic Guest", email: "fixture@example.test",
+      phone: "8765551111", termsAccepted: true, now: "2026-12-25T20:00:00-05:00",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.code).toBe("unpublished");
+    expect(store.snapshot().digitalRelease.claimed).toBe(0);
+    expect(store.snapshot().guests).toHaveLength(0);
+  });
+
   it("lets the door scan a guest digital pass and a Friday RSVP code", async () => {
     const store = createAftrHrsInventory();
     const pass = await store.guestRsvp({

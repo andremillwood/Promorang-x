@@ -15,7 +15,7 @@ export default function CrewsScreen() {
   const crew = crewQuery.data;
 
   if (crewQuery.isLoading) {
-    return <ExperienceShell eyebrow="Crew" title="Who you move with" />;
+    return <ExperienceShell eyebrow="Crew" title="Who you move with" children={null} />;
   }
 
   if (crew) {

@@ -1,4 +1,4 @@
-import { canActOnBenefit } from "./promocard-journey";
+import { canActOnBenefit, type ActableBenefit } from "./promocard-journey";
 
 export const PROMOCARD_DISTRIBUTION_LOOP = [
   "merchant_supplied",
@@ -168,7 +168,7 @@ export function isCompleteBenefit(benefit: Partial<PromoCardBenefit> | null | un
 }
 
 export function canUseBenefit(benefit: Pick<PromoCardBenefit, "fulfillmentState" | "fulfillmentType" | "redemption" | "expiresAt"> & {
-  fulfillmentData?: { shipping_stage?: string | null } | null;
+  fulfillmentData?: ActableBenefit["fulfillmentData"];
 }) {
   return canActOnBenefit(benefit);
 }

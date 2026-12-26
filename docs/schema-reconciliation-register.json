@@ -14,8 +14,12 @@
       "status": "pending_investigation",
       "classification": "Unapplied migration",
       "priority": "P2",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "backend/api/admin.js:235 and apps/web/src/components/admin/AdminAccessRulesTab.tsx; historical 202605050009_access_rules_key_gating.sql",
+        "method": "Read-only catalog/migration ledger and actual mounted synthetic HTTP/UI checks (prior agent evidence checkpoint; observation time approximate 04:09–04:11 UTC)",
+        "verifiedAt": "2026-12-26T04:11:00Z"
+      },
+      "verification": "Missing optional preset source disables admin access rules list; existing access_rules remains present. Offline truth candidate separates successful rule list from unavailable templates, refuses fabricated write receipts, and prevents false empty state. No pricing, role terms or database changes. Not merged/deployed or authenticated production verified. Prior agent reports 11 mounted HTTP + 3 mounted UI synthetic tests, 0 new localization occurrences. Historical migration absent from ledger and contains pricing seeds; do not replay. Existing moderator/global admin mismatch is separate."
     },
     {
       "id": "DBR-002",
@@ -40,10 +44,14 @@
       "exampleCaller": "apps/web/src/services/actionEngineService.ts",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Duplicate infrastructure",
+      "classification": "Obsolete functionality",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source/import and route inspection; read-only live catalog",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/d47f28dd29197fcf07856335b5d76deafe5b5586/apps/web/src/services/actionEngineService.ts",
+        "verifiedAt": "2026-12-26T03:08:13Z"
+      },
+      "verification": "Missing actions relation and record_action_completion RPC confirmed absent. fetchActionsBySceneId/fetchActionBySlug/submitActionCompletion have no consumers in inspected web/mobile/shared source or default-branch code search. /scenes/:slug mounts CommunityDetail and useScenes, using existing scenes, scene_memberships, moment_scene_links, not this module. These are existing source contracts, not proof of participation writes or complete Scene journey. Pending: preserve dormant legacy source until owner/team retirement decision; re-scan all callers before approved removal, or specify an actual distinct product requirement using canonical participation. Do not create actions or duplicate participation infrastructure."
     },
     {
       "id": "DBR-004",
@@ -52,10 +60,14 @@
       "exampleCaller": "apps/web/src/hooks/useMasterKey.ts",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Incomplete product implementation",
+      "classification": "Obsolete functionality",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source/import and route inspection; read-only live catalog",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/d47f28dd29197fcf07856335b5d76deafe5b5586/apps/web/src/hooks/useMasterKey.ts",
+        "verifiedAt": "2026-12-26T03:08:13Z"
+      },
+      "verification": "activities relation absent. useMasterKey has no consumers in inspected web/mobile/shared source or default-branch code search; hook contains simulated activity count/streak/hours/multiplier fallbacks, not authoritative evidence. Active EarnOpportunities uses useExperienceHome -> authenticated /api/experience/home -> peopleExperienceService -> masterKeyMomentumService.getStatus -> verified_actions (present). Catalog/source evidence only; no actual member earning or reward tested. Pending: owner/team-approved dormant hook retirement after full caller scan; if any future replacement is needed reuse canonical verified-actions/Momentum logic, never synthetic credits or a duplicate activities table."
     },
     {
       "id": "DBR-005",
@@ -68,10 +80,10 @@
       "priority": "P2",
       "evidence": {
         "reference": "https://github.com/andremillwood/Promorang-x/pull/190",
-        "verifiedAt": "2026-12-25T16:08:00Z",
-        "method": "Production catalog existence check; prior isolated regression and scoped role checks"
+        "method": "Prior isolated regression plus live catalog RLS/ACL metadata; mounted audit route gated by requireMasterAdmin (prior agent evidence checkpoint; observation time approximate 04:09–04:11 UTC)",
+        "verifiedAt": "2026-12-26T04:11:00Z"
       },
-      "verification": "Schema present; source changes and isolated checks recorded; real authenticated journey still pending."
+      "verification": "Schema and source deployed. Direct unauthorized table access restricted; authorized authenticated production browser journey remains unverified. Prior catalog date 2026-12-25T16:08:00Z and prior isolated checks retained. Later live metadata confirms RLS on, direct anon/auth SELECT and INSERT denied, service insert retained; actual route requireMasterAdmin. No real authenticated journey tested."
     },
     {
       "id": "DBR-006",
@@ -91,15 +103,15 @@
       "relation": "agent_access_keys",
       "exampleCaller": "supabase/functions/agent-surface/index.ts",
       "productionPresence": "absent",
-      "status": "pending_investigation",
-      "classification": "Incomplete product implementation",
+      "status": "resolved",
+      "classification": "Obsolete functionality",
       "priority": "P0",
       "evidence": {
-        "method": "Current catalog and reviewed live function source comparison",
-        "reference": "supabase/functions/agent-surface/index.ts; docs/agent-surface/README.md",
-        "verifiedAt": "2026-12-26T03:09:18Z"
+        "method": "Exact merged repository-wide tracked-source scan, live catalog metadata and v3 deployed-source comparison",
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; 3,884 tracked paths; docs/agent-surface/README.md; supabase/functions/agent-surface/handler.test.mjs",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
       },
-      "verification": "Live limited Agent Surface v3 does not require this absent legacy relation. Repository alignment removes the identified previous caller. Repository-wide retirement and any separate token-management feature remain unverified; do not create this table or infer feature completion."
+      "verification": "Current release has no active dependency on the absent legacy relation. Exact git grep finds only historical audit, register, and negative regression test; no public routine source references it; v3 deployed source matches main. Token management is explicitly unsupported in this release, not implemented. Any future token-management feature requires separate design and approval; do not recreate this table to satisfy obsolete code. At 69173412c874a2094ed0e9dde41f0d60cd8736b1, three source files remain byte-identical to the verified base (index.ts cc13e4ed, handler.test.mjs aa21cc55, README.md 330fc817). Bounded obsolete dependency removal only, not token service or entire Agent Surface claim."
     },
     {
       "id": "DBR-008",
@@ -134,8 +146,12 @@
       "status": "pending_investigation",
       "classification": "Incomplete product implementation",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source/import and route inspection; read-only live catalog",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/d47f28dd29197fcf07856335b5d76deafe5b5586/apps/web/src/hooks/usePoints.ts",
+        "verifiedAt": "2026-12-26T03:08:13Z"
+      },
+      "verification": "brand_point_programs absent. useBrandPointProgram is only used by the unmounted LoyaltyProgramTab (no external consumers found in inspected web/mobile/shared source or default-branch code search); related usePoints hooks are not assumed all obsolete. user_brand_points, point_transactions, brand_loyalty_tiers exist but do not establish an authoritative program reward/expiry policy. Public /brands/:slug uses view_public_brand_directory, view_public_moment_directory and view_public_content_directory, all present; /brands transport 200, no proof of loyalty fulfillment. Pending: confirm stakeholder product intent and authorized canonical loyalty policy or retire unused program hook/tab after full caller review. No new points table, rule, award or balance mutation."
     },
     {
       "id": "DBR-011",
@@ -158,8 +174,12 @@
       "status": "pending_investigation",
       "classification": "Security or data integrity issue",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; backend/services/economyService.js; P0 evidence.md",
+        "method": "Exact tracked-source scan and read-only catalog (prior P0 checkpoint; catalog observation around 04:00 UTC)",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
+      },
+      "verification": "brand_transactions absent, brand_accounts exists. chargeBrand/creditBrandRefund definitions/export only across inspected exact repository; non-atomic writes silently ignore missing ledger. Dormant/incomplete path, not proven same as canonical financial ledger. Pending approved commercial design, atomic/idempotent canonical ledger semantics and actor scope; do not activate, replay or create duplicate brand ledger. No real accounts, payments or balances read or changed."
     },
     {
       "id": "DBR-013",
@@ -330,8 +350,12 @@
       "status": "pending_investigation",
       "classification": "Missing production infrastructure",
       "priority": "P2",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "backend/api/email.js; backend/jobs/emailScheduler.js; backend/services/emailCampaignService.js; supabase/migrations/20260109_email_campaign_tracking.sql",
+        "method": "Mounted code and live catalog/ledger; no customer rows or email sends (prior agent evidence checkpoint; observation time approximate 04:09–04:11 UTC)",
+        "verifiedAt": "2026-12-26T04:11:00Z"
+      },
+      "verification": "Onboarding campaign state absent. Historical migration also includes broad permissions and automatic enrollment; no replay. Existing unrelated revenue lifecycle jobs and queue are not substitutes. Durable consent, state and idempotency contract remains to be designed and authorized."
     },
     {
       "id": "DBR-027",
@@ -342,8 +366,12 @@
       "status": "pending_investigation",
       "classification": "Missing production infrastructure",
       "priority": "P2",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "backend/services/emailCampaignService.js; backend/jobs/emailScheduler.js; backend/vercel.json",
+        "method": "Mounted daily scheduler; live catalog shows missing delivery records and candidate-selection metadata; offline guard 9 synthetic no-send tests (prior agent evidence checkpoint; observation time approximate 04:09–04:11 UTC)",
+        "verifiedAt": "2026-12-26T04:11:00Z"
+      },
+      "verification": "Campaign dedupe and activity selection are unavailable. Protective no-send hold proposed, not deployed. No evidence that duplicate messages have actually been sent. Remains open until consent and atomic reservation, delivery lifecycle, logs and permissions verified. Prior agent confirmed users.last_activity_date also absent, daily cron mount and no-send guard 9/9 synthetic tests. No real recipients accessed and no emails sent."
     },
     {
       "id": "DBR-028",
@@ -354,8 +382,12 @@
       "status": "pending_investigation",
       "classification": "Schema or naming mismatch",
       "priority": "P2",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "backend/api/notifications.js; backend/services/notificationPreferencesService.js; backend/services/emailService.js; backend/migrations/20260204_automated_workflows.sql",
+        "method": "Mounted route/service and catalog column inspection; no actual email log reads (prior agent evidence checkpoint; observation time approximate 04:09–04:11 UTC)",
+        "verifiedAt": "2026-12-26T04:11:00Z"
+      },
+      "verification": "Absent history relation blocks existing history route and legacy pre-send log path; live notification preferences use JSONB unlike legacy flattened fields. Do not replay old workflow schema. Design owner-scoped truthful email receipt/history and consent integration with existing canonical infrastructure; real delivery/recipient records not accessed. Separate approved private email queue containment 20261226042409_contain_private_email_queue_access verified RLS/ACL, 0 to 0 rows and unchanged schema signature. This does not restore email history or validate delivery."
     },
     {
       "id": "DBR-029",
@@ -436,10 +468,14 @@
       "exampleCaller": "backend/services/hostToolsService.js",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Unapplied migration",
+      "classification": "Security or data integrity issue",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source and mounted route review; read-only live catalog; isolated synthetic route hold",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/0fa8d4a0/backend/services/hostToolsService.js",
+        "verifiedAt": "2026-12-26T04:09:43Z"
+      },
+      "verification": "host_operations absent; operator-only POST /api/cold-start/host/bulk-create-merchants invokes logHostOperation before writes, ignores null on audit failure, then writes public.users and advertiser_profiles and reports success:true even partial failures. Both tables exist; users has no auth.users foreign key, so synthetic/orphan identities are possible (not proven actual). Exact tracked source search found no web/mobile consumers; the backend route remains mounted and must be treated as reachable. Current admin_audit_log exists but has no verified compatible host-operation semantics, never substitute blindly. Offline hold candidate sha256 49f404fb5cb9653a8f122ea42d31e3d248da1f8931feaa45eab8df3ad9a77c6a; 7/7 mounted Express regression tests, operator hold 503, existing unauthenticated 401/nonoperator 403/malformed 400 and benign read routes preserved using synthetic mocks. Not committed or deployed. Pending: review/release hold, verify existing public authentication boundary, separate product redesign uses canonical sourced inventory and evidence-based claims with atomic identity/role/audit checks; retain legacy service references pending approved retirement, do not recreate absent audit table or make actual users."
     },
     {
       "id": "DBR-036",
@@ -462,8 +498,12 @@
       "status": "pending_investigation",
       "classification": "Incorrect application query",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact mounted route source and read-only catalog; offline mounted synthetic regression",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/d47f28dd29197fcf07856335b5d76deafe5b5586/backend/api/users.js",
+        "verifiedAt": "2026-12-26T03:08:13Z"
+      },
+      "verification": "leaderboard_positions absent. Authenticated legacy GET /api/users/:id/leaderboard-position is mounted, despite no inspected web/mobile/shared callers; former missing-client/demo branch fabricates random ranks/points/gems/keys/gold and no row returns fake zero totals. Canonical public Impact and Pioneer read distinct existing user_impact_profiles and pioneer_scoreboard; each anonymous transport returned HTTP 200 (body discarded), not equivalent daily/weekly/monthly ranks. Synthetic legacy transport timed out, so no live auth/response verification. Offline candidate SHA256 9f2feb64eacc4c2c7c19e6611e9add5ced9f7ca874ca2dbfaa816a579cfcb600, backend/api/users.js + backend/tests/unit/leaderboardPositionBoundary.test.js: 6/6 mounted Express/Jest/Supertest tests passed (self/missing DB 503, unauth/missing identity 401, foreign nonadmin 403, permitted platform admin still 503, demo disabled; no rank query). Pending: independent review, commit/CI/deploy and authenticated synthetic production check, then document retired legacy read contract or implement a separately approved authoritative ranking definition. No real user data, earnings, rank/ledger mutation, or production deployment in this candidate."
     },
     {
       "id": "DBR-038",
@@ -550,8 +590,12 @@
       "status": "pending_investigation",
       "classification": "Security or data integrity issue",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; backend/api/moment-content-distribution.js; backend/services/momentContentDistributionService.js; backend/migrations/20260204_stakeholder_discovery_views.sql",
+        "method": "Exact tracked-source mount/caller scan and read-only catalog (prior P0 checkpoint; catalog observation around 04:00 UTC)",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
+      },
+      "verification": "moment_sponsorships, sponsor_conversions, content_distribution_logs and content_interaction_logs absent. Legacy Moment content distribution API router is defined but no production mount or other caller found across exact source grep. Historical view migration references moment_sponsorships; current campaign_sponsorships exists but equivalence is not verified. Pending product ownership/retirement or a verified canonical sponsorship and attribution contract; do not mount legacy billing paths, alias ledger, or replay historical migrations. No real sponsorship, payment or data mutation."
     },
     {
       "id": "DBR-045",
@@ -690,8 +734,12 @@
       "status": "pending_investigation",
       "classification": "Incorrect application query",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; backend/api/index.js:306; backend/api/admin.js:2178; backend/__tests__/adminReferralHealthTruth.test.js; admin-referral-health.patch sha256 acdf0fdb74657e38940633248560cda5f8c2918e1de94150d9319badfa2fb15f",
+        "method": "Exact mounted source, read-only catalog and synthetic mounted regression (prior P0 checkpoint; catalog observation around 04:00 UTC)",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
+      },
+      "verification": "referral_earning_events absent; mounted authenticated/admin referral-health route treats failed referral reads as zero, unspecified denominator as 100% receipt coverage and emits raw query errors. Existing referral_commissions/referrals/user_referrals/acquisition_discovery_referrals not verified equivalent failed-event ledger. Offline fail-closed 503 candidate handles failed/truncated/malformed reads and true zero, no fabricated coverage or DB details. 10 combined referral/representative isolated mounted read tests passed using synthetic dependencies; this patch remains unreleased, actual account/auth and data completeness unverified. Pending canonical referral lifecycle/receipt source and production verification; no alias, new table, financial event or feature activation."
     },
     {
       "id": "DBR-056",
@@ -726,8 +774,12 @@
       "status": "pending_investigation",
       "classification": "Unapplied migration",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; backend/api/index.js:364; backend/api/coldStartBootstrap.js:429; backend/services/representativeService.js; supabase/migrations/20260420_cold_start_bootstrap.sql:191; backend/__tests__/representativeDashboardTruth.test.js; representative-dashboard.patch sha256 2e68b28aeafde89707450509d5d09cc11a1261aada5937774543a0b3415a4b34",
+        "method": "Exact mounted source, read-only catalog and synthetic mounted regression (prior P0 checkpoint; catalog observation around 04:00 UTC)",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
+      },
+      "verification": "representatives/representative_commissions/fast_track_venues absent; mounted representative dashboard references undefined supabase binding, then would misread missing-relation errors as not a representative and failed commissions/venue queries as zero. Historical migration defines commissions, not deployed infrastructure; no replay. Offline read-only candidate uses route-local dependency, actor-scoped identity, verified count completeness, 503 for failed/partial data, 404 for genuine absence and true zero when empty. 10 combined referral/representative isolated mounted read tests passed using synthetic dependencies; not production/authenticated verified. Pending canonical representative scope, commission/ledger and authorization redesign; other write/payout operations remain held; no real accounts or money accessed."
     },
     {
       "id": "DBR-059",
@@ -798,8 +850,12 @@
       "status": "pending_investigation",
       "classification": "Security or data integrity issue",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "reference": "0fa8d4a0e07275a447130547be3971b6980bf4c4; backend/api/moment-content-distribution.js; backend/services/momentContentDistributionService.js; P0 evidence.md",
+        "method": "Exact tracked-source mount/caller scan and read-only catalog (prior P0 checkpoint; catalog observation around 04:00 UTC)",
+        "verifiedAt": "2026-12-26T04:08:46.268372Z"
+      },
+      "verification": "sponsor_conversions, moment_sponsorships, content_distribution_logs and content_interaction_logs absent. Legacy API router defined but no production mount or other caller found across prior exact source grep. Existing campaign_sponsorships is not verified equivalent conversion attribution or settlement. Pending intentional retirement or authorized canonical sponsorship conversion design with evidence/idempotency and financial boundary; no mounting legacy service, billing, replay or inventing conversion data. No real customer/financial records read or changed."
     },
     {
       "id": "DBR-065",
@@ -856,10 +912,14 @@
       "exampleCaller": "apps/web/src/services/actionEngineService.ts",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Duplicate infrastructure",
+      "classification": "Obsolete functionality",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source/import and route inspection; read-only live catalog",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/d47f28dd29197fcf07856335b5d76deafe5b5586/apps/web/src/services/actionEngineService.ts",
+        "verifiedAt": "2026-12-26T03:08:13Z"
+      },
+      "verification": "user_activations relation absent; getUserActivationStatus has no consumers in inspected web/mobile/shared source or default-branch code search. Current Scene membership and participation paths use existing scenes/scene_memberships/moment_scene_links and earning access uses verified_actions/Momentum; these do not imply identical historical per-user activation semantics. Catalog/source evidence only; actual onboarding or activation completion not tested. Pending: owner/team retirement decision and full caller scan before deleting dormant action-engine module, or define a distinct approved activation contract reusing current infrastructure. No duplicate user activation state created."
     },
     {
       "id": "DBR-070",
@@ -920,10 +980,14 @@
       "exampleCaller": "backend/services/hostToolsService.js",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Unapplied migration",
+      "classification": "Incomplete product implementation",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source and route review; read-only live catalog",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/0fa8d4a0/backend/services/hostToolsService.js",
+        "verifiedAt": "2026-12-26T04:09:43Z"
+      },
+      "verification": "venue_import_batches absent. Operator-only /api/cold-start/host/import-venues starts with an insert into this relation; /host/import-status/:batchId reads batch and records. No web/mobile consumers found; routes mounted. Existing inventory_candidates, inventory_sources and pre_populated_venues present; not identical batch workflow. Legacy import ignores item insert error objects and pushes returned data even null, then reports processing success/count without authoritative persistence. Pending: redesign import via source-backed candidate review, duplicate checks, verified claim workflow and idempotency; preserve benign read route without claiming it works; no replay/create of absent table or live imported records."
     },
     {
       "id": "DBR-075",
@@ -932,10 +996,14 @@
       "exampleCaller": "backend/services/hostToolsService.js",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Unapplied migration",
+      "classification": "Security or data integrity issue",
       "priority": "P1",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact source and mounted route review; read-only live catalog; isolated synthetic route hold",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/0fa8d4a0/backend/services/hostToolsService.js",
+        "verifiedAt": "2026-12-26T04:09:43Z"
+      },
+      "verification": "venue_import_records and increment_batch_success RPC absent; legacy operator-only /api/cold-start/host/process-import-record starts with record lookup then manufactures an email where missing, inserts public.users and advertiser_profiles, may silently skip error/status/fast-track checks, and sets completion. No web/mobile consumers found; route remains mounted and absent initial relation currently blocks downstream writes. No data or account was made. Offline hold candidate sha256 49f404fb5cb9653a8f122ea42d31e3d248da1f8931feaa45eab8df3ad9a77c6a; 7/7 mounted Express regression tests, operator hold 503, existing unauthenticated 401/nonoperator 403/malformed 400 and benign read routes preserved using synthetic mocks. Not committed or deployed. Pending: review/release hold, require authorized source, claim, identity, audit and record/batch ownership checks; reimplement only via canonical candidate workflow if needed, otherwise owner-approved retirement after source scan. Do not replay legacy migration or create synthetic accounts."
     },
     {
       "id": "DBR-076",
@@ -944,10 +1012,14 @@
       "exampleCaller": "apps/web/src/pages/OfferDetail.tsx",
       "productionPresence": "absent",
       "status": "pending_investigation",
-      "classification": "Security or data integrity issue",
+      "classification": "Incorrect application query",
       "priority": "P0",
-      "evidence": null,
-      "verification": null
+      "evidence": {
+        "method": "Exact active page/API and live catalog; mounted isolated rendering, localization and scanner regression",
+        "reference": "https://github.com/andremillwood/Promorang-x/blob/0fa8d4a0/apps/web/src/pages/OfferDetail.tsx",
+        "verifiedAt": "2026-12-26T04:09:43Z"
+      },
+      "verification": "view_public_reward_directory absent; page requests optional venue/brand association for every offer and retries once. Public commerce directory is merchant_products/products only; offers organization_id/venue_id are accepted by existing createOffer, with no proven association ownership or publication authority, so do not infer sponsored/available-here links from these IDs or expand raw public payload. Existing public venue/brand projections do not prove an offer relationship. Offline patch sha256 dedf61226d73a90d3f4801249045090f7ca49768c52e9f698b22c36c2d373bda removes only optional relationship query/section; retains offer content, terms, expiry, merchant link, claim/PromoCard and locale. 8/8 mounted Vitest, 0 new/increased i18n, 9 obsolete scanner contracts removed/zero new. Pending: independent review/CI/deploy/production verification with synthetic fixtures and product decision to retire section or add an explicitly authorized relationship projection. No data or user access changes, no production verification."
     },
     {
       "id": "DBR-077",
@@ -1507,6 +1579,13 @@
       "reference": "Live users RLS enabled; authenticated SELECT and self policy confirmed. Fixed ECONOMY_COLUMNS constant selects four existing fields via authenticated caller-scoped client.",
       "checkedAt": "2026-12-26T03:09:18Z",
       "test": "Synthetic authenticated own balance, unavailable data, no-store and account mismatch tests; live anonymous denial verified. No actual authenticated account checked."
+    },
+    {
+      "key": "[\"apps/mobile/context/AuthContext.tsx\",\"column\",\"public\",\"user_roles\",\"revoked_at\"]",
+      "method": "live_catalog",
+      "reference": "public.user_roles.revoked_at and existing canonical role-revocation safeguards; supabase/migrations/20261225211332_honor_revoked_roles_in_legacy_policies.sql",
+      "checkedAt": "2026-12-26T01:12:43Z",
+      "test": "Authorized read-only production metadata confirmed the revocation column and authenticated projection. Isolated, rolled-back synthetic self-role query with untrusted role metadata succeeded without granting any role. Seven mobile resolver regressions passed; no real accounts, role assignments or grants changed."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

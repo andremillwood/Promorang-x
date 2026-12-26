@@ -1,0 +1,34 @@
+# Standard runner, source-only contract verification. No EAS, device build or deployment.
+name: Native Type Safety
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/shared/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/native-type-safety.yml"
+permissions:
+  contents: read
+concurrency:
+  group: native-type-safety-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  typecheck-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install locked dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Native TypeScript contract (no build)
+        run: npm run typecheck --workspace apps/mobile
+      - name: Canonical mobile roles (synthetic)
+        run: ./node_modules/.bin/vitest run --pool=threads --maxWorkers=1 --minWorkers=1 apps/mobile/lib/workspaceRoles.test.ts
+      - name: Shared product contracts
+        run: npm run test --workspace packages/shared -- --pool=threads --maxWorkers=1 --minWorkers=1

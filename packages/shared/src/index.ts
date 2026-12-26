@@ -33,6 +33,9 @@ export * from "./world-layer";
 export * from "./world-system-v2";
 export * from "./value-instruments";
 export * from "./aftrhrs";
+// The Moment context and AftrHrs pass lifecycle are different state machines.
+export type { MomentParticipationState } from "./moment-context";
+export type { MomentParticipationState as AftrHrsMomentParticipationState } from "./aftrhrs";
 export * from "./aftrhrs-inventory";
 export * from "./encore";
 
