@@ -1334,6 +1334,13 @@
       "reference": "public.moments relkind r; six exact selected columns; existing service SELECT and RLS; confirmed content_origin enum includes imported/scraped",
       "checkedAt": "2026-12-25T21:47:00Z",
       "test": "13 isolated authority/route tests verify authentication before lookup, deny imported unclaimed mutation, preserve existing host behavior and no permission change. Synthetic tests; no real participant or Moment write."
+    },
+    {
+      "key": "[\"apps/mobile/context/AuthContext.tsx\",\"column\",\"public\",\"user_roles\",\"revoked_at\"]",
+      "method": "live_catalog",
+      "reference": "public.user_roles.revoked_at and existing canonical role-revocation safeguards; supabase/migrations/20261225211332_honor_revoked_roles_in_legacy_policies.sql",
+      "checkedAt": "2026-12-26T01:12:43Z",
+      "test": "Authorized read-only production metadata confirmed the revocation column and authenticated projection. Isolated, rolled-back synthetic self-role query with untrusted role metadata succeeded without granting any role. Seven mobile resolver regressions passed; no real accounts, role assignments or grants changed."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
