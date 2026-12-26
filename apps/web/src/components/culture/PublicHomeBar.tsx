@@ -11,18 +11,23 @@ export function PublicHomeBar() {
   const { t: webT } = useI18n();
   const { user } = useAuth();
   const location = useLocation();
+  const isDiscoverGuide = location.pathname === "/discover" && !user;
   const isActive = (href: string) => {
     const [pathname, search = ""] = href.split("?");
     if (pathname === "/discover") {
-      return location.pathname === pathname &&
-        new URLSearchParams(location.search).get("tab") === new URLSearchParams(search).get("tab");
+      if (location.pathname !== pathname) return false;
+      const selected = new URLSearchParams(location.search).get("tab");
+      const target = new URLSearchParams(search).get("tab");
+      if (target === "perks") return selected === "perks" || selected === "offers";
+      if (target === "moments") return selected === "moments";
+      return selected !== "perks" && selected !== "offers" && selected !== "moments";
     }
     return location.pathname === pathname || location.pathname.startsWith(`${pathname}/`);
   };
   const { t } = useI18n();
 
   return (
-    <header className="public-home-bar sticky top-0 z-50 border-b border-white/10 bg-black/95 px-4 pt-[max(0.25rem,env(safe-area-inset-top))] text-white backdrop-blur-xl md:px-6">
+    <header className={`public-home-bar sticky top-0 z-50 border-b border-white/10 bg-black/95 px-4 pt-[max(0.25rem,env(safe-area-inset-top))] text-white backdrop-blur-xl md:px-6${isDiscoverGuide ? " public-home-bar--discover" : ""}`}>
       <div className="mx-auto max-w-[1440px]">
         <div className="public-home-bar-row flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 md:h-[4.25rem] md:flex-nowrap md:py-0">
           <Link to="/" className="public-home-brand flex shrink-0 items-center" aria-label={webT("web.homeAlt")}>

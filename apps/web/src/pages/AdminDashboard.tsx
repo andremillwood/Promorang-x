@@ -232,7 +232,7 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div data-admin-surface className="w-full space-y-2 lg:space-y-6 pb-20 text-foreground animate-in fade-in-50 duration-300">
+    <div data-admin-surface className="w-full pb-20 text-foreground">
       <AdminMobileToolSwitch
         groups={navGroups}
         activeTab={visibleTabs.has(activeTab) ? activeTab : defaultTab}
@@ -241,56 +241,54 @@ const AdminDashboard = () => {
         onSearch={setNavSearch}
       />
 
-      <div className="admin-content-frame lg:pt-6">
-        <section className="lg:border-b lg:border-border lg:pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="admin-content-frame lg:pt-4">
+        <section className="lg:border-b lg:border-border lg:pb-3">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="hidden text-xs font-semibold uppercase tracking-widest text-primary lg:block">{"PROMORANG"} / {copy("Operations")}</p>
-              <h1 className="sr-only mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl lg:not-sr-only">{selectedGroup.label}</h1>
-              <p className="mt-1 hidden text-sm text-muted-foreground lg:block">{activeItem.label}</p>
+              <p className="hidden text-xs font-medium text-muted-foreground lg:block">{"PROMORANG"} / {copy("Operations")}</p>
+              <h1 className="sr-only mt-1 text-xl font-semibold tracking-tight text-foreground lg:not-sr-only">{selectedGroup.label}</h1>
+              <p className="hidden text-sm text-muted-foreground lg:block">{activeItem.label}</p>
             </div>
-            <div className="relative hidden w-64 lg:block">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input aria-label={copy("Find an admin tool")} value={navSearch} onChange={(e) => setNavSearch(e.target.value)}
-                placeholder={copy("Find an admin tool")} className="h-11 rounded-lg border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground" />
+            <div className="hidden min-w-0 flex-1 items-end justify-end gap-3 lg:flex">
+              <label className="min-w-0 max-w-[16rem] flex-1 text-xs font-medium text-muted-foreground">
+                {copy("Administrative workspaces")}
+                <select aria-label={copy("Administrative workspaces")} value={selectedGroup.labelKey}
+                  onChange={(e) => { const group = navGroups.find(g => g.labelKey === e.target.value); if (group) handleTabChange(group.items[0].value); }}
+                  className="mt-1 block h-12 w-full min-w-0 rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  {navGroups.map(group => <option key={group.labelKey} value={group.labelKey}>{group.label}</option>)}
+                </select>
+              </label>
+              <div className="relative min-w-0 max-w-[16rem] flex-1">
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input aria-label={copy("Find an admin tool")} value={navSearch} onChange={(e) => setNavSearch(e.target.value)}
+                  placeholder={copy("Find an admin tool")} className="min-h-12 border-border bg-background pl-9 text-foreground placeholder:text-muted-foreground" />
+              </div>
             </div>
           </div>
-          <nav aria-label={copy("Administrative workspaces")} className="mt-4 hidden flex-wrap gap-x-4 gap-y-2 lg:flex">
-            {navGroups.map((group) => {
-              const Icon = group.items[0].icon;
-              const active = group.label === selectedGroup.label;
-              return <button key={group.label} type="button" aria-pressed={active}
-                onClick={() => handleTabChange(group.items[0].value)}
-                className={cn("flex min-h-11 items-center gap-2 border-b-2 px-2 text-left text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
-                  active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                <Icon className="h-4 w-4" aria-hidden="true" />{group.label}
-              </button>;
-            })}
-          </nav>
-          <nav aria-label={selectedGroup.label + " · " + copy("Tools")} className={cn("flex-wrap gap-2 lg:mt-4 lg:border-t lg:border-border lg:pt-4", showExternalMerchants ? "flex" : "hidden lg:flex")}>
+          <nav aria-label={selectedGroup.label + " · " + copy("Tools")} className={cn("flex-wrap gap-x-4 gap-y-1 lg:mt-3", showExternalMerchants ? "flex" : "hidden lg:flex")}>
             {selectedGroup.items.map((item) => {
               const Icon = item.icon;
               return <button key={item.value} type="button" aria-current={activeTab === item.value ? "page" : undefined}
                 onClick={() => handleTabChange(item.value)}
-                className={cn("hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm lg:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff9a5d]",
-                  activeTab === item.value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground")}>
+                className={cn("hidden min-h-12 items-center gap-2 border-b-2 px-1 text-sm lg:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                  activeTab === item.value ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
                 <Icon className="h-4 w-4" aria-hidden="true" />{item.label}
               </button>;
             })}
-            {showExternalMerchants && <Link to="/admin/merchants" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ff6500]/10 px-3 text-sm font-semibold text-primary hover:bg-[#ff6500]/20"><Building2 className="h-4 w-4" />{copy("External merchants")}</Link>}
+            {showExternalMerchants && <Link to="/admin/merchants" className="inline-flex min-h-12 items-center gap-2 px-1 text-sm font-semibold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><Building2 className="h-4 w-4" />{copy("External merchants")}</Link>}
           </nav>
-          {navSearch.trim() && <div className="mt-4 grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2 lg:grid-cols-3" aria-label={copy("Search results")}>
+          {navSearch.trim() && <div className="mt-3 grid gap-x-3 border-y border-border py-2 sm:grid-cols-2 lg:grid-cols-3" aria-label={copy("Search results")}>
             {allNavItems.filter((item) => item.label.toLowerCase().includes(navSearch.trim().toLowerCase())).map((item) =>
               <button key={item.value} type="button" onClick={() => { handleTabChange(item.value); setNavSearch(""); }}
-                className="min-h-11 rounded-lg px-3 text-left text-sm text-foreground hover:bg-accent hover:text-accent-foreground">{item.label}</button>)}
-            {(isPlatformAdmin && copy("External merchants").toLowerCase().includes(navSearch.trim().toLowerCase())) && <Link to="/admin/merchants" className="min-h-11 rounded-lg px-3 py-3 text-sm text-primary">{copy("External merchants")}</Link>}
+                className="min-h-12 border-b border-border px-2 text-left text-sm text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{item.label}</button>)}
+            {(isPlatformAdmin && copy("External merchants").toLowerCase().includes(navSearch.trim().toLowerCase())) && <Link to="/admin/merchants" className="min-h-12 px-2 py-3 text-sm text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{copy("External merchants")}</Link>}
             {!allNavItems.some((item) => item.label.toLowerCase().includes(navSearch.trim().toLowerCase())) && !(isPlatformAdmin && copy("External merchants").toLowerCase().includes(navSearch.trim().toLowerCase())) && <p role="status" className="text-sm text-muted-foreground">{copy("No matching tools.")}</p>}
           </div>}
         </section>
       </div>
 
       {/* 2. Admin Main Viewport: same canonical frame as the operating header. */}
-      <div className="admin-content-frame min-w-0 pb-16 pt-0 lg:pt-6">
+      <div className="admin-content-frame min-w-0 pb-16 pt-4 lg:pt-4">
         {requestedTab && !visibleTabs.has(requestedTab) && ADMIN_TABS.has(requestedTab) && <p role="status" className="mb-4 border-y border-border py-3 text-sm text-muted-foreground">{copy("This tool is not available for your current access.")}</p>}
         <Tabs value={visibleTabs.has(activeTab) ? activeTab : defaultTab} onValueChange={handleTabChange} className="space-y-8">
           <TabsContent value="command" className="mt-0">

@@ -72,7 +72,7 @@
 }
 
 .pr-world-display {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--promorang-font-display);
   font-size: clamp(3rem, 8vw, 6.6rem);
   line-height: .86;
   letter-spacing: -.055em;
@@ -258,7 +258,7 @@
 .pr-world-ledger-item strong {
   display: block;
   margin-top: .35rem;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--promorang-font-display);
   font-size: clamp(1.65rem, 4vw, 2.4rem);
   line-height: 1;
   letter-spacing: -.045em;

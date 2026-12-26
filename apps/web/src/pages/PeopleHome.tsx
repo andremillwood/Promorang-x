@@ -1,5 +1,5 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
-import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
+import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
 import { BrandImage } from "@/components/media/BrandImage";
 import { SaveButton } from "@/components/SaveButton";
 import { ParticipantShare } from "@/components/participant/ParticipantShare";
@@ -39,7 +39,6 @@ import { useContentDrops } from "@/hooks/useContentDistribution";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
 import { momentLifecycleLabel } from "@/services/moment-feed";
 import { completedStakeholderActionIds } from "@/lib/stakeholder-action-progress";
-import participantCityHero from "@/assets/public-home-nightlife-hero.jpg";
 import heroMoments from "@/assets/hero-moments.jpg";
 import jazzNight from "@/assets/moments/jazz-night.jpg";
 import cookingClass from "@/assets/moments/cooking-class.jpg";
@@ -96,7 +95,6 @@ const stakeholderStages: Record<string, { kicker: string; title: string; cardLin
   },
 };
 
-const imageForMoment = (moment: { image_url?: string | null; image?: string | null; banner_image_url?: string | null } | null) => moment?.image_url || moment?.image || moment?.banner_image_url || null;
 
 export default function PeopleHome() {
   const localizedText = useLocalizedText();
@@ -195,11 +193,11 @@ export default function PeopleHome() {
       (moveHref && (moveHref.includes(String(moment.id)) || (moment.slug && moveHref.includes(String(moment.slug)))))
       || (moveTitleNeedle && String(moment.title || "").trim().toLowerCase() === moveTitleNeedle)
     ) || null;
-    const currentMoveIsRemoteMoment = moveHref.includes("/moments/") && !matchedMoment;
-    const heroImage = imageForMoment(matchedMoment) || participantCityHero;
-    const moveTitle = currentMoveIsRemoteMoment ? t("publicHome.browseDiscoveries") : world?.currentMove?.title || matchedMoment?.title || t("publicHome.browseDiscoveries");
-    const moveCopy = currentMoveIsRemoteMoment ? t("publicHome.copy", { market: localCity }) : world?.currentMove?.why || matchedMoment?.description || world?.slice?.currentLine || t("compression.interestsCopy");
-    const moveTarget = to(currentMoveIsRemoteMoment ? "/discover" : world?.currentMove?.href || (matchedMoment ? `/moments/${matchedMoment.slug || matchedMoment.id}` : invitation.nextHref || "/discover"));
+    // The world suggestion may be generated from partial sources; only
+    // recommend an event if it is still present in the successful local feed.
+    const suggestedMoment = !momentFeed.isError && !momentFeed.isLoading
+      ? matchedMoment || liveMoments[0] || null
+      : null;
 
     return (
       <ExperienceShell
@@ -208,21 +206,13 @@ export default function PeopleHome() {
         seoTitle={t("people.homeSeo")}
         description={description}
         hero={(
-          <div className="member-arrival">
-            <section className="member-welcome">
-              <img src={heroImage} alt="" className="member-welcome-photo" loading="eager" />
-              <div className="member-welcome-copy">
-                <p className="member-market">{t("publicHome.rightNow", { market: localCity })}</p>
-                <p className="member-greeting">{greeting}</p>
-                <h1 data-pm="hero">{t("publicHome.title")}</h1>
-                <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
-              </div>
-            </section>
-            <Link to={moveTarget} className="member-next-move"><span><span className="member-next-label">{t("compression.usefulNow")}</span><strong>{moveTitle}</strong><span className="member-next-copy">{moveCopy}</span></span><ArrowRight size={20} aria-hidden="true" /></Link>
-          </div>
+          <MemberJourneyGuide greeting={greeting} city={localCity} moment={suggestedMoment ? {
+            title: suggestedMoment.title,
+            href: `/moments/${encodeURIComponent(suggestedMoment.slug || suggestedMoment.id)}`,
+          } : null} preview={isPreview} />
         )}
       >
-        <PromoCardActivity />
+        <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
         <nav className="participant-category-rail" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><span><Icon size={24} aria-hidden="true" /></span>{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
         {home.isError ? <p role="status" className="text-sm text-amber-200">{t("compression.refreshError")}</p> : null}
         {isPreview ? (
@@ -233,7 +223,7 @@ export default function PeopleHome() {
 
         {(liveMoments.length > 0 || momentFeed.isLoading || momentFeed.isError) ? <section aria-labelledby="now-next-title" className="member-calendar">
           <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-            <div><p className="pr-world-kicker">{t("publicHome.lifecycleSoon")}</p><h2 id="now-next-title" className="mt-2 font-serif text-4xl font-bold tracking-[-.04em]">{t("publicHome.happening")}</h2></div>
+            <div><p className="pr-world-kicker">{t("publicHome.lifecycleSoon")}</p><h2 id="now-next-title" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">{t("web.happeningNowNext")}</h2></div>
             <Link to="/discover?tab=moments" className="pr-world-link">{t("publicHome.browseMoments")}</Link>
           </div>
           <div className="mt-5">
@@ -243,7 +233,7 @@ export default function PeopleHome() {
                   <div className="relative flex flex-1 flex-col justify-end pt-36">
                     <BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" className="dashboard-image absolute inset-0 h-full w-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent" />
-                    <div className="relative p-5 sm:p-6"><p className={`text-[9px] font-black uppercase tracking-[.18em] ${moment.lifecycle === "live" ? "text-emerald-300" : "text-[#ff8a57]"}`}>{momentLifecycleLabel(moment.lifecycle)}</p><h3 className="mt-2 font-serif text-3xl font-bold leading-[.95] tracking-[-.04em] text-white">{moment.title}</h3><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/45"><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{new Date(moment.starts_at).toLocaleString(locale, { timeZone: "America/Jamaica", weekday: "short", hour: "numeric", minute: "2-digit" })}</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span></div><span className="participant-context-action">{localizedText("reliability.see-moment.c55ad4d")}{" "}<ArrowRight size={16} aria-hidden="true" /></span></div>
+                    <div className="relative p-5 sm:p-6"><p className={`text-[9px] font-black uppercase tracking-[.18em] ${moment.lifecycle === "live" ? "text-emerald-300" : "text-[#ff8a57]"}`}>{momentLifecycleLabel(moment.lifecycle)}</p><h3 className="mt-2 font-sans text-3xl font-bold leading-[.95] tracking-[-.04em] text-white">{moment.title}</h3><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-white/45"><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{new Date(moment.starts_at).toLocaleString(locale, { timeZone: "America/Jamaica", weekday: "short", hour: "numeric", minute: "2-digit" })}</span><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{moment.venue_name || moment.location}</span></div><span className="participant-context-action">{localizedText("reliability.see-moment.c55ad4d")}{" "}<ArrowRight size={16} aria-hidden="true" /></span></div>
                   </div>
                 </Link><div className="participant-card-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${moment.slug || moment.id}`} /></div></div>
               ))}</div>
@@ -259,12 +249,12 @@ export default function PeopleHome() {
           <div className="pr-world-object-grid mt-4">
             {firstScene ? (
               <Link to={`/scenes/${firstScene.slug}`} className="pr-world-panel pr-world-panel--signal pr-world-object--wide group p-6 sm:p-8">
-                <Radio className="h-5 w-5 text-[#ff5a1f]" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("publicHome.scene")}</p><h3 className="mt-2 max-w-lg font-serif text-4xl font-bold leading-[.92] tracking-[-.04em]">{firstScene.title}</h3><p className="mt-3 max-w-lg text-sm leading-6 text-white/45">{t("compression.followCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("publicHome.enterScene")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                <Radio className="h-5 w-5 text-[#ff5a1f]" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("publicHome.scene")}</p><h3 className="mt-2 max-w-lg font-sans text-4xl font-bold leading-[.92] tracking-[-.04em]">{firstScene.title}</h3><p className="mt-3 max-w-lg text-sm leading-6 text-white/45">{t("compression.followCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("publicHome.enterScene")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
               </Link>
             ) : null}
 
             <Link to="/vault" className="member-saved-route group">
-              <Archive className="h-5 w-5 text-purple-300" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("compression.saved")}</p><h3 className="mt-2 font-serif text-3xl font-bold leading-none tracking-[-.04em]">{t("compression.saved")}</h3><p className="mt-3 text-sm leading-6 text-white/45">{t("compression.savedCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("compression.openSaved")} <ArrowRight className="h-4 w-4" /></span>
+              <Archive className="h-5 w-5 text-purple-300" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("compression.saved")}</p><h3 className="mt-2 font-sans text-3xl font-bold leading-none tracking-[-.04em]">{t("compression.saved")}</h3><p className="mt-3 text-sm leading-6 text-white/45">{t("compression.savedCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("compression.openSaved")} <ArrowRight className="h-4 w-4" /></span>
             </Link>
           </div>
         </section>
@@ -332,20 +322,20 @@ export default function PeopleHome() {
       </details>
 
       <section aria-labelledby="objects-in-play">
-        <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3"><div><p className="pr-world-kicker">Working context</p><h2 id="objects-in-play" className="mt-2 font-serif text-4xl font-bold tracking-[-.04em]">Your work right now.</h2></div><p className="hidden max-w-xs text-xs leading-5 text-white/40 sm:block">What you can put in, what has been recorded, and where your work can create movement.</p></div>
+        <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3"><div><p className="pr-world-kicker">Working context</p><h2 id="objects-in-play" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">Your work right now.</h2></div><p className="hidden max-w-xs text-xs leading-5 text-white/40 sm:block">What you can put in, what has been recorded, and where your work can create movement.</p></div>
         <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_.8fr_.8fr]">
           <StakeholderPutInPass role={lensRole} />
-          {hasMovement ? <PaperReceipt heading={t("people.inPlay")} lines={[{ label: t("people.people"), value: String(data?.people || 0) }, { label: t("people.verifiedActivity"), value: money(Number(data?.earned || 0)) }, { label: t("people.given"), value: String(perksGiven) }, { label: t("people.onCardsNow"), value: String(claimed), strong: true }]} footer={ticker} /> : <div className="rounded-sm border border-dashed border-white/15 bg-white/[.025] p-6"><ShieldCheck className="h-5 w-5 text-white/35" /><p className="mt-8 pr-world-kicker">{webT("commercial.evidence.78")}</p><h3 className="mt-2 font-serif text-2xl font-bold">Nothing verified yet.</h3><p className="mt-3 text-sm leading-6 text-white/45">Your receipt appears only after recorded activity. Empty remains empty.</p></div>}
+          {hasMovement ? <PaperReceipt heading={t("people.inPlay")} lines={[{ label: t("people.people"), value: String(data?.people || 0) }, { label: t("people.verifiedActivity"), value: money(Number(data?.earned || 0)) }, { label: t("people.given"), value: String(perksGiven) }, { label: t("people.onCardsNow"), value: String(claimed), strong: true }]} footer={ticker} /> : <div className="rounded-sm border border-dashed border-white/15 bg-white/[.025] p-6"><ShieldCheck className="h-5 w-5 text-white/35" /><p className="mt-8 pr-world-kicker">{webT("commercial.evidence.78")}</p><h3 className="mt-2 font-sans text-2xl font-bold">Nothing verified yet.</h3><p className="mt-3 text-sm leading-6 text-white/45">Your receipt appears only after recorded activity. Empty remains empty.</p></div>}
           <Link to={primaryScene ? `/scenes/${primaryScene.slug}` : "/discover"} className="group relative min-h-[245px] overflow-hidden rounded-sm  bg-black">
-            <img src={streetArt} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45 transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><p className="pr-world-kicker">World context</p><h3 className="mt-2 font-serif text-2xl font-bold">{primaryScene?.title || "Find the Scene this work should move."}</h3><p className="mt-2 text-xs leading-5 text-white/45">{lens.world.meaning}</p></div>
+            <img src={streetArt} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45 transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><p className="pr-world-kicker">World context</p><h3 className="mt-2 font-sans text-2xl font-bold">{primaryScene?.title || "Find the Scene this work should move."}</h3><p className="mt-2 text-xs leading-5 text-white/45">{lens.world.meaning}</p></div>
           </Link>
         </div>
       </section>
 
-      <section aria-labelledby="live-signals"><p className="pr-world-kicker">Results so far</p><h2 data-pm="feedback" id="live-signals" className="mt-2 font-serif text-4xl font-bold tracking-[-.04em]">What your work has moved.</h2><div className="mt-5 grid gap-px overflow-hidden rounded-sm  bg-white/10 sm:grid-cols-3">{[["People reached", Number(data?.people || 0)], ["On PromoCards", claimed], ["Verified actions", verified]].map(([label, value]) => <div key={String(label)} className="bg-[#0d0d0e] p-6"><p className="font-['Anton'] text-5xl text-white">{value}</p><p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-[#ff7a35]">{label}</p></div>)}</div></section>
-      <section className="space-y-4"><div className="flex items-center justify-between"><div><p className="pr-world-kicker">{webT("lens.demand")}</p><h2 className="mt-2 font-serif text-3xl font-bold">{t("people.whatTheyAsked")}</h2></div><Users className="h-5 w-5 text-[#ff5a1f]" /></div><DiscoveryDemandInbox role={resolveDemandRole(activeRole)} variant="peek" /></section>
+      <section aria-labelledby="live-signals"><p className="pr-world-kicker">Results so far</p><h2 data-pm="feedback" id="live-signals" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">What your work has moved.</h2><div className="mt-5 grid gap-px overflow-hidden rounded-sm  bg-white/10 sm:grid-cols-3">{[["People reached", Number(data?.people || 0)], ["On PromoCards", claimed], ["Verified actions", verified]].map(([label, value]) => <div key={String(label)} className="bg-[#0d0d0e] p-6"><p className="font-['Anton'] text-5xl text-white">{value}</p><p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-[#ff7a35]">{label}</p></div>)}</div></section>
+      <section className="space-y-4"><div className="flex items-center justify-between"><div><p className="pr-world-kicker">{webT("lens.demand")}</p><h2 className="mt-2 font-sans text-3xl font-bold">{t("people.whatTheyAsked")}</h2></div><Users className="h-5 w-5 text-[#ff5a1f]" /></div><DiscoveryDemandInbox role={resolveDemandRole(activeRole)} variant="peek" /></section>
 
-      {data?.perks?.length ? <section className="space-y-3"><p className="pr-world-kicker">Live inventory</p><h2 className="font-serif text-3xl font-bold">{t("people.perksYouCanGive")}</h2><div className="grid gap-3 md:grid-cols-2">{data.perks.slice(0, 3).map((perk: { id: string; source?: string; title: string; remaining?: number }) => <Link key={perk.id} to={to("/give")}><TicketPass kicker={perk.source === "yours" ? t("people.yours") : t("people.available")} title={perk.title} detail={perk.remaining != null ? t("people.remainingCount", { count: perk.remaining }) : t("people.readyToDrop")} stub="DROP" stubLabel="Perk" /></Link>)}</div></section> : null}
+      {data?.perks?.length ? <section className="space-y-3"><p className="pr-world-kicker">Live inventory</p><h2 className="font-sans text-3xl font-bold">{t("people.perksYouCanGive")}</h2><div className="grid gap-3 md:grid-cols-2">{data.perks.slice(0, 3).map((perk: { id: string; source?: string; title: string; remaining?: number }) => <Link key={perk.id} to={to("/give")}><TicketPass kicker={perk.source === "yours" ? t("people.yours") : t("people.available")} title={perk.title} detail={perk.remaining != null ? t("people.remainingCount", { count: perk.remaining }) : t("people.readyToDrop")} stub="DROP" stubLabel="Perk" /></Link>)}</div></section> : null}
 
       <details
         open={operatorGuideOpen}

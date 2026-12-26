@@ -1,0 +1,98 @@
+/* Editorial city guide. The first actual inventory item earns the image-led
+   layout; no featured claim, ornamental dashboard, or decorative status. */
+.marketing-cinematic.public-discover-world {
+  --guide-canvas: #171714; --guide-panel: #23231f; --guide-ink: #f5f0e7;
+  --guide-muted: #b9b4aa; --guide-accent: #ff6a18; --guide-rule: #f5f0e720;
+  --guide-space-1:4px; --guide-space-2:8px; --guide-space-3:12px; --guide-space-4:16px; --guide-space-6:24px; --guide-space-8:32px; --guide-target:48px;
+  background: var(--guide-canvas); color: var(--guide-ink);
+  --guide-type: var(--promorang-font-ui);
+  font-family: var(--guide-type);
+}
+.marketing-cinematic.public-discover-world > section:first-of-type::after,
+.marketing-cinematic.public-discover-world > section::before { display:none; }
+.public-discover-world .discover-guide-inner,
+.discover-guide-section > div { max-width: 1100px; margin-inline: auto; }
+.discover-guide-masthead { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--guide-space-2) var(--guide-space-4); }
+.public-discover-world .discover-guide-title { font-family: var(--guide-type); font-size:clamp(2.125rem,4vw,3.25rem); font-weight:800; letter-spacing:-.045em; line-height:1.12; color:var(--guide-ink); min-width:0; overflow-wrap:anywhere; }
+.discover-guide-category { flex:0 1 48%; min-width:0; max-width:240px; text-align:end; font-size: .75rem; color:var(--guide-muted); }
+.discover-guide-category label { display:block; line-height:1.2; }
+.discover-guide-select { position:relative; display:flex; min-height:36px; align-items:center; justify-content:flex-end; gap:6px; font-size:.875rem; line-height:1.25; font-weight:600; color:var(--guide-ink); }
+.discover-guide-select span { min-width:0; overflow-wrap:anywhere; }
+.discover-guide-select select { position:absolute; inset:0; width:100%; min-height:var(--guide-target); top:-12px; opacity:0; cursor:pointer; }
+.discover-guide-category:focus-within { outline:2px solid var(--guide-accent); outline-offset:3px; }
+.discover-guide-search-row { display:block; }
+.discover-guide-search { display:flex; align-items:center; min-height:var(--guide-target); gap:var(--guide-space-3); border-bottom:1px solid #b9b4aa66; }
+.discover-guide-search:focus-within { border-color:var(--guide-accent); }
+.discover-guide-search input { flex:1; width:100%; min-width:0; min-height:var(--guide-target); background:transparent; color:var(--guide-ink); font-size:16px; }
+.discover-guide-search input::placeholder { color:var(--guide-muted); }
+.discover-guide-search input::-webkit-search-cancel-button { display:none; }
+.discover-guide-types-wrap { display:flex; align-items:center; border-bottom:1px solid var(--guide-rule); margin-top:8px; gap:8px; }
+.discover-guide-types { display:flex; align-items:center; gap:var(--guide-space-4); overflow-x:auto; scrollbar-width:none; min-width:0; flex:1; scroll-padding-inline:4px; scroll-snap-type:x proximity; }
+.discover-guide-types::-webkit-scrollbar { display:none; }
+.discover-guide-types button { display:inline-flex; align-items:center; min-height:var(--guide-target); min-width:var(--guide-target); white-space:nowrap; flex-shrink:0; scroll-snap-align:start; color:var(--guide-muted); border-bottom:2px solid transparent; font-size:.875rem; line-height:1.3; font-weight:400; }
+.discover-guide-types button[aria-pressed=true] { color:var(--guide-ink); border-color:var(--guide-accent); font-weight:600; }
+.discover-guide-types button:focus-visible { outline-offset:-3px; }
+.discover-guide-rail-arrow { min-width:var(--guide-target); min-height:var(--guide-target); display:grid; place-items:center; color:var(--guide-muted); border-left:1px solid var(--guide-rule); }
+.discover-guide-filter-tools { display:flex; justify-content:flex-end; }
+.discover-guide-section { border-bottom:1px solid var(--guide-rule); }
+.discover-guide-section-head { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin-bottom:8px; }
+.public-discover-world .discover-guide-section-head h2 { font-family:var(--guide-type); font-size:clamp(1.375rem,2.5vw,1.875rem); line-height:1.2; font-weight:800; letter-spacing:-.04em; color:var(--guide-ink); }
+.public-discover-world h2.discover-guide-subtitle { font-size:clamp(1.375rem,2vw,1.75rem); font-weight:600; color:var(--guide-ink); }
+.discover-guide-section-head a { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-size:.8125rem; color:#ffb067; font-weight:600; text-underline-offset:4px; }
+.discover-guide-section-head a:hover { text-decoration:underline; }
+.discover-guide-editorial,.discover-guide-grid { display:grid; gap:var(--guide-space-6) var(--guide-space-8); min-width:0; }
+.discover-guide-followups { min-width:0; }
+.discover-guide-row { min-width:0; display:grid; grid-template-columns:minmax(78px,96px) minmax(0,1fr) 14px; gap:var(--guide-space-3); align-items:center; min-height:108px; padding-block:var(--guide-space-3); border-bottom:1px solid var(--guide-rule); }
+.discover-guide-row:last-child { border-bottom:0; }
+.discover-guide-photo { position:relative; width:100%; aspect-ratio:1; overflow:hidden; border-radius:5px; background:var(--guide-panel); }
+.discover-guide-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.discover-guide-photo .brand-image-label { font-size:9px; line-height:1.15; padding:3px 4px; left:4px; right:auto; max-width:calc(100% - 8px); white-space:normal; overflow-wrap:anywhere; }
+.discover-guide-row-body { min-width:0; }
+.public-discover-world .discover-guide-row h3 { font-size:1.125rem; font-weight:600; line-height:1.25; margin-block:4px; letter-spacing:-.013em; overflow-wrap:anywhere; color:var(--guide-ink); }
+.discover-guide-row-meta { color:var(--guide-muted); font-size:.8125rem; line-height:1.35; font-weight:400; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.discover-guide-row-location { color:var(--guide-muted); font-size:.875rem; line-height:1.4; overflow-wrap:anywhere; }
+.discover-guide-arrow { height:14px; width:14px; color:var(--guide-muted); }
+.discover-guide-row:hover h3 { color:#ffb067; }
+.discover-guide-lead { padding:0; grid-template-columns:minmax(0,1fr) 18px; column-gap:var(--guide-space-3); row-gap:var(--guide-space-3); align-items:end; border-bottom:0; }
+.discover-guide-lead .discover-guide-photo { grid-column:1/-1; aspect-ratio:2.15; border-radius:6px; }
+.discover-guide-lead .discover-guide-photo .brand-image-label { font-size:11px; padding:4px 7px; left:auto; right:8px; bottom:8px; }
+.public-discover-world .discover-guide-lead h3 { font-family:var(--guide-type); font-size:clamp(1.375rem,2.2vw,2rem); font-weight:800; line-height:1.2; letter-spacing:-.035em; margin-block:5px 8px; text-wrap:balance; }
+.discover-guide-lead .discover-guide-arrow { width:18px; height:18px; margin-bottom:3px; }
+.discover-guide-state { display:grid; gap:4px; padding-block:12px 18px; color:var(--guide-ink); text-align:start; }
+.discover-guide-state button { justify-self:start; }
+.discover-guide-skeleton span:first-child { background:var(--guide-panel); width:100%; aspect-ratio:1; border-radius:5px; }
+.discover-guide-skeleton span:nth-child(2) { height:58px; background:var(--guide-panel); }
+.discover-guide-lead.discover-guide-skeleton span:first-child { grid-column:1/-1; aspect-ratio:2.15; }
+.discover-guide-lead.discover-guide-skeleton span:nth-child(2) { height:104px; }
+.discover-guide-secondary-link { display:flex; align-items:center; gap:12px; min-height:48px; color:#ffb067; font-size:1rem; font-weight:600; }
+@media(min-width:768px){
+ .discover-guide-masthead { gap:var(--guide-space-8); }
+ .discover-guide-search-row { max-width:760px; }
+ .discover-guide-editorial { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start; gap:var(--guide-space-8); }
+ .discover-guide-editorial > .discover-guide-lead:only-child { max-width:640px; grid-column:1/-1; }
+ .discover-guide-lead .discover-guide-photo { aspect-ratio:1.8; }
+ .discover-guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 32px; }
+ .discover-guide-row:not(.discover-guide-lead) { grid-template-columns:minmax(96px,112px) minmax(0,1fr) 16px; padding-block:16px; gap:16px; }
+ .discover-guide-followups .discover-guide-row:first-child { padding-top:0; }
+}
+
+/* Narrow-screen polish: allow the three complete Spanish labels to fit before the explicit next control. */
+@media(max-width:359px){ .discover-guide-types { gap:12px; } }
+
+/* Readable reflow when the preferred text size expands: retain a native category control and never clip the page. */
+@media(max-width:359px){ .discover-guide-masthead { gap:var(--guide-space-2); } .discover-guide-category { flex:1 1 100px; max-width:100%; } }
+/* Keep the base-four gutter at narrow widths even when root text is enlarged.
+   Navigation may wrap, but never overlap adjacent controls. Scoped to Discover. */
+@media(max-width:767px){
+ .public-discover-world > section { padding-inline:var(--guide-space-4); }
+ .public-discover-world .discover-guide-title { font-size:clamp(2rem,4vw,3.25rem); }
+ .public-navigation-shell:has(.public-discover-world) .public-mobile-navigation a { min-width:0; padding-inline:2px; }
+ .public-navigation-shell:has(.public-discover-world) .public-mobile-navigation a > span { max-inline-size:100%; overflow-wrap:anywhere; hyphens:auto; }
+}
+
+.public-discover-world h2,.public-discover-world h3 { font-family:var(--guide-type); }
+.public-discover-world .discover-guide-title { font-synthesis:none; }
+.public-navigation-shell:has(.public-discover-world) .public-mobile-navigation,
+.public-home-bar--discover { font-family:var(--promorang-font-ui); }
+
+@media(max-width:359px){ .public-discover-world .discover-guide-title { font-size:1.75rem; } }

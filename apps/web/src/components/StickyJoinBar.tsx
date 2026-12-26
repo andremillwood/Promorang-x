@@ -12,6 +12,7 @@ interface StickyJoinBarProps {
     title: string;
     reward?: string | null;
     participantCount: number;
+    showParticipationMetrics?: boolean;
     maxParticipants?: number | null;
     isJoined: boolean;
     isPast: boolean;
@@ -35,6 +36,7 @@ export function StickyJoinBar({
     title,
     reward,
     participantCount,
+    showParticipationMetrics = true,
     maxParticipants,
     isJoined,
     isPast,
@@ -97,7 +99,7 @@ export function StickyJoinBar({
         if (!isLoggedIn) return "Sign In to Join";
         if (isHost) return "Manage Moment";
         if (isJoined) return "You're Joined ✓";
-        if (isFull) return "Moment Full";
+        if (isFull) return showParticipationMetrics ? "Moment Full" : webT("momentEntry.checkDetails");
         if (accessState && accessState.key !== "available") return accessState.ctaLabel;
         return isJoining ? "Joining..." : "Join This Moment";
     };
@@ -128,10 +130,10 @@ export function StickyJoinBar({
                         <div>
                             <h4 className="font-medium text-foreground line-clamp-1">{title}</h4>
                             <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                                <span className="flex items-center gap-1">
+                                {showParticipationMetrics ? <span className="flex items-center gap-1">
                                     <Users className="h-4 w-4" />
                                     {participantCount} {webT("web.joined")}
-                                </span>
+                                </span> : null}
                                 {accessState && !isJoined && (
                                     <span className="font-medium text-foreground">
                                         {accessState.label}
@@ -172,7 +174,7 @@ export function StickyJoinBar({
 
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    {isAlmostFull && !isJoined && !isPast && (
+                                    {showParticipationMetrics && isAlmostFull && !isJoined && !isPast && (
                                         <span className="flex items-center gap-1 text-xs font-medium text-red-500 animate-pulse">
                                             <Flame className="h-3 w-3" />
                                             {spotsLeft} spots left
@@ -180,8 +182,7 @@ export function StickyJoinBar({
                                     )}
                                 </div>
                                 <p className="text-sm text-muted-foreground truncate">
-                                    {participantCount} {participantCount === 1 ? "person" : "people"} {webT("web.joined")}
-                                    {maxParticipants && ` • ${maxParticipants - participantCount} spots left`}
+                                    {showParticipationMetrics ? <>{participantCount} {participantCount === 1 ? "person" : "people"} {webT("web.joined")}{maxParticipants && ` • ${maxParticipants - participantCount} spots left`}</> : title}
                                     {accessState && !isJoined && ` • ${accessState.label}`}
                                 </p>
                             </div>

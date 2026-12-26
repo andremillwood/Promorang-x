@@ -10,6 +10,19 @@
   font-display: swap;
 }
 
+/* Shared PROMORANG brand display/type roles. Poppins v4.004, OFL 1.1;
+   bundled locally to avoid remote font network dependence. */
+@font-face { font-family:'Promorang Poppins'; src:url('./assets/fonts/poppins/Poppins-Regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:'Promorang Poppins'; src:url('./assets/fonts/poppins/Poppins-SemiBold.ttf') format('truetype'); font-weight:600; font-style:normal; font-display:swap; }
+@font-face { font-family:'Promorang Poppins'; src:url('./assets/fonts/poppins/Poppins-ExtraBold.ttf') format('truetype'); font-weight:800; font-style:normal; font-display:swap; }
+/* Upright geometric UI and display roles use the same licensed local faces.
+   Existing space-glyph workaround remains first in each stack. */
+:root {
+  --promorang-font-ui: "Promorang Space", "Promorang Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --promorang-font-display: var(--promorang-font-ui);
+  --promorang-brand-type: var(--promorang-font-ui);
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -183,7 +196,7 @@ body {
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Promorang Space", "DM Sans", system-ui, sans-serif;
+    font-family: var(--promorang-font-ui);
     font-optical-sizing: none;
     font-kerning: normal;
     word-spacing: 0.06em;
@@ -222,14 +235,14 @@ body {
   h4,
   h5,
   h6 {
-    font-family: "Promorang Space", "Fraunces", Georgia, serif;
+    font-family: var(--promorang-font-display);
     @apply font-semibold tracking-tight;
   }
 
   /* Admin ops screens must stay readable on iOS WebKit. Fraunces + font-black
      synthesizes extra strokes that look like missing spaces and extra letters. */
   [data-admin-surface] {
-    font-family: "Promorang Space", "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--promorang-font-ui);
     letter-spacing: 0.01em;
     word-spacing: 0.18em;
     -webkit-text-size-adjust: 100%;
@@ -242,7 +255,7 @@ body {
   [data-admin-surface] h5,
   [data-admin-surface] h6,
   [data-admin-surface] .font-display {
-    font-family: "Promorang Space", "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: var(--promorang-font-ui) !important;
     font-synthesis: none;
     letter-spacing: 0.01em;
     word-spacing: 0.18em;
@@ -343,11 +356,11 @@ body {
   }
 
   .font-display {
-    font-family: "Promorang Space", "Fraunces", Georgia, serif;
+    font-family: var(--promorang-font-display);
   }
 
   .font-body {
-    font-family: "Promorang Space", "DM Sans", system-ui, sans-serif;
+    font-family: var(--promorang-font-ui);
   }
 
   .smooth-ring {
@@ -1002,13 +1015,13 @@ img.promorang-satellite-tiles {
 }
 
 .marketing-cinematic .font-serif {
-  font-family: "Promorang Space", "DM Sans", system-ui, sans-serif;
+  font-family: var(--promorang-font-ui);
 }
 
 .marketing-cinematic h1,
 .marketing-cinematic h2,
 .marketing-cinematic h3 {
-  font-family: "Promorang Space", "DM Sans", system-ui, sans-serif;
+  font-family: var(--promorang-font-ui);
   font-synthesis: none;
 }
 
@@ -2472,3 +2485,60 @@ html[data-pwa] body {
 }
 .admin-type-support { max-inline-size: 65ch; font-size: .875rem; line-height: 1.55; }
 .admin-type-surface :is(dt,dd,p,span) { overflow-wrap: anywhere; }
+
+/* Moment detail only: factual, image-led entry hierarchy. No new admission behavior. */
+.moment-entry-layout {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start;
+  gap:0; min-width:0;
+}
+.public-object-hero__media.moment-entry-media {
+  min-height:0; height:auto; aspect-ratio:16 / 9; background:#111113;
+  border-radius: 0; overflow:hidden;
+}
+.public-object-hero__media.moment-entry-media img { min-height:0; height:100%; width:100%; object-fit:cover; }
+.public-object-hero__media.moment-entry-media img[data-image-source="uploaded"] { object-fit:contain; }
+.public-object-hero__media.moment-entry-media::after { background:none; }
+.public-object-hero__media.moment-entry-media:hover img { transform:none; }
+.moment-entry-facts { min-width:0; padding:1.1rem 0 .75rem; }
+.moment-entry-title { font-family:inherit; font-size:clamp(1.75rem,5.2vw,3.1rem)!important; line-height:1.08!important; letter-spacing:-.03em; overflow-wrap:anywhere; text-wrap:balance; }
+.moment-entry-action { min-width:0; border-top:1px solid rgba(255,255,255,.14); padding:1rem 0 .25rem; }
+.moment-entry-action :is(a,button) { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.moment-entry-action .editorial-source-title { font-size:1.2rem; line-height:1.25; }
+.moment-entry-action .editorial-support { font-size:.875rem; line-height:1.45; }
+.moment-entry-action :focus-visible { outline:2px solid #ff9a61; outline-offset:4px; }
+@media (min-width:1024px) {
+  .moment-entry-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); column-gap:clamp(2rem,4vw,4.5rem); }
+  .public-object-hero__media.moment-entry-media { grid-column:1; grid-row:1 / span 2; aspect-ratio:4 / 3; min-height:0; }
+  .moment-entry-facts { grid-column:2; padding:.35rem 0 1.25rem; }
+  .moment-entry-action { grid-column:2; padding:1.25rem 0 .5rem; }
+}
+
+/* Source-only entry: common PROMORANG brand type supplied by the approved shared typography assets. */
+.public-moment-entry--external { --entry-type:var(--promorang-brand-type,'Promorang Space','Promorang Poppins',system-ui,sans-serif); color:#f5f0e7; background:#171714; font-family:var(--entry-type); }
+.public-moment-entry--external > section:first-of-type::after,.public-moment-entry--external > section::before { display:none; }
+.public-moment-entry--external :is(h1,h2,h3) { font-family:var(--entry-type); }
+.public-moment-entry--external .public-object-hero { padding-top:8px; }
+.public-moment-entry--external .moment-entry-toolbar { margin-bottom:8px; }
+.public-moment-entry--external .moment-entry-toolbar :focus-visible { outline:2px solid #ff6a18; outline-offset:2px; }
+.public-moment-entry--external .moment-entry-media { aspect-ratio:2.1; border-radius:4px; }
+.public-moment-entry--external .moment-entry-facts { padding:12px 0 8px; }
+.public-moment-entry--external .editorial-category { color:#b9b4aa; text-transform:none; letter-spacing:0; }
+.public-moment-entry--external h1.moment-entry-title.editorial-moment-title { font-size:clamp(1.5rem,4vw,2.75rem)!important; font-weight:800; line-height:1.2!important; letter-spacing:-.035em; max-inline-size:none; text-wrap:pretty; }
+.public-moment-entry--external .moment-entry-facts > div { margin-top:8px; gap:8px; }
+.public-moment-entry--external .moment-entry-facts svg { flex-shrink:0; color:#b9b4aa; }
+.public-moment-entry--external .moment-entry-action { padding-top:12px; }
+.public-moment-entry--external .moment-entry-action h2 { font-size:1.125rem; font-weight:600; }
+.public-moment-entry--external .moment-entry-source-cta { margin-top:8px; border-radius:4px; }
+.public-moment-entry--external .editorial-support { max-inline-size:60ch; color:#b9b4aa; }
+.public-navigation-shell:has(.public-moment-entry--external) .public-home-bar { background:#171714; border-bottom-color:#f5f0e720; }
+.public-navigation-shell:has(.public-moment-entry--external) .public-home-settings > button,.public-navigation-shell:has(.public-moment-entry--external) .public-home-controls > a { border-color:transparent; background:transparent; box-shadow:none; color:#f5f0e7; text-transform:none; letter-spacing:0; }
+.public-navigation-shell:has(.public-moment-entry--external) :is(.public-home-bar,.public-mobile-navigation) { font-family:var(--promorang-brand-type,'Promorang Space','Promorang Poppins',system-ui,sans-serif); }
+@media(max-width:359px){ .public-moment-entry--external .moment-entry-media { aspect-ratio:2.4; } .public-moment-entry--external h1.moment-entry-title.editorial-moment-title { font-size:1.375rem!important; } }
+@media(min-width:1024px){ .public-moment-entry--external .moment-entry-media{ aspect-ratio:4/3; } .public-moment-entry--external .moment-entry-facts{padding:4px 0 16px;} }
+@media(max-width:767px){ .public-navigation-shell:has(.public-moment-entry--external) .public-mobile-navigation a { min-width:0; padding-inline:2px; } .public-navigation-shell:has(.public-moment-entry--external) .public-mobile-navigation a>span { overflow-wrap:anywhere; hyphens:auto; } }
+/* Managed entry uses the same brand type roles without changing action logic. */
+.moment-entry-layout { font-family:var(--promorang-brand-type,'Promorang Space','Promorang Poppins',system-ui,sans-serif); }
+.moment-entry-layout :is(h1,h2,h3) { font-family:inherit; }
+.moment-entry-layout h1.moment-entry-title { font-weight:800; }
+
+@media(max-width:767px){ .public-moment-entry--external .public-object-hero{ padding-inline:16px; } .public-moment-entry--external .moment-entry-action :focus-visible { scroll-margin-block:120px; } }

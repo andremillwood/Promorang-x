@@ -3,6 +3,8 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { translations } from "@/i18n/translations";
 import PeopleHome from "./PeopleHome";
+import { participantReceipt } from "@/components/people/MemberJourneyGuide";
+import type { ActivationReceipt } from "@/lib/stakeholder-activation";
 
 const state = vi.hoisted(() => ({
   city: { id: "kingston", name: "Kingston & St. Andrew" },
@@ -10,10 +12,29 @@ const state = vi.hoisted(() => ({
   fetching: false,
   retry: vi.fn(),
   moments: [] as Array<Record<string, unknown>>,
+  progress: null as ActivationReceipt | null,
+  progressError: false,
+  progressLoading: false,
+  progressRetry: vi.fn(),
+  progressQueries: [] as string[],
+  card: {perks:[],benefits:[],used:[]} as {perks:any[];benefits:any[];used:any[]},
+  cardError: false,
+  cardLoading: false,
+  cardRetry: vi.fn(),
+  locale: "en" as "en"|"es-419"|"pt-BR",
+
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: "participant", roles: ["participant"] }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "synthetic-member-fixture", email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: "participant", roles: ["participant"] }) }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: state.city }) }));
-vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:{perks:[],benefits:[]},isLoading:false,isError:false}), useExperienceHome: () => ({ data: { communities: [], card: {} }, isLoading: false }) }));
+vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: { communities: [], card: {} }, isLoading: false }) }));
+vi.mock("@tanstack/react-query", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-query")>();
+  return {...actual,useQuery:({ queryKey }: {queryKey:string[]})=>{
+    state.progressQueries.push(queryKey[0]);
+    return {data:state.progress,isError:state.progressError,isLoading:state.progressLoading,isFetching:false,refetch:state.progressRetry};
+  }};
+});
+vi.mock("@/lib/stakeholder-activation",()=>({loadActivation:vi.fn()}));
 vi.mock("@/hooks/useCanonicalMomentFeed", () => ({ useCanonicalMomentFeed: () => ({ data: { moments: state.moments }, isLoading: false, isError: state.error, isFetching: state.fetching, refetch: state.retry }) }));
 vi.mock("@/hooks/useContentDistribution", () => ({ useContentDrops: () => ({ data: [] }) }));
 vi.mock("@/components/discovery/FindOrAskDemandRail", () => ({ FindOrAskDemandRail: () => null }));
@@ -22,8 +43,8 @@ vi.mock("@/components/feed/ParticipationFeed", () => ({ ParticipationFeed: () =>
 vi.mock("@/components/discovery/FindOrAskEntry", () => ({ FindOrAskEntry: () => <input aria-label="Find or ask" /> }));
 vi.mock("@/i18n/I18nContext", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
-  const t = (key: keyof typeof translations.en, vars: Record<string, string> = {}) => (translations.en[key] || key).replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name);
-  return { ...actual, useI18n: () => ({ t, locale: "en" }), translate: t, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en") };
+  const t = (key: keyof typeof translations.en, vars: Record<string, string> = {}) => (translations[state.locale][key] || key).replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name);
+  return { ...actual, useI18n: () => ({ t, locale: state.locale }), translate: t, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, state.locale) };
 });
 vi.mock("@/components/promorang/SignatureObjects", () => ({ PromoCardFace: () => null, TicketPass: () => null, PaperReceipt: () => null }));
 vi.mock("@/components/people/ExperienceShell", () => ({
@@ -36,6 +57,10 @@ beforeEach(() => {
   state.error = false;
   state.fetching = false;
   state.retry.mockClear();
+  state.progress=null;state.progressError=false;state.progressLoading=false;state.progressRetry.mockClear();state.progressQueries.length=0;
+  state.card={perks:[],benefits:[],used:[]};state.cardError=false;state.cardLoading=false;state.cardRetry.mockClear();
+  state.locale="en";
+
   state.city = { id: "kingston", name: "Kingston & St. Andrew" };
   state.moments = [
     { id: "kingston-music", title: "Kingston music", location: "Dulce Lounge, Kingston", starts_at: "2026-10-16T23:00:00Z", lifecycle: "upcoming" },
@@ -66,5 +91,84 @@ describe("participant dashboard", () => {
     state.fetching = true;
     rerender(<MemoryRouter><PeopleHome /></MemoryRouter>);
     expect(screen.getByRole("button", { name: /trying/i })).toBeDisabled();
+  });
+});
+
+const started = "2026-10-01T12:00:00Z", first = "2026-10-02T12:00:00Z", repeat = "2026-10-03T12:00:00Z";
+const receipt = (extra:Partial<ActivationReceipt> = {}):ActivationReceipt => ({
+  role:"participant",objective:"discover",source:"direct",started_at:started,setup:false,first_at:null,repeat_at:null,...extra
+});
+const guide = () => document.querySelector(".member-journey") as HTMLElement;
+describe("one verified next action on member Today",()=>{
+  it("prioritizes actual ready access over a local event and never prints private code",()=>{
+    state.card.benefits=[{id:"issued-1",title:"Fixture meal perk",fulfillmentState:"claimed",fulfillmentType:"code",redemptionCode:"PRIVATE-FIXTURE"}];
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("Fixture meal perk")).toBeInTheDocument();
+    expect(within(guide()).getByText("Ready on your PromoCard")).toBeInTheDocument();
+    expect(within(guide()).getByRole("link",{name:"Review your access"})).toHaveAttribute("href","/card#use-this");
+    expect(within(guide()).queryByText("PRIVATE-FIXTURE")).toBeNull();
+    expect(within(guide()).getAllByRole("link")).toHaveLength(1);
+  });
+  it("labels a pending issuance as saved, not ready",()=>{
+    state.card.perks=[{id:"pending-1",title:"Fixture item",fulfillmentState:"fulfillment_pending",fulfillmentType:"shipping"}];
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("Saved on your PromoCard")).toBeInTheDocument();
+    expect(within(guide()).queryByText("Ready on your PromoCard")).toBeNull();
+  });
+  it("renders only recorded first/repeat receipt dates; does not promote setup into completion",()=>{
+    state.progress=receipt({setup:true,first_at:first,repeat_at:repeat});
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("First recorded result")).toBeInTheDocument();
+    expect(within(guide()).getByText("Another recorded result")).toBeInTheDocument();
+    expect(guide().querySelector("time[datetime='"+first+"']")).toBeTruthy();
+    expect(guide().querySelector("time[datetime='"+repeat+"']")).toBeTruthy();
+    expect(within(guide()).queryByText("Setup complete")).toBeNull();
+  });
+  it("successful empty intent is honest and current event remains a read-only destination",()=>{
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("No tracked goal is recorded yet.")).toBeInTheDocument();
+    expect(within(guide()).getByRole("link")).toHaveAttribute("href","/moments/kingston-music");
+    expect(guide().querySelector("time")).toBeNull();
+  });
+  it("a recorded access goal without holdings leads to browse offers, not a claim",()=>{
+    state.progress=receipt({objective:"access",setup:true});
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByRole("link")).toHaveAttribute("href","/discover?tab=perks");
+    expect(within(guide()).getAllByText("Not yet recorded")).toHaveLength(2);
+  });
+  it("failed progress or Card reads provide honest retries; cached receipt/code never becomes current readiness",()=>{
+    state.progress=receipt({first_at:first});
+    state.progressError=true;
+    state.card.perks=[{id:"stale",title:"Stale fixture",fulfillmentState:"claimed",fulfillmentType:"code",redemptionCode:"STALE-PRIVATE"}];
+    state.cardError=true;
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("Your recorded progress could not be loaded.")).toBeInTheDocument();
+    expect(within(guide()).getByText("Your PromoCard access could not be checked.")).toBeInTheDocument();
+    expect(within(guide()).queryByText("Stale fixture")).toBeNull();
+    expect(guide().querySelector("time")).toBeNull();
+    within(guide()).getAllByRole("button",{name:"Try again"}).forEach(button=>fireEvent.click(button));
+    expect(state.cardRetry).toHaveBeenCalledOnce();
+    expect(state.progressRetry).toHaveBeenCalledOnce();
+  });
+  it("preview does not initiate a private receipt lookup or show live holdings",()=>{
+    state.progress=receipt({first_at:first});
+    state.card.perks=[{id:"live",title:"Private fixture",fulfillmentState:"claimed",fulfillmentType:"code",redemptionCode:"PRIVATE"}];
+    render(<MemoryRouter initialEntries={["/app-preview"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText("Personal progress is not shown here.")).toBeInTheDocument();
+    expect(state.progressQueries).not.toContain("participant-activation-receipt");
+    expect(within(guide()).queryByText("Private fixture")).toBeNull();
+  });
+  it.each([["es-419","Tu próximo paso"],["pt-BR","Seu próximo passo"]] as const)("localized next step in %s", (locale,label)=>{
+    state.locale=locale;
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByText(label)).toBeInTheDocument();
+  });
+  it("rejects malformed participant receipt dates or unrecognized objective and ignores other roles",()=>{
+    const now=Date.parse("2026-10-04T12:00:00Z");
+    expect(participantReceipt([receipt({role:"merchant"})],now)).toBeNull();
+    expect(participantReceipt([receipt({objective:"access",first_at:first,repeat_at:repeat})],now)?.first_at).toBe(first);
+    expect(()=>participantReceipt([receipt({first_at:null,repeat_at:repeat})],now)).toThrow();
+    expect(()=>participantReceipt([receipt({first_at:"bad"})],now)).toThrow();
+    expect(()=>participantReceipt([receipt({objective:"unsupported"})],now)).toThrow();
   });
 });

@@ -77,29 +77,28 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
     catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) await copyLink(); }
   };
 
-  return <main className="marketing-cinematic public-object-page public-moment-type min-h-screen bg-[#050505] text-white">
+  return <main className={`marketing-cinematic public-object-page public-moment-type min-h-screen bg-[#050505] text-white ${isExternalPlan ? "public-moment-entry--external" : ""}`}>
     <SEO title={moment.title} description={moment.description || webT("web.momentSeo", { title: moment.title })} image={moment.image_url || undefined} url={getSiteUrl(href)} noindex={moment.lifecycle === "recently_ended"} schema={moment.lifecycle === "recently_ended" ? undefined : generateEventSchema(moment)} />
 
-    <section className="public-object-hero border-b border-white/10 px-5 pb-8 pt-12 sm:px-6 md:pb-10 md:pt-16">
-      <CurrentArc variant="hero" className="marketing-hero-current" />
+    <section className="public-object-hero border-b border-white/10 px-4 pb-7 pt-5 sm:px-6 md:pb-10 md:pt-9">
+      {!isExternalPlan && <CurrentArc variant="hero" className="marketing-hero-current" />}
       <div className="relative mx-auto max-w-[1440px]">
-        <div className="mb-5 flex items-center justify-between"><Link to="/discover/moments" className="inline-flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white"><ArrowLeft className="h-4 w-4" />{webT("web.allMoments")}</Link><button type="button" aria-label={webT("web.shareMoment")} onClick={() => void share()} className="grid h-10 w-10 place-items-center border border-white/15 bg-black/40"><Share2 className="h-4 w-4" /></button></div>
-        <div className="grid overflow-hidden border border-white/10 bg-[#090909] lg:grid-cols-[1.08fr_.92fr_330px]">
-          <div className="public-object-hero__media"><BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" loading="eager" /><span className="public-object-hero__state">{momentLifecycleLabel(moment.lifecycle)}</span></div>
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-            <p className="editorial-category text-orange-300">{moment.category || webT("promoShare.typeMoment")}</p>
-            <h1 className="editorial-moment-title mt-3 font-bold">{moment.title}</h1>
-            {moment.description ? <p className="editorial-reading mt-4 text-white/75">{moment.description}</p> : null}
-            <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 text-sm font-medium tabular-nums text-white/75">
+        <div className="moment-entry-toolbar mb-5 flex items-center justify-between"><Link to="/discover/moments" className="inline-flex min-h-12 items-center gap-2 text-xs font-semibold text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4" />{webT("web.allMoments")}</Link><button type="button" aria-label={webT("web.shareMoment")} onClick={() => void share()} className="grid h-12 w-12 place-items-center text-white/70 hover:text-white"><Share2 className="h-4 w-4" /></button></div>
+        <div className="moment-entry-layout">
+          <div className="public-object-hero__media moment-entry-media"><BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" loading="eager" />{!isExternalPlan && <span className="public-object-hero__state">{momentLifecycleLabel(moment.lifecycle)}</span>}</div>
+          <div className="moment-entry-facts">
+            <p className="editorial-category text-orange-300">{moment.category || webT("promoShare.typeMoment")}{isExternalPlan && moment.lifecycle !== "upcoming" ? <span> · {momentLifecycleLabel(moment.lifecycle)}</span> : null}</p>
+            <h1 className="editorial-moment-title moment-entry-title mt-2 font-bold">{moment.title}</h1>
+            <div className="mt-4 grid gap-2 text-sm font-medium tabular-nums text-white/75">
               <span className="flex items-start gap-2"><CalendarDays className="mt-0.5 h-4 w-4 text-orange-400" />{formatDate(moment.starts_at, moment.recurrence_timezone || moment.timezone, moment.schedule_precision === "date")}</span>
               <span className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-orange-400" />{moment.venue_name || moment.location || webT("web.locationOnMoment")}</span>
               {!isExternalPlan && moment.participant_count > 0 ? <span className="flex items-center gap-2"><Users className="h-4 w-4 text-orange-400" />{webT(moment.participant_count === 1 ? "web.participantOne" : "web.participantCount", { count: formatNumber(moment.participant_count) })}</span> : null}
             </div>
           </div>
-          <aside className="border-t border-white/10 bg-black/35 p-6 lg:border-l lg:border-t-0">
-            {isImportedListing ? <><ImportedEventSource sourceUrl={moment.external_source_url} />
-              {isExternalPlan ? <section className="editorial-plan mt-6 space-y-3" aria-label={planCopy.plan}>
-                <p className="editorial-support text-white/75">{planCopy.sourceOnly}</p>
+          <aside className="moment-entry-action">
+            {isImportedListing ? <><ImportedEventSource sourceUrl={moment.external_source_url} compact={isExternalPlan} />
+              {isExternalPlan ? <section className="editorial-plan mt-4 space-y-2" aria-label={planCopy.plan}>
+                <p className="editorial-support text-white/75">{planCopy.sourceStatus}</p>
                 {signedIn ? <><SaveButton momentId={moment.id} variant="full" labels={{ save: planCopy.plan, saved: planCopy.saved }} /><Link to="/saved" className="block min-h-11 text-xs font-bold text-orange-300 underline">{planCopy.seePlans}</Link></> : <Link to={planAuthHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-300 underline">{planCopy.saveSignIn}</Link>}
                 <p className="editorial-support text-white/75">{planCopy.planNotice}</p>
                 <button type="button" onClick={() => void copyLink()} className="min-h-11 text-sm font-semibold text-orange-300 underline">{planCopy.copyLink}</button>
@@ -110,7 +109,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
             <h2 className="mt-3 text-2xl font-black">{primaryOffer?.title || webT("web.keepPlace")}</h2>
             {moment.reward ? <div className="mt-5 border border-orange-400/25 bg-orange-500/[.08] p-4"><p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-orange-300"><Gift className="h-3.5 w-3.5" />{webT("web.accessPerk")}</p><p className="mt-2 text-sm font-bold text-white/78">{moment.reward}</p></div> : null}
             <MomentActions id={moment.id} fallback={primaryOffer ? <Link to={`/offers/${primaryOffer.id}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black">{webT("web.openOffer")} <ArrowRight className="h-4 w-4" /></Link> : null} />
-            <Link to={authHref} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black">{webT("web.keepOnCard")} <ArrowRight className="h-4 w-4" /></Link>
+            <Link to={authHref} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300 underline">{webT("web.keepOnCard")} <ArrowRight className="h-4 w-4" /></Link>
             <p className="mt-3 text-[10px] leading-5 text-white/35">{webT("web.keepExplanation")}</p>
             </>}
             <ImportedMomentClaim moment={moment} />

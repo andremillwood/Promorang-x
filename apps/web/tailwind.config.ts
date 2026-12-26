@@ -23,7 +23,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Promorang Space", "DM Sans", "system-ui", "sans-serif"],
+        sans: ["var(--promorang-font-ui)"],
         serif: ["Promorang Space", "Fraunces", "Georgia", "serif"],
       },
       colors: {

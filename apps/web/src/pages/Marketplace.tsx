@@ -12,6 +12,9 @@ import { commerceCategorySlug, isSampleCommerceListing, hasActionableCommerceLis
 import { useI18n } from "@/i18n/I18nContext";
 import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
 import "./MarketplaceClarity.css";
+import "./CommercePremium.css";
+import { CommercePhoto } from "@/components/commerce/CommercePhoto";
+import { commerceDisplayPrice } from "@/lib/commerce-display-price";
 
 export type CommerceListing = Tables<"view_public_commerce_directory">;
 
@@ -199,12 +202,7 @@ const Marketplace = () => {
     }, [sourceListings, searchQuery, activeCategory]);
 
     const formatPrice = (listing: CommerceListing) => {
-        if (typeof listing.price !== "number") return t("market.open");
-        return new Intl.NumberFormat(locale, {
-            style: "currency",
-            currency: listing.currency || "USD",
-            maximumFractionDigits: 2,
-        }).format(listing.price);
+        return commerceDisplayPrice(listing.price, listing.currency, locale) || t("commerce.askMerchant");
     };
 
     const listingCategory = (category: string) => {
@@ -213,16 +211,16 @@ const Marketplace = () => {
     };
 
     return (
-        <main className="dark marketplace-clarity min-h-screen bg-[#080808] text-white">
+        <main className="dark marketplace-clarity commerce-premium min-h-screen">
             <SEO title={seoText(categoryParam === "products" ? "productsTitle" : categoryParam === "services" ? "servicesTitle" : "shopTitle")} description={seoText("shopDescription")} noindex={Boolean(categoryParam && !["products", "services"].includes(categoryParam))} />
-          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6 lg:px-8">
             <header className="marketplace-heading border-b border-white/15 pb-5">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                 <div className="min-w-0">
-                  <h1 className="text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">{t("market.title")}</h1>
+                  <h1 className="commerce-title">{t("market.title")}</h1>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">{t("market.copy")}</p>
                 </div>
-                <Link to="/shop/cart" className="market-bag inline-flex min-h-11 items-center gap-2 font-semibold text-orange-300 underline underline-offset-4">
+                <Link to="/shop/cart" className="market-bag inline-flex min-h-11 items-center gap-2 font-semibold commerce-link">
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />{t("shopEntry.bag")}
                 </Link>
               </div>
@@ -293,19 +291,17 @@ const Marketplace = () => {
                         const href = `/shop/${encodeURIComponent(listing.listing_id || "")}`;
                         return (
                           <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive"}`}>
-                            <div className="relative aspect-[4/3] overflow-hidden bg-white/[0.05]">
-                              {listing.image_url ? <img src={listing.image_url} alt={listing.name || ""} loading="lazy" decoding="async" className="h-full w-full object-cover"/> : (
-                                <div className="flex h-full w-full items-center justify-center text-slate-400"><ShoppingBag className="h-12 w-12" aria-hidden="true"/></div>
-                              )}
-                              {sample && <span className="absolute left-3 top-3 bg-amber-100 px-2 py-1 text-xs font-bold text-black">{t("market.sample")}</span>}
+                            <div className="commerce-photo-frame">
+                              <CommercePhoto src={listing.image_url} name={listing.name} />
+                              {sample && <span className="absolute left-3 top-3 bg-[#171714] border-2 border-[#f5f0e7] px-2 py-1 text-xs font-bold text-[#f5f0e7]">{t("market.sample")}</span>}
                             </div>
                             <div className="flex min-w-0 flex-1 flex-col gap-2 px-2 pb-4 pt-3">
                               <div className="flex items-start gap-1 text-xs text-slate-300"><MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true"/>{listing.venue_name || listing.merchant_name || t("market.localMerchant")}</div>
-                              <div className="flex items-start justify-between gap-3">
-                                <h2 className="min-w-0 font-sans text-lg font-bold leading-snug">
+                              <div className="marketplace-listing-title flex flex-col items-start gap-1">
+                                <h2 className="min-w-0 text-lg font-bold leading-snug break-words">
                                   {sample ? (listing.name || t("market.sample")) : <Link to={href} className="marketplace-listing-link">{listing.name || clarity.shopDetails}</Link>}
                                 </h2>
-                                <span className="marketplace-price font-bold text-orange-200">{sample && <small className="block text-xs font-normal text-slate-300">{clarity.samplePrice}</small>}{formatPrice(listing)}</span>
+                                <span className="marketplace-price font-bold text-[#f5f0e7]">{sample && <small className="block text-xs font-normal text-slate-300">{clarity.samplePrice}</small>}{formatPrice(listing)}</span>
                               </div>
                               <p className="line-clamp-3 flex-1 text-sm leading-6 text-slate-300">{listing.description || t("market.fallback")}</p>
                               <p className="flex flex-wrap gap-x-2 text-xs text-slate-200">

@@ -12,14 +12,16 @@ export function PWAInstallPrompt() {
   const { t } = useI18n();
   const webT = t;
   const location = useLocation();
-  const suppressed = /^\/(auth|login|signup|reset-password|checkout|app-preview|drop)(\/|$)/.test(location.pathname);
+  // Install is a secondary, in-flow action on browsing entry surfaces only.
+  // The module-level pending event remains available while visiting other pages.
+  const eligibleRoute = ["/", "/discover", "/today", "/home"].includes(location.pathname.replace(/\/+$/, "") || "/");
   const deferredPrompt = useSyncExternalStore(subscribeInstallPrompt, getInstallPrompt, () => null);
   const [showIOSPrompt, setShowIOSPrompt] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
-    if (isStandalone()) return;
+    if (typeof window.matchMedia !== "function" || isStandalone()) return;
     if (!window.matchMedia("(max-width: 900px), (pointer: coarse)").matches) return;
     try {
       const lastDismissed = Number(localStorage.getItem(PWA_DISMISSAL_KEY));
@@ -68,20 +70,20 @@ export function PWAInstallPrompt() {
     try { localStorage.setItem(PWA_DISMISSAL_KEY, String(Date.now())); } catch { /* Session dismissal still applies. */ }
   };
 
-  if (suppressed || dismissed || (!deferredPrompt && !showIOSPrompt)) return null;
+  if (!eligibleRoute || dismissed || (!deferredPrompt && !showIOSPrompt)) return null;
 
   return (
-    <aside aria-label={t("pwa.installTitle")} className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-30 max-h-[50dvh] overflow-y-auto rounded-2xl border border-primary/30 bg-[#0e0e11]/95 p-4 text-white shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 duration-300 sm:left-auto sm:right-4 sm:w-96 lg:bottom-4">
+    <aside aria-label={t("pwa.installTitle")} className="mx-4 my-6 max-w-xl min-w-0 rounded-lg border border-primary/30 bg-[#0e0e11] p-4 text-white sm:mx-auto" data-pwa-in-flow="true">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-amber-500 p-1.5 flex items-center justify-center shrink-0 shadow-md">
             <img src={logo} alt="Promorang" className="h-full w-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h4 className="text-xs font-black uppercase tracking-wider text-white">{t("pwa.installTitle")}</h4>
+              <h4 className="text-base font-semibold leading-tight text-white">{t("pwa.installTitle")}</h4>
             </div>
-            <p className="text-[11px] text-white/80 leading-tight mt-0.5 font-medium">
+            <p className="mt-1 text-sm leading-relaxed text-white/80">
               {t("pwa.installSub")}
             </p>
           </div>
@@ -91,15 +93,15 @@ export function PWAInstallPrompt() {
           type="button"
           aria-label={t("pwa.dismiss")}
           onClick={handleDismiss}
-          className="grid min-h-11 min-w-11 place-items-center rounded-full p-1 text-white/40 hover:bg-white/10 hover:text-white transition"
+          className="grid min-h-11 min-w-11 place-items-center shrink-0 rounded-full p-1 text-white/75 hover:bg-white/10 hover:text-white transition"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
         {showIOSPrompt ? (
-          <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-white/90">
+          <p className="flex flex-wrap items-center gap-1.5 text-sm leading-relaxed text-white/90">
             <span>{webT("web.tap")}</span>
             <Share className="h-3.5 w-3.5 text-primary inline" />
             <span>{webT("web.then")}</span>
@@ -107,7 +109,7 @@ export function PWAInstallPrompt() {
             <PlusSquare className="h-3.5 w-3.5 text-primary inline" />
           </p>
         ) : (
-          <p className="text-[11px] text-white/75 font-medium">{t("pwa.fastLightweight")}</p>
+          <p className="text-sm leading-relaxed text-white/75">{t("pwa.fastLightweight")}</p>
         )}
 
         {!showIOSPrompt && deferredPrompt && (

@@ -42,7 +42,7 @@ import { CURATED_KINGSTON_MOMENTS } from "@/lib/curated-radar";
 import { applyEncoreSchedule, ENCORE_END_ISO, ENCORE_RECURRENCE, ENCORE_START_ISO, isEncoreRecord, isEncoreSlug } from "@promorang/shared";
 import { fetchMomentGoingCount } from "@/lib/moment-going";
 import { getCuratedDiscoveryBySlug } from "@/data/discoveriesData";
-import { getSubMomentsForMoment } from "@/components/radar/MomentDetailModal";
+import type { SubMoment } from "@/components/radar/production-safe/MomentDetailModal";
 import type { MomentProps } from "@/components/radar/MomentCard";
 import { SquadJoinCard } from "@/components/moments/SquadJoinCard";
 import StripeCheckout from "@/components/stripe/StripeCheckout";
@@ -730,7 +730,6 @@ const SignedInMomentDetail = () => {
 
   const isFull = moment?.max_participants ? participantCount >= moment.max_participants : false;
   const accessState = getAccessState(accessQuote);
-  const entryFeeJmd = Number(economy?.economics?.entry_fee_jmd || 0);
   const isImportedListing = moment?.content_origin === "imported" || moment?.content_origin === "scraped";
   const rewardLabel = moment?.reward || null;
 
@@ -780,22 +779,8 @@ const SignedInMomentDetail = () => {
 
   if (isExternalUnclaimed && !isAdmin) return <PublicMomentDetail signedIn />;
 
-  const momentMissions = isExternalUnclaimed ? [] : getSubMomentsForMoment({
-    id: moment.id,
-    title: moment.title,
-    description: moment.description || "",
-    intentType: "ATTEND",
-    ownership: "EDITORIAL DISCOVERY",
-    venueName: moment.venue_name || moment.location || "",
-    location: moment.location || "",
-    dateDisplay: displayStartsAt,
-    image: galleryImages[0]?.url || "",
-    promoKeysAvailable: 5,
-    subMomentsCount: 3,
-    attendeesCount: participantCount,
-    pointsReward: 100,
-    isClaimed: false,
-  });
+  // No inferred mission, point, or reward inventory in an event detail. Real authored inventory needs its own verified source.
+  const momentMissions: SubMoment[] = [];
   const missionPointTotal = momentMissions.reduce((sum, mission) => sum + mission.points, 0);
   const openMissionsAndPerks = () => {
     if (isExternalUnclaimed) return;
@@ -815,16 +800,9 @@ const SignedInMomentDetail = () => {
       />
 
       {/* Cinematic Hero Header */}
-      <header className="relative w-full overflow-hidden bg-black pt-12 pb-8 border-b border-white/10">
-        {/* Background Cover Image with Soft Vignette */}
-        <div className="absolute inset-0 z-0">
-          <BrandImage selectionKey={moment.id} src={galleryImages[0]?.url} category={moment.category} title={moment.title} description={moment.description} kind="moment" loading="eager" className="h-full w-full object-cover opacity-75" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/50 to-[#09090b]" />
-        </div>
-
+      <header className="relative w-full bg-[#09090b] pt-5 pb-7 border-b border-white/10">
         {/* Top Navigation Control */}
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-2 sm:px-6">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex items-center justify-between">
             <Button
               variant="ghost"
@@ -861,69 +839,31 @@ const SignedInMomentDetail = () => {
         </div>
 
         {/* Main Hero Content & Action Box */}
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-          <div
-            className={`grid gap-8 lg:items-end ${
-              galleryImages.length > 0
-                ? "lg:grid-cols-[minmax(0,1fr)_360px]"
-                : "lg:grid-cols-[minmax(0,1fr)_360px]"
-            }`}
-          >
-            <div className="space-y-4">
-              {/* Category & Status Pills */}
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="rounded-full bg-[#ff5500] text-white font-bold text-xs px-3.5 py-1 uppercase tracking-wider border-none shadow-md shadow-[#ff5500]/20">
-                  {moment.category || webT("publicHome.moment")}
-                </Badge>
-                {isPast ? (
-                  <Badge variant="outline" className="rounded-full border-white/20 bg-white/5 text-white/60 text-xs px-3 py-1">
-                    Moment ended
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1">
-                    {isFull ? "RSVP full" : "Upcoming Moment"}
-                  </Badge>
-                )}
-              </div>
-
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+          <div className="moment-entry-layout">
+            <div className="public-object-hero__media moment-entry-media">
+              <BrandImage selectionKey={moment.id} src={galleryImages[0]?.url} category={moment.category} title={moment.title} description={moment.description} kind="moment" loading="eager" />
+            </div>
+            <div className="moment-entry-facts">
+              <p className="editorial-category text-orange-300">{moment.category || webT("publicHome.moment")}</p>
               {/* Event Title */}
-              <h1 className="max-w-3xl font-serif text-5xl font-bold tracking-[-.04em] text-white sm:text-6xl lg:text-7xl leading-[.95]">
+              <h1 className="editorial-moment-title moment-entry-title mt-2 font-bold text-white">
                 {moment.title}
               </h1>
 
-              {/* Key Quick Info Metadata Pills */}
-              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-white/80 pt-1">
-                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 backdrop-blur-md">
-                  <Calendar className="h-4 w-4 text-[#ff5500]" />
-                  <span>{formatDate(displayStartsAt)} • {formatTime(displayStartsAt)}</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 backdrop-blur-md">
-                  <MapPin className="h-4 w-4 text-[#ff5500]" />
-                  <span className="truncate max-w-[180px] sm:max-w-none">{moment.venue_name || moment.location}</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 backdrop-blur-md">
-                  <Users className="h-4 w-4 text-[#ff5500]" />
-                  <span>{isExternalUnclaimed ? null : t("momentDetail.goingCount", { count: participantCount.toString() })}</span>
-                </div>
+              {/* Entry facts are readable and do not infer crowd size or capacity. */}
+              <div className="mt-4 grid gap-2 text-sm font-medium text-white/75">
+                <div className="flex items-start gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a50]" /><span>{formatDate(displayStartsAt)} · {formatTime(displayStartsAt)}</span></div>
+                <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a50]" /><span>{moment.venue_name || moment.location || webT("web.locationOnMoment")}</span></div>
               </div>
             </div>
 
             {/* High-Conversion Unified Action Box */}
-            <div id="moment-primary-action" className="space-y-5 border-t border-white/25 pt-6 lg:border-l lg:border-t-0 lg:pl-7">
+            <div id="moment-primary-action" className="moment-entry-action space-y-4">
               {isImportedListing ? <ImportedEventSource sourceUrl={moment.external_source_url} /> : <>
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-white/50">{t("momentDetail.admission")}</span>
-                  <p className="text-2xl font-black text-white mt-0.5">
-                    {entryFeeJmd > 0 ? `$${entryFeeJmd.toLocaleString(currentUiLocale())} JMD` : t("momentDetail.free")}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-white/50">{t("momentDetail.capacity")}</span>
-                  <p className="text-sm font-semibold text-white/90 mt-0.5">
-                    {moment.max_participants ? `${participantCount}/${moment.max_participants}` : t("momentDetail.unlimited")}
-                  </p>
-                </div>
+              <div>
+                <p className="editorial-category text-orange-300">{t("momentDetail.admission")}</p>
+                <h2 className="mt-1 text-xl font-bold">{webT("momentEntry.checkDetails")}</h2>
               </div>
 
               {/* Primary Call to Action Button */}
@@ -946,7 +886,7 @@ const SignedInMomentDetail = () => {
                 {!!user && !isHost && isJoined && (
                   <div data-pm="confirmed" className="space-y-4">
                     {journey.isLoading ? <p role="status" className="text-sm text-white/65">Loading your participation…</p> : journey.isError || !journey.data ? (
-                      <div role="status"><p className="text-sm text-white/65">Your reservation is saved. Your latest participation status couldn’t load.</p><button type="button" onClick={() => void journey.refetch()} className="min-h-11 text-sm underline">{webT("web.refreshStatus")}</button></div>
+                      <div role="status"><p className="text-sm text-white/65">{webT("momentEntry.statusUnavailable")}</p><button type="button" onClick={() => void journey.refetch()} className="min-h-11 text-sm underline">{webT("web.refreshStatus")}</button></div>
                     ) : <ParticipantProofArtifact journey={journey.data} />}
                     {!isPast && journey.data && !journey.isError && !journey.data.proof_submission_id && !journey.data?.checked_in_at ? <details className="text-xs text-white/60"><summary className="min-h-11 cursor-pointer py-3">Reservation options</summary><button type="button" disabled={isJoining} onClick={handleJoin} className="min-h-11 underline">Cancel my RSVP</button></details> : null}
                   </div>
@@ -957,7 +897,7 @@ const SignedInMomentDetail = () => {
                     disabled={isJoining || isFull}
                     className="w-full rounded-2xl bg-[#ff5500] text-white hover:bg-[#e04b00] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]"
                   >
-                    {isJoining ? t("momentDetail.reserving") : isFull ? t("momentDetail.eventFull") : (entryFeeJmd > 0 ? "Reserve access" : t("momentDetail.rsvpNowFree"))}
+                    {isJoining ? t("momentDetail.reserving") : isFull ? webT("momentEntry.checkDetails") : webT("momentEntry.reserveAccess")}
                   </Button>} />
                 )}
 
@@ -1446,8 +1386,9 @@ const SignedInMomentDetail = () => {
                     onAddComment={momentConversation.addComment}
                     onDeleteComment={momentConversation.deleteComment}
                     isLoading={momentConversation.isLoading}
+                    isUnavailable={momentConversation.isUnavailable}
+                    onRetry={momentConversation.isUnavailable && momentConversation.canRetry ? () => void momentConversation.refetch() : undefined}
                     canInteract={Boolean(isJoined || isHost)}
-                    disabledReason="RSVP to join the event chat wall."
                   />
                 </section>
               </div>
@@ -1626,6 +1567,7 @@ const SignedInMomentDetail = () => {
         title={moment.title}
         reward={moment.reward}
         participantCount={participantCount}
+        showParticipationMetrics={false}
         maxParticipants={moment.max_participants}
         isJoined={isJoined}
         isPast={isPast}

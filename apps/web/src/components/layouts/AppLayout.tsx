@@ -11,6 +11,7 @@ import { MobileNavigationOwner } from "@/components/navigation/MobileNavigationO
 import "@/components/navigation/public-mobile-navigation.css";
 import KnowledgeContext from "@/components/KnowledgeContext";
 import Footer from "@/components/Footer";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import { RankCelebrationModal } from "@/components/RankCelebrationModal";
 import { useState, useEffect, type ComponentProps } from "react";
 import { ParticipantWorldLayout } from "@/components/layouts/ParticipantWorldLayout";
@@ -89,6 +90,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                     <div className="min-w-0 flex-1">
                         {children || <Outlet />}
                     </div>
+                    {!isCleanPage && <PWAInstallPrompt />}
                     {!isCleanPage && <Footer showCta={showFooterCta} />}
                     {!isCleanPage && <PublicMobileNavigation />}
                 </div>
@@ -115,6 +117,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <MobileNavigationOwner.Provider value={true}>
                 <ParticipantWorldLayout>
                     {children || <Outlet />}
+                    <PWAInstallPrompt />
                 </ParticipantWorldLayout>
             </MobileNavigationOwner.Provider>
         );

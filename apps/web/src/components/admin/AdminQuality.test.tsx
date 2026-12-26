@@ -102,6 +102,20 @@ describe("admin quality: truthful states and underlying permissions",()=>{
     expect(screen.queryByRole("link",{name:/Audit ledger/})).not.toBeInTheDocument();
     expect(screen.queryByRole("link",{name:/Unprocessed payment events/})).not.toBeInTheDocument();
   });
+  it("places real pending work before unavailable and genuine zero; queues precede aggregate indicators",async()=>{
+    fixture.moderation.data={summary:{pending_proofs:0,pending_content:4}};
+    mount(<AdminCommandCenter auditAvailable={false}/>);
+    await screen.findByRole("alert");
+    const risk=screen.getByRole("region",{name:"Risk and operational exceptions"});
+    const links=within(risk).getAllByRole("link");
+    expect(links[0]).toHaveTextContent("Pending content reviews4");
+    expect(within(risk).getByRole("link",{name:/Pending proof reviews/})).toHaveTextContent("0");
+    const commercial=screen.getByRole("region",{name:"Commercial work"});
+    expect(within(commercial).getByRole("link",{name:/Future public Moments/})).toHaveTextContent("Unavailable");
+    const metrics=screen.getByRole("region",{name:"Commercial indicators"});
+    expect(commercial.compareDocumentPosition(metrics)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(risk.compareDocumentPosition(metrics)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
   it("shows failed analytics sources, not charts made of zero counts",async()=>{
     mount(<AdminAnalyticsTab/>);
     await waitFor(()=>expect(screen.getAllByText("Analytics source unavailable")).toHaveLength(5));

@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/I18nContext";
 export function PublicMobileNavigation() {
   const { t } = useI18n();
   const { pathname, search } = useLocation();
-  const offers = (pathname === "/discover" && new URLSearchParams(search).get("tab") === "perks") || /^\/offers(\/|$)/.test(pathname);
+  const offers = (pathname === "/discover" && ["perks", "offers"].includes(new URLSearchParams(search).get("tab") || "")) || /^\/offers(\/|$)/.test(pathname);
   const items = [
     { href: "/", label: t("publicHome.navHome"), icon: Home, active: pathname === "/" },
     { href: "/discover", label: t("publicNav.discover"), icon: Search, active: !offers && /^\/(discover|discoveries|moments|scenes|venues|creators|live)(\/|$)/.test(pathname) },

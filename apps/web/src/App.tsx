@@ -11,7 +11,6 @@ import { DemoExperienceProvider } from "@/contexts/DemoExperienceContext";
 import { lazy, Suspense } from "react";
 import ScrollToHash from "./components/ScrollToHash";
 import RouteScrollManager from "./components/RouteScrollManager";
-import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import AppLayout from "@/components/layouts/AppLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import GrowthTracker from "@/components/GrowthTracker";
@@ -569,7 +568,6 @@ const App = () => (
                 </Routes>
                 </Suspense>
                 </ChunkErrorBoundary>
-                <PWAInstallPrompt />
               </DemoExperienceProvider>
               </MarketProvider>
             </BrowserRouter>
