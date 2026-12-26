@@ -2,84 +2,75 @@ import { useI18n } from "@/i18n/I18nContext";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
-import { DemandSignalObject } from "@/components/promorang/DemandSignalObject";
-import { PromoCardFace } from "@/components/promorang/SignatureObjects";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { discoverPathHref } from "@/lib/discovery-path";
-import { MarketingHero } from "./MarketingHero";
-import creatorPhoto from "@/assets/moments/open-mic.jpg";
-import hostPhoto from "@/assets/moments/jazz-night.jpg";
-import communityPhoto from "@/assets/hero-moments.jpg";
-import agencyPhoto from "@/assets/moments/coffee-code.jpg";
-import causePhoto from "@/assets/moments/hiking.jpg";
+import { roleMarketingCopy } from "@/i18n/role-marketing-copy";
+import "./MarketRoleLandingV8.css";
 
 type RoleLandingProps = {
   role: "creator" | "host" | "community" | "agency" | "enterprise" | "cause";
   seoTitle: string;
   seoDescription: string;
-  eyebrow: string;
-  title: string;
   intro: string;
   primaryCta: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
-  roleJob: string;
-  discoveryUse: string;
-  demandUse: string;
-  responseTitle: string;
   responseDetail: string;
-  responseStub: string;
-  proofTitle: string;
   proofDetail: string;
   promoCardDetail: string;
   truthGates: string[];
 };
 
 
-const roleVisuals = {
-  creator: { image: creatorPhoto, variant: "portrait" },
-  host: { image: hostPhoto, variant: "panorama" },
-  community: { image: communityPhoto, variant: "panorama" },
-  agency: { image: agencyPhoto, variant: "portrait" },
-  enterprise: { image: agencyPhoto, variant: "statement" },
-  cause: { image: causePhoto, variant: "panorama" },
-} as const;
-
 export default function MarketRoleLanding(props: RoleLandingProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const copy = roleMarketingCopy[locale] || roleMarketingCopy.en;
   const { city, country } = useMarket();
-  const { inbox, isLoading } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
-  const signal = inbox.questions[0];
-  const visual = roleVisuals[props.role];
-  return <main className={`marketing-story marketing-story--${props.role}`}>
+  const { inbox, isLoading, isError } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
+  const signal = !isLoading && !isError ? inbox.questions[0] : undefined;
+  return <main className="role-landing-v8" data-market-role={props.role}>
     <SEO title={props.seoTitle} description={props.seoDescription} />
-    <MarketingHero eyebrow={props.eyebrow} title={props.title} intro={props.intro} primary={props.primaryCta} secondary={props.secondaryCta} {...visual} />
-    <section className="marketing-story-response marketing-story-section">
-      <div className="marketing-story-section-inner marketing-story-response-layout">
-        <h2>{props.responseTitle}</h2>
-        <div><p className="marketing-story-lead">{props.responseDetail}</p><p>{props.roleJob}</p></div>
-      </div>
-    </section>
-    <section className="marketing-story-section marketing-story-evidence">
-      <div className="marketing-story-section-inner marketing-story-evidence-layout">
-        <div><h2>{props.proofTitle}</h2><p>{props.proofDetail}</p></div>
-        <details className="marketing-story-disclosure"><summary>{t("compression.details")}</summary><p>{t("compression.distinctions")}</p><ul>{props.truthGates.map(gate => <li key={gate}>{gate}</li>)}</ul></details>
-      </div>
-    </section>
-    <section className="marketing-story-section marketing-story-market">
-      <div className="marketing-story-section-inner marketing-story-market-layout">
-        <div><h2>{t("compression.marketTitle")}</h2><p>{t("compression.marketCopy")}</p><Link className="marketing-story-text-link" to="/discover?tab=wants">{t("compression.seeDemand")}<ArrowRight size={18} aria-hidden="true" /></Link></div>
-        <div className="marketing-story-signal">
-          {signal ? <DemandSignalObject city={inbox.city} title={signal.poll.question} leadingOption={signal.leading?.text} demandCount={signal.poll.totalVotes || 0} threshold={signal.poll.thresholdForMoment} responseLabel={signal.poll.targetUnlockPerk} href={discoverPathHref(signal.poll.question)} actionLabel={t("compression.seeDemand")} state={signal.votesRemaining === 0 ? "threshold_met" : signal.closeness === "unlocking" ? "near_threshold" : signal.closeness} /> : isLoading ? <p role="status">{t("people.homeLoad")}</p> : <div className="marketing-story-quiet"><h3>{t("compression.quiet")}</h3><p>{t("compression.quietCopy")}</p><span>{city.name}</span></div>}
+    <div className="role-landing-wrap">
+      <header className="role-landing-intro">
+        <h1>{copy.titles[props.role]}</h1>
+        <p className="role-landing-lead">{props.intro}</p>
+        <div className="role-landing-actions">
+          <Link className="marketing-story-primary role-landing-primary" to={props.primaryCta.href}>{props.primaryCta.label}<ArrowRight size={18} aria-hidden="true" /></Link>
+          {props.secondaryCta ? <Link className="role-landing-secondary" to={props.secondaryCta.href}>{props.secondaryCta.label}<ArrowRight size={16} aria-hidden="true" /></Link> : null}
         </div>
+      </header>
+
+      <section className="role-landing-path" aria-labelledby="role-landing-path">
+        <h2 id="role-landing-path">{copy.path}</h2>
+        <ol>
+          <li><h3>{copy.listen}</h3><p>{copy.roles[props.role]}</p></li>
+          <li><h3>{copy.responses[props.role]}</h3><p>{props.responseDetail}</p></li>
+          <li><h3>{copy.results[props.role]}</h3><p>{props.proofDetail}</p></li>
+        </ol>
+      </section>
+
+      <div className="role-landing-lower">
+        <section className="role-landing-market" aria-labelledby="role-landing-market">
+          <h2 id="role-landing-market">{copy.marketTitle}</h2>
+          <p className="role-landing-location">{city.name}</p>
+          <p>{copy.demandCopy}</p>
+          <div className="role-landing-signal">
+            {isError ? <div role="status" className="role-landing-unavailable"><h3>{copy.unavailable}</h3><p>{copy.unavailableCopy}</p></div> : isLoading ? <p role="status">{t("people.homeLoad")}</p> : signal ? (
+              <article><p className="role-landing-request-label">{copy.demandLabel}</p><h3>{signal.poll.question}</h3><Link className="role-landing-secondary" to={discoverPathHref(signal.poll.question)}>{copy.viewRequest}<ArrowRight size={16} aria-hidden="true" /></Link></article>
+            ) : <div className="marketing-story-quiet"><h3>{t("compression.quiet")}</h3><p>{t("compression.quietCopy")}</p></div>}
+          </div>
+          <Link className="role-landing-secondary" to="/discover?tab=wants">{copy.viewRequests}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </section>
+        <section className="role-landing-proof" aria-labelledby="role-landing-proof">
+          <h2 id="role-landing-proof">{t("compression.details")}</h2>
+          <p>{t("compression.distinctions")}</p>
+          <ul>{props.truthGates.map(gate => <li key={gate}>{gate}</li>)}</ul>
+        </section>
       </div>
-    </section>
-    <section className="marketing-story-section marketing-story-card-section">
-      <div className="marketing-story-section-inner marketing-story-card-layout">
-        <div className="marketing-story-card-object"><PromoCardFace interactive={false} compact /></div>
-        <div><h2>{t("compression.keepTitle")}</h2><p>{props.promoCardDetail}</p><Link className="marketing-story-text-link" to="/what-is-promorang">{t("compression.cardMore")}<ArrowRight size={18} aria-hidden="true" /></Link></div>
-      </div>
-    </section>
-    <section className="marketing-story-section marketing-story-close"><div className="marketing-story-section-inner"><h2>{t("compression.ready")}</h2><Link className="marketing-story-primary" to={props.primaryCta.href}>{props.primaryCta.label}<ArrowRight size={18} aria-hidden="true" /></Link></div></section>
+
+      <section className="role-landing-return">
+        <h2>{copy.returnTitle}</h2><p>{props.promoCardDetail}</p><Link className="role-landing-secondary" to="/what-is-promorang">{t("compression.cardMore")}<ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>
+    </div>
   </main>;
 }

@@ -10,18 +10,10 @@ export default function Hosting() {
       role="host"
       seoTitle={seoText("hostingTitle")}
       seoDescription={t("commercial.see.what.people.are.asking.for.decide.whether.1")}
-      eyebrow={t("commercial.for.hosts.organizers.2")}
-      title={t("marketing.hostTitle")}
       intro={t("marketing.hostIntro")}
       primaryCta={{ label: t("compression.hostCta"), href: authPathForReturn("/propose/new?from=hosting&role=host", { mode: "signup", role: "host" }) }}
       secondaryCta={{ label: t("compression.seeDemand"), href: "/discover?tab=wants" }}
-      roleJob={t("commercial.decide.when.the.interest.is.strong.enough.to.3")}
-      discoveryUse="Discoveries help you understand what already exists around a place, audience or cultural pattern before you add another Moment."
-      demandUse="Demand shows what people say they want and how quickly interest is forming, helping you decide whether it is time to move."
-      responseTitle={t("commercial.create.the.moment.you.are.actually.prepared.to.4")}
       responseDetail={t("commercial.set.the.place.time.capacity.and.access.clearly.5")}
-      responseStub="HOST"
-      proofTitle={t("commercial.know.who.actually.showed.up.6")}
       proofDetail={t("commercial.rsvps.show.intent.check.in.or.the.configured.7")}
       promoCardDetail={t("marketing.cardCopy")}
       truthGates={[

@@ -42,8 +42,11 @@ export function isParticipantWorldRoute(
   if (pathname === "/today") return true;
   if (pathname === "/home") return true;
 
+  // Create launchpad and the participant Moment editor are part of Ask/Post.
+  // Do not include /create/campaign or /create/bounty: those are separate operator flows.
+  const participantCreate = pathname === "/create" || pathname === "/create/moment";
   return (
     (activeRole ?? "participant") === "participant" &&
-    participantJourneyRoots.some((root) => matchesRoot(pathname, root))
+    (participantCreate || participantJourneyRoots.some((root) => matchesRoot(pathname, root)))
   );
 }
