@@ -11,8 +11,8 @@
     "minimal-ui",
     "window-controls-overlay"
   ],
-  "background_color": "#080808",
-  "theme_color": "#ff6a00",
+  "background_color": "#0a0a09",
+  "theme_color": "#0a0a09",
   "categories": [
     "lifestyle",
     "social",

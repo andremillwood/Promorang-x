@@ -1,9 +1,19 @@
 /* Installed entry is a presentation layer; no timed splash or overlay. */
 .installed-launch-screen {
   min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;
-  background:#111;color:#f8f2e8;font-family:var(--promorang-font-ui);font-size:.92rem;font-weight:600;
+  background:#0a0a09;color:#f8f2e8;font-family:var(--promorang-font-ui);font-size:.92rem;font-weight:600;
 }
+.installed-launch-mark {position:relative;width:160px;height:160px;display:grid;place-items:center;}
 .installed-launch-screen img { width:104px;height:104px;border-radius:22px; }
+.installed-launch-return {position:absolute;inset:0;width:100%;height:100%;color:#ff812e;transform:rotate(-90deg);animation:launch-return 1.7s cubic-bezier(.35,.05,.25,1) 2;stroke-dasharray:.24 1;stroke-dashoffset:.16;}
+@keyframes launch-return {
+  0%,100% {transform:rotate(-90deg);stroke-dasharray:.24 1;stroke-dashoffset:.16;}
+  48% {transform:rotate(160deg);stroke-dasharray:.56 1;stroke-dashoffset:0;}
+  76% {transform:rotate(245deg);stroke-dasharray:.36 1;stroke-dashoffset:.05;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .installed-launch-return {animation:none;}
+}
 .installed-welcome,.promorang-auth-entry {
   --entry-bg:#f7f2e8;--entry-ink:#171512;--entry-muted:#5f574b;--entry-line:#d4cabe;--entry-input:#fffdf8;
   --entry-accent:#a13a00;--entry-button:#fe5c08;--entry-button-ink:#171512;

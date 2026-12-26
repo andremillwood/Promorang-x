@@ -3,7 +3,7 @@ import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/P
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Archive, Bell, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
+import { Archive, Bell, BookOpen, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
 import { PromorangMark } from "@/components/promorang/PromorangMark";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useAuth } from "@/contexts/AuthContext";
@@ -96,7 +96,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
 
   return (
     <div className="participant-reference-shell min-h-[100dvh] overflow-x-clip bg-[#070706] text-stone-100">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0a0a09]/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="participant-chrome-top sticky top-0 z-50 border-b border-white/10">
         <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <NavLink
             to="/today"
@@ -220,6 +220,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
                 <DropdownMenuItem asChild><NavLink to="/growth/referrals" className="flex items-center gap-2.5"><UserRoundPlus className="h-4 w-4 text-orange-400" /><span><strong className="block font-semibold">Invite &amp; earn</strong><span className="block text-[10px] text-stone-500">Referral links and commissions</span></span></NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/vault" className="flex items-center gap-2.5"><Archive className="h-4 w-4" />{webT("how.layer3Link3")}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/dashboard/settings" className="flex items-center gap-2.5"><Settings className="h-4 w-4" />{webT("lens.settings")}</NavLink></DropdownMenuItem>
+                <DropdownMenuItem asChild><NavLink to="/help?intro=1" className="flex items-center gap-2.5"><BookOpen className="h-4 w-4" aria-hidden="true" />{webT("installedWelcome.review")}</NavLink></DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-white/10" />
                 <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2.5 text-rose-400 focus:text-rose-300"><LogOut className="h-4 w-4" />{webT("nav.signOut")}</DropdownMenuItem>
               </DropdownMenuContent>
@@ -231,7 +232,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
       <main className="min-h-[calc(100dvh-4rem)] min-w-0 overflow-x-clip pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 bg-[#0a0a09]/95 px-[max(0.5rem,env(safe-area-inset-left))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-16px_36px_rgba(0,0,0,.42)] backdrop-blur-xl md:hidden"
+        className="participant-chrome-bottom fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/10 pt-2 md:hidden"
         aria-label={webT("publicHome.mobileNavigation")}
       >
         {navItems.map(({ label, to, icon: Icon }) => (
@@ -242,7 +243,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
             to={to}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",
-              isActive(to) ? "text-orange-400" : "text-stone-500",
+              isActive(to) ? "text-orange-400" : "text-stone-300",
             )}
             aria-current={isActive(to) ? "page" : undefined}
           >

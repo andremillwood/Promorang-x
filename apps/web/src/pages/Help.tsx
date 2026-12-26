@@ -1,6 +1,7 @@
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { InstalledWelcome, isWelcomeReplayRoute } from "@/components/welcome/InstalledWelcome";
 import { ArrowRight, BookOpen, Building2, Compass, CreditCard, FileCheck2, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import SEO from "@/components/SEO";
 
@@ -152,6 +153,8 @@ const categories: Array<{ id: HelpCategory; label: string; icon: typeof Users }>
 
 export default function HelpCenter() {
   const { t: webT } = useWebI18n();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [category, setCategory] = useState<HelpCategory>("all");
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState<string | null>(null);
@@ -168,6 +171,10 @@ export default function HelpCenter() {
     return `${faq.q} ${faq.a}`.toLowerCase().includes(normalized);
   }), [category, normalized]);
 
+  if (isWelcomeReplayRoute(location.pathname, location.search, location.hash)) {
+    return <><SEO title={webT("installedWelcome.review")} description={webT("installedWelcome.authVisualCopy")} noindex /><InstalledWelcome onClose={() => navigate("/help", {replace:true})}/></>;
+  }
+
   return (
     <main className="min-h-screen bg-[#070707] px-5 pb-24 pt-24 text-white sm:px-6">
       <SEO title="PROMORANG Help" description="Plain-English guidance for Discoveries, what people want, PromoCard, Moments, offers and how businesses can respond." />
@@ -179,6 +186,7 @@ export default function HelpCenter() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/guides" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("knowledge.practical")} <ArrowRight className="h-4 w-4" /></Link>
             <Link to="/what-is-promorang" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("web.whatIs")} <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/help?intro=1" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-black text-white">{webT("installedWelcome.review")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             <Link to="/how-it-works" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-black text-white">See the full journey</Link>
           </div>
         </header>

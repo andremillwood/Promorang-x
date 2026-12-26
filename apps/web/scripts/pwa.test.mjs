@@ -13,7 +13,7 @@ function worker(fetchHandler = async (request) => networkResponse(typeof request
   const handlers = {}, entries = new Map(), deleted = [], deletedEntries = [], requests = [], windows = [], opened = [];
   const cacheKey = key => new URL(typeof key === 'string' ? key : key.url, 'https://promorang.co').href;
   const cache = { match: async key => entries.get(cacheKey(key)), put: async (key, value) => entries.set(cacheKey(key), value), delete: async key => { deletedEntries.push(cacheKey(key)); return entries.delete(cacheKey(key)); } };
-  const caches = { open: async () => cache, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe'], delete: async key => deleted.push(key) };
+  const caches = { open: async () => cache, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe', 'promorang-pwa-shell-v2026-12-26-origin-safe-chrome'], delete: async key => deleted.push(key) };
   const fetch = async (request, options) => { requests.push({ url: cacheKey(request), options }); return fetchHandler(request, options); };
   vm.runInNewContext(source, { URL, Response, caches, fetch, self: { location: { origin: 'https://promorang.co' }, addEventListener: (name, cb) => handlers[name] = cb, skipWaiting: async () => {}, clients: { claim: async () => {}, matchAll: async () => windows, openWindow: async url => opened.push(url) } } });
   const run = async name => { let done; handlers[name]({ waitUntil: p => done = p }); await done; };
@@ -28,7 +28,7 @@ test('offline deep links receive the precached recovery page, not missing HTML',
   assert.equal((await w.request('/assets/missing.js', 'cors')).type, 'error');
 });
 test('only this app’s old caches are removed', async () => {
-  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-v2026-10-11-icons']);
+  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe']);
 });
 test('live data and authenticated HTML never enter the static cache', async () => {
   const w = worker(); assert.equal(w.request('/api/me'), undefined); assert.equal(w.request('https://other.test/assets/a.js', 'cors'), undefined); assert.equal(w.request('/private-data', 'cors'), undefined);
@@ -127,4 +127,15 @@ test('offline recovery never serves a cross-origin offline document', async () =
   const w = worker(async () => { throw new Error('offline'); });
   w.entries.set('https://promorang.co/offline.html', networkResponse('https://www.promorang.co/offline.html', 'wrong origin'));
   assert.equal((await w.request('/today')).status, 503);
+});
+
+test("installed chrome and the native startup background share an opaque neutral surface", () => {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(new URL("../public/manifest.webmanifest", import.meta.url)));
+  assert.match(html, /name="viewport" content="[^"]*viewport-fit=cover/);
+  assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="black"/);
+  assert.equal(manifest.theme_color, "#0a0a09");
+  assert.equal(manifest.background_color, "#0a0a09");
+  assert.equal((html.match(/name="theme-color" content="#0a0a09"/g) || []).length, 2);
+  assert.equal(manifest.start_url, "/today?source=pwa");
 });

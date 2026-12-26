@@ -9,8 +9,6 @@ import { loadActivation, type ActivationReceipt } from "@/lib/stakeholder-activa
 import { summarizeCardAccess, type CardAccess } from "@/lib/promocard-presence";
 
 type GuideProps = {
-  greeting: string;
-  city: string;
   moment: { title: string; href: string } | null;
   preview?: boolean;
 };
@@ -78,7 +76,7 @@ function MemberJourneyData(props: GuideProps) {
   />;
 }
 
-function GuideView({ greeting, city, moment, preview, receipt, access, cardNotice, progressNotice }: GuideProps & {
+function GuideView({ moment, preview, receipt, access, cardNotice, progressNotice }: GuideProps & {
   receipt?: ActivationReceipt | null;
   access?: { title: string; ready: boolean } | null;
   cardNotice?: ReactNode;
@@ -93,23 +91,27 @@ function GuideView({ greeting, city, moment, preview, receipt, access, cardNotic
       : moment
         ? { title: moment.title, label: localizedText("reliability.see-moment.c55ad4d"), href: moment.href, detail: null }
         : { title: t("activation.memberDiscover"), label: t("homeIntro.explore"), href: "/discover", detail: null };
+  // A Moment that is already displayed above is not another next-step card.
+  // A genuine access entitlement or a recorded access objective remains useful.
+  const actionable = Boolean(access || receipt?.objective === "access" || !moment);
+  const showProgress = Boolean(preview || progressNotice || receipt);
+  if (!actionable && !cardNotice && !showProgress) return null;
+
   return (
-    <section className="member-journey participation-surface" aria-labelledby="member-journey-heading">
-      <header className="member-journey-heading">
-        <p>{t("publicHome.rightNow", { market: city })}</p>
-        <h1 id="member-journey-heading" data-pm="hero">{greeting}</h1>
-      </header>
+    <section className="member-journey participation-surface" aria-label={t("activation.memberNext")}>
       <div className="member-journey-layout">
-        <section className="member-journey-next" aria-labelledby="member-next-title">
-          <p className="member-journey-label">{t("activation.memberNext")}</p>
-          <h2 id="member-next-title">{next.title}</h2>
-          {next.detail ? <p className="member-journey-detail">{next.detail}</p> : null}
+        {actionable ? <section className="member-journey-next" aria-labelledby="member-next-title">
+          <div className="member-journey-next-copy">
+            <p className="member-journey-label">{t("activation.memberNext")}</p>
+            <h2 id="member-next-title">{next.title}</h2>
+            {next.detail ? <p className="member-journey-detail">{next.detail}</p> : null}
+          </div>
           <Link className="member-journey-action" to={next.href} aria-describedby="member-next-title">{next.label}<ArrowRight size={18} aria-hidden="true" /></Link>
-          {cardNotice}
-        </section>
-        <section className="member-journey-progress" aria-labelledby="member-progress-title">
-          <h2 id="member-progress-title">{t("activation.progress")}</h2>
-          {preview ? <p>{t("activation.memberProgressPreview")}</p> : progressNotice || (receipt ? <>
+        </section> : null}
+        {cardNotice ? <div className="member-journey-notice">{cardNotice}</div> : null}
+        {showProgress ? <section className="member-journey-progress" aria-label={t("activation.progress")}>
+          {preview ? <p>{t("activation.memberProgressPreview")}</p> : progressNotice || (receipt ? <details>
+            <summary>{t("activation.progress")}</summary>
             <p className="member-journey-goal">{t(receipt.objective === "access" ? "activation.access" : "activation.discover")}</p>
             <ol className="member-journey-receipts">
               {([["activation.first", receipt.first_at], ["activation.repeat", receipt.repeat_at]] as const).map(([label, at]) => <li key={label}>
@@ -117,8 +119,8 @@ function GuideView({ greeting, city, moment, preview, receipt, access, cardNotic
                 <div><strong>{t(label)}</strong>{at ? <time dateTime={at}>{new Date(at).toLocaleDateString(locale)}</time> : <span>{t("activation.pending")}</span>}</div>
               </li>)}
             </ol>
-          </> : <p>{t("activation.memberNoGoal")}</p>)}
-        </section>
+          </details> : null)}
+        </section> : null}
       </div>
     </section>
   );
