@@ -67,9 +67,10 @@ export function isSourceOnlySeo(path) {
   // Source-authored detail descriptions, English city-market narrative,
   // and explicitly English static product guides are not translated snapshots.
   return /^\/(?:moments|venues|scenes|discoveries)\/[^/]+$/.test(p)
+    || /^\/guides(?:\/[^/]+)?$/.test(p)
     || /^\/locations\/[^/]+(?:\/[^/]+)?$/.test(p)
     || /^\/shop\/(?!category\/|cart$)[^/]+$/.test(p)
-    || ["/help", "/creators", "/pricing", "/what-is-promorang", "/how-it-works", "/aftrhrs"].includes(p);
+    || ["/help", "/creators", "/pricing", "/what-is-promorang", "/how-it-works", "/aftrhrs", "/academy", "/playbooks", "/business/start", "/promopush/info"].includes(p);
 }
 export function seoDocumentLocale(path, requested) {
   if (isSourceOnlySeo(path)) return "en";

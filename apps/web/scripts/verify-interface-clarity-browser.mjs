@@ -85,7 +85,7 @@ try {
     await call("Emulation.setDeviceMetricsOverride",{...viewport,deviceScaleFactor:1,mobile:false},sessionId);
     for(const [path, expected, selector] of [
       ["/for-merchants","Get more visits and repeat business.",".clarity-primary"],
-      ["/business/start","Choose a business goal.",".clarity-intake-progress"],
+      ["/business/start","Turn local interest into customer action.",".clarity-intake-progress"],
       ["/shop","Market",".marketplace-heading input[type=search]"],
     ]){
       await call("Page.navigate",{url:new URL(path+"?lang=en",base).href},sessionId);
@@ -112,8 +112,8 @@ try {
           searchHeight:main.querySelector("input[type=search]")?rect(main.querySelector("input[type=search]")).height:null,
           placeholder:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]"),"::placeholder").color:null,
           searchBackground:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]")).backgroundColor:null,
-          eyebrow:main.querySelector(".marketing-legacy-hero > div > p:first-child")?getComputedStyle(main.querySelector(".marketing-legacy-hero > div > p:first-child")).color:null,
-          heroBackground:main.querySelector(".marketing-legacy-hero")?getComputedStyle(main.querySelector(".marketing-legacy-hero")).backgroundColor:null
+          eyebrow:main.querySelector(".pp-business-header .pp-kicker, .marketing-legacy-hero > div > p:first-child")?getComputedStyle(main.querySelector(".pp-business-header .pp-kicker, .marketing-legacy-hero > div > p:first-child")).color:null,
+          heroBackground:main.querySelector(".marketing-legacy-hero")?getComputedStyle(main.querySelector(".marketing-legacy-hero")).backgroundColor:getComputedStyle(main).backgroundColor
         };
       })()`;
       const metrics=(await call("Runtime.evaluate",{expression,returnByValue:true},sessionId)).result.value;

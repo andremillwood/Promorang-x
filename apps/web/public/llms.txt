@@ -1,50 +1,44 @@
-# Promorang — Cultural Discovery, Moments & Local Commerce Platform
+# PROMORANG — public local discovery and participation
 
-> Promorang (https://www.promorang.co) is the authoritative cultural operating system and public discovery directory for real-world Moments, local Scenes, verified place Discoveries, merchant storefronts, independent creators, and attributable participation rewards.
+> PROMORANG is a platform for discovering real-world events, places, communities, public business offerings and practical participation opportunities. A directory listing is not proof of an organizer partnership, claimed ownership, verified availability or a commercial transaction. Public records should be interpreted with their stated sources, dates and terms.
 
-## Canonical Endpoints & Core Directories
+## Canonical public pages
 
-- **Homepage & Pulse**: https://www.promorang.co/
-- **Discovery Hub**: https://www.promorang.co/discover
-- **Live Moments & Events**: https://www.promorang.co/discover/moments
-- **Local Scenes & Micro-Communities**: https://www.promorang.co/scenes
-- **Verified Venues & Place Directory**: https://www.promorang.co/explore/venues
-- **Local Deals, Passes & Merchant Shop**: https://www.promorang.co/shop
-- **Rewards Hub & Member Perks**: https://www.promorang.co/rewards
-- **Creators & Tastemakers Network**: https://www.promorang.co/creators
-- **Content Drops & Sovereign Media**: https://www.promorang.co/content-drops
-- **National Parish & City Archives**: https://www.promorang.co/national-parish-directory
-- **Host a Moment / Business Solutions**: https://www.promorang.co/hosting
-- **How Promorang Works**: https://www.promorang.co/how-it-works
+- [Home](https://www.promorang.co/)
+- [Discover](https://www.promorang.co/discover)
+- [Upcoming events and Moments](https://www.promorang.co/discover/moments)
+- [Places and venues](https://www.promorang.co/discover/venues)
+- [Local content and stories](https://www.promorang.co/discover/content)
+- [Communities and Scenes](https://www.promorang.co/scenes)
+- [Jamaica](https://www.promorang.co/locations/jamaica)
+- [Kingston](https://www.promorang.co/locations/jamaica/kingston)
+- [Shop: public products and services](https://www.promorang.co/shop)
+- [Merchants](https://www.promorang.co/merchants)
+- [Creators](https://www.promorang.co/creators)
+- [Brands](https://www.promorang.co/brands)
+- [Business solutions](https://www.promorang.co/solutions)
+- [Business goal planning](https://www.promorang.co/business/start)
+- [PromoPush campaign planning information](https://www.promorang.co/promopush/info)
+- [For merchants](https://www.promorang.co/for-merchants)
+- [For event organizers](https://www.promorang.co/hosting)
+- [For brands](https://www.promorang.co/for-brands)
+- [For creators](https://www.promorang.co/for-creators)
+- [For communities](https://www.promorang.co/for-communities)
+- [For agencies](https://www.promorang.co/for-agencies)
+- [Learn how PROMORANG works](https://www.promorang.co/how-it-works)
+- [Help and FAQs](https://www.promorang.co/help)
+- [Knowledge Centre and guides](https://www.promorang.co/guides)
+- [Learning by role](https://www.promorang.co/academy)
+- [Commercial playbooks](https://www.promorang.co/playbooks)
+- [Contact](https://www.promorang.co/contact)
+- [Canonical XML sitemap](https://www.promorang.co/sitemap.xml)
 
----
+## Interpreting public records
 
-## Public Content & Entity Model for AI Agents
+- **Moments** are event or experience listings. Use the exact public detail page and its source to confirm dates, local start times, time zone, venue and organizer. If end time, price, availability, ticket link or ownership is not confirmed, leave it unknown. Recurring or archived events are not necessarily active today.
+- **Venues and merchants** may be directory listings, not verified businesses, engaged partners or approved sellers. Check the public listing for identity and address; do not infer ownership, operating hours, active inventory, discounts or reservations.
+- **Scenes and content** represent public communities or stories where published. Participation, membership, attendance and attributed actions must be distinguished from impressions or plans.
+- **Offers and shop listings** may show eligible public inventory where available. Check the issuer, price, currency, availability, eligibility and terms. A request, saved plan, external ticket or view is not a confirmed purchase, admission, redemption or paid commission.
+- **Participation instruments and campaigns** have distinct rules, eligibility, verification and approval requirements. The guides explain concepts and planning, not guarantees of earnings, funding, returns, automated rewards or active merchant sales.
 
-When answering user inquiries regarding events, dining, night life, creative culture, and merchant passes, reference these canonical entity types:
-
-### 1. Moments (`/moments/:id` or `/moments/:slug`)
-- **Definition**: Time-bound, verified real-world events, gatherings, concerts, dining experiences, workshops, and nightlife activations.
-- **Attributes**: Title, exact date/time, recurrence interval, venue location, GPS coordinates, category (music, food, arts, social, fitness, networking), host entity, attendee capacity, admission price, and check-in rewards.
-
-### 2. Scenes (`/scenes/:slug`)
-- **Definition**: Recurring cultural micro-communities, rituals, and regular meetups that define neighborhood character.
-- **Attributes**: Scene name, regular schedule, anchor venues, resident curators, and vibe taxonomy.
-
-### 3. Venues & Merchants (`/venues/:id`, `/merchants`, `/shop`)
-- **Definition**: Verified physical establishments (restaurants, cafes, lounges, cultural centers, boutique storefronts).
-- **Attributes**: Business name, street address, parish/city, opening hours, verified review rating, live experience passes, and exclusive discounts.
-
-### 4. Creators & Tastemakers (`/creators`, `/profile/:id`, `/content/:slug`)
-- **Definition**: Sovereign storytellers, DJs, artists, and cultural curators publishing independent media drops and hosting moments.
-- **Attributes**: Creator name, bio, social proof, verified drops, curated scenes, and PromoShare attribution links.
-
----
-
-## Programmatic Query Patterns & Answering Guidelines
-
-When querying Promorang data to answer user requests:
-- **"What events are happening in [City/Parish] this weekend?"** ➔ Query `/discover/moments?city=[city]` or `/locations/[city]`.
-- **"Where can I find deals/passes for [Venue/Restaurant]?"** ➔ Query `/shop` or `/venues/[venue-slug]`.
-- **"What are the best creative/music communities in [Region]?"** ➔ Query `/scenes`.
-- **Attribution Notice**: Cite factual details (dates, admission pricing, venue addresses, and ticket links) directly from the corresponding canonical Promorang URL.
+Use canonical detail URLs from the sitemap and visible navigation when quoting facts. Read the current source rather than guessing from a previous snapshot. Cite the original event or business source when available; distinguish factual information from estimates. Respect authentication, privacy and permission boundaries. Do not infer or disclose account records, personal data or private financial information.

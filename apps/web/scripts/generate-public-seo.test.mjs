@@ -4,6 +4,19 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import ts from "typescript";
+
+async function localDataModule(path, optional = false) {
+  let source;
+  try { source = await readFile(new URL(path, import.meta.url), "utf8"); }
+  catch (error) { if (optional && error.code === "ENOENT") return null; throw error; }
+  const js = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, verbatimModuleSyntax: true },
+  }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
+}
+const escaped = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+
 
 test("SEO generator projects current feed, paginates, filters, and owns metadata", async () => {
   const root = await mkdtemp(join(tmpdir(), "promorang-seo-"));
@@ -169,6 +182,99 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
     assert.ok(sitemap.includes('hreflang="es-419" href="https://www.promorang.co/es/for-merchants"/>'));
     assert.ok((await file("es/discover/venues/index.html")).includes("Venue 0 en Kingston, Jamaica"));
     assert.ok((await file("pt-br/discover/venues/index.html")).includes("Venue 0 em Kingston, Jamaica"));
+    // Knowledge and marketing snapshots use the actual public source catalog.
+    assert.equal(await file("sitemap-snapshot.xml"), sitemap);
+    const knowledge = await localDataModule("../src/i18n/knowledge-copy.ts");
+    const { getKnowledgeArticles } = await localDataModule("../src/i18n/knowledge-content.ts");
+    const articles = getKnowledgeArticles("en");
+    const kb = knowledge.knowledgeEn;
+    const guideLocs = locs.filter(url => /^https:\/\/www\.promorang\.co\/guides\/[^/]+$/.test(url));
+    assert.equal(guideLocs.length, articles.length);
+    assert.equal(articles.length, 30);
+    assert.equal(new Set(articles.map(article => article.id)).size, 30);
+    const guides = await file("guides/index.html");
+    const academy = await file("academy/index.html");
+    const playbooks = await file("playbooks/index.html");
+    for (const [path, snapshot, title, description] of [
+      ["/guides", guides, kb["knowledge.heading"], kb["knowledge.description"]],
+      ["/academy", academy, kb["knowledge.learnByRole"], kb["knowledge.academyDescription"]],
+      ["/playbooks", playbooks, kb["knowledge.commercial"], kb["knowledge.playbookDescription"]],
+    ]) {
+      assert.ok(locs.includes("https://www.promorang.co" + path));
+      assert.ok(snapshot.includes(`<h1>${escaped(title)}</h1>`));
+      assert.ok(snapshot.includes(`name="description" content="${escaped(description)}"`));
+      assert.ok(snapshot.includes(`rel="canonical" href="https://www.promorang.co${path}"`));
+      assert.equal((snapshot.match(/<h1>/g) || []).length, 1);
+      assert.ok(!snapshot.includes("hreflang="));
+      assert.equal(readSchema(snapshot)["@type"], "WebPage");
+    }
+    assert.ok(academy.includes(escaped(kb["knowledge.intro"])));
+    for (const role of new Set(articles.map(a => a.role))) {
+      assert.ok(academy.includes(`<h2>${escaped(kb["knowledge.role." + role])}</h2>`));
+    }
+    for (const article of articles) {
+      const path = "/guides/" + article.id;
+      const articleHtml = await file(path.slice(1) + "/index.html");
+      assert.ok(locs.includes("https://www.promorang.co" + path), article.id);
+      assert.ok(guides.includes(`href="${path}"`), article.id);
+      assert.ok(academy.includes(`href="${path}"`), article.id);
+      assert.equal(playbooks.includes(`href="${path}"`), article.playbook, article.id);
+      assert.ok(articleHtml.includes(`<h1>${escaped(article.title)}</h1>`), article.id);
+      assert.ok(articleHtml.includes(`<title>${escaped(kb["knowledge.articleTitle"].replace("{{title}}", article.title))} | Promorang</title>`), article.id);
+      assert.ok(articleHtml.includes(`name="description" content="${escaped(article.summary)}"`), article.id);
+      assert.ok(articleHtml.includes(`<ol>${article.steps.map(step => "<li>" + escaped(step) + "</li>").join("")}</ol>`), article.id);
+      assert.ok(!articleHtml.includes('href="/offers"') && !articleHtml.includes('href="/organizer/tickets"'), article.id);
+      assert.ok(!articleHtml.includes("hreflang="), article.id);
+      assert.equal(readSchema(articleHtml).url, "https://www.promorang.co" + path);
+      assert.equal(readSchema(articleHtml).inLanguage, "en");
+      for (const locale of ["es", "pt-br"]) {
+        const alias = await file(locale + path + "/index.html");
+        assert.ok(alias.includes('<html lang="en"'));
+        assert.ok(alias.includes(`rel="canonical" href="https://www.promorang.co${path}"`));
+        assert.ok(!alias.includes("hreflang="));
+        assert.ok(!locs.includes("https://www.promorang.co/" + locale + path));
+      }
+    }
+    assert.ok(!locs.some(loc => loc.includes("/guides/not-a-real-guide")));
+    await assert.rejects(file("guides/not-a-real-guide/index.html"), { code: "ENOENT" });
+    assert.ok(!locs.some(loc => /\/(es|pt-br)\/(guides|academy|playbooks)(?:\/|$)/.test(loc)));
+    const marketingModule = await localDataModule("../src/i18n/public-participation-copy.ts", true);
+    if (marketingModule) {
+      const marketing = marketingModule.publicParticipationCopy.en;
+      for (const [path, title, desc, heading, intro] of [
+        ["/business/start", marketing.businessSeo, marketing.businessSeoDescription, marketing.businessTitle, marketing.businessDescription],
+        ["/promopush/info", marketing.pushSeo, marketing.pushSeoDescription, marketing.pushTitle, marketing.pushDescription],
+      ]) {
+        assert.ok(locs.includes("https://www.promorang.co" + path));
+        const snapshot = await file(path.slice(1) + "/index.html");
+        assert.ok(snapshot.includes(`<title>${escaped(title)} | Promorang</title>`));
+        assert.ok(snapshot.includes(`<h1>${escaped(heading)}</h1><p>${escaped(intro)}</p>`));
+        assert.ok(snapshot.includes(`name="description" content="${escaped(desc)}"`));
+        assert.ok(snapshot.includes(`rel="canonical" href="https://www.promorang.co${path}"`));
+        assert.ok(!snapshot.includes("hreflang="));
+        for (const locale of ["es", "pt-br"]) {
+          const alias = await file(locale + path + "/index.html");
+          assert.ok(alias.includes('<html lang="en"'));
+          assert.ok(alias.includes(`rel="canonical" href="https://www.promorang.co${path}"`));
+          assert.ok(!locs.includes("https://www.promorang.co/" + locale + path));
+        }
+      }
+      assert.ok(guides.includes(escaped(marketing.guideIntro)));
+      assert.ok(guides.includes(escaped(marketing.guidePublic)));
+      assert.ok((await file("business/start/index.html")).includes(escaped(marketing.businessPlan)));
+      assert.ok((await file("promopush/info/index.html")).includes(escaped(marketing.pushNote)));
+    } else {
+      assert.ok(!locs.includes("https://www.promorang.co/business/start"));
+      assert.ok(!locs.includes("https://www.promorang.co/promopush/info"));
+    }
+    const robots = await readFile(new URL("../public/robots.txt", import.meta.url), "utf8");
+    const llms = await readFile(new URL("../public/llms.txt", import.meta.url), "utf8");
+    assert.ok(robots.includes("User-agent: *\nAllow: /"));
+    assert.ok(robots.includes("Sitemap: https://www.promorang.co/sitemap.xml"));
+    assert.ok(!robots.includes("Disallow:"));
+    assert.ok(llms.includes("https://www.promorang.co/discover/venues"));
+    assert.ok(llms.includes("https://www.promorang.co/guides"));
+    assert.ok(!llms.includes("/explore/venues") && !llms.includes("/rewards") && !llms.includes("/dashboard") && !llms.includes("/api/sitemap.xml"));
     const spa = await file("spa.html");
     assert.ok(!spa.includes("data-public-seo-snapshot"));
     assert.ok(!spa.includes('rel="canonical"'));
@@ -190,6 +296,7 @@ test("required canonical feed distinguishes a failed dependency from a legitimat
     await mkdir("dist");
     await writeFile("dist/index.html", '<!doctype html><html lang="en"><head><title>Fixture</title></head><body><div id="root"></div></body></html>');
     await writeFile("dist/sitemap.xml", "previous verified sitemap");
+    await writeFile("dist/sitemap-snapshot.xml", "previous immutable snapshot");
     process.env.VITE_SUPABASE_URL = "https://database.example";
     process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "fixture";
     process.env.PUBLIC_MOMENT_FEED_URL = "https://feed.example/events";
@@ -200,16 +307,19 @@ test("required canonical feed distinguishes a failed dependency from a legitimat
       : Response.json([]);
     await assert.rejects(import(moduleUrl + "?fixture=failed-feed"), /HTTP 503/);
     assert.equal(await readFile("dist/sitemap.xml", "utf8"), "previous verified sitemap");
+    assert.equal(await readFile("dist/sitemap-snapshot.xml", "utf8"), "previous immutable snapshot");
     globalThis.fetch = async url => new URL(url).hostname === "feed.example"
       ? Response.json({ data: { moments: null } })
       : Response.json([]);
     await assert.rejects(import(moduleUrl + "?fixture=invalid-feed"), /Invalid canonical event-feed response/);
     assert.equal(await readFile("dist/sitemap.xml", "utf8"), "previous verified sitemap");
+    assert.equal(await readFile("dist/sitemap-snapshot.xml", "utf8"), "previous immutable snapshot");
     globalThis.fetch = async url => new URL(url).hostname === "feed.example"
       ? Response.json({ data: { moments: [] } })
       : Response.json([]);
     await import(moduleUrl + "?fixture=valid-empty-feed");
     assert.match(await readFile("dist/sitemap.xml", "utf8"), /<urlset/);
+    assert.equal(await readFile("dist/sitemap.xml", "utf8"), await readFile("dist/sitemap-snapshot.xml", "utf8"));
   } finally {
     process.chdir(previous); globalThis.fetch = originalFetch;
     for (const key of Object.keys(process.env)) if (!(key in env)) delete process.env[key];

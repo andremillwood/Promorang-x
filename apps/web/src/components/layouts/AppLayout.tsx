@@ -16,6 +16,7 @@ import { RankCelebrationModal } from "@/components/RankCelebrationModal";
 import { useState, useEffect, type ComponentProps } from "react";
 import { ParticipantWorldLayout } from "@/components/layouts/ParticipantWorldLayout";
 import { isParticipantWorldRoute } from "@/lib/participant-world-route";
+import { InstalledLaunchScreen, isInstalledLaunch } from "@/components/welcome/InstalledWelcome";
 import "@/styles/stakeholder-production-world.css";
 
 interface AppLayoutProps {
@@ -99,6 +100,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
     }
 
     if (loading) {
+        if (isInstalledLaunch(location.pathname, location.search, location.hash)) return <InstalledLaunchScreen />;
         return (
             <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground animate-pulse">
                 {webT("web.initializing")}
