@@ -3,22 +3,32 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const source = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-function worker(fetch = async () => new Response('network')) {
-  const handlers = {}, entries = new Map(), deleted = [], windows = [], opened = [];
-  const cache = { addAll: async paths => paths.forEach(p => entries.set(p, new Response(p))), match: async key => entries.get(typeof key === 'string' ? key : key.url), put: async (key, value) => entries.set(key.url, value) };
-  const caches = { open: async () => cache, match: cache.match, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-old'], delete: async key => deleted.push(key) };
+function networkResponse(url, text = 'network', options = {}) {
+  const response = new Response(text, { status: options.status || 200 });
+  Object.defineProperties(response, { url: { value: url }, redirected: { value: !!options.redirected }, type: { value: options.type || 'basic' } });
+  response.clone = () => networkResponse(url, text, options);
+  return response;
+}
+function worker(fetchHandler = async (request) => networkResponse(typeof request === 'string' ? request : request.url)) {
+  const handlers = {}, entries = new Map(), deleted = [], deletedEntries = [], requests = [], windows = [], opened = [];
+  const cacheKey = key => new URL(typeof key === 'string' ? key : key.url, 'https://promorang.co').href;
+  const cache = { match: async key => entries.get(cacheKey(key)), put: async (key, value) => entries.set(cacheKey(key), value), delete: async key => { deletedEntries.push(cacheKey(key)); return entries.delete(cacheKey(key)); } };
+  const caches = { open: async () => cache, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe'], delete: async key => deleted.push(key) };
+  const fetch = async (request, options) => { requests.push({ url: cacheKey(request), options }); return fetchHandler(request, options); };
   vm.runInNewContext(source, { URL, Response, caches, fetch, self: { location: { origin: 'https://promorang.co' }, addEventListener: (name, cb) => handlers[name] = cb, skipWaiting: async () => {}, clients: { claim: async () => {}, matchAll: async () => windows, openWindow: async url => opened.push(url) } } });
   const run = async name => { let done; handlers[name]({ waitUntil: p => done = p }); await done; };
   const request = (path, mode = 'navigate') => { let response; handlers.fetch({ request: { url: new URL(path, 'https://promorang.co').href, method: 'GET', mode }, respondWith: p => response = p }); return response; };
-  return { handlers, entries, deleted, windows, opened, run, request, cache };
+  return { handlers, entries, deleted, deletedEntries, requests, windows, opened, run, request, cache };
 }
 test('offline deep links receive the precached recovery page, not missing HTML', async () => {
-  const w = worker(async () => { throw new Error('offline'); }); await w.run('install');
+  let offline = false;
+  const w = worker(async request => { if (offline) throw new Error('offline'); const url = typeof request === 'string' ? request : request.url; return networkResponse(url, new URL(url).pathname); });
+  await w.run('install'); offline = true;
   assert.equal(await (await w.request('/es/card?access=private')).text(), '/offline.html');
   assert.equal((await w.request('/assets/missing.js', 'cors')).type, 'error');
 });
 test('only this app’s old caches are removed', async () => {
-  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-old']);
+  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-v2026-10-11-icons']);
 });
 test('live data and authenticated HTML never enter the static cache', async () => {
   const w = worker(); assert.equal(w.request('/api/me'), undefined); assert.equal(w.request('https://other.test/assets/a.js', 'cors'), undefined); assert.equal(w.request('/private-data', 'cors'), undefined);
@@ -79,4 +89,42 @@ test('both production aliases preserve same-origin application resources and can
   const manifest = JSON.parse(fs.readFileSync(new URL('../public/manifest.webmanifest', import.meta.url)));
   assert.equal(manifest.start_url, '/today?source=pwa');
   assert.equal(manifest.scope, '/');
+});
+
+
+test('evicts old cross-origin and redirected cached modules before serving a safe fresh response', async () => {
+  const w = worker();
+  for (const unsafe of [networkResponse('https://www.promorang.co/assets/app.js'), networkResponse('https://promorang.co/assets/app.js', 'redirected', { redirected: true })]) {
+    w.entries.set('https://promorang.co/assets/app.js', unsafe);
+    const result = await w.request('/assets/app.js', 'cors');
+    assert.equal(result.url, 'https://promorang.co/assets/app.js');
+    assert.equal(await result.text(), 'network');
+    assert.equal(w.entries.get('https://promorang.co/assets/app.js').url, 'https://promorang.co/assets/app.js');
+  }
+  assert.deepEqual(w.deletedEntries, ['https://promorang.co/assets/app.js', 'https://promorang.co/assets/app.js']);
+});
+test('retries a cached HTTP redirect once with reload and never persists an unsafe response', async () => {
+  let calls = 0;
+  const w = worker(async request => ++calls === 1 ? networkResponse('https://www.promorang.co/assets/app.js', 'wrong origin') : networkResponse(request.url));
+  assert.equal(await (await w.request('/assets/app.js', 'cors')).text(), 'network');
+  assert.equal(w.requests.length, 2);
+  assert.equal(w.requests[0].options.redirect, 'error');
+  assert.equal(w.requests[1].options.redirect, 'error');
+  assert.equal(w.requests[1].options.cache, 'reload');
+  const unsafe = worker(async () => networkResponse('https://www.promorang.co/assets/app.js'));
+  assert.equal((await unsafe.request('/assets/app.js', 'cors')).type, 'error');
+  assert.equal(unsafe.entries.size, 0);
+});
+test('install uses same-origin fresh precache and rejects a redirected precache before activation', async () => {
+  const w = worker(); await w.run('install');
+  assert.equal(w.entries.size, 6);
+  assert.ok(w.requests.every(r => r.options.redirect === 'error' && r.options.cache === 'reload'));
+  const unsafe = worker(async request => networkResponse(request, 'redirected', { redirected: true }));
+  await assert.rejects(unsafe.run('install'), /Unsafe PWA precache response/);
+  assert.equal(unsafe.entries.size, 0);
+});
+test('offline recovery never serves a cross-origin offline document', async () => {
+  const w = worker(async () => { throw new Error('offline'); });
+  w.entries.set('https://promorang.co/offline.html', networkResponse('https://www.promorang.co/offline.html', 'wrong origin'));
+  assert.equal((await w.request('/today')).status, 503);
 });

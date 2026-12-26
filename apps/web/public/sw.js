@@ -1,8 +1,35 @@
 // Only public, versioned assets belong in this cache. Auth and live data stay online.
-const CACHE_NAME = 'promorang-pwa-shell-v2026-10-11-icons';
+const CACHE_NAME = 'promorang-pwa-shell-v2026-12-26-origin-safe';
 const STATIC_ASSETS = ['/offline.html', '/manifest.webmanifest', '/pwa-192-v2.png', '/pwa-512-v2.png', '/pwa-maskable-512-v2.png', '/pwa-apple-touch-icon-v2.png'];
+// A cross-origin final response URL changes the base URL used by module imports.
+// Never serve or retain redirected resources from a previous host-routing policy.
+function isSameOriginResponse(response) {
+  if (!response || !response.url || response.redirected || response.type === 'opaque') return false;
+  try { return new URL(response.url).origin === self.location.origin; } catch { return false; }
+}
+async function fetchStatic(request) {
+  try {
+    const response = await fetch(request, { redirect: 'error' });
+    if (isSameOriginResponse(response)) return response;
+  } catch { /* A cached redirect may remain from the previous domain policy. */ }
+  const response = await fetch(request, { redirect: 'error', cache: 'reload' });
+  if (!isSameOriginResponse(response)) throw new Error('Unsafe static asset response');
+  return response;
+}
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Precache only successful, non-redirected same-origin responses. Bypass an
+    // old HTTP redirect during worker installation; do not alter account data.
+    const resources = await Promise.all(STATIC_ASSETS.map(async (path) => {
+      const url = new URL(path, self.location.origin).href;
+      const response = await fetch(url, { redirect: 'error', cache: 'reload' });
+      if (!response.ok || !isSameOriginResponse(response)) throw new Error('Unsafe PWA precache response');
+      return [url, response];
+    }));
+    await Promise.all(resources.map(([url, response]) => cache.put(url, response)));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
@@ -15,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     // Never cache personalized HTML, auth callbacks, or stale app entry points.
     event.respondWith(fetch(event.request).catch(async () =>
-      (await caches.match('/offline.html').catch(() => undefined)) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }),
+      (await caches.open(CACHE_NAME).then(cache => cache.match('/offline.html')).then(response => isSameOriginResponse(response) && response.ok ? response : undefined).catch(() => undefined)) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } }),
     ));
     return;
   }
@@ -25,11 +52,12 @@ self.addEventListener('fetch', (event) => {
     try {
       cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(event.request);
-      if (cached) return cached;
+      if (cached && cached.ok && isSameOriginResponse(cached)) return cached;
+      if (cached) await cache.delete(event.request).catch(() => undefined);
     } catch { /* Storage can be unavailable even while the network is healthy. */ }
     try {
-      const response = await fetch(event.request);
-      if (cache && response.ok && response.type !== 'opaque') {
+      const response = await fetchStatic(event.request);
+      if (cache && response.ok) {
         try { await cache.put(event.request, response.clone()); } catch { /* A full cache must not break a successful fetch. */ }
       }
       return response;
