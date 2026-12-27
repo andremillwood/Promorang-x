@@ -31,13 +31,13 @@ export const ParticipationLinkRow = forwardRef<HTMLAnchorElement, {
 
 /** Verified snapshot supplied by a future actor-authorized source; never computed
  * from legacy counts, issuance totals, viewer claims, or UI state. */
-export type PieceAllocation = {
-  evidence: "verified";
+type PieceAllocationFacts = {
   total?: number;
   remaining?: number;
   viewerStatus?: "available" | "held" | "claimed" | "ineligible";
   benefits?: readonly string[];
-} | { evidence: "unknown" | "withheld" };
+};
+export type PieceAllocation = (PieceAllocationFacts & { evidence: "verified" }) | { evidence: "unknown" | "withheld" };
 
 export type PieceAllocationLabels = {
   title: string;
@@ -64,6 +64,26 @@ export function PieceAllocationSummary({ allocation, labels, formatNumber }: {
       <h3>{labels.title}</h3><p>{labels[allocation.evidence]}</p>
     </section>;
   }
+  return <AllocationDetails allocation={allocation} labels={labels} formatNumber={formatNumber} />;
+}
+
+/** Explicit illustrative presentation for a deliberately isolated public demo.
+ * A fixture is never represented as a verified live allocation. */
+export function IllustrativePieceAllocationSummary({ allocation, notice, labels, formatNumber }: {
+  allocation: PieceAllocationFacts;
+  notice: string;
+  labels: PieceAllocationLabels;
+  formatNumber: (value: number) => string;
+}) {
+  return <AllocationDetails allocation={allocation} labels={labels} formatNumber={formatNumber} notice={notice} />;
+}
+
+function AllocationDetails({ allocation, labels, formatNumber, notice }: {
+  allocation: PieceAllocationFacts;
+  labels: PieceAllocationLabels;
+  formatNumber: (value: number) => string;
+  notice?: string;
+}) {
   const count = (value: number | undefined) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
   const total = count(allocation.total);
   const suppliedRemaining = count(allocation.remaining);
@@ -73,6 +93,7 @@ export function PieceAllocationSummary({ allocation, labels, formatNumber }: {
   return (
     <section className="participation-allocation" aria-label={labels.title}>
       <h3>{labels.title}</h3>
+      {notice ? <p>{notice}</p> : null}
       <dl className="participation-allocation__facts">
         <div><dt>{labels.total}</dt><dd>{total === undefined ? labels.unknown : formatNumber(total)}</dd></div>
         <div><dt>{labels.remaining}</dt><dd>{remaining === undefined ? labels.unknown : formatNumber(remaining)}</dd></div>

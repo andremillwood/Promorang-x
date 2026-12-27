@@ -99,7 +99,7 @@ export function reachableFiles(entry = path.join(root, 'src/main.tsx')) {
 }
 
 export function audit() {
-  return reachableFiles().filter(file => !file.includes(`${path.sep}i18n${path.sep}`)).flatMap(file => inspectSource(fs.readFileSync(file, 'utf8'), file).map(issue => ({ file: path.relative(root, file), ...issue })));
+  return [...new Set([...reachableFiles(), ...reachableFiles(path.join(root, 'src/moment-demo.tsx'))])].filter(file => !file.includes(`${path.sep}i18n${path.sep}`)).flatMap(file => inspectSource(fs.readFileSync(file, 'utf8'), file).map(issue => ({ file: path.relative(root, file), ...issue })));
 }
 
 function fingerprint(issue) {
