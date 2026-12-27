@@ -59,6 +59,8 @@ import { merchantAuthHref } from "@/lib/merchant-demand";
 import { useContentDrops } from "@/hooks/useContentDistribution";
 import { LiveReleaseSignal } from "@/components/content/LiveReleaseSignal";
 import { PublicDiscoverExperience } from "@/components/discovery/PublicDiscoverExperience";
+import { discoveryWorkspaceCopy } from "@/i18n/discovery-workspace-copy";
+import "@/components/discovery/DiscoveryWorkspace.css";
 import { TasteCalibration } from "@/components/promorang/TasteCalibration";
 
 const categoryFilters = [
@@ -163,6 +165,7 @@ const SignedInDiscover = () => {
   const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t, locale, formatNumber } = useI18n();
+  const copy = discoveryWorkspaceCopy[locale] || discoveryWorkspaceCopy.en;
   const { user, activeRole } = useAuth();
   const { city, country, setCity } = useMarket();
   const { data: preferences } = useUserPreferences();
@@ -182,11 +185,20 @@ const SignedInDiscover = () => {
     if (aim) writePromoCardAim(aim);
   }, [aim]);
 
-  const requestedCategory = searchParams.get("category") || "all";
-  const [activeCategory, setActiveCategory] = useState(requestedCategory);
-  useEffect(() => setActiveCategory(requestedCategory), [requestedCategory]);
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
-  const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
+  const activeCategory = searchParams.get("category") || "all";
+  const searchQuery = searchParams.get("q") || "";
+  const setFilter = (key:string,value:string) => {
+    const next = new URLSearchParams(searchParams);
+    if(value && !(key === "category" && value === "all")) next.set(key,value);else next.delete(key);
+    setSearchParams(next,{replace:true});
+  };
+  const setActiveCategory = (value:string) => setFilter("category",value);
+  const setSearchQuery = (value:string) => setFilter("q",value);
+  const clearFilters = () => {
+    const next = new URLSearchParams(searchParams);next.delete("q");next.delete("category");setSearchParams(next,{replace:true});
+  };
+  const viewMode = searchParams.get("view") === "map" ? "map" : "grid";
+  const setViewMode = (update: (current: "grid" | "map") => "grid" | "map") => setFilter("view", update(viewMode) === "map" ? "map" : "");
   const [livePolls, setLivePolls] = useState<DiscoveryPoll[]>([]);
 
   const nearby = useNearbyBenefits();
@@ -404,6 +416,17 @@ const SignedInDiscover = () => {
   }, [mapMarkers, city]);
 
   const isPathExperience = activeTab === "discoveries";
+  const discoveryTabs = [
+    {id:"discoveries",label:copy.nearby},
+    {id:"moments",label:copy.moments},
+    {id:"perks",label:copy.offers},
+    {id:"places",label:copy.places},
+    {id:"distribute",label:copy.share},
+  ] as const;
+  const navigation = <nav className="discovery-workspace-tabs" aria-label={copy.discover}>
+    {discoveryTabs.map(tab=><button key={tab.id} aria-current={activeTab===tab.id?"page":undefined} type="button" onClick={()=>handleTabChange(tab.id)}>{tab.label}</button>)}
+    <Link to="/scenes">{copy.scenes}</Link><Link to="/demand">{copy.wants}</Link>
+  </nav>;
 
   const path = (
     <DiscoveryPath
@@ -434,16 +457,17 @@ const SignedInDiscover = () => {
 
   if (isPathExperience) {
     return (
-      <div className="relative min-h-screen bg-[#0a0a0b] text-white selection:bg-primary selection:text-white">
+      <div className="relative participation-surface discovery-workspace">
         <SEO
           title={`${aim ? aim.cardLine.replace(/\.$/, "") : t("discover.pathPageTitle")} | Promorang`}
           description="Discover what is worth knowing, then find something you can do."
           url={getSiteUrl("/discover")}
         />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[46rem] bg-[radial-gradient(circle_at_12%_0%,rgba(255,106,0,.16),transparent_42%),radial-gradient(circle_at_90%_10%,rgba(80,160,140,.08),transparent_34%)]" />
+
         <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:px-8">
-          <header className="participant-explore-header"><h1 data-pm="hero">{localizedText("reliability.find-your-next-move.6d88619")}</h1><p>{localizedText("reliability.experiences-food-offers-and-people.bca0bcb")}{" "}{city.name}.</p><FindOrAskEntry source="discover" city={city.name} className="mt-6" /></header>
-          <nav className="participant-explore-tabs" aria-label={localizedText("reliability.explore-your-city.f69845a")}><button type="button" aria-current="page">{localizedText("homeIntro.people")}</button><button type="button" onClick={() => handleTabChange("moments")}>{localizedText("home.shortcutMoments")}</button><button type="button" onClick={() => handleTabChange("perks")}>{localizedText("venueProfile.offers")}</button><Link to="/demand">{localizedText("findOrAsk.wants")}</Link><Link to="/scenes">{localizedText("locationArchivePage.statScenes")}</Link></nav>
+          <header className="discovery-workspace-head"><div><h1>{copy.discover}</h1><p>{city.name}</p></div></header>
+          <FindOrAskEntry source="discover" city={city.name} compact />
+          {navigation}
           <ParticipationFeed searchAbove />
           <div id="discovery-signals" className="mt-8 scroll-mt-8 sm:mt-10 space-y-6">
             <details className="participant-discovery-knowledge"><summary>{localizedText("reliability.discover-local-knowledge.7f57796")}</summary><DiscoveriesFeedSection /></details>
@@ -460,7 +484,7 @@ const SignedInDiscover = () => {
   }
 
   return (
-    <div className="participant-world min-h-screen bg-[#0a0a0b] text-white selection:bg-primary selection:text-white pb-16">
+    <div className="participation-surface discovery-workspace discovery-legacy-results pb-16">
       <SEO
         title={t("discover.seoTitle")}
         description={stake.world.meaning}
@@ -468,204 +492,17 @@ const SignedInDiscover = () => {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between border-b border-white/10 pb-6">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <Badge className="rounded-full bg-primary text-white font-black text-[10px] uppercase tracking-wider border-none">
-                {t("discover.worldBadge", { workspace: stake.workspaceLabel })}
-              </Badge>
-              <span className="text-xs text-white/50 font-semibold">{city.name}</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              {stake.world.label === "World" ? t("discover.heroFallback") : stake.world.label}
-            </h1>
-            <p className="text-white/60 text-xs sm:text-sm max-w-xl">
-              {stake.world.meaning}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
-            <Link to="/card" className="inline-flex min-h-11 items-center text-sm text-white/65">Your PromoCard →</Link>
-            <Button
-              asChild
-              className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-black font-black text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 h-10 px-4"
-            >
-              <Link to={putInHref}>
-                <Store className="w-4 h-4" />
-                <span>{stake.putIn.label}</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
-
-        <LiveReleaseSignal drops={releaseDrops} />
-
-        <div className="flex items-center gap-2 border-b border-white/10 pb-4 overflow-x-auto scrollbar-none">
-          <button
-            onClick={() => handleTabChange("discoveries")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-          >
-            <Compass className="h-4 w-4 text-amber-400" />
-            <span>{t("discover.pathTab")}</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold">
-              {t("discover.pathTabBadge")}
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange("perks")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              activeTab === "perks"
-                ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/25 font-black"
-                : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Gift className="h-4 w-4" />
-            <span>{t("discover.tabPerks")}</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-black/30 text-[10px]">
-              {hubPerks.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange("moments")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              activeTab === "moments"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Ticket className="h-4 w-4" />
-            <span>{t("discover.tabMoments")}</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-black/30 text-[10px]">
-              {hubMoments.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange("distribute")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              activeTab === "distribute"
-                ? "bg-purple-600 text-white shadow-lg shadow-purple-600/25 font-black"
-                : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Share2 className="h-4 w-4 text-purple-300" />
-            <span>{t("discover.tabShare")}</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold">
-              {webT("promoShare.shareAria")}
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange("places")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              activeTab === "places"
-                ? "bg-primary text-white shadow-lg shadow-primary/25"
-                : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Store className="h-4 w-4" />
-            <span>{t("discover.tabPlaces")}</span>
-          </button>
-        </div>
-
-        {activeTab !== "distribute" && (
-          <section aria-label="Search and filters" className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-3 shadow-xl shadow-black/10 sm:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <label className="relative min-w-0 flex-1" htmlFor="signed-in-discover-search">
-                <span className="sr-only">Search Discover</span>
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
-                <input
-                  id="signed-in-discover-search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search food, Chinese cuisine, egg fried rice…"
-                  className="h-12 w-full rounded-2xl border border-white/10 bg-black/40 pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-primary/70 focus:ring-4 focus:ring-primary/10"
-                />
-                {searchQuery ? <button type="button" onClick={() => setSearchQuery("")} aria-label={webT("publicDiscover.clearSearch")} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-white/40 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button> : null}
-              </label>
-              <div className="flex items-center gap-2 overflow-x-auto scrollbar-none" aria-label="Filter by category">
-                <span className="flex shrink-0 items-center gap-1.5 px-1 text-[10px] font-black uppercase tracking-[0.14em] text-white/35"><Filter className="h-3.5 w-3.5" /> {webT("serviceCatalogPage.filter")}</span>
-                {categoryFilters.map((cat) => {
-                  const Icon = cat.icon;
-                  return <button key={cat.id} type="button" onClick={() => setActiveCategory(cat.id)} aria-pressed={activeCategory === cat.id} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition ${activeCategory === cat.id ? "border-primary bg-primary text-white" : "border-white/10 bg-white/[0.04] text-white/55 hover:border-white/25 hover:text-white"}`}><Icon className="h-3.5 w-3.5" />{t(cat.key)}</button>;
-                })}
-              </div>
-            </div>
-            {(searchQuery || activeCategory !== "all") && (
-              <div className="mt-3 flex flex-col gap-3 border-t border-white/10 px-1 pt-3 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span>Matches in {city.name}:</span>
-                  <button type="button" onClick={() => handleTabChange("moments")} className={`rounded-full border px-2.5 py-1 font-bold transition ${activeTab === "moments" ? "border-primary bg-primary/15 text-primary" : "border-white/10 text-white/65 hover:border-primary/50 hover:text-white"}`}>
-                    {filteredMoments.length} {webT("findOrAsk.moments")}
-                  </button>
-                  <button type="button" onClick={() => handleTabChange("places")} className={`rounded-full border px-2.5 py-1 font-bold transition ${activeTab === "places" ? "border-primary bg-primary/15 text-primary" : "border-white/10 text-white/65 hover:border-primary/50 hover:text-white"}`}>
-                    {filteredVenues.length} {webT("findOrAsk.resultPlaces")}
-                  </button>
-                  <button type="button" onClick={() => handleTabChange("perks")} className={`rounded-full border px-2.5 py-1 font-bold transition ${activeTab === "perks" ? "border-emerald-400 bg-emerald-400/10 text-emerald-300" : "border-white/10 text-white/65 hover:border-emerald-400/50 hover:text-white"}`}>
-                    {hubPerks.length} {webT("web.perks")}
-                  </button>
-                </div>
-                <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("all"); }} className="self-start font-bold text-primary hover:text-white sm:self-auto">Reset filters</button>
-              </div>
-            )}
-          </section>
-        )}
-
+        <header className="discovery-workspace-head"><div><h1>{copy.discover}</h1><p>{city.name}</p></div>{activeTab === "moments" ? <Button variant="outline" onClick={()=>setViewMode(value=>value==="map"?"grid":"map")}>{viewMode==="map"?copy.list:copy.map}</Button> : null}</header>
+        {activeTab !== "distribute" ? <label className="discovery-workspace-search"><Search size={18} aria-hidden/><input id="signed-in-discover-search" value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={copy.search} aria-label={copy.search}/>{searchQuery ? <button type="button" aria-label={webT("publicDiscover.clearSearch")} onClick={()=>setSearchQuery("")}><X size={16} aria-hidden/></button> : null}</label> : null}
+        {navigation}
+        {activeTab !== "distribute" ? <div className="discovery-workspace-tabs" aria-label={copy.filter}>{categoryFilters.map(cat=><button key={cat.id} type="button" onClick={()=>setActiveCategory(cat.id)} aria-pressed={activeCategory===cat.id}>{cat.id==="all"?copy.all:t(cat.key)}</button>)}{(activeCategory!=="all" || searchQuery)?<button type="button" onClick={clearFilters}>{webT("publicDiscover.clearSearch")}</button>:null}</div> : null}
         <div className="flex gap-8 items-start">
           <div className="flex-1 space-y-8 min-w-0">
 
             {/* TAB 2: PERKS & DROPS (BUSINESS OFFER WEDGE) */}
             {activeTab === "perks" && (
               <div data-pm="panel" className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-                  <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
-                      <Store className="w-3.5 h-3.5" />
-                      <span>{t("discover.businessOffer")}</span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-white mt-1.5">
-                      {t("discover.livePerksIn", { city: city.name })}
-                    </h3>
-                    <p className="text-xs text-white/60">
-                      {t("discover.livePerksCopy")}
-                    </p>
-                  </div>
-
-                  <Button
-                    asChild
-                    className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-black font-black text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 h-10 px-4 shrink-0"
-                  >
-                    <Link to={putPerkUpHref}>
-                      <Plus className="w-4 h-4" />
-                      <span>{t("discover.putPerkUp")}</span>
-                    </Link>
-                  </Button>
-                </div>
-
-                {/* Category Pills Bar */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                  {categoryFilters.map((cat) => {
-                    const isActive = activeCategory === cat.id;
-                    const Icon = cat.icon;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => setActiveCategory(cat.id)}
-                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all shrink-0 ${
-                          isActive
-                            ? "bg-emerald-500 text-black shadow-md font-black"
-                            : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        <span>{t(cat.key)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
+                <div className="discovery-workspace-head"><h2>{copy.offers}</h2>{activeRole && activeRole !== "participant" ? <Link to={putPerkUpHref} className="discovery-workspace-link">{t("discover.putPerkUp")}</Link> : null}</div>
                 {perksLoading ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {[1, 2, 3, 4].map((n) => (
@@ -723,47 +560,7 @@ const SignedInDiscover = () => {
             {/* TAB 3: MOMENTS & EVENTS */}
             {activeTab === "moments" && (
               <>
-                <div data-pm="panel" className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                  {categoryFilters.map((cat) => {
-                    const isActive = activeCategory === cat.id;
-                    const Icon = cat.icon;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => setActiveCategory(cat.id)}
-                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all shrink-0 ${
-                          isActive
-                            ? "bg-white text-black shadow-md"
-                            : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                        <span>{t(cat.key)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
                 {discoveryQuery.isError ? <div role="alert" className="border-y border-white/10 py-6"><p>Moments couldn’t load.</p><button type="button" onClick={() => void discoveryQuery.refetch()} className="min-h-11 text-primary">{webT("release.18")}</button></div> : discoveryQuery.isLoading ? <p role="status" className="py-6 text-white/60">Loading Moments…</p> : null}
-                {nextMoment && !searchQuery && activeCategory === "all" && viewMode === "grid" && (
-                  <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-black min-h-[340px] sm:min-h-[380px] flex items-end p-5 sm:p-8">
-                    <img
-                      src={nextMoment.image_url || undefined}
-                      alt={nextMoment.title}
-                      className="absolute inset-0 h-full w-full object-cover opacity-60"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                    <div className="relative z-10 space-y-3 max-w-xl">
-                      <Badge className="bg-primary text-white font-bold text-xs">Up next</Badge>
-                      <h2 className="text-2xl sm:text-4xl font-black text-white">{nextMoment.title}</h2>
-                      <p className="text-xs sm:text-sm text-white/70">{nextMoment.description}</p>
-                      <Button asChild className="rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-xs px-6 py-2.5">
-                        <Link to={`/moments/${nextMoment.id}`}>{t("discover.viewRsvp")}</Link>
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
                 {viewMode === "map" ? (
                   <div className="overflow-hidden rounded-3xl border border-white/10">
                     <PromorangMap
@@ -789,27 +586,20 @@ const SignedInDiscover = () => {
                         key={item.id}
                         className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/5 transition-all hover:border-primary/40 hover:bg-white/10 hover:shadow-xl"
                       >
-                        <div className="relative h-44 w-full overflow-hidden bg-black">
-                          {item.image_url && (
-                            <img
-                              src={item.image_url}
-                              alt={item.title}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                          <Badge className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white border border-white/10 text-[10px] font-bold uppercase">
-                            {item.category || t("discover.gathering")}
-                          </Badge>
-                        </div>
+                        {item.image_url ? (
+                          <div className="relative aspect-[16/9] w-full overflow-hidden">
+                            <img src={item.image_url} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+                          </div>
+                        ) : null}
 
                         <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
                           <div className="space-y-1.5">
+                            {item.category ? <p className="discovery-workspace-note">{item.category}</p> : null}
                             <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                               <Calendar className="h-3.5 w-3.5" />
                               <span>{formatMomentDate(status.displayStartsAt, locale, t("discover.tba"), item.recurrence_timezone || item.timezone)}</span>
                             </div>
-                            <h3 className="text-base font-bold text-white group-hover:text-primary transition-colors line-clamp-1">
+                            <h3 className="text-base font-bold text-white group-hover:text-primary transition-colors break-words">
                               {item.title}
                             </h3>
                             <p className="text-xs text-white/60 flex items-center gap-1.5 line-clamp-1">
@@ -838,7 +628,7 @@ const SignedInDiscover = () => {
                   })}
                 </div>
                 )}
-                {filteredMoments.length === 0 && (
+                {!discoveryQuery.isLoading && !discoveryQuery.isError && filteredMoments.length === 0 && (
                   <HubEmptyState
                     cityName={city.name}
                     noun={t("discover.nounMoments")}
@@ -859,9 +649,9 @@ const SignedInDiscover = () => {
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <h3 className="text-xl font-bold text-white">{t("discover.placesTitle")}</h3>
-                    <p className="text-xs text-white/50">{t("discover.placesCopy", { city: city.name })}</p>
+
                   </div>
-                  <span className="text-xs font-semibold text-white/50">{formatNumber(filteredVenues.length)} {webT("rsvp.places")}</span>
+
                 </div>
 
                 {venuesQuery.isLoading ? (
@@ -871,7 +661,7 @@ const SignedInDiscover = () => {
                 ) : venuesQuery.isError ? (
                   <div role="alert" className="rounded-3xl border border-red-400/20 bg-red-400/5 p-6">
                     <p className="text-sm font-bold text-white">Places couldn’t load.</p>
-                    <p className="mt-1 text-xs text-white/45">Static venue fixtures are not being substituted.</p>
+
                     <button type="button" onClick={() => void venuesQuery.refetch()} className="mt-3 min-h-11 text-primary">{webT("release.18")}</button>
                   </div>
                 ) : (

@@ -58,7 +58,8 @@ router.get('/products', requireAuth, async (req, res) => {
 router.get('/products/:id', requireAuth, async (req, res) => {
     try {
         const { id } = req.params;
-        const product = await merchantProductService.getProductById(id);
+        const product = await merchantProductService.getOwnedProductById(id, req.user.id);
+        if (!product) return res.status(404).json({ error: 'Product not found' });
         res.json(product);
     } catch (error) {
         console.error('Error fetching product:', error);
@@ -80,7 +81,7 @@ router.patch('/products/:id', requireAuth, async (req, res) => {
         res.json(product);
     } catch (error) {
         console.error('Error updating product:', error);
-        res.status(500).json({ error: error.message });
+        res.status(error.statusCode === 422 ? 422 : 500).json({ error: error.message });
     }
 });
 
@@ -140,8 +141,14 @@ router.get('/products/:id/inventory-logs', requireAuth, async (req, res) => {
     try {
         const { id } = req.params;
         const { limit = 50 } = req.query;
+        const count = Number(limit);
+        if (!Number.isInteger(count) || count < 1 || count > 100) {
+            return res.status(422).json({ error: 'Invalid inventory log limit' });
+        }
+        const product = await merchantProductService.getOwnedProductById(id, req.user.id);
+        if (!product) return res.status(404).json({ error: 'Product not found' });
 
-        const logs = await merchantProductService.getInventoryLogs(id, parseInt(limit));
+        const logs = await merchantProductService.getInventoryLogs(id, count);
         res.json(logs);
     } catch (error) {
         console.error('Error fetching inventory logs:', error);
