@@ -1,45 +1,31 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
-import { supabase } from "@/integrations/supabase/client";
-import { PublicContentCard, type PublicContentItem } from "@/components/content/PublicContentCard";
+import { DirectoryContentCard } from "@/components/content/DirectoryContentCard";
+import { usePublicContentDirectory } from "@/hooks/usePublicContentDirectory";
+import { isPublicContentId } from "@/lib/public-content-directory";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Film, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, Film, Search, Sparkles } from "lucide-react";
 import { getSiteUrl } from "@/lib/discovery";
 import { useI18n } from "@/i18n/I18nContext";
-
-interface ExploreContentRow extends PublicContentItem {
-  posted_at?: string | null;
-  category?: string | null;
-  city?: string | null;
-  country?: string | null;
-  associated_brand_names?: string[] | null;
-}
 
 const ExploreContent = () => {
   const { t, formatNumber } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const contentQuery = useQuery({
-    queryKey: ["explore-content"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("view_public_content_directory")
-        .select("*")
-        .order("posted_at", { ascending: false, nullsFirst: false })
-        .limit(48);
-
-      if (error) throw error;
-      return (data || []) as ExploreContentRow[];
-    },
-  });
+  const [params] = useSearchParams();
+  const requested = params.getAll("content");
+  const focused = requested.length > 0;
+  const validId = requested.length === 1 && isPublicContentId(requested[0]) ? requested[0].toLowerCase() : undefined;
+  // Invalid or ambiguous deep links never degrade into an unfiltered directory read.
+  const contentQuery = usePublicContentDirectory({contentId:validId,enabled:!focused || Boolean(validId)});
 
   const filteredContent = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    if (contentQuery.isError || contentQuery.isLoading) return [];
     if (!query) return contentQuery.data || [];
 
     return (contentQuery.data || []).filter((item) => {
@@ -58,14 +44,26 @@ const ExploreContent = () => {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query));
     });
-  }, [contentQuery.data, searchQuery]);
+  }, [contentQuery.data, contentQuery.isError, contentQuery.isLoading, searchQuery]);
+
+  if (focused) {
+    const item = validId && !contentQuery.isError && !contentQuery.isLoading ? (contentQuery.data || []).find(row=>row.id === validId) : undefined;
+    return <div className="min-h-screen bg-background">
+      <SEO title={item ? item.title : t("contentExplore.seoTitle")} description={item?.description || t("contentExplore.seoDescription")} url={getSiteUrl("/discover/content")} />
+      <main className="mx-auto max-w-3xl px-4 pb-24 pt-6 sm:px-6">
+        <Link to="/discover/content" className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-primary"><ArrowLeft size={18} aria-hidden="true"/>{t("feed.browseAllContent")}</Link>
+        {validId && contentQuery.isLoading ? <div role="status" aria-label={t("common.loading")}><Skeleton className="aspect-video rounded-xl"/><Skeleton className="mt-3 h-20 rounded-xl"/></div> : validId && contentQuery.isError ? <div role="status" className="space-y-3"><p>{t("feed.contentReadError")}</p><Button variant="outline" disabled={contentQuery.isFetching} onClick={()=>void contentQuery.refetch()}>{t(contentQuery.isFetching ? "common.tryingAgain" : "feed.retry")}</Button></div> : item ? <DirectoryContentCard item={item} focused/> : <p role="status">{t("feed.contentUnavailable")}</p>}
+      </main>
+    </div>;
+  }
+
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
         title={t("contentExplore.seoTitle")}
         description={t("contentExplore.seoDescription")}
-        url={getSiteUrl("/explore/content")}
+        url={getSiteUrl("/discover/content")}
         schema={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
@@ -135,7 +133,7 @@ const ExploreContent = () => {
               <h2 className="font-serif text-2xl font-bold">{t("contentExplore.browseTitle")}</h2>
               <p className="text-sm text-muted-foreground">{t("contentExplore.browseCopy")}</p>
             </div>
-            {!contentQuery.isLoading ? (
+            {!contentQuery.isLoading && !contentQuery.isError ? (
               <Badge variant="outline" className="rounded-full">
                 {t("contentExplore.count", { count: formatNumber(filteredContent.length) })}
               </Badge>
@@ -148,10 +146,10 @@ const ExploreContent = () => {
                 <Skeleton key={index} className="h-80 rounded-3xl" />
               ))}
             </div>
-          ) : filteredContent.length > 0 ? (
+          ) : contentQuery.isError ? (<div role="status" className="mt-6 space-y-3"><p>{t("feed.contentReadError")}</p><Button variant="outline" disabled={contentQuery.isFetching} onClick={()=>void contentQuery.refetch()}>{t(contentQuery.isFetching ? "common.tryingAgain" : "feed.retry")}</Button></div>) : filteredContent.length > 0 ? (
             <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filteredContent.map((item) => (
-                <PublicContentCard key={item.id} item={item} />
+                <DirectoryContentCard key={item.id} item={item} />
               ))}
             </div>
           ) : (

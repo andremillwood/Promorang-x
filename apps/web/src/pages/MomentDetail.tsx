@@ -55,6 +55,7 @@ import { MomentLineupShowcase } from "@/components/moments/MomentLineupShowcase"
 import { Collaborator } from "@/components/moments/MomentLineupBuilder";
 import { PromoShareAction } from "@/components/promoshare/PromoShareAction";
 import { usePromoShareRail } from "@/hooks/usePromoShareRail";
+import { MomentPieceAllocation } from "@/components/participation/PieceAllocationEvidence";
 import { MomentNow } from "@/components/moments/MomentNow";
 import {
   ArrowLeft,
@@ -94,6 +95,7 @@ const UUID_PATTERN =
 
 type Moment = Tables<"moments"> & {
   content_origin?: string | null;
+  is_curated_editorial?: boolean | null;
   ownership_status?: string | null;
   claim_status?: string | null;
   organizer_id?: string | null;
@@ -856,6 +858,7 @@ const SignedInMomentDetail = () => {
                 <div className="flex items-start gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a50]" /><span>{formatDate(displayStartsAt)} · {formatTime(displayStartsAt)}</span></div>
                 <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a50]" /><span>{moment.venue_name || moment.location || webT("web.locationOnMoment")}</span></div>
               </div>
+              <MomentPieceAllocation moment={moment} />
             </div>
 
             {/* High-Conversion Unified Action Box */}

@@ -1,4 +1,4 @@
-export type ParticipantFeedKind = "moment" | "offer" | "drop" | "want" | "scene" | "find_or_ask";
+export type ParticipantFeedKind = "moment" | "offer" | "drop" | "content" | "want" | "scene" | "find_or_ask";
 
 export type ParticipantFeedAction = {
   label: string;
@@ -8,6 +8,7 @@ export type ParticipantFeedAction = {
 
 export type ParticipantFeedSignals = {
   local?: boolean;
+  live?: boolean;
   joinedScene?: boolean;
   startsAt?: string | null;
   available?: boolean;
@@ -26,6 +27,10 @@ export type ParticipantFeedItem = {
   scene?: string | null;
   location?: string | null;
   startsAt?: string | null;
+  dateLabel?: string | null;
+  sourceLabel?: string | null;
+  lifecycleLabel?: string | null;
+  externalListing?: boolean;
   availability?: string | null;
   socialProof?: string | null;
   optionPreview?: string[];
@@ -40,12 +45,15 @@ const KIND_WEIGHT: Record<ParticipantFeedKind, number> = {
   want: 18,
   scene: 14,
   drop: 12,
+  content: 16,
   find_or_ask: 2,
 };
 
 function boundedAgeScore(date: string | null | undefined, now: number) {
   if (!date) return 0;
-  const ageDays = Math.max(0, (now - new Date(date).getTime()) / 86_400_000);
+  const parsed = Date.parse(date);
+  if (!Number.isFinite(parsed)) return 0;
+  const ageDays = Math.max(0, (now - parsed) / 86_400_000);
   return Math.max(0, 8 - ageDays);
 }
 
@@ -58,7 +66,8 @@ export function scoreParticipantFeedItem(item: ParticipantFeedItem, now = Date.n
   if (signals.socialProof) score += Math.min(12, Math.log2(signals.socialProof + 1) * 2);
   score += boundedAgeScore(signals.freshAt, now);
 
-  if (signals.startsAt) {
+  if (signals.live) score += 30;
+  else if (signals.startsAt) {
     const hoursUntil = (new Date(signals.startsAt).getTime() - now) / 3_600_000;
     if (hoursUntil >= 0 && hoursUntil <= 48) score += 26;
     else if (hoursUntil > 48 && hoursUntil <= 168) score += 16;
@@ -69,7 +78,7 @@ export function scoreParticipantFeedItem(item: ParticipantFeedItem, now = Date.n
   return Math.round(score * 100) / 100;
 }
 
-export function rankParticipantFeed(items: ParticipantFeedItem[], options?: { limit?: number; now?: number }) {
+export function rankParticipantFeed(items: ParticipantFeedItem[], options?: { limit?: number; now?: number; maxConsecutive?: number }) {
   const limit = options?.limit ?? 12;
   const now = options?.now ?? Date.now();
   const remaining = items
@@ -78,9 +87,10 @@ export function rankParticipantFeed(items: ParticipantFeedItem[], options?: { li
   const ranked: Array<ParticipantFeedItem & { score: number }> = [];
 
   while (remaining.length && ranked.length < limit) {
-    const lastTwo = ranked.slice(-2);
+    const maxConsecutive = options?.maxConsecutive ?? 2;
+    const recent = ranked.slice(-maxConsecutive);
     const candidateIndex = remaining.findIndex((candidate) =>
-      lastTwo.length < 2 || lastTwo.some((item) => item.kind !== candidate.kind),
+      recent.length < maxConsecutive || recent.some((item) => item.kind !== candidate.kind),
     );
     ranked.push(remaining.splice(candidateIndex < 0 ? 0 : candidateIndex, 1)[0]);
   }

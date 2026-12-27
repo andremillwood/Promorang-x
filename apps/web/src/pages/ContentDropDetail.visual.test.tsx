@@ -22,9 +22,9 @@ beforeEach(()=>{state.contextError=false;state.contextLoading=false;state.hasPie
 afterEach(()=>{cleanup();localStorage.clear()});
 it("unknown allocation is not a market or entitlement claim; original content, Moment, and commerce links survive",()=>{
  const {container}=view();
- const panel=screen.getByRole("region",{name:"Pieces · complimentary allocation"});
- expect(within(panel).getByText("Not verified")).toBeTruthy();
- expect(screen.getByText(/No entitlement is confirmed/)).toBeTruthy();
+ const panel=screen.getByRole("region",{name:"Complimentary Pieces"});
+ expect(within(panel).getByText("No complimentary allocation is verified for this Content.")).toBeTruthy();
+ expect(screen.getAllByRole("region",{name:"Complimentary Pieces"})).toHaveLength(1);
  expect(screen.queryByText(/987 owned|321\.45|88\.9/)).toBeNull();
  expect(container.querySelector('a[href="/pieces/content/content1"]')).toBeNull();
  expect(container.querySelector('a[href="https://example.invalid/original"]')).toBeTruthy();
@@ -33,17 +33,17 @@ it("unknown allocation is not a market or entitlement claim; original content, M
  expect(screen.getByText("USD 15")).toBeTruthy();
  expect(state.mutate).not.toHaveBeenCalled();
 });
-it("missing legacy market row does not assert zero or allocation; unavailable remains honest",()=>{
- state.hasPiece=false;view();expect(screen.getByText("Not verified")).toBeTruthy();
+it("missing legacy market row or unrelated context error leaves independent allocation unknown",()=>{
+ state.hasPiece=false;view();expect(screen.getByText("No complimentary allocation is verified for this Content.")).toBeTruthy();
  cleanup();state.contextError=true;view();
- expect(screen.getByText(/allocation source could not be checked/i)).toBeTruthy();
+ expect(screen.getByText("No complimentary allocation is verified for this Content.")).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"Retry context"}));expect(state.retry).toHaveBeenCalledOnce();
  expect(state.mutate).not.toHaveBeenCalled();
 });
-it("loading is not a scarcity/zero or entitlement state",()=>{
- state.contextLoading=true;view();expect(screen.queryByText("Not verified")).toBeNull();
+it("unrelated context loading cannot hide the verified-absence statement",()=>{
+ state.contextLoading=true;view();expect(screen.getByText("No complimentary allocation is verified for this Content.")).toBeTruthy();
  expect(screen.queryByText(/321\.45/)).toBeNull();
 });
-it.each([["es-419","Sin verificar"],["pt-BR","Não verificado"]])("localized unknown %s",(locale,label)=>{
+it.each([["es-419","No se ha verificado una asignación gratuita para este Contenido."],["pt-BR","Nenhuma alocação gratuita foi verificada para este Conteúdo."]])("localized unknown %s",(locale,label)=>{
  view(locale);expect(screen.getByText(label)).toBeTruthy();
 });

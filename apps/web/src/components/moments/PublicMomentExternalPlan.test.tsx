@@ -31,6 +31,7 @@ it("offers external access, sign-in to save, real scene navigation and no invent
   expect(screen.getByRole("link",{name:"Sign in to save to my plans"}).getAttribute("href")).toBe("/auth?mode=login&next=%2Fmoments%2Fsource-event");
   expect(screen.getByText(/not a ticket, reservation, attendance confirmation or reward/)).toBeTruthy();
   expect(screen.queryByText("JOIN_MUTATION")).toBeNull();
+  expect(screen.queryByRole("region",{name:"Complimentary Pieces"})).toBeNull();
   expect(screen.queryByText("Unsupported reward")).toBeNull();
   expect(screen.queryByText("Unsupported partner")).toBeNull();
   expect(screen.queryByText("Unsupported access")).toBeNull();
@@ -83,4 +84,14 @@ it("retains guidance but renders no source action when URL is invalid",()=>{
  feed.moment={...fixture,external_source_url:"javascript:alert(1)"}; view();
  expect(screen.queryByRole("link",{name:"Open event source"})).toBeNull();
  expect(screen.getByText(/Check the event source for current ticket availability/)).toBeTruthy();
+});
+
+it.each([false,true])("renders one truthful Pieces statement before tabs for a canonical owned Moment, signedIn=%s",(signedIn)=>{
+  feed.moment={...fixture,content_origin:"stakeholder_created",ownership_status:"owned",claim_status:"verified",host_id:"host",external_source_url:null};
+  const {container}=view(signedIn);
+  const panel=screen.getByRole("region",{name:"Complimentary Pieces"});
+  expect(panel.textContent).toContain("No complimentary allocation is verified for this Moment.");
+  expect(panel.closest(".moment-entry-facts")).toBeTruthy();
+  expect(panel.querySelector("button,a,dd")).toBeNull();
+  expect(screen.getAllByRole("region",{name:"Complimentary Pieces"})).toHaveLength(1);
 });
