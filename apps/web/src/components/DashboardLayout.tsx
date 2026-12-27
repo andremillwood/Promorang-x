@@ -95,6 +95,7 @@ const getPageLabels = (webT: WebTranslator): Array<{ match: string; label: strin
   { match: "/discover", label: webT("publicNav.discover"), description: webT("web.navDiscoverCopy") },
   { match: "/shop", label: webT("publicNav.shop"), description: webT("web.navShopCopy") },
   { match: "/create", label: webT("start.createCta"), description: webT("web.navCreateCopy") },
+  { match: "/profile", label: webT("web.publicProfile"), description: webT("web.navPeopleCopy") },
   { match: "/vault", label: webT("how.layer3Link3"), description: webT("web.navVaultCopy") },
   { match: "/wallet", label: webT("lens.wallet"), description: webT("web.navWalletCopy") },
   { match: "/nodes", label: webT("web.saveWinVaults"), description: webT("web.navNodesCopy") },
@@ -240,7 +241,8 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
   const isImmersiveProductRoute = immersiveProductRoutes.some((path) =>
     location.pathname === path || location.pathname.startsWith(path + "/")
   );
-  const isCinematicCultureRoute = ["/scenes", "/creators", "/for-you", "/saved", "/profile", "/moments", "/events", "/checkin", "/create", "/shop", "/wallet"].some((path) =>
+  const isProfileRoute = location.pathname === "/profile" || location.pathname.startsWith("/profile/");
+  const isCinematicCultureRoute = ["/scenes", "/creators", "/for-you", "/saved", "/moments", "/events", "/checkin", "/create", "/shop", "/wallet"].some((path) =>
     location.pathname === path || location.pathname.startsWith(path + "/")
   );
   const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home" || location.pathname === "/today";
@@ -254,7 +256,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
     navigate("/");
   };
 
-  const compactOperatorNav = safeRole !== "participant" && (safeRole !== "admin" || isDashboardHome);
+  const compactOperatorNav = safeRole !== "participant" && (safeRole !== "admin" || isDashboardHome || isProfileRoute);
   const currentMobileNav = safeRole === "admin"
     ? [
         { icon: Home, label: webT("lens.admin.workspace"), href: "/admin" },
@@ -683,7 +685,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
             <div className="flex min-w-0 flex-1 items-center justify-center px-2">
               <CityQuickSwitcher tone={compactOperatorNav ? "marketing" : "app"} className="max-w-[180px]" />
             </div>
-            <Link to="/profile" aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className={cn("flex shrink-0 items-center justify-center font-bold text-xs active:scale-95 transition-transform overflow-hidden",compactOperatorNav ? "w-11 h-11 rounded-full bg-white/[.08] text-white" : "w-10 h-10 rounded-xl bg-gradient-primary text-white shadow-soft")}>
+            <Link to="/profile" aria-current={isProfileRoute ? "page" : undefined} aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className={cn("flex shrink-0 items-center justify-center font-bold text-xs active:scale-95 transition-transform overflow-hidden",compactOperatorNav ? "w-11 h-11 rounded-full bg-white/[.08] text-white" : "w-10 h-10 rounded-xl bg-gradient-primary text-white shadow-soft")}>
               {profile?.avatar_url || user?.user_metadata?.avatar_url ? (
                 <img src={profile?.avatar_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -815,7 +817,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
 
             {/* User Profile Avatar Menu */}
             <DropdownMenu>
-              <DropdownMenuTrigger aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className="flex items-center gap-2 p-1 rounded-full hover:bg-muted/60 transition-all outline-none cursor-pointer group">
+              <DropdownMenuTrigger aria-current={isProfileRoute ? "page" : undefined} aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className="flex items-center gap-2 p-1 rounded-full hover:bg-muted/60 transition-all outline-none cursor-pointer group">
                 <div className={cn("relative h-8 w-8 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden ring-1 ring-border",compactOperatorNav ? "bg-white/[.08]" : "bg-gradient-primary shadow-sm")}>
                   {profile?.avatar_url || user?.user_metadata?.avatar_url ? (
                     <img src={profile?.avatar_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full object-cover" />
@@ -965,7 +967,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   compactOperatorNav ? "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1 text-[10px] font-semibold leading-tight transition-colors" : "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] font-bold uppercase leading-none tracking-wide transition-[color,background-color,border-color,opacity,box-shadow,transform,filter]",
-                  !compactOperatorNav && "accent" in item && item.accent ? "bg-gradient-primary text-primary-foreground shadow-glow" : isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  !isProfileRoute && !compactOperatorNav && "accent" in item && item.accent ? "bg-gradient-primary text-primary-foreground shadow-glow" : isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
                 <item.icon className={cn("shrink-0", compactOperatorNav ? "h-5 w-5" : "h-4 w-4", !compactOperatorNav && "accent" in item && item.accent && "fill-current")} aria-hidden="true" />

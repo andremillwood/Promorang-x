@@ -9,8 +9,8 @@ import { HomeOpportunityCard } from "./HomeOpportunityCard";
 import { HomeOfferRequest } from "./HomeValueEntry";
 import { buildHomeOpportunities, type HomeMission, type OpportunityKind } from "./home-opportunities";
 
-export function HomeOpportunities({ market, moments, momentsLoading, momentsError, retryMoments, compact = false }: {
-  market: string; moments: CanonicalMoment[]; momentsLoading: boolean; momentsError: boolean; retryMoments: () => unknown; compact?: boolean;
+export function HomeOpportunities({ market, moments, momentsLoading, momentsError, retryMoments, compact = false, prioritizeNonMoments = false }: {
+  market: string; moments: CanonicalMoment[]; momentsLoading: boolean; momentsError: boolean; retryMoments: () => unknown; compact?: boolean; prioritizeNonMoments?: boolean;
 }) {
   const { t } = useI18n();
   const offers = usePublicOffers();
@@ -48,7 +48,8 @@ export function HomeOpportunities({ market, moments, momentsLoading, momentsErro
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
   const inventory = buildHomeOpportunities(compact && offers.isError ? [] : offers.data || [], compact && momentsError ? [] : moments, compact && missions.isError ? [] : missions.data || [], now);
   const allLoading = offers.isLoading || momentsLoading || missions.isFetching;
-  const kind = selected || inventory[0]?.kind || (allLoading ? "offers" : "request");
+  const firstKind = prioritizeNonMoments ? inventory.find(entry => entry.kind !== "moments")?.kind : inventory[0]?.kind;
+  const kind = selected || firstKind || (allLoading ? "offers" : "request");
   const entries = inventory.filter(item => item.kind === kind);
   const item = entries[index % Math.max(1, entries.length)];
   const loading = kind === "offers" ? offers.isLoading : kind === "moments" ? momentsLoading : kind === "missions" ? momentsLoading || missions.isFetching : false;

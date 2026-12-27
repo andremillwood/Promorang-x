@@ -121,3 +121,18 @@ describe("public entrance", () => {
     expect(screen.getByRole("link", { name: "Create my account" })).toHaveAttribute("href", "/auth?mode=signup&role=participant&next=/card");
   });
 });
+
+it("uses a desktop-specific discovery lead and does not default to the duplicate event carousel", () => {
+  const original = window.matchMedia;
+  Object.defineProperty(window,"matchMedia",{ configurable:true,value:(query:string)=>({matches:query==="(min-width: 1024px)",media:query,addEventListener:vi.fn(),removeEventListener:vi.fn()}) });
+  inventory.moments = [{id:"desktop",title:"Desktop Moment",location:"Kingston",lifecycle:"upcoming",starts_at:"2099-10-15T20:00:00Z",effective_ends_at:"2099-10-16T04:00:00Z"}] as CanonicalMoment[];
+  try {
+    render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+    expect(screen.getByRole("heading",{level:1})).toHaveAccessibleName("Make more of life.");
+    expect(document.querySelector("#moments")).toHaveTextContent("Desktop Moment");
+    expect(document.querySelector(".public-home-feature-photo img")).toBeInTheDocument();
+    expect(screen.getByText("Find events, places and offers in Kingston & St. Andrew.")).toBeInTheDocument();
+    expect(document.querySelector(".home-opportunities")).not.toHaveTextContent("Desktop Moment");
+    expect(document.querySelector(".home-opportunity-tabs button[aria-pressed=true]")).toHaveTextContent("Your next offer");
+  } finally { Object.defineProperty(window,"matchMedia",{configurable:true,value:original}); }
+});
