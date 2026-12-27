@@ -181,3 +181,17 @@ test("review tour is optional, separate from sign-in and leaves both seen marker
  expect(isWelcomeReplayRoute("/help","?intro=1")).toBe(true);
  expect(isWelcomeReplayRoute("/help","?intro=1&other=2")).toBe(false);
 });
+
+test("founder artwork is requested only during installed loading; artwork failure preserves loading and fallback",()=>{
+ auth.loading=true;const v=mount();
+ const status=screen.getByRole("status");
+ const artwork=status.querySelector<HTMLImageElement>(".installed-launch-artwork")!;
+ expect(artwork).toHaveAttribute("width","864");
+ expect(artwork).toHaveAttribute("height","1536");
+ expect(artwork.src).toContain("promorang-installed-launch.jpg");
+ fireEvent.error(artwork);
+ expect(status.querySelector(".installed-launch-artwork")).toBeNull();
+ expect(status.querySelector(".installed-launch-fallback")).toHaveAttribute("src","/pwa-192-v2.png");
+ expect(status).toHaveTextContent(translations.en["installedWelcome.loading"]);
+ v.unmount();
+});
