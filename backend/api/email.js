@@ -1,68 +1,19 @@
 const express = require('express');
 const router = express.Router();
 
-const { supabase } = require('../lib/supabase');
 const { normalizeEmail } = require('../services/demoEmailRouting');
-const { localeFromRequest } = require('../services/emailI18n');
-const emailCampaignService = require('../services/emailCampaignService');
 
 function getResendService() {
   return require('../services/resendService');
 }
 
-router.post('/welcome', async (req, res) => {
-  const email = normalizeEmail(req.body?.email);
-  const userId = req.body?.user_id || req.body?.userId;
-  const userName = req.body?.name || req.body?.display_name || req.body?.username || email?.split('@')[0];
-  const userType = req.body?.user_type || req.body?.role || 'creator';
-
-  if (!email) {
-    return res.status(400).json({ success: false, error: 'Valid email is required' });
-  }
-
-  try {
-    if (supabase) {
-      let query = supabase.from('users').select('id, email, user_type').eq('email', email);
-      if (userId) query = query.eq('id', userId);
-      const { data: user, error } = await query.maybeSingle();
-
-      if (error) throw error;
-
-      let resolvedUser = user;
-      if (!resolvedUser && userId) {
-        const { data: createdUser, error: createError } = await supabase
-          .from('users')
-          .upsert({
-            id: userId,
-            email,
-            username: email.split('@')[0],
-            display_name: userName,
-            user_type: userType,
-            user_tier: 'free',
-          }, { onConflict: 'id' })
-          .select('id, email, user_type')
-          .single();
-
-        if (createError) {
-          console.warn('[Email API] Could not create users row for welcome event:', createError.message);
-        } else {
-          resolvedUser = createdUser;
-        }
-      }
-
-      if (resolvedUser?.id) {
-        await emailCampaignService.startOnboardingSequence(resolvedUser.id, resolvedUser.user_type || userType);
-      }
-    }
-
-    const { sendWelcomeEmail } = getResendService();
-    const result = await sendWelcomeEmail(email, userName, { locale: localeFromRequest(req) });
-    return res.status(result.success ? 200 : 500).json({ success: result.success, result });
-  } catch (error) {
-    console.error('[Email API] Failed to send welcome email:', error);
-    return res.status(500).json({ success: false, error: error.message });
-  }
-});
+// Legacy client-triggered welcome sends cannot establish confirmed account ownership.
+// Hold only this entry point until a server-owned, idempotent lifecycle delivery is verified.
+router.post('/welcome', (_req, res) => res.status(503).json({
+  success: false,
+  code: 'LEGACY_WELCOME_EMAIL_HOLD',
+  error: 'Welcome email is temporarily unavailable.',
+}));
 
 router.post('/contact', async (req, res) => {
   const firstName = String(req.body?.first_name || req.body?.firstName || '').trim();
