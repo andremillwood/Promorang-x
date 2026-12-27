@@ -6,6 +6,9 @@ describe("isParticipantWorldRoute", () => {
     expect(isParticipantWorldRoute("/dashboard", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/discover", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/scenes/kingston", "", "participant")).toBe(true);
+    expect(isParticipantWorldRoute("/creators", "", "participant")).toBe(true);
+    expect(isParticipantWorldRoute("/creators/a-public-creator", "", "participant")).toBe(true);
+    expect(isParticipantWorldRoute("/creators/a-public-creator", "", "creator")).toBe(false);
     expect(isParticipantWorldRoute("/moments/123/checkin", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/venues/sea-deck", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/card", "", "participant")).toBe(true);

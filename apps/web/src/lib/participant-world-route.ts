@@ -6,6 +6,7 @@ const participantJourneyRoots = [
   "/discovery",
   "/discoveries",
   "/scenes",
+  "/creators",
   "/moments",
   "/venues",
   "/card",

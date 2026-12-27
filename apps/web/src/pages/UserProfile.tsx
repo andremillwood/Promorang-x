@@ -261,7 +261,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
         }
     }
 
-    if (loading) return <div className="participation-surface profile-workspace"><div className="profile-workspace-inner"><div className="profile-identity"><Skeleton className="h-20 w-20 rounded-full shrink-0" /><div className="space-y-2 min-w-0 flex-1"><Skeleton className="h-7 w-2/3" /><Skeleton className="h-4 w-1/2" /></div></div><Skeleton className="mt-4 h-11 w-full" /><Skeleton className="mt-5 h-12 w-full" /><Skeleton className="mt-4 h-64 w-full rounded-xl" /></div></div>;
+    if (loading) return <div className="participation-surface profile-workspace"><div className="profile-workspace-inner profile-workspace-inner--ready" aria-busy="true"><div className="profile-header"><div className="profile-identity"><Skeleton className="h-20 w-20 rounded-full shrink-0" /><div className="space-y-2 min-w-0 flex-1"><Skeleton className="h-7 w-2/3" /><Skeleton className="h-4 w-1/2" /></div></div><Skeleton className="mt-4 h-11 w-full" /></div><div className="profile-activity"><Skeleton className="mb-4 h-12 w-full" /><div className="profile-grid"><Skeleton className="h-64 w-full rounded-xl" /><Skeleton className="h-64 w-full rounded-xl" /></div></div></div></div>;
 
     if (profileError || !profile) return <div className="participation-surface profile-workspace"><div className="profile-workspace-inner profile-empty" role={profileError ? "alert" : undefined}><h1>{profileError ? copy.unavailable : t("profile.notFound")}</h1>{profileError ? <Button variant="outline" onClick={() => setRetry(v => v + 1)}>{copy.retry}</Button> : <Button asChild variant="outline"><Link to="/discover">{t("saved.explore")}</Link></Button>}</div></div>;
 
@@ -277,7 +277,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
     ].filter(item => item.value != null) : [];
     return (
         <div className="participation-surface profile-workspace">
-            <div className="profile-workspace-inner">
+            <div className="profile-workspace-inner profile-workspace-inner--ready">
                 <header className="profile-header">
                     <div className="profile-identity">
                         <Avatar className="profile-avatar">
@@ -304,6 +304,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                     {shareState === "copied" ? <p role="status" className="profile-secondary">{copy.copied}</p> : null}
                     {shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
                 </header>
+                <div className="profile-activity">
                 <nav className="profile-tabs" aria-label={copy.sections}>
                     {sections.map(section => <button key={section.id} type="button" aria-pressed={activeTab === section.id} className={cn(activeTab === section.id && "profile-tab-active")} onClick={() => setParams(previous => {const next = new URLSearchParams(previous); if (section.id === "hosted") next.delete("tab"); else next.set("tab", section.id); return next;})}><section.icon size={18} aria-hidden="true" />{section.label}</button>)}
                 </nav>
@@ -318,6 +319,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                         })}
                     </div>
                 ) : <div className="profile-empty"><p>{activeTab === "hosted" ? copy.noHosted : activeTab === "attended" ? copy.noAttended : copy.noSaved}</p>{isOwnProfile && <Button asChild variant="outline"><Link to="/discover">{t("saved.explore")}</Link></Button>}</div>}
+                </div>
             </div>
         </div>
     );

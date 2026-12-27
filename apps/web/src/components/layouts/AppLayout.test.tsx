@@ -40,7 +40,7 @@ it.each(["merchant", "brand", "agency"])("preserves active %s role on a workspac
   expect(screen.queryByRole("contentinfo")).toBeNull();
 });
 
-it.each(["/for-creators", "/for-merchants", "/solutions/hospitality", "/about", "/join", "/business/start"])("keeps the page-specific next step without an unrelated footer CTA on %s", path => {
+it.each(["/for-creators", "/for-merchants", "/solutions/hospitality", "/about", "/join", "/business/start", "/creators", "/creators/public-handle"])("keeps the page-specific next step without an unrelated footer CTA on %s", path => {
   mount(path);
   expect(screen.getByRole("contentinfo")).toHaveAttribute("data-show-cta", "false");
 });

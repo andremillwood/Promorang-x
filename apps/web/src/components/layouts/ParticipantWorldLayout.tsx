@@ -29,7 +29,7 @@ type ParticipantWorldLayoutProps = {
 
 
 
-const discoveryRoots = ["/discover", "/discovery", "/discoveries", "/scenes", "/moments", "/venues"];
+const discoveryRoots = ["/discover", "/discovery", "/discoveries", "/scenes", "/moments", "/venues", "/creators"];
 
 const roleLabels: Partial<Record<WorkspaceRole, { label: string; icon: typeof UserRound }>> = {
   participant: { label: "Participant", icon: UserRound },
@@ -110,7 +110,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           <NavLink to="/discover" className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
           <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
             {navItems.map(({ label, to, icon: Icon }) => {
-              const ItemLink = to === "/demand?ask=1" ? Link : NavLink;
+              const ItemLink = to === "/demand?ask=1" || to === "/discover" ? Link : NavLink;
               return <ItemLink
                 key={to}
                 to={to}
@@ -239,7 +239,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           <PrimaryNavigationLink
             key={to}
             policy={primaryNavigation}
-            navLink={to !== "/demand?ask=1"}
+            navLink={to !== "/demand?ask=1" && to !== "/discover"}
             to={to}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500",

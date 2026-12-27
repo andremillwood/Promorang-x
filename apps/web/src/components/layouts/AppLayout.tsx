@@ -76,7 +76,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         location.pathname === "/moments/aftrhrs" ||
         location.pathname.startsWith("/moments/aftrhrs/");
     const isCleanPage = ["/auth", "/onboarding"].includes(location.pathname) || isDropLanding || isAftrHrsLanding || isWelcomeReplayRoute(location.pathname, location.search, location.hash);
-    const showFooterCta = !["/", "/live", "/pulse"].includes(location.pathname) && !MARKETING_STORY_ROUTES.some(route => location.pathname === route || location.pathname.startsWith(`${route}/`));
+    const showFooterCta = !["/", "/live", "/pulse"].includes(location.pathname) && !/^\/creators(\/|$)/.test(location.pathname) && !MARKETING_STORY_ROUTES.some(route => location.pathname === route || location.pathname.startsWith(`${route}/`));
 
     const isPrivateCommunity = location.pathname === "/community" || location.pathname.startsWith("/community/");
     if (isConsumerPreview || isDropLanding || isAftrHrsLanding || isPrivateCommunity) {

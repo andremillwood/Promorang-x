@@ -47,3 +47,9 @@ it("keeps the complete desktop business menu usable through a separate accessibl
   expect(screen.getByRole("menuitem",{name:"For Brands"})).toHaveAttribute("href","/for-brands");
   expect(screen.queryByRole("menuitem",{name:/vaults|staking|dividends/i})).not.toBeInTheDocument();
 });
+
+it("marks creator discovery as Discover, not offers or events",()=>{
+  header("/creators/public-handle");
+  expect(screen.getAllByRole("link",{name:"Discover"}).every(link=>link.getAttribute("aria-current")==="page")).toBe(true);
+  expect(screen.getAllByRole("link",{name:"Offers"}).every(link=>!link.hasAttribute("aria-current"))).toBe(true);
+});
