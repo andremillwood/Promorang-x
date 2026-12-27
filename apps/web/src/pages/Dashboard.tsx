@@ -71,15 +71,20 @@ const Dashboard = () => {
     );
   }
 
+  const merchantCounter = resolvedRole === "merchant" && params.get("tab") === "redemptions";
+  const guidance = <>
+    <RoleJobFirstGuide role={resolvedRole} />
+    <MobileNotificationBridgeBanner />
+    {activeDraft && <ResumeMomentumBanner draft={activeDraft} onDismiss={dismissDraft} />}
+  </>;
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
       <ManagedWorkspaceContext />
-      <RoleJobFirstGuide role={resolvedRole} />
-      <MobileNotificationBridgeBanner />
-      {activeDraft && <ResumeMomentumBanner draft={activeDraft} onDismiss={dismissDraft} />}
+      {!merchantCounter ? guidance : null}
       <Suspense fallback={dashboardFallback}>
         <ResolvedDashboard />
       </Suspense>
+      {merchantCounter ? guidance : null}
     </div>
   );
 };

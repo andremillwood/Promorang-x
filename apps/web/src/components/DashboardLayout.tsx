@@ -125,6 +125,9 @@ const getPageLabels = (webT: WebTranslator): Array<{ match: string; label: strin
 
 const getPageMeta = (pathname: string, search: string, role: UserRole, webT: WebTranslator) => {
   const pageLabels = getPageLabels(webT);
+  if (pathname === "/merchant/scan" || pathname === "/staff/scanner") {
+    return { label: webT("merchants.redemptions"), description: webT("reliability.scan-a-promocard-qr-or.41d79ad") };
+  }
   const adminMeta = adminChromePageMeta(pathname, search, webT);
   if (adminMeta) return adminMeta;
 

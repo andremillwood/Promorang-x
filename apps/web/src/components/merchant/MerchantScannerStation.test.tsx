@@ -1,0 +1,24 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+const state=vi.hoisted(()=>({ mutate:vi.fn(), locale:"en", scan:undefined as undefined | ((code:string)=>void) }));
+vi.mock("@/hooks/useOffers",()=>({useRedeemOffer:()=>({mutateAsync:state.mutate,isPending:false})}));
+vi.mock("@/components/offers/OfferFulfillmentQueue",()=>({OfferFulfillmentQueue:()=> <div>Mock fulfillment</div>}));
+vi.mock("@/components/offers/OfferQrScanner",()=>({OfferQrScanner:({onCode}:{onCode:(code:string)=>void})=>{state.scan=onCode;return <button type="button" onClick={()=>onCode("PR-ABC123")}>Mock QR</button>}}));
+vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({locale:state.locale,formatDate:(v:string)=>v.slice(0,10),formatTime:()=>"14:00"})}));
+import { MerchantScannerStation, isConfirmedRedemption } from "./MerchantScannerStation";
+const receipt={id:"confirmed-1",status:"redeemed",redeemed_at:"2026-12-27T14:00:00Z",offers:{title:"Sample benefit"}};
+beforeEach(()=>{state.locale="en";state.mutate.mockReset();Object.defineProperty(navigator,"onLine",{configurable:true,value:true});});
+afterEach(cleanup);
+const enter=()=>fireEvent.change(screen.getByLabelText("Redemption code"),{target:{value:"PR-ABC123"}});
+const submit=()=>fireEvent.click(screen.getByRole("button",{name:"Validate use"}));
+describe("merchant counter",()=>{
+ it("places both actions before the receipt",()=>{render(<MerchantScannerStation/>);expect(screen.getByRole("heading",{name:"Validate a redemption"})).toBeVisible();expect(screen.getByRole("button",{name:"Mock QR"})).toBeVisible();expect(screen.getByLabelText("Redemption code")).toBeVisible();expect(screen.queryByText("Last confirmed validation")).not.toBeInTheDocument();});
+ it("records the existing exact request and displays an independently confirmed receipt",async()=>{state.mutate.mockResolvedValue(receipt);render(<MerchantScannerStation/>);enter();submit();await screen.findByText("Sample benefit");expect(state.mutate).toHaveBeenCalledWith({code:"PR-ABC123",notes:"merchant_scan"});expect(screen.getByText("confirmed-1")).toBeVisible();expect(screen.getByText("Validation does not confirm payment or fulfillment.")).toBeVisible();expect(document.activeElement).toBe(screen.getByRole("status"));});
+ it("rejects malformed responses, preserving absence of new confirmation",async()=>{state.mutate.mockResolvedValue({id:"unconfirmed",status:"claimed"});render(<MerchantScannerStation/>);enter();submit();await screen.findByRole("alert");expect(screen.queryByText("Last confirmed validation")).not.toBeInTheDocument();});
+ it("retains the last confirmed receipt on later failures",async()=>{state.mutate.mockResolvedValueOnce(receipt).mockRejectedValueOnce(new Error("network"));render(<MerchantScannerStation/>);enter();submit();await screen.findByText("Sample benefit");enter();submit();await screen.findByRole("alert");expect(screen.getByText("confirmed-1")).toBeVisible();});
+ it("does not present the unvalidated contributor reward as wallet credit",async()=>{state.mutate.mockResolvedValue({...receipt,contributorReward:{amount:25}});render(<MerchantScannerStation/>);enter();submit();await screen.findByText("Sample benefit");expect(screen.queryByText(/PromoPoints/)).not.toBeInTheDocument();});
+ it("locks synchronous duplicate scanner events",async()=>{let resolve: (v:unknown)=>void;state.mutate.mockReturnValue(new Promise(r=>{resolve=r}));render(<MerchantScannerStation/>);act(()=>{state.scan?.("PR-ABC123");state.scan?.("PR-ABC123")});expect(state.mutate).toHaveBeenCalledTimes(1);await act(async()=>resolve(receipt));await screen.findByText("Sample benefit");});
+ it("refuses new validation while offline",()=>{Object.defineProperty(navigator,"onLine",{configurable:true,value:false});render(<MerchantScannerStation/>);expect(screen.getByLabelText("Redemption code")).toBeDisabled();act(()=>state.scan?.("PR-ABC123"));expect(state.mutate).not.toHaveBeenCalled();});
+ it("requires a recorded status, real id and parseable redeemed timestamp",()=>{expect(isConfirmedRedemption(receipt)).toBe(true);for(const x of [null,{}, {...receipt,id:""}, {...receipt,status:"claimed"}, {...receipt,redeemed_at:"invalid"}])expect(isConfirmedRedemption(x)).toBe(false);});
+ it.each([["es-419","Validar un canje","Código de canje"],["pt-BR","Validar um resgate","Código de resgate"]])("localizes action and entry in %s",(locale,title,label)=>{state.locale=locale;render(<MerchantScannerStation/>);expect(screen.getByRole("heading",{name:title})).toBeVisible();expect(screen.getByLabelText(label)).toBeVisible();});
+});

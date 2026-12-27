@@ -33,11 +33,11 @@ export function MerchantDashboardV2() {
   ];
 
   return (
-    <div data-role-workspace="merchant" className="dark min-w-0 space-y-6 pb-16 text-white">
-      <DashboardHero badge="Merchant workspace" title={localizedText("reliability.manage-your-offers-and-orders.ab02b48")} description={localizedText("reliability.keep-products-customer-actions-payments.a5f9ac9")} imageSrc={coffeeCode} actions={[{ label: localizedText("reliability.verify-a-customer-action.67f56ce"), onClick: () => handleTabChange("redemptions"), icon: QrCode }]} />
+    <div data-role-workspace="merchant" data-merchant-counter-workspace={activeTab === "redemptions" ? "" : undefined} className={activeTab === "redemptions" ? "min-w-0 space-y-4 pb-16 text-foreground" : "dark min-w-0 space-y-6 pb-16 text-white"}>
+      {activeTab !== "redemptions" ? <DashboardHero badge="Merchant workspace" title={localizedText("reliability.manage-your-offers-and-orders.ab02b48")} description={localizedText("reliability.keep-products-customer-actions-payments.a5f9ac9")} imageSrc={coffeeCode} actions={[{ label: localizedText("reliability.verify-a-customer-action.67f56ce"), onClick: () => handleTabChange("redemptions"), icon: QrCode }]} /> : null}
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <RoleWorkspaceTabs label={localizedText("reliability.merchant-workspace.fd0666e")} items={tabs} />
+        <RoleWorkspaceTabs label={localizedText("reliability.merchant-workspace.fd0666e")} items={tabs} adaptive={activeTab === "redemptions"} />
         <TabsContent value="demand" className="mt-0"><DiscoveryDemandInbox role="merchant" sceneId={searchParams.get("scene_id") || undefined} /></TabsContent>
         <TabsContent value="storefront" className="mt-0"><MerchantStorefrontConsole onOpenScanner={() => handleTabChange("redemptions")} /></TabsContent>
         <TabsContent value="redemptions" className="mt-0"><MerchantScannerStation /></TabsContent>

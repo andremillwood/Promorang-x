@@ -1,0 +1,22 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+const state=vi.hoisted(()=>({stream:vi.fn(),detect:vi.fn(),stop:vi.fn(),play:vi.fn()}));
+vi.mock("@/lib/nativeWebApis",()=>({requestCameraStream:state.stream}));
+vi.mock("@/i18n/I18nContext",()=>({useI18n:()=>({locale:"en"})}));
+import { OfferQrScanner } from "./OfferQrScanner";
+const source={getTracks:()=>[{stop:state.stop}]} as unknown as MediaStream;
+beforeEach(()=>{
+ state.stream.mockReset().mockResolvedValue(source);
+ state.detect.mockReset().mockResolvedValue([]);
+ state.stop.mockClear();state.play.mockReset().mockResolvedValue(undefined);
+ Object.defineProperty(window,"BarcodeDetector",{configurable:true,value:class {detect=state.detect}});
+ Object.defineProperty(navigator,"mediaDevices",{configurable:true,value:{getUserMedia:vi.fn()}});
+ vi.spyOn(HTMLMediaElement.prototype,"play").mockImplementation(state.play);
+});
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+it("no blank inactive camera; opens only on explicit action",()=>{render(<OfferQrScanner onCode={vi.fn()}/>);expect(screen.getByRole("button",{name:"Scan customer QR"})).toBeVisible();expect(document.querySelector("video")).toBeNull();expect(state.stream).not.toHaveBeenCalled();});
+it("unsupported decoder provides manual fallback without requesting camera",()=>{Object.defineProperty(window,"BarcodeDetector",{configurable:true,value:undefined});render(<OfferQrScanner onCode={vi.fn()}/>);expect(screen.getByRole("status")).toHaveTextContent("Camera scanning isn't available here.");expect(state.stream).not.toHaveBeenCalled();});
+it("permission denial closes the preview",async()=>{state.stream.mockResolvedValue(null);render(<OfferQrScanner onCode={vi.fn()}/>);fireEvent.click(screen.getByRole("button",{name:"Scan customer QR"}));await screen.findByRole("alert");expect(document.querySelector("video")).toBeNull();});
+it("late stream after unmount is stopped",async()=>{let resolve:(v:MediaStream)=>void;state.stream.mockReturnValue(new Promise(r=>{resolve=r}));const view=render(<OfferQrScanner onCode={vi.fn()}/>);fireEvent.click(screen.getByRole("button",{name:"Scan customer QR"}));view.unmount();await act(async()=>resolve(source));expect(state.stop).toHaveBeenCalledTimes(1);});
+it("disabling during in-flight detection suppresses callback, stops stream",async()=>{let resolve:(v:unknown[])=>void;state.detect.mockReturnValue(new Promise(r=>{resolve=r}));const onCode=vi.fn();const view=render(<OfferQrScanner onCode={onCode}/>);fireEvent.click(screen.getByRole("button",{name:"Scan customer QR"}));await waitFor(()=>expect(state.detect).toHaveBeenCalled());view.rerender(<OfferQrScanner onCode={onCode} disabled/>);await act(async()=>resolve([{rawValue:"PR-ABC123"}]));expect(onCode).not.toHaveBeenCalled();expect(state.stop).toHaveBeenCalled();});
+it("successful detection passes one normalized code and closes stream",async()=>{state.detect.mockResolvedValue([{rawValue:"promorang://offer/redeem/PR-ABC123"}]);const onCode=vi.fn();render(<OfferQrScanner onCode={onCode}/>);fireEvent.click(screen.getByRole("button",{name:"Scan customer QR"}));await waitFor(()=>expect(onCode).toHaveBeenCalledTimes(1));expect(onCode).toHaveBeenCalledWith("PR-ABC123");expect(state.stop).toHaveBeenCalled();expect(document.querySelector("video")).toBeNull();});

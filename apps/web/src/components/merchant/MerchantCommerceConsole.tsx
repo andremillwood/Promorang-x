@@ -17,7 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { summarizeMerchantLiveOps, type MerchantLiveOpsListing } from "@promorang/shared";
+import { summarizeMerchantLiveOps, summarizeFulfilledPurchaseValue, readMerchantMoney, type MerchantCurrencyTotals, type MerchantLiveOpsListing } from "@promorang/shared";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -26,6 +26,7 @@ type Sale = {
   sale_type?: string | null;
   status: string;
   amount_paid?: number | string | null;
+  currency?: string | null;
   points_paid?: number | string | null;
   redemption_code?: string | null;
   created_at: string;
@@ -68,10 +69,16 @@ type MerchantPaymentOrder = {
   commerce_order_items?: Array<{ product_name: string; quantity: number }>;
 };
 
-const money = (amount: number | string | null | undefined, currency = "USD") => {
-  const value = Number(amount || 0);
-  return new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency, maximumFractionDigits: 2 }).format(value);
+const money = (amount: unknown, currency: unknown, unavailable = "—") => {
+  const value = readMerchantMoney(amount, currency);
+  return value ? new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency: value.currency, currencyDisplay: "code", maximumFractionDigits: 2 }).format(value.amount) : unavailable;
 };
+const formatTotals = (totals: MerchantCurrencyTotals, unavailable: string) =>
+  [...totals.amounts.map(item => money(item.amount, item.currency)), ...(totals.unavailableCount ? [unavailable] : [])].join(", ") || "—";
+function readRows<T>(value: unknown, error: string, identity = "id"): T[] {
+  if (!Array.isArray(value) || !value.every(row => row && typeof row === "object" && typeof row[identity] === "string")) throw new Error(error);
+  return value as T[];
+}
 
 const receiptLabel = (receipt: ReceiptRow, t: (key: TranslationKey) => string) => {
   if (receipt.merchant_products?.name) return receipt.merchant_products.name;
@@ -89,72 +96,80 @@ const DIRECT_METHODS = [
   ["cash_on_delivery", "web.cashDelivery"],
 ] as const;
 
-export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { onOpenProducts?: () => void; onOpenValidation?: () => void }) {
+export function MerchantCommerceConsole(props: { onOpenProducts?: () => void; onOpenValidation?: () => void }) {
+  const { session } = useAuth();
+  return <MerchantCommerceOwner key={session?.user?.id || "signed-out"} {...props} />;
+}
+function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenProducts?: () => void; onOpenValidation?: () => void }) {
   const localizedText = useLocalizedText();
   const { t: webT, formatNumber } = useWebI18n();
   const { session } = useAuth();
+  const ownerId = session?.user?.id;
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [receiptDecision, setReceiptDecision] = useState<{receipt:ReceiptRow;status:"cancelled" | "refunded"} | null>(null);
   const [paymentOrder, setPaymentOrder] = useState<MerchantPaymentOrder | null>(null);
   const [paymentReference, setPaymentReference] = useState("");
+  const [showAll, setShowAll] = useState(false);
 
   const salesQuery = useQuery({
-    queryKey: ["merchant-sales-console"],
-    enabled: !!session?.access_token,
+    queryKey: ["merchant-sales-console", ownerId],
+    enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/merchant/sales`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadSalesError"));
-      return data as Sale[];
+      return readRows<Sale>(data, webT("web.loadSalesError"));
     },
   });
 
   const receiptsQuery = useQuery({
-    queryKey: ["merchant-commerce-receipts"],
-    enabled: !!session?.access_token,
+    queryKey: ["merchant-commerce-receipts", ownerId],
+    enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/merchant/receipts`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadReceiptsError"));
-      return (data.receipts || []) as ReceiptRow[];
+      return readRows<ReceiptRow>(data?.receipts, webT("web.loadReceiptsError"));
     },
   });
 
   const liveOpsQuery = useQuery({
-    queryKey: ["merchant-live-ops"],
-    enabled: !!session?.access_token,
+    queryKey: ["merchant-live-ops", ownerId],
+    enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/merchant/live-ops`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadOperationsError"));
-      return data as { listings: MerchantLiveOpsListing[]; receipts: ReceiptRow[]; moments: Array<{ id: string; title: string }>; live_moment_ids: string[] };
+      const error = webT("web.loadOperationsError");
+      if (!Array.isArray(data?.live_moment_ids) || data.live_moment_ids.some((id: unknown)=>typeof id !== "string")) throw new Error(error);
+      return { listings: readRows<MerchantLiveOpsListing>(data.listings,error), receipts: readRows<ReceiptRow>(data.receipts,error), moments: readRows<{id:string;title:string}>(data.moments,error), live_moment_ids: data.live_moment_ids as string[] };
     },
   });
   const merchantPaymentOrders = useQuery({
-    queryKey: ["merchant-payment-orders"],
-    enabled: !!session?.access_token,
+    queryKey: ["merchant-payment-orders", ownerId],
+    enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/merchant/commerce/merchant-payment-orders`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadOrdersError"));
-      return (data.orders || []) as MerchantPaymentOrder[];
+      return readRows<MerchantPaymentOrder>(data?.orders, webT("web.loadOrdersError"));
     },
   });
   const directMethods = useQuery({
-    queryKey: ["merchant-direct-payment-methods"],
-    enabled: !!session?.access_token,
+    queryKey: ["merchant-direct-payment-methods", ownerId],
+    enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
       const response = await fetch(`${API_URL}/api/merchant/commerce/direct-payment-methods`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadPaymentSettingsError"));
-      return data.methods as Array<{ method_type: string; active: boolean; instructions?: string | null; payment_link?: string | null }>;
+      return readRows<{ method_type: string; active: boolean; instructions?: string | null; payment_link?: string | null }>(data?.methods, webT("web.loadPaymentSettingsError"), "method_type");
     },
   });
   const saveDirectMethod = useMutation({
@@ -174,7 +189,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
       if (!response.ok) throw new Error(webT("web.savePaymentError"));
       return data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["merchant-direct-payment-methods"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["merchant-direct-payment-methods", ownerId] }),
   });
   const confirmMerchantPayment = useMutation({
     mutationFn: async ({ orderId, reference }: { orderId: string; reference: string }) => {
@@ -191,8 +206,8 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
       setPaymentOrder(null);
       setPaymentReference("");
       toast({ title: webT("web.paymentConfirmed"), description: webT("web.paidReceiptIssued") });
-      queryClient.invalidateQueries({ queryKey: ["merchant-payment-orders"] });
-      queryClient.invalidateQueries({ queryKey: ["merchant-commerce-receipts"] });
+      queryClient.invalidateQueries({ queryKey: ["merchant-payment-orders", ownerId] });
+      queryClient.invalidateQueries({ queryKey: ["merchant-commerce-receipts", ownerId] });
     },
     onError: (error) => toast({ title: webT("web.paymentNotConfirmed"), description: webT("web.tryAgain"), variant: "destructive" }),
   });
@@ -200,8 +215,8 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
     order.payment_status === "requires_payment" && new Date(order.reservation_expires_at).getTime() > Date.now()
   );
   const casesQuery = useQuery({
-    queryKey: ["merchant-commerce-cases"], enabled: !!session?.access_token,
-    queryFn: async () => { const response = await fetch(`${API_URL}/api/support/merchant/commerce-cases`, { headers: { Authorization: `Bearer ${session!.access_token}` } }); const data = await response.json(); if (!response.ok) throw new Error(webT("web.loadCasesError")); return data.cases as Array<any>; },
+    queryKey: ["merchant-commerce-cases", ownerId], enabled: !!session?.access_token && !!ownerId,
+    queryFn: async () => { const response = await fetch(`${API_URL}/api/support/merchant/commerce-cases`, { headers: { Authorization: `Bearer ${session!.access_token}` } }); const data = await response.json(); if (!response.ok) throw new Error(webT("web.loadCasesError")); return readRows<any>(data?.cases, webT("web.loadCasesError")); },
   });
   const openCases = (casesQuery.data || []).filter((item) => ["open", "in_progress"].includes(item.status));
   const respondToCase = async (caseId: string) => {
@@ -234,9 +249,9 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
         title: variables.status === "fulfilled" ? webT("web.receiptFulfilled") : variables.status === "cancelled" ? webT("web.receiptCancelled") : webT("web.receiptRefunded"),
         description: webT("web.queueUpdated"),
       });
-      queryClient.invalidateQueries({ queryKey: ["merchant-commerce-receipts"] });
-      queryClient.invalidateQueries({ queryKey: ["merchant-sales-console"] });
-      queryClient.invalidateQueries({ queryKey: ["merchant-live-ops"] });
+      queryClient.invalidateQueries({ queryKey: ["merchant-commerce-receipts", ownerId] });
+      queryClient.invalidateQueries({ queryKey: ["merchant-sales-console", ownerId] });
+      queryClient.invalidateQueries({ queryKey: ["merchant-live-ops", ownerId] });
     },
     onError: (error) => {
       toast({
@@ -255,13 +270,11 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
 
   const sales = salesQuery.data || [];
   const receipts = receiptsQuery.data || [];
-  const pendingSales = sales.filter((sale) => sale.status === "pending").slice(0, 6);
-  const pendingReceipts = receipts.filter((receipt) => ["issued", "pending"].includes(receipt.status)).slice(0, 6);
+  const pendingSales = sales.filter((sale) => sale.status === "pending");
+  const pendingReceipts = receipts.filter((receipt) => ["issued", "pending"].includes(receipt.status));
   const fulfilledReceipts = receipts.filter((receipt) => receipt.status === "fulfilled");
-  const fulfilledPurchaseValue = receipts
-    .filter((receipt) => receipt.receipt_type === "purchase" && receipt.status === "fulfilled")
-    .reduce((sum, receipt) => sum + Number(receipt.amount || 0), 0);
-  const recentActivity = receipts.slice(0, 8);
+  const fulfilledPurchaseValue = summarizeFulfilledPurchaseValue(receipts);
+  const recentActivity = showAll ? receipts : receipts.slice(0, 8);
   const liveOps = summarizeMerchantLiveOps(liveOpsQuery.data?.listings || [], liveOpsQuery.data?.receipts || []);
   const liveMomentNames = (liveOpsQuery.data?.moments || []).filter((moment) => liveOpsQuery.data?.live_moment_ids.includes(moment.id)).map((moment) => moment.title);
   const pressuredListings = (liveOpsQuery.data?.listings || []).filter((item) => item.inventory_quantity != null && Number(item.inventory_quantity) <= 5).slice(0, 5);
@@ -269,17 +282,20 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
   const stats = [
     { label: webT("web.openReservations"), value: pendingSales.length.toLocaleString(currentUiLocale()), icon: Bookmark, helper: webT("web.awaitingValidation") },
     { label: webT("web.fulfilledReceipts"), value: fulfilledReceipts.length.toLocaleString(currentUiLocale()), icon: BadgeCheck, helper: webT("web.completedPurchases") },
-    { label: webT("web.fulfilledValue"), value: money(fulfilledPurchaseValue), icon: ShoppingBag, helper: webT("web.fulfilledValueHelp") },
+    { label: webT("web.fulfilledValue"), value: formatTotals(fulfilledPurchaseValue, webT("web.unavailable")), icon: ShoppingBag, helper: webT("web.fulfilledValueHelp") },
     { label: webT("web.needsAttention"), value: pendingReceipts.length.toLocaleString(currentUiLocale()), icon: QrCode, helper: webT("web.issuedClaims") },
   ];
 
-  const isLoading = salesQuery.isLoading || receiptsQuery.isLoading;
+  const isLoading = false;
 
   const reads = [salesQuery, receiptsQuery, liveOpsQuery, merchantPaymentOrders, directMethods, casesQuery];
-  if (reads.some((query) => query.isError)) return <section role="alert" className="rounded-sm border border-destructive/30 p-5"><h2 className="text-xl font-semibold">{localizedText("reliability.orders-could-not-be-loaded.db57347")}</h2><p className="mt-2 text-sm text-muted-foreground">{localizedText("reliability.refresh-the-order-queue-before.760d958")}</p><Button variant="outline" className="mt-3" disabled={reads.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(reads.map((query) => query.refetch()))}>{localizedText("release.18")}</Button></section>;
+  if (!ownerId || !session?.access_token || reads.some((query) => query.isError)) return <section role="alert" className="rounded-sm border border-destructive/30 p-5"><h2 className="text-xl font-semibold">{localizedText("reliability.orders-could-not-be-loaded.db57347")}</h2><p className="mt-2 text-sm text-muted-foreground">{localizedText("reliability.refresh-the-order-queue-before.760d958")}</p><Button variant="outline" className="mt-3" disabled={reads.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(reads.map((query) => query.refetch()))}>{localizedText("release.18")}</Button></section>;
+
+  if (reads.some(query => !query.isSuccess)) return <section aria-busy="true" className="space-y-3"><p role="status">{webT("common.loading")}</p><Skeleton className="h-32" /><Skeleton className="h-48" /></section>;
 
   return (
     <section className="space-y-4">
+      <p className="text-sm text-muted-foreground">{webT("web.merchantReturnedRows")}</p>
       <Link className="block font-semibold text-orange-500" to="/merchant/acquisition">{localizedText("reliability.manage-tickets-bookings-leads-and.68ddc72")}</Link>
       <Dialog open={Boolean(receiptDecision)} onOpenChange={(open) => { if (!open && !updateReceiptStatus.isPending) setReceiptDecision(null); }}>
         <DialogContent onEscapeKeyDown={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }} onPointerDownOutside={(event) => { if (updateReceiptStatus.isPending) event.preventDefault(); }}>
@@ -305,13 +321,13 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
             <Button onClick={onOpenValidation} className="bg-orange-500 text-black hover:bg-orange-400"><QrCode className="mr-2 h-4 w-4" />{webT("web.openScannerCount")} {liveOps.needsAction} {webT("web.waiting")}</Button>
           </div>
           <div className="mt-5 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {[[webT("web.available"),liveOps.activeListings],[webT("web.lowStock"),liveOps.lowStock],[webT("web.soldOut"),liveOps.soldOut],[webT("web.needsAction"),liveOps.needsAction],[webT("web.fulfilled"),liveOps.fulfilled],[webT("web.attributed"),money(liveOps.attributedRevenue)]].map(([label,value])=><div key={label} className="rounded-sm  bg-white/[.04] p-3"><p className="text-xl font-black">{value}</p><p className="mt-1 text-[10px] uppercase tracking-wider text-white/45">{label}</p></div>)}
+            {[[webT("web.available"),liveOps.activeListings],[webT("web.lowStock"),liveOps.lowStock],[webT("web.soldOut"),liveOps.soldOut],[webT("web.needsAction"),liveOps.needsAction],[webT("web.fulfilled"),liveOps.fulfilled],[webT("web.fulfilledValue"),formatTotals(liveOps.fulfilledPurchaseValue, webT("web.unavailable"))]].map(([label,value])=><div key={label} className="rounded-sm  bg-white/[.04] p-3"><p className="text-xl font-black">{value}</p><p className="mt-1 text-[10px] uppercase tracking-wider text-white/45">{label}</p></div>)}
           </div>
           {pressuredListings.length ? <div className="mt-4 flex flex-wrap gap-2" aria-label={webT("web.stockAttention")}>{pressuredListings.map((item)=><button key={item.id} type="button" onClick={onOpenProducts} className={`rounded-full border px-3 py-2 text-xs font-bold ${Number(item.inventory_quantity) === 0 ? "border-red-400/30 bg-red-400/10 text-red-300" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>{item.name} · {Number(item.inventory_quantity) === 0 ? webT("web.soldOut") : webT("web.leftCount", { count: formatNumber(Number(item.inventory_quantity)) })}</button>)}</div> : null}
         </CardContent>
       </Card>
       {openCases.length ? <Card className="border border-red-500/25 bg-red-500/[.04]"><CardContent className="p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.22em] text-red-500">{webT("web.customerCases")}</p><h3 className="mt-1 text-xl font-black">{openCases.length} {webT("web.needResponse")}</h3></div><Badge variant="destructive">{webT("web.responseClock")}</Badge></div><div className="mt-4 space-y-2">{openCases.slice(0,4).map((item)=><div key={item.id} className="flex flex-col gap-3 rounded-sm border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold">{item.receipt?.merchant_products?.name || item.subject}</p><p className="mt-1 text-xs text-muted-foreground">{webT("web.commerceIssue")} {webT("web.due")} {item.merchant_response_due_at ? new Date(item.merchant_response_due_at).toLocaleString(currentUiLocale()) : webT("web.soon")}</p></div><Button size="sm" onClick={()=>respondToCase(item.id)}>{webT("commercial.respond.122")}</Button></div>)}</div></CardContent></Card> : null}
-      {awaitingMerchantPayments.length ? <Card className="border border-amber-500/25 bg-amber-500/[.05]"><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-[.22em] text-amber-600">{webT("web.paidDirectly")}</p><h3 className="mt-1 text-xl font-black">{awaitingMerchantPayments.length} {webT("web.awaitingConfirmation")}</h3><p className="mt-2 text-sm text-muted-foreground">{webT("web.verifyMoney")}</p><div className="mt-4 space-y-2">{awaitingMerchantPayments.map((order)=><div key={order.id} className="flex flex-col gap-3 rounded-sm border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-bold">{order.commerce_order_items?.map((item)=>`${item.quantity}× ${item.product_name}`).join(", ") || webT("web.merchantOrder")}</p><p className="mt-1 text-xs text-muted-foreground">{order.metadata?.merchant_payment_display_name || webT("web.directMerchantPayment")} {webT("web.expires")} {new Date(order.reservation_expires_at).toLocaleTimeString(currentUiLocale())}</p></div><div className="flex items-center gap-3"><strong>{money(order.total_amount, order.currency)}</strong><Button size="sm" disabled={confirmMerchantPayment.isPending} onClick={() => { confirmMerchantPayment.reset(); setPaymentReference(""); setPaymentOrder(order); }}>{webT("web.confirmMoney")}</Button></div></div>)}</div></CardContent></Card> : null}
+      {awaitingMerchantPayments.length ? <Card className="border border-amber-500/25 bg-amber-500/[.05]"><CardContent className="p-5"><p className="text-[10px] font-black uppercase tracking-[.22em] text-amber-600">{webT("web.paidDirectly")}</p><h3 className="mt-1 text-xl font-black">{awaitingMerchantPayments.length} {webT("web.awaitingConfirmation")}</h3><p className="mt-2 text-sm text-muted-foreground">{webT("web.verifyMoney")}</p><div className="mt-4 space-y-2">{awaitingMerchantPayments.map((order)=><div key={order.id} className="flex flex-col gap-3 rounded-sm border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-bold">{order.commerce_order_items?.map((item)=>`${item.quantity}× ${item.product_name}`).join(", ") || webT("web.merchantOrder")}</p><p className="mt-1 text-xs text-muted-foreground">{order.metadata?.merchant_payment_display_name || webT("web.directMerchantPayment")} {webT("web.expires")} {new Date(order.reservation_expires_at).toLocaleTimeString(currentUiLocale())}</p></div><div className="flex items-center gap-3"><strong>{money(order.total_amount, order.currency, webT("web.unavailable"))}</strong><Button size="sm" disabled={confirmMerchantPayment.isPending} onClick={() => { confirmMerchantPayment.reset(); setPaymentReference(""); setPaymentOrder(order); }}>{webT("web.confirmMoney")}</Button></div></div>)}</div></CardContent></Card> : null}
       <Card className="overflow-hidden border-border bg-card">
         <CardContent className="p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -323,7 +339,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => { salesQuery.refetch(); receiptsQuery.refetch(); liveOpsQuery.refetch(); }}>
+              <Button variant="outline" onClick={() => void Promise.allSettled(reads.map(query=>query.refetch()))}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 {webT("common.refresh")}
               </Button>
@@ -381,7 +397,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
               </div>
             ) : (
               <div className="space-y-2">
-                {pendingSales.map((sale) => (
+                {(showAll ? pendingSales : pendingSales.slice(0,6)).map((sale) => (
                   <div key={`sale-${sale.id}`} className="flex min-w-0 flex-col gap-3 rounded-sm border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <Badge variant="secondary" className="mb-2 capitalize">{commerceReceiptType(webT, sale.sale_type || "reservation")}</Badge>
@@ -390,11 +406,11 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
                     </div>
                     <div className="min-w-0 break-words sm:text-right">
                       <p className="font-mono text-xs font-black">{sale.redemption_code || webT("web.noCode")}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{money(sale.amount_paid || 0)}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{money(sale.amount_paid, sale.currency, webT("web.unavailable"))}</p>
                     </div>
                   </div>
                 ))}
-                {pendingReceipts.map((receipt) => (
+                {(showAll ? pendingReceipts : pendingReceipts.slice(0,6)).map((receipt) => (
                   <div key={`receipt-${receipt.id}`} className="flex flex-col gap-3 rounded-sm border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex-1">
                       <Badge variant="outline" className="mb-2 capitalize">{commerceReceiptType(webT, receipt.receipt_type)}</Badge>
@@ -402,7 +418,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
                       <p className="mt-1 text-xs text-muted-foreground">{new Date(receipt.occurred_at).toLocaleString(currentUiLocale())} · {commerceStatus(webT, receipt.status)}</p>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                      <p className="max-w-[140px] truncate font-mono text-xs font-black">{receipt.redemption_code || money(receipt.amount, receipt.currency)}</p>
+                      <p className="max-w-[140px] truncate font-mono text-xs font-black">{receipt.redemption_code || money(receipt.amount, receipt.currency, webT("web.unavailable"))}</p>
                       <Button
                         size="sm"
                         variant="outline"
@@ -466,7 +482,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
                         <p className="text-xs text-muted-foreground">{commerceReceiptType(webT, receipt.receipt_type)} · {commerceStatus(webT, receipt.status)}</p>
                       </div>
                       <div className="min-w-0 break-words sm:text-right">
-                        <p className="text-xs font-black">{Number(receipt.amount || 0) > 0 ? money(receipt.amount, receipt.currency) : receipt.redemption_code || "—"}</p>
+                        <p className="text-xs font-black">{Number(receipt.amount || 0) > 0 ? money(receipt.amount, receipt.currency, webT("web.unavailable")) : receipt.redemption_code || "—"}</p>
                         <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 opacity-0 transition group-hover:opacity-100">{webT("web.view")}</p>
                       </div>
                     </Link>
@@ -477,6 +493,7 @@ export function MerchantCommerceConsole({ onOpenProducts, onOpenValidation }: { 
           </CardContent>
         </Card>
       </div>
+      {(pendingSales.length > 6 || pendingReceipts.length > 6 || receipts.length > 8) ? <Button variant="outline" onClick={()=>setShowAll(value=>!value)}>{showAll ? webT("web.merchantShowLess") : webT("web.merchantShowMore")}</Button> : null}
     </section>
   );
 }
