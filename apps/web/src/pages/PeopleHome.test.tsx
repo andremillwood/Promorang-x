@@ -10,6 +10,8 @@ import type { ActivationReceipt } from "@/lib/stakeholder-activation";
 const state = vi.hoisted(() => ({
   city: { id: "kingston", name: "Kingston & St. Andrew" },
   error: false,
+  homeError:false,
+  homeLoading:false,
   fetching: false,
   retry: vi.fn(),
   moments: [] as Array<Record<string, unknown>>,
@@ -27,10 +29,11 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "synthetic-member-fixture", email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: "participant", roles: ["participant"] }) }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: state.city }) }));
-vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: { communities: [], card: {} }, isLoading: false }) }));
+vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: state.homeError || state.homeLoading ? undefined : { communities: [], card: {} }, isLoading: state.homeLoading, isError: state.homeError }) }));
 vi.mock("@tanstack/react-query", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-query")>();
   return {...actual,useQuery:({ queryKey }: {queryKey:string[]})=>{
+    if (queryKey[0].startsWith("movement-feed")) return {data:[],isLoading:false,isError:false};
     state.progressQueries.push(queryKey[0]);
     return {data:state.progress,isError:state.progressError,isLoading:state.progressLoading,isFetching:false,refetch:state.progressRetry};
   }};
@@ -40,7 +43,12 @@ vi.mock("@/hooks/useCanonicalMomentFeed", () => ({ useCanonicalMomentFeed: () =>
 vi.mock("@/hooks/useContentDistribution", () => ({ useContentDrops: () => ({ data: [] }) }));
 vi.mock("@/components/discovery/FindOrAskDemandRail", () => ({ FindOrAskDemandRail: () => null }));
 vi.mock("@/components/SaveButton", () => ({ SaveButton: () => null }));
-vi.mock("@/components/feed/ParticipationFeed", () => ({ ParticipationFeed: () => null }));
+vi.mock("@/hooks/usePublicContentDirectory",()=>({usePublicContentDirectory:()=>({data:[],isLoading:false,isError:false})}));
+vi.mock("@/hooks/useOffers", () => ({ usePublicOffers: () => ({data:[],isLoading:false,isError:false}) }));
+vi.mock("@/hooks/useListingDiscoveryPolls", () => ({ useListingDiscoveryPolls: () => ({data:[],isLoading:false,isError:false}) }));
+vi.mock("@/hooks/useScenes", () => ({ useScenes: () => ({data:[],isLoading:false,isError:false}) }));
+vi.mock("@/lib/marketing-attribution", () => ({ trackGrowthEvent: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase:{} }));
 vi.mock("@/components/discovery/FindOrAskEntry", () => ({ FindOrAskEntry: () => <input aria-label="Find or ask" /> }));
 vi.mock("@/i18n/I18nContext", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/i18n/I18nContext")>();
@@ -56,6 +64,7 @@ vi.mock("@/components/people/ExperienceShell", () => ({
 
 beforeEach(() => {
   state.error = false;
+  state.homeError=false;state.homeLoading=false;
   state.fetching = false;
   state.retry.mockClear();
   state.progress=null;state.progressError=false;state.progressLoading=false;state.progressRetry.mockClear();state.progressQueries.length=0;
@@ -73,12 +82,20 @@ beforeEach(() => {
 describe("participant dashboard", () => {
   it("shows Kingston listings under the composite city label and excludes remote or ended events", () => {
     render(<MemoryRouter><PeopleHome /></MemoryRouter>);
-    const calendar = document.querySelector('[aria-labelledby="now-next-title"]') as HTMLElement;
+    const calendar = document.querySelector('[aria-labelledby="movement-feed-title"]') as HTMLElement;
     expect(within(calendar).getByRole("link", { name: /Kingston music/ })).toHaveAttribute("href", "/moments/kingston-music");
     expect(within(calendar).queryByText("Miami music")).not.toBeInTheDocument();
     expect(within(calendar).queryByText("Ended event")).not.toBeInTheDocument();
     expect(calendar.querySelector(".participation-row--lead img")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level:1 })).toHaveTextContent("Alex");
+  });
+  it("keeps independent local feed inventory visible when the private home read is unavailable or pending",()=> {
+    state.homeError=true;
+    const {rerender}=render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.getByRole("link",{name:/Kingston music/})).toBeInTheDocument();
+    state.homeError=false;state.homeLoading=true;
+    rerender(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.getByRole("link",{name:/Kingston music/})).toBeInTheDocument();
   });
   it("uses the selected market when the visitor changes cities", () => {
     state.city = { id: "miami", name: "Miami" };
@@ -111,7 +128,7 @@ describe("one verified next action on member Today",()=>{
     expect(within(guide()).getByRole("link",{name:"Review your access"})).toHaveAttribute("href","/card#use-this");
     expect(within(guide()).queryByText("PRIVATE-FIXTURE")).toBeNull();
     expect(within(guide()).getAllByRole("link")).toHaveLength(1);
-    const calendar = document.querySelector(".member-calendar")!;
+    const calendar = document.querySelector(".participation-feed--unified")!;
     expect(calendar.compareDocumentPosition(guide()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it("labels a pending issuance as saved, not ready",()=>{
@@ -198,7 +215,7 @@ describe("one verified next action on member Today",()=>{
 it("preserves imported source label, honest precision and separate share controls in the member row", () => {
   state.moments = [{id:"local-import",title:"Local imported fixture",location:"Kingston",starts_at:"2099-01-02T20:00:00Z",effective_ends_at:"2099-01-03T00:00:00Z",timezone:"America/Jamaica",schedule_precision:"date",lifecycle:"upcoming",content_origin:"imported",reward:"Unverified fixture reward"}];
   render(<MemoryRouter initialEntries={["/today"]}><PeopleHome /></MemoryRouter>);
-  const calendar=document.querySelector('[aria-labelledby="now-next-title"]') as HTMLElement;
+  const calendar=document.querySelector('[aria-labelledby="movement-feed-title"]') as HTMLElement;
   const link=within(calendar).getByRole("link",{name:/Local imported fixture/});
   expect(link).toHaveAttribute("href","/moments/local-import");
   expect(link.textContent).toContain("External listing");

@@ -1,3 +1,4 @@
+import { MomentPieceAllocation } from "@/components/participation/PieceAllocationEvidence";
 import { MomentActions } from "@/pages/Growth";
 import { BrandImage } from "@/components/media/BrandImage";
 import { currentUiLocale } from "@/i18n/geo-locale";
@@ -94,6 +95,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
               <span className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-orange-400" />{moment.venue_name || moment.location || webT("web.locationOnMoment")}</span>
               {!isExternalPlan && moment.participant_count > 0 ? <span className="flex items-center gap-2"><Users className="h-4 w-4 text-orange-400" />{webT(moment.participant_count === 1 ? "web.participantOne" : "web.participantCount", { count: formatNumber(moment.participant_count) })}</span> : null}
             </div>
+            <MomentPieceAllocation moment={moment} />
           </div>
           <aside className="moment-entry-action">
             {isImportedListing ? <><ImportedEventSource sourceUrl={moment.external_source_url} compact={isExternalPlan} />

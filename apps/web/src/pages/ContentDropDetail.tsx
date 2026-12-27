@@ -197,6 +197,7 @@ export default function ContentDropDetail() {
                   <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">{t("drops.signal")}</p>
                   <h1 className="mt-3 max-w-4xl font-sans text-5xl font-black uppercase leading-[0.86] tracking-[-0.065em] sm:text-7xl">{drop.title}</h1>
                   <p className="mt-5 max-w-2xl text-base leading-7 text-white/60">{drop.description || t("dropDetail.defaultCopy")}</p>
+                  <PieceAllocationEvidence scope="content" />
                 </div>
               </div>
             </div>
@@ -229,7 +230,7 @@ export default function ContentDropDetail() {
                   <div className="flex items-center gap-2 text-primary"><ShoppingBag className="h-4 w-4"/><span className="text-[10px] font-black uppercase tracking-[.2em]">{t("dropDetail.commerce")}</span></div>
                   {contextQuery.isLoading ? <p className="mt-4 text-sm text-white/40">{webT("web.loadingContext")}</p> : contextQuery.error ? <p className="mt-4 text-sm text-red-200/70">Commerce context unavailable.</p> : context?.commerce.length ? <div className="mt-4 space-y-3">{context.commerce.slice(0,3).map(item=><Link key={item.id} to={`/shop/${item.id}`} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3"><span className="font-bold">{item.name}</span><span className="text-xs font-black text-primary">{item.price == null ? t("rewards.open") : `${item.currency || "USD"} ${item.price}`}</span></Link>)}</div> : <p className="mt-4 text-sm text-white/40">{t("dropDetail.noCommerce")}</p>}
                 </div>
-                {contextQuery.isLoading ? <div role="status" className="bg-[#0d0d0d] p-5"><h3>{t("dropDetail.piece")}</h3><p>{webT("web.loadingContext")}</p></div> : <PieceAllocationEvidence scope="content" state={contextQuery.error ? "unavailable" : "unknown"} />}
+
               </div>
             </section>
           </section>

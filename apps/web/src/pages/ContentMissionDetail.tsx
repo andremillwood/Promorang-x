@@ -1,3 +1,4 @@
+import { PieceAllocationEvidence } from "@/components/participation/PieceAllocationEvidence";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -162,7 +163,7 @@ export default function ContentMissionDetail() {
               {pulseState || "State not recorded"}
             </Badge>
           </div>
-          <div className="absolute bottom-8 left-6 right-6">
+          <div className="relative flex min-h-[560px] flex-col justify-end px-6 pb-8 pt-24">
             <p className="text-[11px] font-black uppercase tracking-[0.24em] text-white/70">
               {mission.content?.creator_name || "Creator not recorded"}
             </p>
@@ -172,6 +173,7 @@ export default function ContentMissionDetail() {
             <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">
               {mission.content?.description}
             </p>
+            {mission.content?.id ? <PieceAllocationEvidence scope="content" /> : null}
           </div>
         </div>
       </section>

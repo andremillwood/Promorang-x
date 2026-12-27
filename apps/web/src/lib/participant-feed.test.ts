@@ -29,6 +29,16 @@ describe("participant feed ranking", () => {
     expect(ranked.slice(0, 3).filter((item) => item.kind === "moment")).toHaveLength(2);
   });
 
+  it("can alternate kinds in the home grid and prioritize an actual live Moment", () => {
+    const now = Date.parse("2026-09-26T12:00:00Z");
+    const live = {...base("live","moment"),signals:{live:true,local:true,startsAt:"2026-09-26T10:00:00Z"}};
+    const next = {...base("next","moment"),signals:{local:true,startsAt:"2026-09-26T18:00:00Z"}};
+    const offer = base("offer","offer");
+    const ranked = rankParticipantFeed([next,live,offer],{now,maxConsecutive:1});
+    expect(ranked.map(x=>x.id)).toEqual(["live","offer","next"]);
+    expect(Number.isFinite(scoreParticipantFeedItem({...offer,signals:{freshAt:"invalid"}},now))).toBe(true);
+  });
+
   it("keeps Find or Ask behind immediately actionable inventory", () => {
     const ranked = rankParticipantFeed([
       base("ask", "find_or_ask"),

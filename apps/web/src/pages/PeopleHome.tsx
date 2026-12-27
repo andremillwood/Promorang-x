@@ -1,12 +1,8 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
-import { BrandImage } from "@/components/media/BrandImage";
-import { SaveButton } from "@/components/SaveButton";
-import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useState } from "react";
-import type { TranslationKey } from "@/i18n/translations";
-import { Archive, ArrowRight, Dumbbell, MoonStar, Music2, Palette, Radio, ShieldCheck, UtensilsCrossed, Users } from "lucide-react";
+import { Archive, ArrowRight, Radio, ShieldCheck, Users } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   firstGivenName,
@@ -18,7 +14,7 @@ import {
 import { useI18n } from "@/i18n/I18nContext";
 import { localizeLens, localizedGreeting } from "@/i18n/localize";
 import { useMarket } from "@/contexts/MarketContext";
-import { matchesCityHub } from "@/lib/city-hubs";
+import { isCurrentLocalMoment } from "@/services/moment-feed";
 import "./PeopleHome.css";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExperienceHome } from "@/hooks/usePeopleExperience";
@@ -31,36 +27,18 @@ import { ConsequenceReceipt } from "@/components/promorang/ConsequenceReceipt";
 import { DiscoveryDemandInbox } from "@/components/discovery/DiscoveryDemandInbox";
 import { resolveDemandRole } from "@/lib/discovery-demand";
 import { LiveLoopActions } from "@/components/promocard/LiveLoopActions";
-import { LiveReleaseSignal } from "@/components/content/LiveReleaseSignal";
 import { ParticipationFeed } from "@/components/feed/ParticipationFeed";
 import { FindOrAskDemandRail } from "@/components/discovery/FindOrAskDemandRail";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
-import { useContentDrops } from "@/hooks/useContentDistribution";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
-import { momentLifecycleLabel, type CanonicalMoment } from "@/services/moment-feed";
-import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
-import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { completedStakeholderActionIds } from "@/lib/stakeholder-action-progress";
-import heroMoments from "@/assets/hero-moments.jpg";
 import jazzNight from "@/assets/moments/jazz-night.jpg";
-import cookingClass from "@/assets/moments/cooking-class.jpg";
 import streetArt from "@/assets/moments/street-art.jpg";
-import hiking from "@/assets/moments/hiking.jpg";
-import boardGames from "@/assets/moments/board-games.jpg";
 import openMic from "@/assets/moments/open-mic.jpg";
 import coffeeCode from "@/assets/moments/coffee-code.jpg";
 import concert from "@/assets/moment-concert.jpg";
 
-// Display only the source precision. Date-only or missing zone must not
-// become a precise local time; an invalid timestamp contributes no label.
-export function memberMomentDate(moment: CanonicalMoment, locale: string) {
-  if (!moment.starts_at || !Number.isFinite(Date.parse(moment.starts_at))) return "";
-  const imported = moment.content_origin === "imported" || moment.content_origin === "scraped";
-  const exact = Boolean(moment.timezone && moment.schedule_precision !== "date" && (!imported || moment.schedule_precision === "exact"));
-  try {
-    return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", ...(exact ? { hour: "numeric", minute: "2-digit", timeZoneName: "short" } : {}), timeZone: moment.timezone || "UTC" }).format(new Date(moment.starts_at));
-  } catch { return ""; }
-}
+export { memberMomentDate } from "@/services/moment-feed";
 
 const money = (value: number) => value ? `J$${Math.round(value).toLocaleString(currentUiLocale())}` : "J$0";
 const OPERATOR_GUIDE_OPEN_KEY = "promorang.operator-guide-open";
@@ -72,14 +50,7 @@ const operatorGuideStartsOpen = () => {
   }
 };
 const PREVIEW_ROLES = ["participant", "creator", "host", "merchant", "brand"] as const;
-const vibeTracks = [
-  { key: "music", label: "Music", icon: Music2, image: jazzNight, href: "/discover?tab=moments&category=music" },
-  { key: "nightlife", label: "Nightlife", icon: MoonStar, image: heroMoments, href: "/discover?tab=moments&category=nightlife" },
-  { key: "food", label: "Food", icon: UtensilsCrossed, image: cookingClass, href: "/discover?tab=moments&category=food" },
-  { key: "creative", label: "Creative", icon: Palette, image: streetArt, href: "/discover?tab=content" },
-  { key: "wellness", label: "Fitness", icon: Dumbbell, image: hiking, href: "/discover?tab=moments&category=wellness" },
-  { key: "social", label: "Social", icon: Users, image: boardGames, href: "/discover?tab=moments&category=social" },
-];
+
 
 const stakeholderStages: Record<string, { kicker: string; title: string; cardLine: string; image: string }> = {
   creator: {
@@ -113,14 +84,12 @@ export default function PeopleHome() {
   const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const [operatorGuideOpen, setOperatorGuideOpen] = useState(operatorGuideStartsOpen);
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { user, profile, activeRole, roles } = useAuth();
   const workspaceRoles = (roles || []).filter((role) => ["host", "creator", "merchant", "brand", "agency", "admin"].includes(role));
   const { city } = useMarket();
   const home = useExperienceHome();
   const momentFeed = useCanonicalMomentFeed();
-  const contentDrops = useContentDrops("active");
-  const releaseDrops = contentDrops.data || [];
   const to = useExperiencePath();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -168,11 +137,11 @@ export default function PeopleHome() {
       ? t("people.peopleThisMonth", { count: data.peopleThisMonth })
       : lens.ticker;
 
-  if (home.isLoading) {
+  if (!isMemberWorkspace && home.isLoading) {
     return <ExperienceShell title={greeting} seoTitle={t("people.homeSeo")} description={description}><ExperienceLoading label={t("people.homeLoad")} /></ExperienceShell>;
   }
 
-  if (!data && home.isError) {
+  if (!isMemberWorkspace && !data && home.isError) {
     return (
       <ExperienceShell title={t("people.homeFallbackTitle")} eyebrow="PROMORANG">
         <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={home.isFetching} onClick={() => void home.refetch()} className="pr-world-primary disabled:opacity-50">{home.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} />
@@ -195,10 +164,7 @@ export default function PeopleHome() {
 
   if (isMemberWorkspace) {
     const localCity = city.name;
-    const localMoments = momentFeed.isError || momentFeed.isLoading ? [] : (momentFeed.data?.moments || []).filter((moment) =>
-      ["live","starting_soon","upcoming"].includes(moment.lifecycle) && matchesCityHub(moment, city)
-      && Date.parse(moment.effective_ends_at) > Date.now()
-    );
+    const localMoments = momentFeed.isError || momentFeed.isLoading ? [] : (momentFeed.data?.moments || []).filter((moment) => isCurrentLocalMoment(moment, city));
     const liveMoments = localMoments.slice(0, 2);
     const firstScene = data?.communities?.[0];
     const moveHref = String(world?.currentMove?.href || "");
@@ -224,45 +190,19 @@ export default function PeopleHome() {
         )}
       >
         <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
-        <nav className="member-category-rail participation-surface" aria-label={localizedText("reliability.explore-by-interest.bcf4d61")}>{vibeTracks.map(({ key, label, icon: Icon, href }) => <Link key={key} to={href}><Icon size={16} aria-hidden="true" />{t(`publicHome.category.${key}` as TranslationKey) || label}</Link>)}</nav>
-        {home.isError ? <p role="status" className="text-sm member-home-notice">{t("compression.refreshError")}</p> : null}
+
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">
             {PREVIEW_ROLES.map((item) => <Link key={item} to={`/app-preview?role=${item}`} data-active={lens.role === item} className="pr-world-chip">{item}</Link>)}
           </nav>
         ) : null}
 
-        {(liveMoments.length > 0 || momentFeed.isLoading || momentFeed.isError) ? <section aria-labelledby="now-next-title" className="member-calendar participation-surface">
-          <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-            <h2 id="now-next-title">{t(!liveMoments.length ? "publicHome.filterMoments" : liveMoments.some(moment => moment.lifecycle === "live" || moment.lifecycle === "starting_soon") ? "publicHome.happening" : "discover.upcoming")}</h2>
-            <Link to="/discover?tab=moments" className="pr-world-link">{t("publicHome.browseMoments")}</Link>
-          </div>
-          <div className="member-calendar-content">
-            {momentFeed.isLoading ? <div role="status" aria-label={t("people.homeLoad")} className="h-48 motion-safe:animate-pulse rounded-sm  bg-white/[.03]" /> : momentFeed.isError ? <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={momentFeed.isFetching} onClick={() => void momentFeed.refetch()} className="pr-world-primary disabled:opacity-50">{momentFeed.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} /> : liveMoments.length ? (
-              <div className="member-calendar-list">{liveMoments.map((moment) => {
-                const date = memberMomentDate(moment, locale);
-                const lifecycle = moment.lifecycle === "upcoming" && date ? null : momentLifecycleLabel(moment.lifecycle);
-                return <div key={moment.id} className="participant-moment-item member-calendar-row">
-                  <ParticipationLinkRow to={`/moments/${encodeURIComponent(moment.slug || moment.id)}`} title={moment.title} lead dataKind="moment"
-                    media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="(max-width: 767px) 48vw, 32vw" />}
-                    metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
-                    context={<>{moment.venue_name || moment.location || webT("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
-                    />
-                  <div className="participant-card-tools member-row-tools"><SaveButton momentId={moment.id} className="participant-save" /><ParticipantShare title={moment.title} href={`/moments/${encodeURIComponent(moment.slug || moment.id)}`} /></div>
-                </div>;
-              })}</div>
-            ) : <QuietEmpty title={t("release.82")} copy={t("compression.interestsCopy")} />}
-          </div>
-        </section> : null}
-
-        {liveMoments.length === 0 ? <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty /></div> : null}
-
-        <MemberJourneyGuide moment={suggestedMoment ? {
+        <div className="member-movement"><ParticipationFeed searchAbove unifiedHome afterInitial={<MemberJourneyGuide moment={suggestedMoment ? {
           title: suggestedMoment.title,
           href: `/moments/${encodeURIComponent(suggestedMoment.slug || suggestedMoment.id)}`,
-        } : null} preview={isPreview} />
+        } : null} preview={isPreview} />} /></div>
+        {home.isError ? <p role="status" className="text-sm member-home-notice">{t("compression.refreshError")}</p> : null}
 
-        {liveMoments.length > 0 ? <div className="member-movement"><ParticipationFeed searchAbove omitMoments showEmpty={false} /></div> : null}
 
         <section className="participant-wants member-legacy-region" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
 
@@ -282,11 +222,10 @@ export default function PeopleHome() {
 
         {world?.latestReturn ? <section className="member-legacy-region"><p className="pr-world-kicker">{t("compression.latest")}</p><div className="mt-4"><ConsequenceReceipt receipt={world.latestReturn} /></div></section> : null}
 
-        <details className="rounded-sm p-5 member-legacy-region">
+        {!world?.identity?.line ? <details className="rounded-sm p-5 member-legacy-region">
           <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("compression.optional")}</summary>
-          <LiveReleaseSignal drops={releaseDrops} />
-          {!world?.identity?.line ? <WorldInvitationCard invitation={invitation} /> : null}
-        </details>
+          <WorldInvitationCard invitation={invitation} />
+        </details> : null}
 
         {workspaceRoles.length ? (
           <section className="border-t border-white/10 pt-6 member-legacy-region">

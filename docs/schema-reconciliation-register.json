@@ -1639,6 +1639,34 @@
       "reference": "2026-12-26 live public.view_public_moment_directory relkind v, non-updatable aggregate view; anon/authenticated SELECT present. View requires open and active, excludes draft/submitted/reviewed/cancelled/archived/closed; imported current published or approved owned claim, canonical venue and scheduled start. Exact 12 selected/filter columns: UUID id, timestamptz starts_at, boolean is_active, nine text fields; no new write or authority.",
       "checkedAt": "2026-12-26T09:44:37Z",
       "test": "Read-only actual database SET LOCAL ROLE anon bounded Jamaica, active, upcoming ascending, limit 20 projection: five rows, five non-null ids/titles/start times. Synthetic MarketV8 tests cover public query, loading, unavailable and verified empty; existing read-only listing links, no checkout or claim. No customer records returned."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-content-directory.ts\",\"column\",\"public\",\"view_public_content_directory\",\"posted_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live catalog: public.view_public_content_directory is a view with explicit stakeholder_created/published predicate; anon and authenticated SELECT verified on all 18 exact fields, view direct INSERT/UPDATE/DELETE/TRUNCATE denied. Fixed PUBLIC_CONTENT_FIELDS literal (not caller-controlled): id, slug, title, description, media_url, platform, posted_at, category, city, city_slug, country, country_slug, location, venue_name, associated_brand_names, linked_moment_id, linked_moment_slug, linked_moment_title. id/linked_moment_id uuid, posted_at timestamptz, associated_brand_names array, remaining fields text. Read only with posted_at <= now, optional validated exact UUID, ordered and bounded 48 list/24 detail. No privileged client writes or changes to access.",
+      "checkedAt": "2026-12-27T05:43:00Z",
+      "test": "Read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows, 2 unique IDs and 2 dated titles; no record values accessed. Exact source synthetic public WebKit detail tests covered one bounded query, invalid no read, missing/error separation. 92 focused tests passed; existing protected source parity migration retained."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-content-directory.ts\",\"dynamic\",\"public\",\"view_public_content_directory\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-27 live catalog: public.view_public_content_directory is a view with explicit stakeholder_created/published predicate; anon and authenticated SELECT verified on all 18 exact fields, view direct INSERT/UPDATE/DELETE/TRUNCATE denied. Fixed PUBLIC_CONTENT_FIELDS literal (not caller-controlled): id, slug, title, description, media_url, platform, posted_at, category, city, city_slug, country, country_slug, location, venue_name, associated_brand_names, linked_moment_id, linked_moment_slug, linked_moment_title. id/linked_moment_id uuid, posted_at timestamptz, associated_brand_names array, remaining fields text. Read only with posted_at <= now, optional validated exact UUID, ordered and bounded 48 list/24 detail. No privileged client writes or changes to access.",
+      "checkedAt": "2026-12-27T05:43:00Z",
+      "test": "Read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows, 2 unique IDs and 2 dated titles; no record values accessed. Exact source synthetic public WebKit detail tests covered one bounded query, invalid no read, missing/error separation. 92 focused tests passed; existing protected source parity migration retained."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-content-directory.ts\",\"operation\",\"public\",\"view_public_content_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live catalog: public.view_public_content_directory is a view with explicit stakeholder_created/published predicate; anon and authenticated SELECT verified on all 18 exact fields, view direct INSERT/UPDATE/DELETE/TRUNCATE denied. Fixed PUBLIC_CONTENT_FIELDS literal (not caller-controlled): id, slug, title, description, media_url, platform, posted_at, category, city, city_slug, country, country_slug, location, venue_name, associated_brand_names, linked_moment_id, linked_moment_slug, linked_moment_title. id/linked_moment_id uuid, posted_at timestamptz, associated_brand_names array, remaining fields text. Read only with posted_at <= now, optional validated exact UUID, ordered and bounded 48 list/24 detail. No privileged client writes or changes to access.",
+      "checkedAt": "2026-12-27T05:43:00Z",
+      "test": "Read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows, 2 unique IDs and 2 dated titles; no record values accessed. Exact source synthetic public WebKit detail tests covered one bounded query, invalid no read, missing/error separation. 92 focused tests passed; existing protected source parity migration retained."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-content-directory.ts\",\"relation\",\"public\",\"view_public_content_directory\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live catalog: public.view_public_content_directory is a view with explicit stakeholder_created/published predicate; anon and authenticated SELECT verified on all 18 exact fields, view direct INSERT/UPDATE/DELETE/TRUNCATE denied. Fixed PUBLIC_CONTENT_FIELDS literal (not caller-controlled): id, slug, title, description, media_url, platform, posted_at, category, city, city_slug, country, country_slug, location, venue_name, associated_brand_names, linked_moment_id, linked_moment_slug, linked_moment_title. id/linked_moment_id uuid, posted_at timestamptz, associated_brand_names array, remaining fields text. Read only with posted_at <= now, optional validated exact UUID, ordered and bounded 48 list/24 detail. No privileged client writes or changes to access.",
+      "checkedAt": "2026-12-27T05:43:00Z",
+      "test": "Read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows, 2 unique IDs and 2 dated titles; no record values accessed. Exact source synthetic public WebKit detail tests covered one bounded query, invalid no read, missing/error separation. 92 focused tests passed; existing protected source parity migration retained."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
