@@ -80,3 +80,21 @@ button:not(:disabled),a,label:has(input) { cursor:pointer; }
  .demo-moment__block .participation-allocation__facts { grid-template-columns:repeat(3,minmax(0,1fr)); }
  .demo-moment__block .participation-allocation__facts div:last-child { grid-column:auto; }
 }
+.demo-moment__tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--participation-rule)}
+.demo-moment__tabs button{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--participation-muted);flex:1;min-width:0;padding:10px 4px;display:grid;justify-items:center;gap:5px;font-size:.72rem;line-height:1.15;font-weight:600}
+.demo-moment__tabs button[aria-current]{color:var(--participation-accent);border-bottom-color:var(--participation-accent)}
+.demo-moment__qr{display:grid;justify-items:center;gap:7px;background:white;color:#171715;border-radius:8px;padding:14px;margin:12px 0}
+.demo-moment__qr svg{max-width:100%;height:auto}
+.demo-moment__qr strong{color:#a33200;font-size:.8rem;text-align:center}
+.demo-moment__qr small{font-size:.72rem;text-align:center}
+.demo-moment__row{border:0;border-bottom:1px solid var(--participation-rule);background:none;color:var(--participation-accent);font-size:.84rem;font-weight:700;width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;min-height:48px;padding:10px 0}
+.demo-moment__detail{max-width:640px;margin:20px auto 0;display:grid;gap:16px}
+.demo-piece-art{aspect-ratio:1.75;background:#161616;color:#fe8842;display:grid;justify-items:center;align-content:center;gap:12px;border-radius:16px;border:1px solid #fe8842}
+.demo-piece-art--individual{background:#f9b96e;color:#21160f;border:0}
+.demo-piece-art span{font-weight:800}
+.demo-piece-art strong{font-size:.8rem}
+.demo-profile{display:flex;gap:15px;align-items:center;padding:16px 0}
+.demo-profile svg,.demo-moment__item>svg{color:var(--participation-accent);flex:none}
+.demo-moment__item{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:16px;background:var(--participation-panel);border-radius:12px}
+.demo-moment__item p{margin:4px 0;font-size:.85rem;color:var(--participation-muted)}
+.demo-moment__item button{grid-column:1/-1}

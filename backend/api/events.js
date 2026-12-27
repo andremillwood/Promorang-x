@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { supabase: supabaseAdmin } = require('../lib/supabase');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
-const ticketService = require('../services/ticketService');
 const dailyLayerService = require('../services/dailyLayerService');
 const {
     DEFAULT_GENERATION_HORIZON_DAYS,
@@ -1384,21 +1383,9 @@ router.get('/:id/ticket-tiers', async (req, res) => {
 // ============================================
 // PURCHASE TICKET (requires auth)
 // ============================================
-router.post('/:id/tickets/purchase', requireAuth, async (req, res) => {
-    try {
-        const userId = req.user?.id || req.user?.sub;
-        const { tier_id } = req.body;
-
-        if (!tier_id) {
-            return res.status(400).json({ success: false, error: 'tier_id is required' });
-        }
-
-        const ticket = await ticketService.issueTicket(userId, tier_id);
-        res.json({ status: 'success', data: { ticket }, message: 'Ticket purchased successfully' });
-    } catch (error) {
-        console.error('Error in POST /events/:id/tickets/purchase:', error);
-        res.status(500).json({ success: false, error: error.message || 'Failed to purchase ticket' });
-    }
+router.post('/:id/tickets/purchase', requireAuth, (_req, res) => {
+    // Legacy issuance / activation must not bypass canonical payment and admission authority.
+    return res.status(503).json({ success: false, code: 'LEGACY_TICKET_ADMISSION_HOLD', error: 'This legacy ticket action is unavailable.' });
 });
 
 // ============================================
@@ -1436,25 +1423,9 @@ router.get('/tickets/:ticketId', requireAuth, async (req, res) => {
 // ============================================
 // ACTIVATE TICKET / CHECK-IN VIA CODE
 // ============================================
-router.post('/:id/tickets/activate', requireAuth, async (req, res) => {
-    try {
-        const organizerId = req.user?.id || req.user?.sub;
-        const { activation_code } = req.body;
-
-        if (!activation_code) {
-            return res.status(400).json({ success: false, error: 'activation_code is required' });
-        }
-
-        const result = await ticketService.activateTicket(activation_code, organizerId);
-        if (result.success) {
-            res.json({ status: 'success', message: 'Ticket activated and user checked in' });
-        } else {
-            res.status(400).json({ success: false, error: result.error });
-        }
-    } catch (error) {
-        console.error('Error in POST /events/:id/tickets/activate:', error);
-        res.status(500).json({ success: false, error: 'Failed to activate ticket' });
-    }
+router.post('/:id/tickets/activate', requireAuth, (_req, res) => {
+    // Legacy issuance / activation must not bypass canonical payment and admission authority.
+    return res.status(503).json({ success: false, code: 'LEGACY_TICKET_ADMISSION_HOLD', error: 'This legacy ticket action is unavailable.' });
 });
 
 module.exports = router;

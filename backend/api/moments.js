@@ -200,18 +200,9 @@ router.post('/:id/close', requireAuth, async (req, res) => {
 });
 
 // POST /api/moments/:id/check-in - Verify and Check-in User
-router.post('/:id/check-in', requireAuth, async (req, res) => {
-    try {
-        const { ticket_id } = req.body;
-        // ticket_id is the entitlement ID or a special token
-        if (!ticket_id) return res.status(400).json({ error: 'Missing ticket_id' });
-
-        const result = await momentService.checkInUser(ticket_id, req.user.id);
-        res.json(result);
-    } catch (err) {
-        console.error('Check-in Error:', err);
-        res.status(400).json({ error: err.message });
-    }
+router.post('/:id/check-in', requireAuth, (_req, res) => {
+    // Entitlement-based legacy scan lacks event/operator binding; preserve guest RSVP and commercial routes.
+    return res.status(503).json({ success: false, code: 'LEGACY_TICKET_ADMISSION_HOLD', error: 'This legacy ticket action is unavailable.' });
 });
 
 // GET /api/moments/managed/list - List moments created by the authenticated user
@@ -245,20 +236,9 @@ router.get('/managed/list', requireAuth, async (req, res) => {
 });
 
 // Check-in / Join a Moment
-router.post('/check-in', async (req, res) => {
-    try {
-        const { ticketId, code } = req.body;
-        // Support Ticket ID or Raw Code (if we implement code lookup)
-        // For now, scan sends ticketId (from QR)
-
-        // Mock user for now if middleware not fully rigorous, but assuming req.user.id
-        const userId = req.user.id;
-
-        await momentService.checkInUser(ticketId, userId);
-        res.json({ success: true });
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
+router.post('/check-in', requireAuth, (_req, res) => {
+    // Entitlement-based legacy scan lacks event/operator binding; preserve guest RSVP and commercial routes.
+    return res.status(503).json({ success: false, code: 'LEGACY_TICKET_ADMISSION_HOLD', error: 'This legacy ticket action is unavailable.' });
 });
 
 module.exports = router;
