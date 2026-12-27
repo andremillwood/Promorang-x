@@ -58,7 +58,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   const navigate = useNavigate();
   const { activeRole, roles, setActiveRole, signOut, profile, user } = useAuth();
   const currentRole = activeRole || "participant";
-  const primaryNavigation = usePrimaryNavigationFallback(currentRole === "participant");
+  const primaryNavigation = usePrimaryNavigationFallback(currentRole === "participant", user ? "participant" : undefined);
   const currentRoleLabel = roleLabels[currentRole]?.label || "Participant";
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
   const displayName = firstGivenName({

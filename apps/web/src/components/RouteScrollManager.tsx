@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { persistPostAuthNext } from "@/lib/post-auth-next";
+import { isIOSStandalone } from "@/components/navigation/PrimaryNavigationLink";
+import { clearInstalledTabScroll, restoreInstalledTabPosition, takeInstalledTabRestore } from "@/lib/installed-tab-scroll";
 import {
   publicObjectReturnPath,
   shouldCapturePublicObjectAuthReturn,
@@ -42,7 +44,8 @@ function focusResumableAction(intent: ResumableIntent) {
 export default function RouteScrollManager() {
   const { t: webT } = useWebI18n();
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, loading, activeRole } = useAuth();
+  const scrollIdentity = useRef<string | null>(null);
   const [resumeIntent, setResumeIntent] = useState<ResumableIntent | null>(null);
   const previousLocationRef = useRef<PublicObjectLocation>({
     pathname: location.pathname,
@@ -110,13 +113,34 @@ export default function RouteScrollManager() {
 
   useEffect(() => {
     if (location.hash) return;
-
+    const installed = isIOSStandalone(navigator, window.matchMedia?.("(display-mode: standalone)").matches === true);
+    // Retain existing browser reset behavior. An installed document transition
+    // starts at the top until the exact one-use restore marker is consumed.
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: installed || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!isIOSStandalone(navigator, window.matchMedia?.("(display-mode: standalone)").matches === true)) return;
+    if (loading) return;
+    try {
+      const scope = !user ? "guest" : activeRole === "participant" ? "participant" : null;
+      // Never persist the identity. In-memory comparison clears numerical
+      // offsets on sign-in/out or workspace change. Auth pages clear too.
+      const identity = user ? `${user.id}:${activeRole || ""}` : "guest";
+      const changed = scrollIdentity.current !== null && scrollIdentity.current !== identity;
+      scrollIdentity.current = identity;
+      if (!scope || changed || ["/auth", "/post-login", "/onboarding"].includes(location.pathname)) {
+        clearInstalledTabScroll(sessionStorage);
+        return;
+      }
+      const offset = takeInstalledTabRestore(sessionStorage, new URL(window.location.href), scope);
+      if (offset !== null) return restoreInstalledTabPosition(offset);
+    } catch { /* Storage and scroll restoration are never routing requirements. */ }
+  }, [loading, user?.id, activeRole, location.pathname, location.search, location.hash]);
 
   const continueIntent = () => {
     if (!resumeIntent) return;
