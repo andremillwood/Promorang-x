@@ -3,103 +3,94 @@ import { Camera, CameraOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { decodeOfferRedeemPayload } from "@promorang/shared";
 import { requestCameraStream } from "@/lib/nativeWebApis";
+import { useI18n } from "@/i18n/I18nContext";
+import { merchantCounterCopy } from "@/i18n/merchant-counter-copy";
 
-type BarcodeDetectorLike = {
-  detect: (source: CanvasImageSource) => Promise<Array<{ rawValue?: string }>>;
-};
-
+type BarcodeDetectorLike = { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue?: string }>> };
 function createDetector(): BarcodeDetectorLike | null {
+  if (typeof window === "undefined") return null;
   const Detector = (window as Window & { BarcodeDetector?: new (options?: { formats?: string[] }) => BarcodeDetectorLike }).BarcodeDetector;
   if (!Detector) return null;
-  try {
-    return new Detector({ formats: ["qr_code"] });
-  } catch {
-    return null;
-  }
+  try { return new Detector({ formats: ["qr_code"] }); } catch { return null; }
 }
 
-export function OfferQrScanner({
-  onCode,
-  disabled,
-}: {
-  onCode: (code: string) => void;
-  disabled?: boolean;
-}) {
+export function OfferQrScanner({ onCode, disabled }: { onCode: (code: string) => void; disabled?: boolean }) {
+  const { locale } = useI18n();
+  const copy = merchantCounterCopy[locale];
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const onCodeRef = useRef(onCode);
+  const disabledRef = useRef(disabled);
   onCodeRef.current = onCode;
+  disabledRef.current = disabled;
+  const [supported] = useState(() => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && !!createDetector());
   const [active, setActive] = useState(false);
-  const [error, setError] = useState("");
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!active) return;
+    if (disabled) setActive(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!active || disabled) return;
     let stream: MediaStream | null = null;
     let frame = 0;
     let cancelled = false;
-
-    const start = async () => {
-      setError("");
-      stream = await requestCameraStream();
-      if (!stream) {
-        setError("This browser cannot open the camera. Type or paste the code instead.");
-        setActive(false);
-        return;
-      }
-      const video = videoRef.current;
-      if (!video) return;
-      video.srcObject = stream;
-      await video.play();
-      const detector = createDetector();
-      if (!detector) {
-        setError("Live QR scan is not available here. Type or paste the code from the pass.");
-        return;
-      }
-      const tick = async () => {
-        if (cancelled || !videoRef.current) return;
-        try {
-          const codes = await detector.detect(videoRef.current);
-          const raw = codes.find((item) => item.rawValue)?.rawValue;
-          if (raw) {
-            const code = decodeOfferRedeemPayload(raw);
-            if (code) {
-              onCodeRef.current(code);
-              setActive(false);
-              return;
-            }
-          }
-        } catch {
-          // keep scanning
-        }
-        frame = window.requestAnimationFrame(() => { void tick(); });
-      };
-      void tick();
+    const video = videoRef.current;
+    const stop = () => {
+      stream?.getTracks().forEach((track) => track.stop());
+      stream = null;
+      if (video) video.srcObject = null;
     };
-
+    const fail = () => {
+      stop();
+      if (!cancelled) { setError(true); setActive(false); setOpening(false); }
+    };
+    const start = async () => {
+      setOpening(true);
+      setError(false);
+      const detector = createDetector();
+      if (!detector || !video) { fail(); return; }
+      try {
+        const obtained = await requestCameraStream();
+        if (cancelled) { obtained?.getTracks().forEach((track) => track.stop()); return; }
+        if (!obtained) { fail(); return; }
+        stream = obtained;
+        video.srcObject = stream;
+        await video.play();
+        if (cancelled) { stop(); return; }
+        setOpening(false);
+        const tick = async () => {
+          if (cancelled || disabledRef.current) return;
+          try {
+            const codes = await detector.detect(video);
+            if (cancelled || disabledRef.current) return;
+            const code = codes.map(item => decodeOfferRedeemPayload(item.rawValue || "")).find(Boolean);
+            if (code) { stop(); setActive(false); onCodeRef.current(code); return; }
+          } catch { if (cancelled) return; }
+          if (!cancelled) frame = window.requestAnimationFrame(() => { void tick(); });
+        };
+        void tick();
+      } catch { fail(); }
+    };
     void start();
     return () => {
       cancelled = true;
       if (frame) window.cancelAnimationFrame(frame);
-      stream?.getTracks().forEach((track) => track.stop());
-      if (videoRef.current) videoRef.current.srcObject = null;
+      stop();
     };
-  }, [active]);
+  }, [active, disabled]);
 
+  if (!supported) return <p className="text-sm text-muted-foreground" role="status">{copy.cameraUnavailable}</p>;
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-        {active ? (
-          <video ref={videoRef} className="aspect-square w-full object-cover" muted playsInline autoPlay />
-        ) : (
-          <div className="flex aspect-square items-center justify-center p-6 text-center text-sm text-white/50">
-            Point the camera at the customer’s pass.
-          </div>
-        )}
-      </div>
-      <Button type="button" variant="outline" disabled={disabled} onClick={() => setActive((value) => !value)} className="w-full">
-        {active ? <CameraOff className="mr-2 h-4 w-4" /> : <Camera className="mr-2 h-4 w-4" />}
-        {active ? "Close camera" : "Scan customer QR"}
+      {active ? <div className="overflow-hidden rounded-xl bg-black"><video ref={videoRef} className="aspect-[4/3] max-h-64 w-full object-cover" muted playsInline autoPlay /></div> : null}
+      <Button type="button" variant={active ? "outline" : "secondary"} disabled={disabled} onClick={() => { setOpening(false); setError(false); setActive(value => !value); }} className="min-h-11 w-full gap-2">
+        {active ? <CameraOff className="h-4 w-4" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
+        {active ? copy.close : copy.camera}
       </Button>
-      {error ? <p className="text-xs text-amber-200">{error}</p> : null}
+      {active && opening ? <p className="text-sm text-muted-foreground" role="status">{copy.cameraBusy}</p> : null}
+      {error ? <p className="text-sm text-destructive" role="alert">{copy.cameraFailed}</p> : null}
     </div>
   );
 }

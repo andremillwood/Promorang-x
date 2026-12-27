@@ -254,6 +254,7 @@ router.get('/live-ops', requireAuth, async (req, res) => {
         ]);
         if (productsResult.error) throw productsResult.error;
         if (receiptsResult.error) throw receiptsResult.error;
+        if (!Array.isArray(productsResult.data) || !Array.isArray(receiptsResult.data)) throw new Error("Invalid live operations result");
 
         const listings = (productsResult.data || []).map((item) => ({
             ...item,
@@ -262,8 +263,9 @@ router.get('/live-ops', requireAuth, async (req, res) => {
         const momentIds = [...new Set(listings.map((item) => item.linked_moment_id).filter(Boolean))];
         let moments = [];
         if (momentIds.length) {
-            const { data } = await db.from('moments').select('id,title,starts_at,ends_at,status,venue_id').in('id', momentIds);
-            moments = data || [];
+            const { data, error } = await db.from('moments').select('id,title,starts_at,ends_at,status,venue_id').in('id', momentIds);
+            if (error || !Array.isArray(data)) throw new Error('Linked Moments unavailable');
+            moments = data;
         }
         const now = Date.now();
         const liveMomentIds = new Set(moments.filter((moment) => {
@@ -281,7 +283,7 @@ router.get('/live-ops', requireAuth, async (req, res) => {
         });
     } catch (error) {
         console.error('Error loading merchant live ops:', error);
-        res.status(500).json({ error: error.message || 'Failed to load live operations' });
+        res.status(503).json({ error: 'Failed to load live operations' });
     }
 });
 
@@ -578,14 +580,14 @@ router.get('/commerce/direct-payment-methods', requireAuth, async (req, res) => 
         const db = req.supabase || global.supabase;
         const { data, error } = await db.from('merchant_direct_payment_methods')
             .select('*').eq('merchant_id', req.user.id).order('display_name');
-        if (error) {
-            console.warn('[Merchant API] merchant_direct_payment_methods fetch warning:', error.message);
-            return res.json({ success: true, methods: [] });
+        if (error || !Array.isArray(data)) {
+            console.warn('[Merchant API] merchant_direct_payment_methods fetch warning:', error?.message || "Invalid read result");
+            return res.status(503).json({ success: false, error: "Merchant read unavailable" });
         }
-        res.json({ success: true, methods: data || [] });
+        res.json({ success: true, methods: data });
     } catch (error) {
-        console.warn('[Merchant API] direct payment methods error:', error.message);
-        res.json({ success: true, methods: [] });
+        console.warn('[Merchant API] direct payment methods error:', error?.message || "Invalid read result");
+        res.status(503).json({ success: false, error: "Merchant read unavailable" });
     }
 });
 
@@ -616,14 +618,14 @@ router.get('/commerce/merchant-payment-orders', requireAuth, async (req, res) =>
             .select('*,commerce_order_items(*)')
             .eq('merchant_id', req.user.id).eq('payment_collection', 'merchant')
             .order('created_at', { ascending: false }).limit(100);
-        if (error) {
-            console.warn('[Merchant API] commerce_orders fetch warning:', error.message);
-            return res.json({ success: true, orders: [] });
+        if (error || !Array.isArray(data)) {
+            console.warn('[Merchant API] commerce_orders fetch warning:', error?.message || "Invalid read result");
+            return res.status(503).json({ success: false, error: "Merchant read unavailable" });
         }
-        res.json({ success: true, orders: data || [] });
+        res.json({ success: true, orders: data });
     } catch (error) {
-        console.warn('[Merchant API] merchant payment orders error:', error.message);
-        res.json({ success: true, orders: [] });
+        console.warn('[Merchant API] merchant payment orders error:', error?.message || "Invalid read result");
+        res.status(503).json({ success: false, error: "Merchant read unavailable" });
     }
 });
 

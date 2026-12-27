@@ -1,19 +1,18 @@
-import { useI18n as useWebI18n } from "@/i18n/I18nContext";
+import { useI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Store } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import SEO from "@/components/SEO";
 import MerchantScannerStation from "@/components/merchant/MerchantScannerStation";
+import { merchantCounterCopy } from "@/i18n/merchant-counter-copy";
 
 export default function StaffScanner() {
-  const { t: webT } = useWebI18n();
+  const { locale } = useI18n();
+  const copy = merchantCounterCopy[locale];
   return (
-    <main className="min-h-screen bg-zinc-950 p-4 text-white sm:p-8">
-      <SEO title="Merchant Perk Redemption — Promorang" description="Validate and redeem a customer’s PromoCard perk." />
-      <div className="mx-auto max-w-3xl">
-        <header className="mb-6 flex items-center justify-between border-b border-zinc-800 pb-4">
-          <Link to="/dashboard" className="flex items-center gap-2 text-sm font-bold text-zinc-400 hover:text-white"><ArrowLeft className="h-4 w-4" /> {webT("nav.dashboard")}</Link>
-          <span className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-zinc-500"><Store className="h-4 w-4" /> Merchant tool</span>
-        </header>
+    <main data-merchant-counter-shell="" className="min-w-0 py-3 sm:py-6">
+      <SEO title={copy.title} description={copy.subtitle} />
+      <div className="mx-auto max-w-xl space-y-3">
+        <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" aria-hidden />{copy.back}</Link>
         <MerchantScannerStation />
       </div>
     </main>

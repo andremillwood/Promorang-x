@@ -1,176 +1,96 @@
-import { useLocalizedText } from "@/i18n/I18nContext";
-import { useI18n as useWebI18n } from "@/i18n/I18nContext";
-import { FormEvent, useEffect, useState } from "react";
-import { AlertTriangle, BadgeCheck, KeyRound, ReceiptText, ShieldCheck, Wifi, WifiOff } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, KeyRound } from "lucide-react";
 import { decodeOfferRedeemPayload } from "@promorang/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OfferFulfillmentQueue } from "@/components/offers/OfferFulfillmentQueue";
 import { OfferQrScanner } from "@/components/offers/OfferQrScanner";
-import { PromorangValidReceipt } from "@/components/promorang/SignatureObjects";
-import { PromorangSemanticMark } from "@/components/promorang/PromorangSemanticMark";
-import { useToast } from "@/hooks/use-toast";
-import { useRedeemOffer } from "@/hooks/useOffers";
+import { useRedeemOffer, type OfferIssuance } from "@/hooks/useOffers";
+import { useI18n } from "@/i18n/I18nContext";
+import { merchantCounterCopy } from "@/i18n/merchant-counter-copy";
+import "./MerchantScannerStation.css";
 
-export function MerchantScannerStation({ venueName = "Merchant station" }: { venueName?: string }) {
-  const localizedText = useLocalizedText();
-  const { t: webT } = useWebI18n();
-  const { toast } = useToast();
+type Receipt = OfferIssuance;
+export function isConfirmedRedemption(value: unknown): value is Receipt & { redeemed_at: string } {
+  const r = value as Partial<Receipt> | null;
+  return !!r && typeof r.id === "string" && !!r.id.trim() && r.status === "redeemed"
+    && typeof r.redeemed_at === "string" && Number.isFinite(Date.parse(r.redeemed_at));
+}
+
+export function MerchantScannerStation({ venueName }: { venueName?: string }) {
+  const { locale, formatDate, formatTime } = useI18n();
+  const copy = merchantCounterCopy[locale];
   const redeem = useRedeemOffer();
   const [code, setCode] = useState("");
-  const [lastRedemption, setLastRedemption] = useState<any>(null);
+  const [lastRedemption, setLastRedemption] = useState<(Receipt & { redeemed_at: string }) | null>(null);
   const [lastError, setLastError] = useState("");
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const mounted = useRef(true);
+  const receiptRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
+    mounted.current = true;
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
+    return () => { mounted.current = false; window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
-
+  useEffect(() => {
+    if (lastRedemption) receiptRef.current?.focus();
+  }, [lastRedemption]);
   const redeemCode = async (raw: string) => {
-    if (!online) {
-      setLastError("Validation is unavailable offline. The last confirmed receipt remains visible, but no new redemption will be recorded.");
-      return;
-    }
+    if (inFlight.current || redeem.isPending) return;
+    if (!online || (typeof navigator !== "undefined" && !navigator.onLine)) { setLastError(copy.offline); return; }
     const normalized = decodeOfferRedeemPayload(raw);
-    if (!normalized) {
-      setLastError("This code could not be read as a valid PROMORANG redemption code.");
-      return;
-    }
+    if (!normalized) { setLastError(copy.invalid); return; }
+    inFlight.current = true;
+    setBusy(true);
     setLastError("");
     try {
       const result = await redeem.mutateAsync({ code: normalized, notes: "merchant_scan" });
+      if (!mounted.current) return;
+      if (!isConfirmedRedemption(result)) { setLastError(copy.unavailableReceipt); return; }
       setLastRedemption(result);
       setCode("");
-      toast({ title: "Use validated", description: result.offers?.title || "The redemption was recorded." });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Check the code and try again.";
-      setLastError(message);
-      toast({ title: "Could not validate this use", description: message, variant: "destructive" });
-    }
+    } catch { if (mounted.current) setLastError(copy.failed); }
+    finally { inFlight.current = false; if (mounted.current) setBusy(false); }
   };
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    await redeemCode(code);
-  };
-
+  const submit = (event: FormEvent) => { event.preventDefault(); void redeemCode(code); };
+  const pending = busy || redeem.isPending;
   return (
-    <div className="space-y-8" data-proof-family="merchant-validation-slip">
-      <section className="overflow-hidden border border-emerald-500/20 bg-[#090c0b] text-white shadow-2xl">
-        <div className="border-b border-white/10 px-5 py-5 sm:px-7 sm:py-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-start gap-3">
-              <PromorangSemanticMark kind="proof" size={42} />
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">{localizedText("merchants.redemptions")}</p>
-                <h2 className="mt-1 font-sans text-2xl font-semibold tracking-tight">{localizedText("reliability.validate-a-redemption.3c7815b")}</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">{localizedText("reliability.scan-a-promocard-qr-or.41d79ad")}</p>
-              </div>
-            </div>
-            <span className={`inline-flex min-h-9 items-center gap-2 self-start border px-3 text-[10px] font-black uppercase tracking-[0.14em] ${online ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300" : "border-amber-500/25 bg-amber-500/10 text-amber-300"}`}>
-              {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              {online ? "Ready to validate" : "Offline · writes paused"}
-            </span>
-          </div>
+    <div className="min-w-0 space-y-6 text-foreground" data-proof-family="merchant-validation-slip" data-merchant-counter="">
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">{copy.title}</h1>
+          {venueName ? <p className="text-sm text-muted-foreground">{venueName}</p> : null}
+          <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
         </div>
-
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-          <div className="border-b border-white/10 bg-black/25 p-5 lg:border-b-0 lg:border-r sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">Counter station</p>
-                <h3 className="mt-1 break-words font-sans text-lg font-semibold">{venueName}</h3>
-              </div>
-
-            </div>
-            <div className="mt-5">
-              <OfferQrScanner disabled={redeem.isPending || !online} onCode={(value) => void redeemCode(value)} />
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/45">Use the camera for the PromoCard QR or switch to manual entry. Failed or duplicate validations remain visibly unrecorded.</p>
-          </div>
-
-          <div className="p-5 sm:p-7">
-            <form onSubmit={submit} className="space-y-3">
-              <label htmlFor="merchant-redemption-code" className="text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Manual code</label>
-              <Input
-                id="merchant-redemption-code"
-                value={code}
-                onChange={(event) => setCode(event.target.value.toUpperCase())}
-                placeholder="PR-XXXXXXXX"
-                autoCapitalize="characters"
-                autoComplete="off"
-                disabled={!online || redeem.isPending}
-                className="h-14 border-zinc-700 bg-zinc-950 font-mono text-lg uppercase tracking-[0.12em]"
-                aria-label="PromoCard redemption code"
-              />
-              <Button type="submit" disabled={!code.trim() || redeem.isPending || !online} className="h-12 w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
-                <KeyRound className="mr-2 h-4 w-4" />
-                {redeem.isPending ? webT("aftrhrs.doorChecking") : online ? "Validate use" : "Offline · unavailable"}
-              </Button>
-            </form>
-
-            {lastError ? (
-              <div role="alert" className="mt-4 flex items-start gap-3 border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-100">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-                <div><strong>Not recorded.</strong><p className="mt-1 text-amber-100/70">{lastError}</p></div>
-              </div>
-            ) : null}
-
-            {lastRedemption ? (
-              <div key={lastRedemption.id} data-pm="confirmed" className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,22rem)_1fr]">
-                <div>
-                  <div className="mb-3 flex items-center gap-2 text-emerald-300"><ReceiptText className="h-4 w-4" /><span className="text-[10px] font-black uppercase tracking-[0.16em]">Validation slip</span></div>
-                  <div className="bg-[#e8e1d4] p-3 text-black shadow-[0_20px_60px_rgba(0,0,0,.28)]">
-                    <PromorangValidReceipt
-                      title={lastRedemption.offers?.title || "PromoCard perk"}
-                      reference={lastRedemption.id}
-                      nextBenefit={lastRedemption.nextBenefit?.title}
-                    />
-                  </div>
-                </div>
-                <div className="border-y border-white/10 py-1">
-                  {[
-                    ["Validation", "Recorded", "One accepted entitlement use was written."],
-                    ["Purchase", "Not implied", "No purchase fact is created by validation."],
-                    ["Fulfillment", "Separate", "Completion remains in the fulfillment queue."],
-                  ].map(([label, state, detail]) => (
-                    <div key={label} className="grid gap-2 border-b border-white/10 py-4 last:border-b-0 sm:grid-cols-[.55fr_.55fr_1.4fr]">
-                      <strong className="text-sm">{label}</strong>
-                      <span className="text-[10px] font-black uppercase tracking-[.12em] text-emerald-300">{state}</span>
-                      <span className="text-xs leading-5 text-white/45">{detail}</span>
-                    </div>
-                  ))}
-                  {lastRedemption.contributorReward ? (
-                    <p className="border-t border-white/10 pt-4 text-xs text-emerald-200">Ambassador reward updated: {lastRedemption.contributorReward.amount} PromoPoints.</p>
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              <div className="mt-5  p-4 text-sm text-white/40">No validation has been confirmed in this session yet.</div>
-            )}
-          </div>
-        </div>
+        {!online ? <p role="status" className="rounded-lg bg-muted p-3 text-sm text-foreground">{copy.offline}</p> : null}
+        <OfferQrScanner disabled={pending || !online} onCode={(value) => void redeemCode(value)} />
+        <form onSubmit={submit} className="space-y-2">
+          <label htmlFor="merchant-redemption-code" className="block text-sm font-medium">{copy.manual}</label>
+          <Input id="merchant-redemption-code" value={code} onChange={event => setCode(event.target.value.toUpperCase())}
+            placeholder="PR-XXXXXXXX" autoCapitalize="characters" autoComplete="off" disabled={!online || pending} className="min-h-12 text-base" />
+          <Button data-counter-submit="" type="submit" disabled={!code.trim() || pending || !online} className="min-h-12 w-full gap-2">
+            <KeyRound className="h-4 w-4" aria-hidden />{pending ? copy.checking : copy.validate}
+          </Button>
+        </form>
+        {lastError ? <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/30 p-3 text-sm"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden /><div><strong>{copy.unconfirmed}</strong><p>{lastError}</p></div></div> : null}
       </section>
-
-      <section>
-        <div className="mb-3 flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-4 w-4 text-emerald-300" />
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">Fulfillment queue</p>
-            <p className="mt-1 text-sm text-white/50">{localizedText("reliability.review-validated-offers-that-still.9c96fdf")}</p>
-          </div>
-        </div>
-        <OfferFulfillmentQueue />
-      </section>
+      {lastRedemption ? <section ref={receiptRef} tabIndex={-1} role="status" className="space-y-3 rounded-2xl border border-border bg-card p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-6" data-pm="confirmed">
+        <div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden /><h2 className="text-lg font-semibold">{copy.lastReceipt}</h2></div>
+        <p className="text-xl font-semibold">{lastRedemption.offers?.title || copy.benefit}</p>
+        <dl className="grid gap-2 text-sm">
+          <div className="flex gap-2"><dt className="shrink-0 text-muted-foreground">{copy.reference}</dt><dd className="min-w-0 break-all">{lastRedemption.id}</dd></div>
+          <div className="flex gap-2"><dt className="shrink-0 text-muted-foreground">{copy.date}</dt><dd>{formatDate(lastRedemption.redeemed_at)} {formatTime(lastRedemption.redeemed_at)}</dd></div>
+        </dl>
+        <p className="text-sm text-muted-foreground">{copy.purchase}</p>
+        {/* A redemption receipt is not an authoritative contributor wallet credit. */}
+      </section> : null}
+      <section aria-label={copy.fulfillment}><OfferFulfillmentQueue /></section>
     </div>
   );
 }
-
 export default MerchantScannerStation;

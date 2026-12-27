@@ -1,0 +1,27 @@
+/* Only the counter uses the user's selected color scheme. The persistent
+   stakeholder navigation remains the established dark chrome. */
+[data-merchant-counter-shell], [data-merchant-counter-workspace], [data-merchant-counter] {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  color-scheme: light;
+}
+.dark [data-merchant-counter-shell], .dark [data-merchant-counter-workspace], .dark [data-merchant-counter] { color-scheme: dark; }
+[data-merchant-counter-shell] { border-radius: 1rem; padding-inline: .65rem; }
+[data-merchant-counter-workspace] { border-radius: .9rem; padding: .65rem; }
+[data-stakeholder-world] [data-merchant-counter] .bg-card { background-color: hsl(var(--card)) !important; }
+[data-stakeholder-world] [data-merchant-counter] .bg-background { background-color: hsl(var(--background)) !important; }
+[data-stakeholder-world] [data-merchant-counter] .text-foreground,
+[data-stakeholder-world] [data-merchant-counter-shell] .text-foreground,
+[data-stakeholder-world] [data-merchant-counter-workspace] .text-foreground { color: hsl(var(--foreground)) !important; }
+[data-stakeholder-world] [data-merchant-counter] .text-muted-foreground,
+[data-stakeholder-world] [data-merchant-counter-shell] .text-muted-foreground,
+[data-stakeholder-world] [data-merchant-counter-workspace] .text-muted-foreground { color: hsl(var(--muted-foreground)) !important; }
+[data-stakeholder-world] [data-merchant-counter] .border-border { border-color: hsl(var(--border)) !important; }
+[data-merchant-counter] .text-card-foreground { color: hsl(var(--card-foreground)); }
+[data-merchant-counter] input { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
+[data-stakeholder-world] [data-merchant-counter-shell] {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  padding: .75rem;
+}
+[data-merchant-counter] [data-counter-submit] { color: #15110e; font-weight: 650; }

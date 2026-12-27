@@ -1,5 +1,7 @@
+import { API_BASE_URL } from "@/lib/api";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -64,11 +66,14 @@ interface Product {
 }
 
 const ProductCatalogManager = () => {
+    const { session } = useAuth();
+    return <OwnerProductCatalog key={session?.user?.id || "signed-out"} />;
+};
+const OwnerProductCatalog = () => {
   const { t: webT } = useWebI18n();
     const { user, session } = useAuth();
     const { toast } = useToast();
-    const [products, setProducts] = useState<Product[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
@@ -94,35 +99,21 @@ const ProductCatalogManager = () => {
         terms_conditions: "",
     });
 
-    useEffect(() => {
-        if (session?.access_token) {
-            fetchProducts();
-        }
-    }, [session]);
-
-    const fetchProducts = async () => {
-        setIsLoading(true);
-        try {
-            const response = await fetch(`${API_URL}/api/merchant/products`, {
-                headers: {
-                    'Authorization': `Bearer ${session?.access_token}`,
-                },
-            });
-
-            if (!response.ok) throw new Error('Failed to fetch products');
-
+    const ownerId = session?.user?.id;
+    const catalog = useQuery({
+        queryKey: ["merchant-product-catalog", ownerId],
+        enabled: !!session?.access_token && !!ownerId,
+        queryFn: async ({ signal }) => {
+            const response = await fetch(`${API_BASE_URL}/merchant/products`, { signal, headers: { Authorization: `Bearer ${session?.access_token}` } });
+            if (!response.ok) throw new Error(webT("web.merchantCatalogUnavailable"));
             const data = await response.json();
-            setProducts(data);
-        } catch (error: any) {
-            toast({
-                title: webT("kyc.error"),
-                description: error.message,
-                variant: "destructive",
-            });
-        } finally {
-            setIsLoading(false);
-        }
-    };
+            if (!Array.isArray(data) || data.some(row => !row || typeof row.id !== "string")) throw new Error(webT("web.merchantCatalogUnavailable"));
+            return data as Product[];
+        },
+    });
+    const products = catalog.data ?? [];
+    const isLoading = !catalog.isSuccess;
+    const fetchProducts = () => catalog.refetch();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -269,6 +260,8 @@ const ProductCatalogManager = () => {
         return inventory <= (product.low_stock_threshold || 10);
     };
 
+    if (!ownerId || !session?.access_token || catalog.isError) return <section role="alert" className="space-y-3 p-4"><h2 className="font-semibold">{webT("web.merchantCatalogUnavailable")}</h2><Button variant="outline" disabled={catalog.isFetching || !ownerId} onClick={()=>void fetchProducts()}>{webT("common.refresh")}</Button></section>;
+    if (isLoading) return <section aria-busy="true" className="p-4"><p role="status">{webT("common.loading")}</p></section>;
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -548,7 +541,7 @@ const ProductCatalogManager = () => {
                 <CardHeader>
                     <CardTitle>{webT("findOrAsk.resultProducts")}</CardTitle>
                     <CardDescription>
-                        {products.length} product{products.length !== 1 ? 's' : ''} in catalog
+                        {webT("web.merchantCatalogCount", {count:products.length})}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
