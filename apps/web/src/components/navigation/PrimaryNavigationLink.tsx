@@ -1,6 +1,7 @@
 import { useEffect, useRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { Link, NavLink, useHref, useLinkClickHandler, useLocation, useResolvedPath } from "react-router-dom";
 import { localeFromPath, stripLocalePrefix } from "@/i18n/locale-routing";
+import { rememberInstalledTabTransition, type TabScrollScope } from "@/lib/installed-tab-scroll";
 
 // Limit the installed-iOS fallback to existing primary navigation from known
 // browse surfaces. Nested routes such as editing, check-in and checkout are
@@ -65,8 +66,8 @@ function hasBlockedEditing() {
   return Array.from(document.querySelectorAll(editableSelector)).some(hasPotentialDraft);
 }
 
-type PrimaryNavigationPolicy = { enabled: boolean; allowDocument: (href: string, event: MouseEvent<HTMLAnchorElement>) => boolean };
-export function usePrimaryNavigationFallback(allowed: boolean): PrimaryNavigationPolicy {
+type PrimaryNavigationPolicy = { enabled: boolean; allowDocument: (href: string, event: MouseEvent<HTMLAnchorElement>) => boolean; rememberScroll?: (href: string) => void };
+export function usePrimaryNavigationFallback(allowed: boolean, scope?: TabScrollScope): PrimaryNavigationPolicy {
   const location = useLocation();
   const routeKey = `${location.key}:${location.pathname}${location.search}${location.hash}`;
   const edit = useRef({ routeKey, dirty: false });
@@ -89,7 +90,11 @@ export function usePrimaryNavigationFallback(allowed: boolean): PrimaryNavigatio
     currentHref: window.location.href, href,
     modified: event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || (event.currentTarget.target !== "" && event.currentTarget.target !== "_self"),
     dirty: edit.current.dirty, blocked: hasBlockedEditing(),
-  }) };
+  }), rememberScroll: scope ? href => {
+    try {
+      rememberInstalledTabTransition(sessionStorage, new URL(window.location.href), new URL(href, window.location.href), scope, window.scrollY);
+    } catch { /* Never interfere with the verified iPhone navigation fallback. */ }
+  } : undefined };
 }
 
 type PrimaryNavigationLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
@@ -116,5 +121,6 @@ export function PrimaryNavigationLink({ to, policy, navLink, onClick, target, ..
     // Do not intercept a safe same-origin anchor: the browser performs one
     // native document navigation, without touching authentication storage.
     if (!policy.allowDocument(href, event)) spaClick(event);
+    else policy.rememberScroll?.(href);
   }} />;
 }

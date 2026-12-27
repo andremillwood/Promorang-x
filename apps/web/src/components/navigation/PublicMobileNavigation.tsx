@@ -8,7 +8,7 @@ export function PublicMobileNavigation() {
   const { t } = useI18n();
   const { pathname, search } = useLocation();
   const { user, activeRole, loading } = useAuth();
-  const primaryNavigation = usePrimaryNavigationFallback(!loading && (!user || activeRole === "participant"));
+  const primaryNavigation = usePrimaryNavigationFallback(!loading && (!user || activeRole === "participant"), user ? "participant" : "guest");
   const offers = (pathname === "/discover" && ["perks", "offers"].includes(new URLSearchParams(search).get("tab") || "")) || /^\/offers(\/|$)/.test(pathname);
   const items = [
     { href: "/", label: t("publicHome.navHome"), icon: Home, active: pathname === "/" },
