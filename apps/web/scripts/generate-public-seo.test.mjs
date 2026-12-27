@@ -64,6 +64,13 @@ test("SEO generator projects current feed, paginates, filters, and owns metadata
     const sitemap = await file("sitemap.xml");
     assert.ok(sitemap.includes("/moments/weekly"));
     assert.ok(!sitemap.includes("/moments/old"));
+    // The public test Moment is a standalone noindex document, never inventory.
+    for (const prefix of ["", "/es", "/pt-br"]) assert.ok(!sitemap.includes(prefix + "/moments/demo-experience"));
+    assert.ok(!sitemap.includes("/moment-demo.html"));
+    const demo = await readFile(join(previous, "moment-demo.html"), "utf8");
+    assert.ok(demo.includes('name="robots" content="noindex,nofollow,noarchive"'));
+    assert.ok(demo.includes("connect-src 'none'"));
+    assert.ok(!demo.includes("application/ld+json"));
     assert.ok(sitemap.includes("/venues/venue-501"));
     assert.ok(sitemap.includes("/for-merchants"));
     assert.ok(sitemap.includes("/hosting"));

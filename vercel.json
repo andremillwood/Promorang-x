@@ -6,6 +6,18 @@
   "outputDirectory": "apps/web/dist",
   "rewrites": [
     {
+      "source": "/moments/demo-experience",
+      "destination": "/moment-demo.html"
+    },
+    {
+      "source": "/es/moments/demo-experience",
+      "destination": "/moment-demo.html"
+    },
+    {
+      "source": "/pt-br/moments/demo-experience",
+      "destination": "/moment-demo.html"
+    },
+    {
       "source": "/api/backend/:path*",
       "destination": "https://api.promorang.co/api/:path*"
     },
