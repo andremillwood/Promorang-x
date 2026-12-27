@@ -161,6 +161,39 @@ async function getProductById(productId) {
 }
 
 /**
+ * Merchant-only detail lookup. Keep the existing internal sale lookup separate
+ * because the elevated database connection does not enforce client RLS.
+ */
+async function getOwnedProductById(productId, merchantId) {
+    if (!merchantId) return null;
+    const { data, error } = await supabase
+        .from('merchant_products')
+        .select('*')
+        .eq('id', productId)
+        .eq('merchant_id', merchantId)
+        .maybeSingle();
+    if (error) throw error;
+    return data || null;
+}
+
+// Only fields used by the current merchant catalog editor are accepted here.
+// Identifiers, attribution, settlement/economy counters and ownership are not
+// client-editable, even for an otherwise eligible owner.
+const CATALOG_EDITOR_FIELDS = new Set([
+    'name', 'description', 'category', 'price', 'price_usd',
+    'points_cost', 'price_points', 'inventory_quantity', 'inventory_count',
+    'low_stock_threshold', 'discount_type', 'discount_value', 'image_url',
+    'listing_kind', 'fulfillment_mode', 'booking_url', 'service_duration_minutes',
+    'service_capacity', 'visibility', 'expires_at', 'terms_conditions',
+]);
+
+function validateCatalogEditorUpdate(updates) {
+    return updates && typeof updates === 'object' && !Array.isArray(updates)
+        && Object.keys(updates).length > 0
+        && Object.keys(updates).every(key => CATALOG_EDITOR_FIELDS.has(key));
+}
+
+/**
  * Update product
  * @param {string} productId - Product ID
  * @param {string} merchantId - Merchant user ID (for authorization)
@@ -169,6 +202,11 @@ async function getProductById(productId) {
  */
 async function updateProduct(productId, merchantId, updates) {
     try {
+        if (!validateCatalogEditorUpdate(updates)) {
+            const error = new Error('Unsupported catalog update fields');
+            error.statusCode = 422;
+            throw error;
+        }
         const normalizedUpdates = { ...updates };
 
         if (normalizedUpdates.price === undefined && normalizedUpdates.price_usd !== undefined) {
@@ -207,6 +245,7 @@ async function updateProduct(productId, merchantId, updates) {
         return data;
     } catch (error) {
         console.error('Error updating product:', error);
+        if (error.statusCode === 422) throw error;
         throw new Error(`Failed to update product: ${error.message}`);
     }
 }
@@ -575,6 +614,7 @@ module.exports = {
     createProduct,
     getProductsByMerchant,
     getProductById,
+    getOwnedProductById,
     updateProduct,
     deleteProduct,
 

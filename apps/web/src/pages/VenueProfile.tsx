@@ -20,7 +20,9 @@ import { toast } from "sonner";
 import { useI18n } from "@/i18n/I18nContext";
 import { importedListingCopy } from "@/i18n/imported-listing-copy";
 import { AFTRHRS_COPY, SEA_DECK_VENUE_ID } from "@promorang/shared";
-import { CurrentArc } from "@/components/marketing/MarketingPhysics";
+import { discoveryWorkspaceCopy } from "@/i18n/discovery-workspace-copy";
+import { commerceDisplayPrice } from "@/lib/commerce-display-price";
+import "@/components/discovery/DiscoveryWorkspace.css";
 import { importedListingClaimPath } from "@/lib/imported-listing-claims";
 import { ClaimedVenueEditor } from "@/components/venues/ClaimedVenueEditor";
 
@@ -102,6 +104,7 @@ interface PublicMomentDirectoryRow {
 export default function VenueProfile() {
   const { t: webT } = useI18n();
   const { t, locale } = useI18n();
+  const copy = discoveryWorkspaceCopy[locale] || discoveryWorkspaceCopy.en;
   const { slug = "" } = useParams<{ slug: string }>();
 
   const venueQuery = useQuery({
@@ -209,14 +212,18 @@ export default function VenueProfile() {
     return current ? [{ ...item, starts_at: current.starts_at, ends_at: current.ends_at || null }] : [];
   });
   const nextMoment = moments.find((item) => item.starts_at && new Date(item.starts_at).getTime() >= Date.now()) || moments[0] || null;
-  const content = contentQuery.data || [];
+  const momentsUnavailable = momentsQuery.isError || currentFeed.isError;
+  const momentsLoading = momentsQuery.isLoading || currentFeed.isLoading;
+  const content = contentQuery.isError ? [] : contentQuery.data || [];
   const commerceListings = commerceQuery.data || [];
   const discoveries = discoveryQuery.data || [];
   const merchantsAtVenue = Array.from(new Map(commerceListings.filter((listing) => listing.merchant_user_id).map((listing) => [listing.merchant_user_id, listing])).values()).slice(0, 4);
   const enrichmentOpportunities = enrichmentQuery.data || [];
   const isLoading = venueQuery.isLoading;
+  const noCurrent = !momentsUnavailable && !momentsLoading && !commerceQuery.isError && !commerceQuery.isLoading && moments.length === 0 && commerceListings.length === 0;
 
 
+  if (venueQuery.isError) return <main className="participation-surface discovery-workspace"><div className="discovery-workspace-inner" role="alert"><h1 className="discovery-workspace-title">{copy.venueUnavailable}</h1><Button variant="outline" onClick={()=>void venueQuery.refetch()}>{t("release.18")}</Button></div></main>;
   if (!isLoading && !venue) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
@@ -231,7 +238,7 @@ export default function VenueProfile() {
   }
 
   return (
-    <main className="marketing-cinematic public-object-page min-h-screen bg-[#050505] text-white">
+    <main className="participation-surface discovery-workspace">
       {venue && (
         <SEO
           title={[venue.name, [venue.city, venue.country].filter(Boolean).join(", ")].filter(Boolean).join(" in ")}
@@ -264,69 +271,22 @@ export default function VenueProfile() {
         </div>
       ) : venue ? (
         <>
-          <section className="public-object-hero relative overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.2),transparent_34%),linear-gradient(135deg,rgba(9,9,9,0.98),rgba(22,22,22,0.94))] px-5 pb-12 pt-20 text-white sm:px-6">
-            <CurrentArc variant="hero" className="marketing-hero-current" />
-            <div className="relative mx-auto max-w-[1320px]">
-            <Button asChild variant="ghost" className="mb-5 w-fit">
-              <Link to={venue.country_slug ? buildLocationPath(venue.country_slug, venue.city_slug) : "/explore/moments"}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {t("venueProfile.back")}
-              </Link>
-            </Button>
-
-            <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-end">
-              <div className="flex flex-col gap-4">
-                <Badge variant="outline" className="w-fit border-primary/35 bg-primary/10 text-[11px] font-black uppercase tracking-[0.24em] text-primary">
-                  {t("venueProfile.label")}
-                </Badge>
-                <div>
-                  <div className="flex flex-wrap items-center gap-3"><h1 className="max-w-4xl text-5xl font-black uppercase leading-[0.88] tracking-[-0.065em] sm:text-7xl">{venue.name}</h1></div>
-                  <p className="mt-4 max-w-3xl text-base leading-7 text-white/68">
-                    {venue.description || t("venueProfile.fallback")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {venue.listing_status === "unclaimed" ? <Badge variant="outline">{t("venueProfile.unclaimed")}</Badge> : null}
-                  {venue.venue_type && <Badge variant="secondary">{venue.venue_type}</Badge>}
-                  {venue.avg_rating ? (
-                    <Badge variant="secondary">
-                      <Star className="mr-1 h-3.5 w-3.5" />
-                      {venue.avg_rating.toFixed(1)}
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary">{t("venueProfile.activeMoments", { count: venue.active_moments_count || 0 })}</Badge>
-                </div>
-                {venue.listing_status === "unclaimed" ? (
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/68">
-                    <p>{t("venueProfile.unclaimedCopy")}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <Button asChild size="sm" variant="secondary"><Link to={importedListingClaimPath("venue", venue.id)}>{t("venueProfile.claim")}</Link></Button>
-                      {venue.source_url ? <a href={venue.source_url} target="_blank" rel="noreferrer" className="text-xs underline">{venue.attribution_text || t("venueProfile.source")}</a> : null}
-                    </div>
-                  </div>
-                ) : null}
-                <ClaimedVenueEditor venueId={venue.id} />
-                <div className="flex flex-wrap gap-4 text-sm text-white/62">
-                  <span className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-primary" />
-                    {formatLocationLabel(venue.city, venue.country) || venue.location || t("venueProfile.locationPending")}
-                  </span>
-                  {venue.address && <span>{venue.address}</span>}
-                </div>
-
-              </div>
-              <aside className="border-t border-white/15 pt-5 lg:border-l lg:border-t-0 lg:pl-7">
-                <p className="text-[10px] font-black uppercase tracking-[.18em] text-primary">At this place</p>
-                <h2 className="mt-3 font-serif text-3xl font-bold">{nextMoment ? "Something is happening here." : commerceListings.some(hasActionableCommerceListing) ? "Something is available here." : "Keep this place on your radar."}</h2>
-                <p className="mt-3 text-sm leading-6 text-white/50">{nextMoment ? nextMoment.title : commerceListings[0]?.name || "Explore the public activity connected to this place."}</p>
-                {nextMoment ? <Link to={`/moments/${nextMoment.slug || nextMoment.id}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-primary px-5 text-sm font-black text-black">Open next Moment <ArrowLeft className="h-4 w-4 rotate-180"/></Link> : null}
-                {commerceListings.length ? <a href="#offers" className="mt-2 inline-flex min-h-11 w-full items-center justify-between border border-white/15 px-5 text-xs font-black uppercase tracking-[.08em]">See what's available <ShoppingBag className="h-4 w-4"/></a> : null}
-              </aside>
+          <div className="discovery-workspace-inner">
+          <section className="discovery-place-hero">
+            <Link className="discovery-workspace-link" to={venue.country_slug ? buildLocationPath(venue.country_slug, venue.city_slug) : "/explore/moments"}><ArrowLeft size={16} aria-hidden />{t("venueProfile.back")}</Link>
+            {Array.isArray(venue.images) && venue.images.length && (typeof venue.images[0] === "string" ? venue.images[0] : venue.images[0]?.url) ? <img className="discovery-place-photo" src={typeof venue.images[0] === "string" ? venue.images[0] : venue.images[0]?.url} alt={venue.name}/> : null}
+            <h1 className="discovery-workspace-title">{venue.name}</h1>
+            <div className="discovery-place-facts">
+              {venue.venue_type ? <span>{venue.venue_type}</span> : null}
+              {typeof venue.avg_rating === "number" && venue.avg_rating > 0 ? <span><Star size={14} aria-hidden />{venue.avg_rating.toFixed(1)}</span> : null}
+              <span><MapPin size={15} aria-hidden />{venue.address || formatLocationLabel(venue.city,venue.country) || venue.location || t("venueProfile.locationPending")}</span>
             </div>
-            </div>
+            {venue.description ? <p className="discovery-workspace-note">{venue.description}</p> : null}
+            {nextMoment && !momentsUnavailable && !momentsLoading ? <Link className="discovery-workspace-primary mt-3" to={`/moments/${encodeURIComponent(nextMoment.slug || nextMoment.id)}`}>{nextMoment.title}<ArrowRight size={16} aria-hidden /></Link> : !commerceQuery.isError && commerceListings.some(hasActionableCommerceListing) ? <a className="discovery-workspace-primary mt-3" href="#offers">{copy.offers}<ArrowRight size={16} aria-hidden /></a> : null}
+            {venue.listing_status === "unclaimed" ? <div className="discovery-place-status"><p>{t("venueProfile.unclaimed")}</p><div className="flex flex-wrap gap-x-3"><Link className="discovery-workspace-link" to={importedListingClaimPath("venue",venue.id)}>{copy.claim}</Link>{venue.source_url ? <a className="discovery-workspace-link" href={venue.source_url} target="_blank" rel="noreferrer">{venue.attribution_text || copy.source}</a> : null}</div></div> : null}
+            <ClaimedVenueEditor venueId={venue.id} />
           </section>
-
-          <div id="place-about" className="mx-auto max-w-[1320px] px-5 sm:px-6">
+          <div id="place-about" className="min-w-0">
           {venue.listing_status === "unclaimed" && enrichmentOpportunities.length > 0 ? (
             <section className="mt-8 rounded-[2rem] border border-primary/20 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.14),transparent_40%),rgba(255,255,255,0.025)] p-6 sm:p-8">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -345,16 +305,17 @@ export default function VenueProfile() {
             </section>
           ) : null}
 
-          <div className="mt-10 space-y-12">
-            <section>
+          <div className="mt-5 space-y-6">
+            {noCurrent ? <p className="discovery-workspace-note">{copy.noCurrent}</p> : null}
+            {momentsUnavailable || momentsLoading || moments.length > 0 ? <section>
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-black uppercase tracking-[-0.035em] text-foreground">{t("venueProfile.momentsTitle")}</h2>
-                  <p className="text-sm text-muted-foreground">{t("venueProfile.momentsCopy")}</p>
+                  <h2 className="text-xl font-bold tracking-tight text-foreground">{t("venueProfile.momentsTitle")}</h2>
+
                 </div>
-                <Badge variant="secondary">{moments.length}</Badge>
+
               </div>
-              {moments.length > 0 ? (
+              {momentsUnavailable ? <div role="alert" className="discovery-workspace-section"><p>{copy.momentsUnavailable}</p><button className="discovery-workspace-link" type="button" onClick={()=>void Promise.allSettled([momentsQuery.refetch(),currentFeed.refetch()])}>{t("release.18")}</button></div> : momentsLoading ? <p role="status" className="discovery-workspace-note">{t("common.loading")}</p> : moments.length > 0 ? (
                 <MasonryGrid columns={{ sm: 1, md: 2, lg: 3 }} gap={24}>
                   {moments.map((moment) => (
                     <MomentCard
@@ -368,18 +329,18 @@ export default function VenueProfile() {
                   ))}
                 </MasonryGrid>
               ) : (
-                <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center text-muted-foreground">
+                <div className="discovery-workspace-note py-3">
                   {t("venueProfile.noMoments")}
                 </div>
               )}
-            </section>
+            </section> : null}
 
             {discoveries.length > 0 ? (
               <section id="place-discoveries">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[.18em] text-primary">More worth knowing</p>
-                    <h2 className="mt-2 text-2xl font-black uppercase tracking-[-0.035em] text-foreground">Discoveries around this place</h2>
+                    <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">Discoveries around this place</h2>
                   </div>
                   <Badge variant="secondary">{discoveries.length}</Badge>
                 </div>
@@ -396,27 +357,27 @@ export default function VenueProfile() {
 
             {merchantsAtVenue.length > 0 ? (
               <section id="place-merchants">
-                <div className="mb-5"><p className="text-[10px] font-black uppercase tracking-[.18em] text-primary">Available here</p><h2 className="mt-2 text-2xl font-black uppercase tracking-[-0.035em] text-foreground">Merchants connected to this place</h2></div>
+                <div className="mb-5"><p className="text-[10px] font-black uppercase tracking-[.18em] text-primary">Available here</p><h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">Merchants connected to this place</h2></div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {merchantsAtVenue.map((merchant) => <Link key={merchant.merchant_user_id} to={`/storefront/${merchant.merchant_user_id}`} className="group flex items-center justify-between rounded-2xl border border-border bg-card p-5"><div><p className="text-sm font-black text-foreground">{merchant.merchant_name || webT("storefront.local")}</p><p className="mt-1 text-xs text-muted-foreground">See what they have available.</p></div><ArrowRight className="h-4 w-4 text-primary transition group-hover:translate-x-1"/></Link>)}
                 </div>
               </section>
             ) : null}
 
-            <section id="offers">
+            {commerceQuery.isError || commerceQuery.isLoading || commerceListings.length > 0 ? <section id="offers">
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-black uppercase tracking-[-0.035em] text-white">{t("venueProfile.offersTitle")}</h2>
-                  <p className="text-sm text-muted-foreground">{t("venueProfile.offersCopy")}</p>
+                  <h2 className="text-xl font-bold tracking-tight text-foreground">{t("venueProfile.offersTitle")}</h2>
+
                 </div>
-                <Badge variant="secondary">{commerceListings.length}</Badge>
+
               </div>
               {commerceQuery.isError ? (
-                <div role="alert" className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center text-muted-foreground">
+                <div role="alert" className="discovery-workspace-note py-3">
                   <p>{importedListingCopy[locale].offersUnavailable}</p>
                   <Button variant="outline" className="mt-4" onClick={() => commerceQuery.refetch()}>{t("release.18")}</Button>
                 </div>
-              ) : commerceListings.length > 0 ? (
+              ) : commerceQuery.isLoading ? <p role="status" className="discovery-workspace-note">{t("common.loading")}</p> : commerceListings.length > 0 ? (
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {commerceListings.map((listing) => (
                     <div key={listing.listing_id} className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
@@ -448,9 +409,7 @@ export default function VenueProfile() {
                         </div>
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-lg font-bold text-foreground">
-                            {typeof listing.price === "number"
-                              ? new Intl.NumberFormat(currentUiLocale(), { style: "currency", currency: listing.currency || "USD" }).format(listing.price)
-                              : webT("auth.open")}
+                            {commerceDisplayPrice(listing.price,listing.currency,locale) || t("commerce.askMerchant")}
                           </p>
                           {listing.booking_url && hasActionableCommerceListing(listing) ? (
                             <Button asChild size="sm">
@@ -470,17 +429,17 @@ export default function VenueProfile() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center text-muted-foreground">
+                <div className="discovery-workspace-note py-3">
                   {t("venueProfile.noOffers")}
                 </div>
               )}
-            </section>
+            </section> : null}
 
-            {Array.isArray(venue.images) && venue.images.length > 0 ? (
+            {Array.isArray(venue.images) && venue.images.length > 1 ? (
               <section className="mb-10">
-                <h2 className="mb-5 text-2xl font-black uppercase tracking-[-0.035em] text-foreground">{webT("launch.place")}</h2>
+                <h2 className="mb-5 text-xl font-bold tracking-tight text-foreground">{webT("launch.place")}</h2>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {venue.images.slice(0, 6).map((image, index) => {
+                  {venue.images.slice(1, 6).map((image, index) => {
                     const url = typeof image === "string" ? image : image.url;
                     const alt = typeof image === "string" ? venue.name : image.alt || venue.name;
                     return url ? <img key={`${url}-${index}`} src={url} alt={alt} className="h-48 w-full rounded-2xl object-cover" /> : null;
@@ -489,26 +448,27 @@ export default function VenueProfile() {
               </section>
             ) : null}
 
-            <section id="place-content">
+            {contentQuery.isError || contentQuery.isLoading || content.length > 0 ? <section id="place-content">
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-black uppercase tracking-[-0.035em] text-foreground">{t("venueProfile.linkedContent")}</h2>
-                  <p className="text-sm text-muted-foreground">{t("venueProfile.linkedContentCopy")}</p>
+                  <h2 className="text-xl font-bold tracking-tight text-foreground">{t("venueProfile.linkedContent")}</h2>
+
                 </div>
-                <Badge variant="secondary">{content.length}</Badge>
+
               </div>
-              {content.length > 0 ? (
+              {contentQuery.isError ? <div role="alert" className="discovery-workspace-section"><p>{copy.contentUnavailable}</p><button type="button" className="discovery-workspace-link" onClick={()=>void contentQuery.refetch()}>{t("release.18")}</button></div> : contentQuery.isLoading ? <p role="status" className="discovery-workspace-note">{t("common.loading")}</p> : content.length > 0 ? (
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {content.map((item) => (
                     <PublicContentCard key={item.id} item={item} />
                   ))}
                 </div>
               ) : (
-                <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center text-muted-foreground">
+                <div className="discovery-workspace-note py-3">
                   {t("venueProfile.noContent")}
                 </div>
               )}
-            </section>
+            </section> : null}
+          </div>
           </div>
           </div>
         </>
