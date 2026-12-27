@@ -5,7 +5,7 @@ import { ParticipationLinkRow } from "@/components/participation/ParticipationPr
 import { matchesCityHub } from "@/lib/city-hubs";
 import { HomeOpportunities } from "./HomeOpportunities";
 import type { TranslationKey } from "@/i18n/translations";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { ArrowRight, Camera, Compass, Heart, Megaphone, MoonStar, Palette, Radio, ShoppingBag, Store, UtensilsCrossed, WalletCards } from "lucide-react";
 import { Link } from "react-router-dom";
 import { discoveryLocation, formatDiscoveryCategory } from "@promorang/shared";
@@ -20,6 +20,7 @@ import { discoverPathHref } from "@/lib/discovery-path";
 import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import type { CanonicalMoment } from "@/services/moment-feed";
 import "./PublicMarketHome.css";
+import { desktopHomeCopy } from "@/i18n/desktop-home-copy";
 
 const categories = [
   { key: "nightlife", icon: MoonStar }, { key: "food", icon: UtensilsCrossed },
@@ -66,10 +67,20 @@ function MomentTile({ moment }: { moment: CanonicalMoment }) {
 
 export default function PublicMarketHome() {
   const growthT = useGrowthText();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const { city, country } = useMarket();
   const marketName = city.name === "All Jamaica" ? "Jamaica" : city.name;
+  const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1024px)")?.matches === true);
+  useEffect(() => {
+    const query = window.matchMedia?.("(min-width: 1024px)");
+    if (!query) return;
+    const update = () => setDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const desktopLead = desktopHomeCopy[locale];
   const cityFilter = city.id === "all-jamaica" ? undefined : city.name;
   const { data: momentFeed, isLoading: momentsLoading, isError: momentsError, refetch: retryMoments } = useCanonicalMomentFeed();
   const { data: discoveries = [], isLoading: discoveriesLoading, isError: discoveriesError, refetch: retryDiscoveries } = useDiscoveries({ city: cityFilter, limit: 12 });
@@ -92,13 +103,16 @@ export default function PublicMarketHome() {
     <main className="promorang-discovery-home public-home-first participation-surface min-h-screen min-w-0">
       <div className="public-home-wrap">
         <header className="public-home-intro" aria-labelledby="home-intro-title">
-          <h1 className="sr-only" id="home-intro-title">{t("publicHome.title")}</h1>
-          <div id="ask" className="public-home-discover-tools">
+          <div className="public-home-desktop-lead">
+            <h1 className={desktop ? "public-home-desktop-title" : "sr-only"} id="home-intro-title">{desktop ? <>{desktopLead.heading} <span>{marketName}</span></> : t("publicHome.title")}</h1>
+            {desktop ? <p>{desktopLead.copy}</p> : null}
+          </div>
+          <div className="public-home-search-block"><div id="ask" className="public-home-discover-tools">
             <FindOrAskEntry source="home" city={marketName} compact className="public-home-search" />
           </div>
           <nav aria-label={t("publicHome.categoryNavigation")} className="public-home-categories">
             {categories.map(({ key, icon: Icon }) => <Link key={key} to={`/discover?category=${key}`}><Icon size={18} aria-hidden="true" />{t(`publicHome.category.${key}` as TranslationKey)}</Link>)}
-          </nav>
+          </nav></div>
         </header>
 
         <div id="feed-start" className="public-home-feed">
@@ -123,8 +137,8 @@ export default function PublicMarketHome() {
           </section> : null}
 
           <section className="public-home-section public-home-opportunities" aria-labelledby="public-home-opportunities-title">
-            <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{t("homeIntro.boardTitle")}</h2><p>{t("homeOpportunity.intro")}</p></div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
-            <HomeOpportunities compact market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
+            <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{desktop ? desktopLead.opportunities : t("homeIntro.boardTitle")}</h2>{desktop ? null : <p>{t("homeOpportunity.intro")}</p>}</div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
+            <HomeOpportunities compact prioritizeNonMoments={desktop} market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
           </section>
 
           {wantsLoading ? <p className="public-home-notice" role="status">{t("publicDiscover.loadingWants")}</p> : wantsError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : wants.length ? <section id="wanted" aria-labelledby="public-home-wants-title" className="public-home-section">

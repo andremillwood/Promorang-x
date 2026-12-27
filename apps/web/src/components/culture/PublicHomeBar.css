@@ -25,3 +25,11 @@
  .public-home-bar--discover .public-home-settings > button:first-child svg:first-child { width:14px; height:14px; }
  .public-home-bar--discover .public-home-settings > button:first-child svg:last-child { width:12px; height:12px; }
 }
+.public-home-desktop-wordmark { display:none; }
+@media(min-width:1024px) {
+ .public-home-bar--landing .public-home-brand { gap:9px; }
+ .public-home-bar--landing .public-home-desktop-wordmark { display:inline; color:#fff; font-size:19px; font-weight:850; letter-spacing:-.035em; }
+ .public-home-bar--landing nav a { text-transform:none; letter-spacing:0; font-size:14px; font-weight:650; color:#e6e3dd; }
+ .public-home-bar--landing .public-home-controls>a { font-size:13px; text-transform:none; letter-spacing:0; box-shadow:none; padding-inline:16px; }
+ .public-home-bar--landing .marketing-current-nav-line { display:none; }
+}

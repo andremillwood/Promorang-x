@@ -295,3 +295,65 @@
 }
 .public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:clamp(1.25rem,3.8vw,1.7rem); font-weight:800; }
 .public-home-first .public-home-artwork-tile .participation-row--artwork .participation-row__context { font-size:.9375rem; }
+
+/* Desktop is a wide editorial city guide, not a horizontally scrolled phone feed.
+   The installed/mobile composition below 1024px is kept intact. */
+.public-home-desktop-lead { min-width:0; }
+@media(min-width:1024px) {
+ .public-home-first .public-home-wrap { max-width:1540px; padding:34px clamp(30px,3.6vw,60px) 72px; }
+ .public-home-first .public-home-intro { display:grid; grid-template-columns:minmax(0,1fr) minmax(350px, .95fr); align-items:center; gap:24px 40px; padding:6px 0 28px; border-bottom:1px solid var(--participation-rule); margin-bottom:16px; }
+ .public-home-first .public-home-desktop-title { margin:0; font:850 clamp(2rem,3.1vw,3.15rem)/1.08 var(--participation-type); letter-spacing:-.055em; color:var(--participation-ink); overflow-wrap:anywhere; text-transform:none; }
+ .public-home-desktop-title span { color:var(--participation-accent); }
+ .public-home-desktop-lead p { color:var(--participation-muted); margin-top:10px; font-size:.99rem; line-height:1.45; }
+ .public-home-search-block { min-width:0; }
+ .public-home-first .public-home-search { max-width:none; }
+ .public-home-categories { flex-wrap:wrap; overflow:visible; }
+ .public-home-categories a { background:transparent; border:1px solid var(--participation-rule); font-size:.9rem; }
+ .public-home-first #moments,.public-home-first #discoveries { padding:4px 0 24px; }
+ .public-home-first .public-home-section-head { margin-bottom:14px; }
+ .public-home-first #feed-start>section>header h2 { font-size:clamp(1.45rem,2.1vw,1.9rem); }
+ .public-home-first .public-home-inventory-rail { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch; gap:18px; overflow:visible; padding:0; margin:0; }
+ .public-home-first .public-home-item--tile { display:flex; flex-direction:column; align-items:stretch; gap:0; justify-content:space-between; }
+ .public-home-first .public-home-artwork-tile .participation-row--artwork { display:grid; grid-template-columns:minmax(0,1fr) 20px; grid-template-rows:auto 1fr; align-items:stretch; height:100%; border-radius:13px; }
+ .public-home-first .public-home-artwork-tile .participation-row__media { aspect-ratio:1.52; border-radius:0; }
+ .public-home-first .public-home-artwork-tile .participation-row__body { display:flex; flex-direction:column; padding:16px 2px 14px 16px; }
+ .public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:clamp(1.11rem,1.62vw,1.5rem); font-weight:800; line-height:1.23; }
+ .public-home-first .public-home-artwork-tile .participation-row__context { font-size:.84rem; }
+ .public-home-first .public-home-artwork-tile .participation-row__action-label { margin-top:auto; padding-top:12px; }
+ .public-home-first .public-home-artwork-tile .participation-row__arrow { align-self:end; margin-bottom:18px; }
+ .public-home-first .public-home-artwork-tile .public-home-share { padding-right:0; margin-top:0; }
+ .public-home-first .public-home-artwork-tile .public-home-share .participant-share { min-width:0; }
+ .public-home-first .public-home-opportunities .home-opportunity-tabs button { border-radius:8px; padding-inline:14px; font-size:.875rem; }
+ .public-home-first .public-home-opportunities .home-opportunity-tabs { margin-bottom:12px; }
+ .public-home-first .public-home-opportunities .public-home-opportunity-item { max-width:none; }
+ .public-home-first .public-home-opportunities .participation-row--artwork { grid-template-columns:minmax(0,.74fr) minmax(0,1fr) 24px; grid-template-rows:minmax(0,1fr); align-items:center; gap:16px; }
+ .public-home-first .public-home-opportunities .participation-row--artwork .participation-row__media { grid-column:auto; aspect-ratio:1.6; }
+ .public-home-first .public-home-opportunities .participation-row__body { padding:20px 0; }
+ .public-home-first .public-home-opportunities .participation-row__arrow { margin-bottom:0; align-self:center; }
+ .public-home-first .public-home-opportunities .home-demand-card { max-width:850px; background:transparent; border:0; padding:6px 0 12px; }
+ .public-home-first .public-home-opportunities .home-demand-card h2 { font-size:1.2rem; }
+ .public-home-first .public-home-row-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .public-home-first .public-home-path-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(min-width:1024px) and (max-width:1200px) {
+ .public-home-first .public-home-wrap { padding-inline:24px; }
+ .public-home-first .public-home-inventory-rail { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .public-home-first .public-home-row-grid,.public-home-first .public-home-path-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(min-width:1024px) {
+ .public-home-first .public-home-wrap { padding-top:26px; }
+ .public-home-first .public-home-intro { grid-template-columns:minmax(0,1.12fr) minmax(350px,1fr); gap:18px 36px; padding:0 0 20px; margin-bottom:13px; }
+ .public-home-first .public-home-desktop-title { font-size:clamp(1.8rem,2.7vw,2.65rem); }
+ .public-home-desktop-lead p { margin-top:7px; }
+ .public-home-first .public-home-artwork-tile .participation-row__media { aspect-ratio:1.72; }
+ .public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:clamp(1.1rem,1.43vw,1.38rem); }
+ .public-home-first .public-home-artwork-tile .public-home-share { position:absolute; top:8px; right:8px; z-index:3; }
+ .public-home-first .public-home-artwork-tile .public-home-share .participant-share>button { background:var(--participation-panel); color:var(--participation-ink); border:1px solid var(--participation-rule); border-radius:50%; width:44px; min-width:44px; min-height:44px; }
+ .public-home-first .public-home-artwork-tile .public-home-share :is(.participant-share-fallback,.participant-share>span) { position:absolute; top:48px; right:0; width:min(210px,72vw); max-width:210px; }
+ .public-home-first .public-home-opportunities .home-demand-card { max-width:850px; }
+}
+@media(min-width:1024px) and (max-width:1200px) {
+ .public-home-first .public-home-moment-rail { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+ .public-home-first .public-home-artwork-tile .participation-row__body { padding:12px 0 12px 12px; }
+ .public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:1.12rem; }
+}
