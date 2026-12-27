@@ -1667,6 +1667,62 @@
       "reference": "2026-12-27 live catalog: public.view_public_content_directory is a view with explicit stakeholder_created/published predicate; anon and authenticated SELECT verified on all 18 exact fields, view direct INSERT/UPDATE/DELETE/TRUNCATE denied. Fixed PUBLIC_CONTENT_FIELDS literal (not caller-controlled): id, slug, title, description, media_url, platform, posted_at, category, city, city_slug, country, country_slug, location, venue_name, associated_brand_names, linked_moment_id, linked_moment_slug, linked_moment_title. id/linked_moment_id uuid, posted_at timestamptz, associated_brand_names array, remaining fields text. Read only with posted_at <= now, optional validated exact UUID, ordered and bounded 48 list/24 detail. No privileged client writes or changes to access.",
       "checkedAt": "2026-12-27T05:43:00Z",
       "test": "Read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows, 2 unique IDs and 2 dated titles; no record values accessed. Exact source synthetic public WebKit detail tests covered one bounded query, invalid no read, missing/error separation. 92 focused tests passed; existing protected source parity migration retained."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"dynamic\",\"public\",\"view_public_creator_directory\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-27 production migration 20261227234007_publish_opt_in_public_creator_directory: SELECT only for anon/authenticated on opt-in security-barrier view. Active creator, explicit public showcase, canonical actor binding, unique normalized handle, safe projection of handle,display_name,avatar_url,headline,bio,content_ids only. PUBLIC_CREATOR_FIELDS fixed literal, not caller-controlled. Optional validated handle; order handle and limit 96 list/2 detail. No base privileges or writes.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact six-field bounded projection: zero public showcases, unchanged two eligible creator roles. All six columns SELECT available to anon and authenticated. Eight isolated SQL fixture tests (including consent/revocation, actor binding and denied base writes); hosted WebKit creator scenarios 8/8, profile scenarios 6/6; no real identity data or publication."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"operation\",\"public\",\"view_public_creator_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production migration 20261227234007_publish_opt_in_public_creator_directory: SELECT only for anon/authenticated on opt-in security-barrier view. Active creator, explicit public showcase, canonical actor binding, unique normalized handle, safe projection of handle,display_name,avatar_url,headline,bio,content_ids only. PUBLIC_CREATOR_FIELDS fixed literal, not caller-controlled. Optional validated handle; order handle and limit 96 list/2 detail. No base privileges or writes.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact six-field bounded projection: zero public showcases, unchanged two eligible creator roles. All six columns SELECT available to anon and authenticated. Eight isolated SQL fixture tests (including consent/revocation, actor binding and denied base writes); hosted WebKit creator scenarios 8/8, profile scenarios 6/6; no real identity data or publication."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"relation\",\"public\",\"view_public_creator_directory\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production migration 20261227234007_publish_opt_in_public_creator_directory: SELECT only for anon/authenticated on opt-in security-barrier view. Active creator, explicit public showcase, canonical actor binding, unique normalized handle, safe projection of handle,display_name,avatar_url,headline,bio,content_ids only. PUBLIC_CREATOR_FIELDS fixed literal, not caller-controlled. Optional validated handle; order handle and limit 96 list/2 detail. No base privileges or writes.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact six-field bounded projection: zero public showcases, unchanged two eligible creator roles. All six columns SELECT available to anon and authenticated. Eight isolated SQL fixture tests (including consent/revocation, actor binding and denied base writes); hosted WebKit creator scenarios 8/8, profile scenarios 6/6; no real identity data or publication."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"column\",\"public\",\"view_public_content_directory\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"column\",\"public\",\"view_public_content_directory\",\"posted_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"dynamic\",\"public\",\"view_public_content_directory\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"operation\",\"public\",\"view_public_content_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
+    },
+    {
+      "key": "[\"apps/web/src/lib/public-creator-directory.ts\",\"relation\",\"public\",\"view_public_content_directory\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
+      "checkedAt": "2026-12-27T23:43:00Z",
+      "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

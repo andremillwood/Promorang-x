@@ -18,6 +18,7 @@ export function PublicHomeBar() {
   const isActive = (href: string) => {
     const [pathname, search = ""] = href.split("?");
     if (pathname === "/discover") {
+      if (/^\/creators(\/|$)/.test(location.pathname)) return !search;
       if (location.pathname !== pathname) return false;
       const selected = new URLSearchParams(location.search).get("tab");
       const target = new URLSearchParams(search).get("tab");

@@ -111,3 +111,11 @@ it.each(["/demand?ask=1","/create?launch=content","/create/moment?intent=attend"
   for(const path of ["/today","/discover","/card","/vault"]) expect(links.filter(link=>link.getAttribute("href")===path)).toHaveLength(2);
   expect(links.filter(link=>link.getAttribute("aria-current")==="page")).toHaveLength(2);
 });
+
+it.each(["/creators","/creators/example"])("keeps Discover active in participant creator discovery: %s",route=>{
+  mount("en",route);
+  const links=[...document.querySelectorAll('nav a[href="/discover"]')];
+  expect(links).toHaveLength(2);
+  expect(links.every(link=>link.getAttribute("aria-current")==="page")).toBe(true);
+  expect(auth.setActiveRole).not.toHaveBeenCalled();
+});
