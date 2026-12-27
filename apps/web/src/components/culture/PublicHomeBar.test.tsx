@@ -33,3 +33,17 @@ describe("public navigation destinations", () => {
     expect(document.querySelector('a[href="/auth?mode=login&role=participant"]')).not.toBeInTheDocument();
   });
 });
+
+it("keeps the complete desktop business menu usable through a separate accessible control", async () => {
+  header("/");
+  const trigger=screen.getByRole("button",{name:"For business menu"});
+  expect(screen.getAllByRole("link",{name:"For business"})[0]).toHaveAttribute("href","/solutions");
+  expect(trigger).toHaveAttribute("aria-expanded","false");
+  const {fireEvent}=await import("@testing-library/react");
+  fireEvent.keyDown(trigger,{key:"Enter"});
+  expect(await screen.findByRole("menu")).toBeInTheDocument();
+  expect(screen.getByRole("menuitem",{name:"For Merchants"})).toHaveAttribute("href","/for-merchants");
+  expect(screen.getByRole("menuitem",{name:"For Creators"})).toHaveAttribute("href","/for-creators");
+  expect(screen.getByRole("menuitem",{name:"For Brands"})).toHaveAttribute("href","/for-brands");
+  expect(screen.queryByRole("menuitem",{name:/vaults|staking|dividends/i})).not.toBeInTheDocument();
+});

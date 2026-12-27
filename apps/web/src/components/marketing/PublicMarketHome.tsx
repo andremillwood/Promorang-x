@@ -21,6 +21,7 @@ import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import type { CanonicalMoment } from "@/services/moment-feed";
 import "./PublicMarketHome.css";
 import { desktopHomeCopy } from "@/i18n/desktop-home-copy";
+import desktopHero from "@/assets/public-home-nightlife-hero.jpg";
 
 const categories = [
   { key: "nightlife", icon: MoonStar }, { key: "food", icon: UtensilsCrossed },
@@ -102,10 +103,11 @@ export default function PublicMarketHome() {
   return (
     <main className="promorang-discovery-home public-home-first participation-surface min-h-screen min-w-0">
       <div className="public-home-wrap">
-        <header className="public-home-intro" aria-labelledby="home-intro-title">
+        <header className={desktop ? "public-home-intro public-home-desktop-feature" : "public-home-intro"} aria-labelledby="home-intro-title">
+          {desktop ? <div className="public-home-feature-photo"><img src={desktopHero} alt="" loading="eager" fetchPriority="high" /></div> : null}
           <div className="public-home-desktop-lead">
-            <h1 className={desktop ? "public-home-desktop-title" : "sr-only"} id="home-intro-title">{desktop ? <>{desktopLead.heading} <span>{marketName}</span></> : t("publicHome.title")}</h1>
-            {desktop ? <p>{desktopLead.copy}</p> : null}
+            <h1 className={desktop ? "public-home-desktop-title" : "sr-only"} id="home-intro-title">{desktop ? desktopLead.brandHeading : t("publicHome.title")}</h1>
+            {desktop ? <p>{desktopLead.marketCopy.replace("{market}", marketName)}</p> : null}
           </div>
           <div className="public-home-search-block"><div id="ask" className="public-home-discover-tools">
             <FindOrAskEntry source="home" city={marketName} compact className="public-home-search" />

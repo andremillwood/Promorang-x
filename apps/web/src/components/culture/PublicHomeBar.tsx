@@ -2,10 +2,12 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import "./PublicHomeBar.css";
 import logo from "@/assets/promorang-logo-full.png";
-import { ArrowRight, WalletCards } from "lucide-react";
+import { ArrowRight, WalletCards, ChevronDown } from "lucide-react";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { CityQuickSwitcher } from "@/components/location/CityQuickSwitcher";
 import { useI18n } from "@/i18n/I18nContext";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { desktopHomeCopy, desktopNavGroups } from "@/i18n/desktop-home-copy";
 
 export function PublicHomeBar() {
   const { t: webT } = useI18n();
@@ -25,7 +27,8 @@ export function PublicHomeBar() {
     }
     return location.pathname === pathname || location.pathname.startsWith(`${pathname}/`);
   };
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
 
   return (
     <header className={`public-home-bar sticky top-0 z-50 border-b border-white/10 bg-black/95 px-4 pt-[max(0.25rem,env(safe-area-inset-top))] text-white backdrop-blur-xl md:px-6${isDiscoverGuide ? " public-home-bar--discover" : ""}${isDesktopLanding ? " public-home-bar--landing" : ""}`}>
@@ -33,25 +36,20 @@ export function PublicHomeBar() {
         <div className="public-home-bar-row flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 md:h-[4.25rem] md:flex-nowrap md:py-0">
           <Link to="/" className="public-home-brand flex shrink-0 items-center" aria-label={webT("web.homeAlt")}>
             <img src={logo} alt="Promorang" className="h-6 w-auto max-w-[132px] md:h-7 md:max-w-none" />
-            {isDesktopLanding ? <span className="public-home-desktop-wordmark" aria-hidden="true">PROMORANG</span> : null}
+            <span className="public-home-desktop-wordmark" aria-hidden="true">PROMORANG</span>
           </Link>
 
-          <nav aria-label={t("publicHome.mobileNavigation")} className="hidden h-full items-center lg:flex">
-            {[
-              [t("publicNav.discover"), "/discover"],
-              [t("publicNav.shop"), "/shop"],
-              [t("publicNav.moments"), "/discover?tab=moments"],
-              [t("publicNav.perks"), "/discover?tab=perks"],
-              [t("publicNav.business"), "/solutions"],
-            ].map(([label, href]) => (
-              <Link
-                key={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                to={href}
-                className="inline-flex h-full items-center border-b-2 border-transparent aria-[current=page]:border-orange-400 aria-[current=page]:text-orange-300 px-3 text-[11px] font-black uppercase tracking-[0.11em] text-white/58 transition hover:border-orange-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary xl:px-4"
-              >
-                {label}
-              </Link>
+          <nav aria-label={t("publicHome.mobileNavigation")} className="public-home-supernav hidden h-full items-center lg:flex">
+            {desktopNavGroups.map(group => (
+              <div className="public-home-supernav-group" key={group.href}>
+                <Link to={group.href} aria-current={isActive(group.href) ? "page" : undefined} className="public-home-supernav-link">{t(group.label)}</Link>
+                {group.items?.length ? <DropdownMenu>
+                  <DropdownMenuTrigger asChild><button type="button" className="public-home-supernav-trigger" aria-label={desktopHomeCopy[locale].menu.replace("{section}", t(group.label))}><ChevronDown size={15} aria-hidden="true" /></button></DropdownMenuTrigger>
+                  <DropdownMenuContent className="public-home-supernav-menu" align="start" sideOffset={8}>
+                    {group.items.map(([label,href]) => <DropdownMenuItem asChild key={href}><Link to={href} aria-current={isActive(href) ? "page" : undefined}>{t(label)}<ArrowRight size={15} aria-hidden="true" /></Link></DropdownMenuItem>)}
+                  </DropdownMenuContent>
+                </DropdownMenu> : null}
+              </div>
             ))}
           </nav>
 

@@ -33,3 +33,32 @@
  .public-home-bar--landing .public-home-controls>a { font-size:13px; text-transform:none; letter-spacing:0; box-shadow:none; padding-inline:16px; }
  .public-home-bar--landing .marketing-current-nav-line { display:none; }
 }
+/* Desktop superheader: retain direct destinations and add accessible menus, 
+   with no new account, earning or experimental economy entry points. */
+@media(min-width:1024px) {
+ .public-home-bar .public-home-brand { gap:8px; }
+ .public-home-bar .public-home-desktop-wordmark { display:inline; color:#fff; font-size:clamp(14px,1.45vw,20px); font-weight:850; letter-spacing:-.035em; }
+ .public-home-supernav { gap:clamp(3px, .6vw, 11px); }
+ .public-home-supernav-group { display:flex; align-items:center; gap:1px; }
+ .public-home-supernav-link { display:inline-flex; align-items:center; min-height:48px; padding:4px 3px 3px; font-size:clamp(12px,1vw,15px); font-weight:650; color:#e6e3dd; border-bottom:2px solid transparent; white-space:nowrap; }
+ .public-home-supernav-link[aria-current=page] { color:#ffae79; border-color:#ff8c45; }
+ .public-home-supernav-trigger { display:grid; place-items:center; min-height:44px; min-width:27px; border-radius:6px; color:#ded8cf; }
+ .public-home-supernav-trigger:hover,.public-home-supernav-trigger[data-state=open] { color:#ffae79; background:#ffffff14; }
+ .public-home-supernav-link:focus-visible,.public-home-supernav-trigger:focus-visible { outline:2px solid #ff9b65; outline-offset:2px; }
+ .public-home-supernav-menu { background:#1b1b19; color:#f7f3ec; border:1px solid #46433b; padding:6px; min-width:230px; max-width:calc(100vw - 24px); border-radius:12px; }
+ .public-home-supernav-menu a { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:18px; border-radius:6px; padding:8px 12px; font-size:14px; white-space:normal; color:#f7f3ec; }
+ .public-home-supernav-menu a[data-highlighted],.public-home-supernav-menu a:hover { background:#32302b; color:#ffae79; }
+ .public-home-supernav-menu a[aria-current=page] { color:#ffae79; }
+ .public-home-supernav-menu a svg { flex-shrink:0; }
+}
+@media(min-width:1024px) and (max-width:1220px) {
+ .public-home-bar .public-home-bar-row { gap:6px; }
+ .public-home-bar .public-home-supernav { gap:2px; }
+ .public-home-supernav-link { font-size:12px; }
+ .public-home-supernav-trigger { min-width:22px; }
+ .public-home-bar .public-home-controls { gap:5px; }
+ .public-home-bar .public-home-settings>button:first-child { max-width:138px; }
+}
+@media(min-width:1024px) and (max-width:1220px) {
+ .public-home-bar .public-home-supernav .public-home-supernav-link { font-size:12px; }
+}

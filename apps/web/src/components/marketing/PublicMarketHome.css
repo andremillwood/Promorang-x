@@ -357,3 +357,26 @@
  .public-home-first .public-home-artwork-tile .participation-row__body { padding:12px 0 12px 12px; }
  .public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:1.12rem; }
 }
+
+@media(min-width:1024px) {
+ .public-home-first .public-home-desktop-feature { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0, .99fr) minmax(0,1.01fr); grid-template-rows:auto auto; align-items:center; align-content:center; gap:14px 32px; min-height:284px; border:0; border-radius:16px; margin-bottom:25px; padding:28px clamp(25px,3vw,46px); background:#14100e; color:#fff9f0; }
+ .public-home-feature-photo { position:absolute; inset:0 0 0 42%; z-index:-2; overflow:hidden; }
+ .public-home-feature-photo img { width:100%; height:100%; display:block; object-fit:cover; object-position:74% 48%; }
+ .public-home-first .public-home-desktop-feature::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#14100e 0%,#14100e 39%,#14100ed9 51%,transparent 76%); pointer-events:none; }
+ .public-home-desktop-feature .public-home-desktop-lead { grid-column:1; grid-row:1; }
+ .public-home-first .public-home-desktop-feature .public-home-desktop-title { font:850 clamp(2.25rem,4vw,3.55rem)/1.04 var(--participation-type); letter-spacing:-.055em; color:#fff9f0; text-wrap:balance; }
+ .public-home-desktop-feature .public-home-desktop-lead p { margin-top:11px; color:#e5ded4; font-size:1rem; }
+ .public-home-desktop-feature .public-home-search-block { grid-column:1; grid-row:2; }
+ .public-home-first .public-home-desktop-feature .public-home-search form { background:#1e1b18; border-color:#625749; }
+ .public-home-first .public-home-desktop-feature .public-home-search input { color:#fff9f0; }
+ .public-home-first .public-home-desktop-feature .public-home-search input::placeholder { color:#c9c0b5; }
+ .public-home-first .public-home-desktop-feature .public-home-search button:disabled { background:#38312c; color:#c1b8ad; }
+ .public-home-first .public-home-desktop-feature .public-home-categories a { color:#fff9f0; background:#201d19; border-color:#77685b; }
+ .public-home-first .public-home-desktop-feature .public-home-categories { gap:7px; margin-top:9px; }
+ .public-home-first .public-home-desktop-feature .public-home-categories a { min-height:42px; padding-inline:10px; }
+}
+@media(min-width:1024px) and (max-width:1200px) {
+ .public-home-first .public-home-desktop-feature { min-height:265px; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); padding:24px; }
+ .public-home-first .public-home-desktop-feature .public-home-categories { gap:5px; }
+ .public-home-first .public-home-desktop-feature .public-home-categories a { font-size:.79rem; padding-inline:8px; }
+}
