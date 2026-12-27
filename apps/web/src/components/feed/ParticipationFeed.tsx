@@ -74,7 +74,7 @@ function FeedCard({ item, unifiedHome }: { item: ParticipantFeedItem; unifiedHom
         metadata={<>{webT(kindLabel[item.kind])}{item.sourceLabel ? <> · {item.sourceLabel}</> : null}{item.lifecycleLabel ? <> · {item.lifecycleLabel}</> : null}{item.dateLabel ? <> · {item.dateLabel}</> : null}{item.kind === "scene" && item.primaryAction.state === "joined" ? <> · {webT("activity.scene")}</> : null}</>}
         context={<>{item.location ? <p>{item.location}</p> : null}{item.externalListing ? <p>{webT("publicDiscover.guideExternalListing")}</p> : null}{item.subtitle && (!unifiedHome || item.kind !== "moment") ? <p className="participation-feed-copy">{item.subtitle}</p> : null}{item.kind === "want" && item.optionPreview?.length && !unifiedHome ? <div className="participation-feed-options">{item.optionPreview.slice(0,2).map(option => <span key={option}>{option}</span>)}</div> : null}</>}
         actionLabel={artwork ? (item.kind === "moment" ? webT("momentCard.viewDetails") : item.kind === "offer" ? webT("homeOpportunity.viewOffer") : webT("auth.open")) : unifiedHome ? undefined : webT("auth.open")} />
-      <div className="participant-card-tools participation-feed-tools">{item.kind === "moment" ? <SaveButton momentId={item.id} className="participant-save" /> : null}<ParticipantShare title={item.title} href={item.primaryAction.href} /></div>
+      <div className="participant-card-tools participation-feed-tools">{item.kind === "moment" ? <SaveButton momentId={item.id} className="participant-save" /> : null}<ParticipantShare title={item.title} href={item.primaryAction.href} inviteKind={item.kind === "moment" || item.kind === "offer" || item.kind === "content" || item.kind === "scene" ? item.kind : undefined} /></div>
     </div>
   );
 }

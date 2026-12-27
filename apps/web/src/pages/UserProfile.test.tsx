@@ -30,6 +30,8 @@ it("renders the owner identity with compact truthful stats, artwork and direct p
  mount("/profile"); expect(await screen.findByRole("heading",{name:"Sample Person"})).toBeInTheDocument();
  expect(screen.getByRole("link",{name:"Edit profile"})).toHaveAttribute("href","/dashboard/settings");
  expect(screen.getByRole("link",{name:"My Vault"})).toHaveAttribute("href","/vault");
+ expect(screen.getByRole("region",{name:"My community"})).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:"Crew"})).toHaveAttribute("href","/crews");
  expect(await screen.findByText("Hosted fixture")).toBeInTheDocument();
  expect(screen.queryByText("Coming up")).not.toBeInTheDocument();expect(screen.queryByText("View Recap & Proof")).not.toBeInTheDocument();
 });
@@ -38,6 +40,8 @@ it("keeps attendance and saved activity private to the owner",async()=>{
  expect(await screen.findByRole("heading",{name:"Other Person"})).toBeInTheDocument();
  expect(screen.queryByRole("button",{name:"Saved"})).not.toBeInTheDocument();
  expect(screen.queryByRole("link",{name:"My Vault"})).not.toBeInTheDocument();
+ expect(screen.queryByRole("region",{name:"My community"})).not.toBeInTheDocument();
+ expect(fixture.calls.some(c=>c.table==="user_follows"||c.table==="scene_memberships"||c.table==="world_crew_members")).toBe(false);
  expect(screen.queryByDisplayValue("Private saved fixture")).not.toBeInTheDocument();
  expect(fixture.calls.some(c=>c.table==="saved_moments"||c.table==="moment_participants")).toBe(false);
 });

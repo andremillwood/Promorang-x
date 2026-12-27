@@ -62,7 +62,7 @@ function MomentTile({ moment }: { moment: CanonicalMoment }) {
       metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
       context={<>{moment.venue_name || moment.location || t("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
       actionLabel={t("momentCard.viewDetails")} />
-    <div className="public-home-share"><ParticipantShare title={moment.title} href={href} /></div>
+    <div className="public-home-share"><ParticipantShare title={moment.title} href={href} inviteKind="moment" /></div>
   </div>;
 }
 

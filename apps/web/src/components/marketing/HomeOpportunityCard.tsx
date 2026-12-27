@@ -26,7 +26,7 @@ export function HomeOpportunityCard({ item, compact = false }: { item: HomeOppor
       metadata={<>{t(`homeOpportunity.${item.kind}`)}{item.category ? ` · ${item.category}` : ""}</>}
       context={<>{item.location ? <span>{item.location}</span> : null}{item.location && item.description ? <> · </> : null}{item.description || null}</>}
       actionLabel={t(actionKeys[item.kind])} />
-    <div className="public-home-share"><ParticipantShare title={item.title} href={item.href} /></div>
+    <div className="public-home-share"><ParticipantShare title={item.title} href={item.href} inviteKind={item.kind === "moments" ? "moment" : item.kind === "offers" ? "offer" : undefined} /></div>
   </article>;
 
   return <article className="home-discovery-card">
