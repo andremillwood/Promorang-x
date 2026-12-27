@@ -55,7 +55,6 @@ export default defineConfig(({ mode }) => {
         app: path.resolve(__dirname, "index.html"),
         designLab: path.resolve(__dirname, "design-lab.html"),
         participantNext: path.resolve(__dirname, "participant-next.html"),
-        momentDemo: path.resolve(__dirname, "moment-demo.html"),
       },
       output: {
         manualChunks: {
