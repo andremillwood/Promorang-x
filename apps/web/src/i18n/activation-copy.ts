@@ -15,6 +15,7 @@ const rows = {
   memberCardReview:["Review your access","Revisar tu acceso","Revisar seu acesso"],
   memberCardError:["Your PromoCard access could not be checked.","No se pudo comprobar tu acceso en PromoCard.","Não foi possível verificar seu acesso no PromoCard."],
   memberCardLoading:["Checking your PromoCard access…","Comprobando tu acceso en PromoCard…","Verificando seu acesso no PromoCard…"],
+  memberAskTitle:["What would you like to do?","¿Qué te gustaría hacer?","O que você gostaria de fazer?"],
   memberDiscover:["Find something to do","Encuentra algo que hacer","Encontre algo para fazer"],
   memberFindPerks:["Find an offer","Encuentra una oferta","Encontre uma oferta"],
   memberProgressPreview:["Personal progress is not shown here.","Aquí no se muestra el progreso personal.","O progresso pessoal não é mostrado aqui."],

@@ -150,7 +150,7 @@ const ROLE_LENSES: Record<Exclude<StakeholderNavRole, "admin">, StakeholderLens>
   }),
   creator: lensParts("creator", {
     workspaceLabel: "Creator",
-    promise: "Share a live perk. You get paid after the merchant validates.",
+    promise: "Review eligible creator opportunities and recorded attribution. Rewards depend on the terms and verification.",
     ticker: "Share what already exists",
     putIn: {
       label: "Share",
@@ -173,7 +173,7 @@ const ROLE_LENSES: Record<Exclude<StakeholderNavRole, "admin">, StakeholderLens>
   }),
   host: lensParts("host", {
     workspaceLabel: "Host",
-    promise: "Put tonight’s gathering in, attach a live perk, and see who showed up.",
+    promise: "Plan a Moment, manage entry and review recorded participation.",
     ticker: "Fill the room",
     putIn: {
       label: "Gather",
@@ -195,7 +195,7 @@ const ROLE_LENSES: Record<Exclude<StakeholderNavRole, "admin">, StakeholderLens>
   }),
   merchant: lensParts("merchant", {
     workspaceLabel: "Merchant",
-    promise: "Put one real perk up. Validate the code. See attributable spend.",
+    promise: "Manage real inventory and review recorded redemptions.",
     ticker: "The loop starts with what you put up",
     putIn: {
       label: "Put up",
@@ -219,8 +219,8 @@ const ROLE_LENSES: Record<Exclude<StakeholderNavRole, "admin">, StakeholderLens>
   }),
   brand: lensParts("brand", {
     workspaceLabel: "Brand",
-    promise: "Fund a real benefit. Pay on recorded use, not impressions.",
-    ticker: "Pay on recorded use",
+    promise: "Plan a campaign and review verified outcomes. Costs depend on the approved campaign terms.",
+    ticker: "Review recorded outcomes",
     putIn: {
       label: "Fund",
       href: "/stock",
@@ -264,7 +264,7 @@ const ROLE_LENSES: Record<Exclude<StakeholderNavRole, "admin">, StakeholderLens>
   }),
   promoter: lensParts("promoter", {
     workspaceLabel: "Promoter",
-    promise: "Move a live drop. You earn after someone uses it.",
+    promise: "Share eligible promotions and review recorded attribution. Rewards depend on the terms and verification.",
     ticker: "Move a live drop",
     putIn: {
       label: "Share",

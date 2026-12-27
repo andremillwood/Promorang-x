@@ -240,7 +240,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
   const isCinematicCultureRoute = ["/scenes", "/creators", "/for-you", "/saved", "/profile", "/moments", "/events", "/checkin", "/create", "/shop", "/wallet"].some((path) =>
     location.pathname === path || location.pathname.startsWith(path + "/")
   );
-  const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home";
+  const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home" || location.pathname === "/today";
   const isAdminRoute = location.pathname.startsWith("/admin");
   const hidePageHeader = isImmersiveProductRoute || isDashboardHome;
   const showCompactDemoBanner = !isDashboardHome && !isImmersiveProductRoute;
@@ -251,6 +251,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
     navigate("/");
   };
 
+  const compactOperatorNav = safeRole !== "participant" && (safeRole !== "admin" || isDashboardHome);
   const currentMobileNav = safeRole === "admin"
     ? [
         { icon: Home, label: webT("lens.admin.workspace"), href: "/admin" },
@@ -273,8 +274,10 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
         {webT("web.skipContent")}
       </a>
       {/* Ambient Background Washes */}
+      {!compactOperatorNav ? <>
       <div className="pointer-events-none absolute right-0 top-0 h-[280px] w-[280px] rounded-full bg-primary/12 blur-[90px] opacity-60 sm:h-[500px] sm:w-[500px] sm:-mr-64 sm:-mt-64 sm:blur-[120px]" />
       <div className="pointer-events-none absolute bottom-0 left-0 h-[240px] w-[240px] rounded-full bg-amber-500/10 blur-[80px] opacity-50 sm:h-[400px] sm:w-[400px] sm:-mb-48 sm:-ml-48 sm:blur-[100px]" />
+      </> : null}
 
       {/* Sidebar */}
       <aside
@@ -286,7 +289,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
         aria-label={webT("publicHome.mobileNavigation")}
         {...(mobile && !sidebarOpen ? { inert: "" } : {})}
         className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,100vw)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] border-r border-border/80 bg-card/95 text-card-foreground shadow-[24px_0_80px_rgba(0,0,0,0.1)] dark:shadow-[24px_0_80px_rgba(0,0,0,0.45)] backdrop-blur-xl transform transition-[width,transform] duration-200 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] ${sidebarCollapsed ? "lg:w-24" : "lg:w-72"} ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:translate-x-0`}
+          } ${compactOperatorNav && !sidebarOpen ? "invisible lg:visible" : ""} ${compactOperatorNav ? "operator-sidebar" : ""} lg:translate-x-0`}
       >
         <div className="flex flex-col h-full relative z-10">
           {/* Sidebar Header: Logo & Branding */}
@@ -660,7 +663,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
         )}
       >
         {/* Mobile Header */}
-        <div className="pt-safe lg:hidden sticky top-0 z-30 border-b border-border/70 bg-card/95 p-4 text-foreground shadow-sm backdrop-blur-xl">
+        <div className={cn("pt-safe lg:hidden sticky top-0 z-30 border-b border-border/70 text-foreground", compactOperatorNav ? "operator-app-top bg-[#0a0a09] px-3 pb-2" : "bg-card/95 p-4 shadow-sm backdrop-blur-xl")}>
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -669,14 +672,15 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
               aria-expanded={sidebarOpen}
               aria-label={webT("web.openDashboardNavigation")}
               onClick={() => setSidebarOpen(true)}
-              className="h-10 w-10 rounded-xl bg-muted/60 border border-border/70 flex items-center justify-center text-foreground shadow-soft active:scale-95 transition-transform"
+              className={cn("flex items-center justify-center border border-border/70 text-foreground active:scale-95 transition-transform",compactOperatorNav ? "h-11 w-11 rounded-lg bg-white/[.04]" : "h-10 w-10 rounded-xl bg-muted/60 shadow-soft")}
             >
               <Menu className="w-5 h-5" />
             </button>
+            {compactOperatorNav ? <Link to="/dashboard" aria-label={webT("lens.today")} className="ml-2 grid h-11 w-9 shrink-0 place-items-center"><img src={logo} alt="" className="h-7 w-7 object-contain"/></Link> : null}
             <div className="flex min-w-0 flex-1 items-center justify-center px-2">
-              <CityQuickSwitcher tone="app" className="max-w-[180px]" />
+              <CityQuickSwitcher tone={compactOperatorNav ? "marketing" : "app"} className="max-w-[180px]" />
             </div>
-            <Link to="/profile" className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-white font-bold text-xs shadow-soft active:scale-95 transition-transform overflow-hidden">
+            <Link to="/profile" aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className={cn("flex shrink-0 items-center justify-center font-bold text-xs active:scale-95 transition-transform overflow-hidden",compactOperatorNav ? "w-11 h-11 rounded-full bg-white/[.08] text-white" : "w-10 h-10 rounded-xl bg-gradient-primary text-white shadow-soft")}>
               {profile?.avatar_url || user?.user_metadata?.avatar_url ? (
                 <img src={profile?.avatar_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -684,39 +688,36 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
               )}
             </Link>
           </div>
-          {safeRole !== "participant" ? <div className="mt-2 flex items-center justify-between gap-2 rounded-full border border-border/70 bg-muted/40 px-3 py-1.5 shadow-soft">
+          {safeRole !== "participant" && !(compactOperatorNav && isDashboardHome) ? <div className={cn("mt-2 flex items-center justify-between gap-2 px-3 py-1.5",!compactOperatorNav && "rounded-full border border-border/70 bg-muted/40 shadow-soft")}>
             <p className={cn(
               "min-w-0 truncate text-[11px] font-semibold text-primary",
-              isAdminRoute ? "tracking-normal" : "uppercase tracking-[0.12em]",
+              isAdminRoute || compactOperatorNav ? "tracking-normal" : "uppercase tracking-[0.12em]",
             )}>
               {roleInfo.label} · {pageMeta.label}
             </p>
-            <div className={cn("h-2 w-2 shrink-0 rounded-full", roleInfo.color)} />
+            {!compactOperatorNav ? <div className={cn("h-2 w-2 shrink-0 rounded-full", roleInfo.color)} /> : null}
           </div> : null}
         </div>
 
         {/* Desktop In-App Top Command Bar */}
-        <div className="sticky top-0 z-30 hidden lg:flex items-center justify-between h-16 px-6 xl:px-8 border-b border-border/60 bg-background/80 backdrop-blur-xl transition-colors">
+        <div className={cn("sticky top-0 z-30 hidden lg:flex items-center justify-between gap-3 h-16 px-6 xl:px-8 border-b border-border/60 transition-colors",compactOperatorNav ? "operator-desktop-chrome" : "bg-background/80 backdrop-blur-xl")}>
           {/* Left: Breadcrumb / Active Context */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex items-center gap-2 px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-xs font-bold shrink-0">
               <roleInfo.icon className="h-3.5 w-3.5" />
               <span>{roleInfo.label}</span>
             </div>
-            <CityQuickSwitcher tone="app" />
-            <span className="text-border text-sm">/</span>
-            <h2 className="text-sm font-black text-foreground uppercase tracking-wide truncate">
-              {pageMeta.label}
-            </h2>
+            <CityQuickSwitcher tone={compactOperatorNav ? "marketing" : "app"} />
+            {(!compactOperatorNav || !isDashboardHome) ? <><span className="text-border text-sm">/</span><h2 className={cn("text-sm font-semibold text-foreground whitespace-nowrap truncate",!compactOperatorNav && "uppercase tracking-wide")}>{pageMeta.label}</h2></> : null}
           </div>
 
           {/* Right: Search Palette, Quick Create, Wallet Balance, Notifications, Theme, Profile */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Global Search Palette */}
-            <HeaderSearchPreview />
+            <HeaderSearchPreview className={compactOperatorNav ? "w-[min(22vw,18rem)] min-h-11" : undefined} />
 
             {/* Quick + Create Dropdown */}
-            <DropdownMenu>
+            {(!compactOperatorNav || !isDashboardHome) ? <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
                   <Plus className="w-3.5 h-3.5 stroke-[3]" />
@@ -762,13 +763,13 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu> : null}
 
-            {/* Global Ticket & Points Balance Pill */}
-            <GlobalTicketBalancePill className="hidden sm:inline-flex" />
+            {/* Operator access is navigable, never a fabricated balance. */}
+            {compactOperatorNav ? <Link to="/wallet" className="flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-white" aria-label={t("rewards.openWallet")}><WalletCards size={18} aria-hidden="true"/><span>{t("lens.wallet")}</span></Link> : <GlobalTicketBalancePill className="hidden sm:inline-flex" />}
 
-            {/* Notifications Bell */}
-            <DropdownMenu>
+            {/* No mock notification, urgency or count in operator chrome. */}
+            {compactOperatorNav ? <Link to="/notifications" aria-label={t("settings.notifications")} className="grid h-11 w-11 place-items-center text-white"><Bell size={19} aria-hidden="true"/></Link> : <DropdownMenu>
               <DropdownMenuTrigger className="relative p-2 rounded-full hover:bg-muted/60 transition-colors outline-none cursor-pointer">
                 <Bell className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-background animate-pulse" />
@@ -801,7 +802,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
                   </Button>
                 </div>
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu>}
 
             {/* Language Selector */}
             <LanguageSelector tone="app" />
@@ -811,14 +812,14 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
 
             {/* User Profile Avatar Menu */}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 p-1 rounded-full hover:bg-muted/60 transition-all outline-none cursor-pointer group">
-                <div className="relative h-8 w-8 rounded-full bg-gradient-primary flex items-center justify-center text-white text-xs font-bold shadow-sm overflow-hidden ring-1 ring-border">
+              <DropdownMenuTrigger aria-label={compactOperatorNav ? t("support.catAccount") : undefined} className="flex items-center gap-2 p-1 rounded-full hover:bg-muted/60 transition-all outline-none cursor-pointer group">
+                <div className={cn("relative h-8 w-8 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden ring-1 ring-border",compactOperatorNav ? "bg-white/[.08]" : "bg-gradient-primary shadow-sm")}>
                   {profile?.avatar_url || user?.user_metadata?.avatar_url ? (
                     <img src={profile?.avatar_url || user?.user_metadata?.avatar_url} alt="" className="h-full w-full object-cover" />
                   ) : (
                     (user?.email || "?").charAt(0).toUpperCase()
                   )}
-                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border border-background bg-emerald-500" />
+                  {!compactOperatorNav ? <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border border-background bg-emerald-500" /> : null}
                 </div>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72 p-2 rounded-2xl shadow-2xl border-border/60 bg-popover text-popover-foreground space-y-1.5 animate-in fade-in-50 zoom-in-95 duration-150">
@@ -860,7 +861,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
                     <div>
                       <p className="text-[10px] uppercase font-bold text-muted-foreground leading-none">{webT("web.walletBalance")}</p>
                       <p className="text-xs font-black text-foreground mt-0.5">
-                        {t("web.pointsCount", { count: formatNumber(profile?.points || 0) })}
+                        {compactOperatorNav ? t("wallet.shellBalancesUnverified") : t("web.pointsCount", { count: formatNumber(profile?.points || 0) })}
                       </p>
                     </div>
                   </div>
@@ -950,26 +951,22 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
 
       <DemoCoachmark />
 
-      <nav aria-label={webT("publicHome.mobileNavigation")} {...(mobile && sidebarOpen ? { inert: "" } : {})} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/95 text-foreground backdrop-blur-xl lg:hidden">
+      <nav aria-label={webT("publicHome.mobileNavigation")} {...(mobile && sidebarOpen ? { inert: "" } : {})} className={cn("pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/95 text-foreground lg:hidden", compactOperatorNav ? "operator-app-bottom" : "backdrop-blur-xl")}>
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-0.5 px-1.5 pb-1.5 pt-1.5">
           {currentMobileNav.map((item) => {
-            const isActive = isNavItemActive(location.pathname, item.href, location.search);
+            const isActive = isNavItemActive(location.pathname, item.href, location.search) || (safeRole === "admin" && isDashboardHome && item.href === "/admin");
             return (
               <Link
                 key={item.href}
                 to={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] font-bold uppercase leading-none tracking-wide transition-[color,background-color,border-color,opacity,box-shadow,transform,filter]",
-                  "accent" in item && item.accent
-                    ? "bg-gradient-primary text-primary-foreground shadow-glow"
-                    : isActive
-                      ? "bg-primary/15 text-primary font-bold"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  compactOperatorNav ? "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1 text-[10px] font-semibold leading-tight transition-colors" : "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] font-bold uppercase leading-none tracking-wide transition-[color,background-color,border-color,opacity,box-shadow,transform,filter]",
+                  !compactOperatorNav && "accent" in item && item.accent ? "bg-gradient-primary text-primary-foreground shadow-glow" : isActive ? "text-primary bg-primary/10" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
-                <item.icon className={cn("h-4 w-4 shrink-0", "accent" in item && item.accent && "fill-current")} />
-                <span className="max-w-full truncate text-center">{item.label}</span>
+                <item.icon className={cn("shrink-0", compactOperatorNav ? "h-5 w-5" : "h-4 w-4", !compactOperatorNav && "accent" in item && item.accent && "fill-current")} aria-hidden="true" />
+                <span className={cn("max-w-full text-center", compactOperatorNav ? "break-words" : "truncate")}>{item.label}</span>
               </Link>
             );
           })}
