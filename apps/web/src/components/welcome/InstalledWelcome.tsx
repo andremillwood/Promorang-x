@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { isStandalone } from "@/lib/pwa-install";
 import hero from "@/assets/public-home-nightlife-hero.jpg";
 import community from "@/assets/moments/jazz-night.jpg";
+import launchArtwork from "@/assets/promorang-installed-launch.jpg";
 import "./installed-welcome.css";
 
 const WELCOME_SEEN_KEY = "promorang.installed-welcome.seen.v1";
@@ -60,14 +61,16 @@ export function isWelcomeReplayRoute(path: string, search: string, hash = "") {
 
 export function InstalledLaunchScreen() {
   const { t } = useI18n();
+  const [failed, setFailed] = useState(false);
   return <div className="installed-launch-screen" role="status" aria-live="polite">
-    <div className="installed-launch-mark" aria-hidden="true">
-      <svg className="installed-launch-return" viewBox="0 0 160 160" fill="none" focusable="false">
-        <path d="M80 8a72 72 0 1 1-65 41" stroke="currentColor" strokeWidth="3" strokeLinecap="round" pathLength="1" />
+    {!failed && <img className="installed-launch-artwork" src={launchArtwork} alt="" width={864} height={1536} onError={() => setFailed(true)} />}
+    {failed && <img className="installed-launch-fallback" src="/pwa-192-v2.png" alt="" width={104} height={104} />}
+    <div className="installed-launch-progress">
+      <svg className="installed-launch-return" viewBox="0 0 160 160" fill="none" focusable="false" aria-hidden="true">
+        <path d="M80 8a72 72 0 1 1-65 41" stroke="currentColor" strokeWidth="8" strokeLinecap="round" pathLength="1" />
       </svg>
-      <img src="/pwa-192-v2.png" alt="" width={104} height={104} />
+      <span>{t("installedWelcome.loading")}</span>
     </div>
-    <span>{t("installedWelcome.loading")}</span>
   </div>;
 }
 
