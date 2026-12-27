@@ -1,14 +1,11 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
-import { currentUiLocale } from "@/i18n/geo-locale";
-import { useState } from "react";
-import { Archive, ArrowRight, Radio, ShieldCheck, Users } from "lucide-react";
+import { OperatorToday } from "@/components/people/OperatorToday";
+import { Archive, ArrowRight, Radio } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   firstGivenName,
   getStakeholderLens,
-  resolvePromoCardFace,
-  resolveStakeholderHomeMove,
   resolveWorldInvitation,
 } from "@promorang/shared";
 import { useI18n } from "@/i18n/I18nContext";
@@ -18,82 +15,30 @@ import { isCurrentLocalMoment } from "@/services/moment-feed";
 import "./PeopleHome.css";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExperienceHome } from "@/hooks/usePeopleExperience";
-import { useExperiencePath } from "@/hooks/useExperiencePath";
-import { ExperienceShell, ExperienceLoading, QuietEmpty, WorldInvitationCard } from "@/components/people/ExperienceShell";
-import { StakeholderPutInPass, StakeholderSetupPlaybook } from "@/components/people/StakeholderLoop";
-import { PaperReceipt, PromoCardFace, TicketPass } from "@/components/promorang/SignatureObjects";
-import { ParticipationEconomy } from "@/components/promorang/ParticipationEconomy";
+import { ExperienceShell, WorldInvitationCard } from "@/components/people/ExperienceShell";
 import { ConsequenceReceipt } from "@/components/promorang/ConsequenceReceipt";
-import { DiscoveryDemandInbox } from "@/components/discovery/DiscoveryDemandInbox";
-import { resolveDemandRole } from "@/lib/discovery-demand";
-import { LiveLoopActions } from "@/components/promocard/LiveLoopActions";
 import { ParticipationFeed } from "@/components/feed/ParticipationFeed";
 import { FindOrAskDemandRail } from "@/components/discovery/FindOrAskDemandRail";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
 import { useCanonicalMomentFeed } from "@/hooks/useCanonicalMomentFeed";
-import { completedStakeholderActionIds } from "@/lib/stakeholder-action-progress";
-import jazzNight from "@/assets/moments/jazz-night.jpg";
-import streetArt from "@/assets/moments/street-art.jpg";
-import openMic from "@/assets/moments/open-mic.jpg";
-import coffeeCode from "@/assets/moments/coffee-code.jpg";
-import concert from "@/assets/moment-concert.jpg";
 
 export { memberMomentDate } from "@/services/moment-feed";
 
-const money = (value: number) => value ? `J$${Math.round(value).toLocaleString(currentUiLocale())}` : "J$0";
-const OPERATOR_GUIDE_OPEN_KEY = "promorang.operator-guide-open";
-const operatorGuideStartsOpen = () => {
-  try {
-    return typeof window !== "undefined" && window.localStorage.getItem(OPERATOR_GUIDE_OPEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-const PREVIEW_ROLES = ["participant", "creator", "host", "merchant", "brand"] as const;
-
-
-const stakeholderStages: Record<string, { kicker: string; title: string; cardLine: string; image: string }> = {
-  creator: {
-    kicker: "Release → movement → attributed consequence",
-    title: "Turn a release into a real move.",
-    cardLine: "The card your distribution helps fill",
-    image: openMic,
-  },
-  host: {
-    kicker: "Moment → arrival → verified room",
-    title: "Make the room worth showing up for.",
-    cardLine: "The pass your guests carry to the door",
-    image: jazzNight,
-  },
-  merchant: {
-    kicker: "Inventory → PromoCard → validated use",
-    title: "Put something real on the card.",
-    cardLine: "The card customers present at your counter",
-    image: coffeeCode,
-  },
-  brand: {
-    kicker: "Funding → action → evidence",
-    title: "Fund action you can prove.",
-    cardLine: "The member face of the value you funded",
-    image: concert,
-  },
-};
-
+const PREVIEW_ROLES = ["participant", "creator", "host", "merchant", "brand", "agency", "promoter", "marketing"] as const;
 
 export default function PeopleHome() {
   const localizedText = useLocalizedText();
-  const { t: webT } = useI18n();
-  const [operatorGuideOpen, setOperatorGuideOpen] = useState(operatorGuideStartsOpen);
   const { t } = useI18n();
   const { user, profile, activeRole, roles } = useAuth();
   const workspaceRoles = (roles || []).filter((role) => ["host", "creator", "merchant", "brand", "agency", "admin"].includes(role));
   const { city } = useMarket();
   const home = useExperienceHome();
   const momentFeed = useCanonicalMomentFeed();
-  const to = useExperiencePath();
   const location = useLocation();
   const [params] = useSearchParams();
-  const previewRole = params.get("role");
+  const isPreview = location.pathname.startsWith("/app-preview");
+  const previewRole = isPreview ? params.get("role") : null;
+  const isExplicitPeople = location.pathname === "/dashboard" && params.get("view") === "people";
   const data = home.data;
   const world = data?.world;
   const invitation = world?.invitation || world?.worldSystem?.invitation || resolveWorldInvitation({
@@ -109,59 +54,11 @@ export default function PeopleHome() {
     fallback: "there",
   });
   const role = data?.role || (["creator", "host", "promoter", "merchant", "brand"].includes(String(activeRole)) ? "contributor" : "member");
-  const lensRole = previewRole || activeRole || role;
+  const lensRole = isExplicitPeople ? "participant" : previewRole || activeRole || role;
   const lens = localizeLens(getStakeholderLens(lensRole), t);
   const isMemberWorkspace = lens.role === "participant";
-  const isPreview = location.pathname.startsWith("/app-preview");
   const greeting = localizedGreeting(givenName, t);
   const description = lens.promise;
-  const perksGiven = Number(data?.outcomes?.ledger?.perksGiven || 0);
-  const nextMove = resolveStakeholderHomeMove(lensRole, {
-    perksGiven,
-    communities: data?.communities?.length || 0,
-    cardPerks: Number(data?.outcomes?.ledger?.cardPerks || data?.card?.perks?.length || 0),
-    hasInventory: Boolean(data?.outcomes?.suppliesInventory),
-  });
-  const hasMovement = Boolean(Number(data?.people || 0) || Number(data?.happening || 0) || Number(data?.earned || 0) || perksGiven || Number(data?.outcomes?.ledger?.perksClaimed || 0));
-  const evidenceMatchesLens = !isPreview || getStakeholderLens(activeRole).role === lens.role;
-  const evidencedActionIds = completedStakeholderActionIds(lens.role, {
-    evidenceMatchesRole: evidenceMatchesLens,
-    suppliesInventory: Boolean(data?.outcomes?.suppliesInventory),
-    perksGiven,
-    cardPerks: Number(data?.outcomes?.ledger?.cardPerks || 0),
-    verifiedActions: Number(data?.happening || 0),
-  });
-  const ticker = lens.role !== "participant" && Number(data?.happening || 0)
-    ? t(Number(data?.happening || 0) === 1 ? "people.showedWeekOne" : "people.showedWeekMany", { count: data?.happening || 0 })
-    : Number(data?.peopleThisMonth || 0)
-      ? t("people.peopleThisMonth", { count: data.peopleThisMonth })
-      : lens.ticker;
-
-  if (!isMemberWorkspace && home.isLoading) {
-    return <ExperienceShell title={greeting} seoTitle={t("people.homeSeo")} description={description}><ExperienceLoading label={t("people.homeLoad")} /></ExperienceShell>;
-  }
-
-  if (!isMemberWorkspace && !data && home.isError) {
-    return (
-      <ExperienceShell title={t("people.homeFallbackTitle")} eyebrow="PROMORANG">
-        <QuietEmpty title={t("people.homeErrorTitle")} copy={t("people.homeErrorCopy")} action={<button type="button" disabled={home.isFetching} onClick={() => void home.refetch()} className="pr-world-primary disabled:opacity-50">{home.isFetching ? t("common.tryingAgain") : t("common.tryAgain")}</button>} />
-      </ExperienceShell>
-    );
-  }
-
-  const cardFace = resolvePromoCardFace({
-    holder: givenName === "there" ? t("people.yourCard") : givenName,
-    useThis: data?.card?.useThis,
-    nearbyCount: data?.card?.nearby?.length || 0,
-    nextBenefitTitle: data?.card?.nextBenefit?.title,
-    latestReturn: world?.latestReturn?.heading,
-    latestReturnAt: world?.latestMemory?.issuedAt ? new Date(world.latestMemory.issuedAt).toLocaleDateString(currentUiLocale()) : undefined,
-    sceneMark: world?.promoCard?.sceneMark,
-    crewMark: world?.promoCard?.crewMark,
-    recordedUse: Boolean(data?.card?.useThis?.redemption?.recorded),
-  });
-
-
   if (isMemberWorkspace) {
     const localCity = city.name;
     const localMoments = momentFeed.isError || momentFeed.isLoading ? [] : (momentFeed.data?.moments || []).filter((moment) => isCurrentLocalMoment(moment, city));
@@ -236,86 +133,9 @@ export default function PeopleHome() {
     );
   }
 
-  const stage = stakeholderStages[String(lens.role)] || stakeholderStages.brand;
-  const claimed = Number(data?.outcomes?.ledger?.perksClaimed || 0);
-  const verified = Number(data?.happening || 0);
-  const primaryScene = data?.communities?.[0];
-
-  return (
-    <ExperienceShell
-      title={greeting}
-      seoTitle={t("people.homeSeo")}
-      description={description}
-      hero={(
-        <section className="group relative min-h-[600px] overflow-hidden rounded-sm  bg-black">
-          <img src={stage.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-65 transition duration-1000 group-hover:scale-[1.015]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.97)_0%,rgba(0,0,0,.80)_48%,rgba(0,0,0,.30)_78%),linear-gradient(0deg,rgba(0,0,0,.94),transparent_62%)]" />
-          <div className="relative z-10 flex min-h-[600px] max-w-[760px] flex-col justify-between p-6 pb-[285px] sm:p-10 sm:pb-[300px] lg:max-w-[64%] lg:p-12">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#ff7a35]">{lens.workspaceLabel} · {stage.kicker}</p>
-              <p className="mt-3 text-sm font-semibold text-white/60">{greeting}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[.22em] text-white/65">Your next operating move</p>
-              <h1 className="mt-3 font-['Anton'] text-[3.45rem] font-normal uppercase leading-[.88] tracking-[-.035em] text-white sm:text-[4.7rem] lg:text-[5.1rem]">{stage.title}</h1>
-              <p className="mt-5 max-w-xl text-sm leading-6 text-white/68 sm:text-base"><strong className="font-black text-white">{nextMove.label}</strong><br />{lens.promise}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link to={to(nextMove.href)} className="inline-flex min-h-12 items-center gap-8 rounded-sm bg-[#ff6500] px-5 text-sm font-black text-black transition hover:bg-[#ff7a20]">{nextMove.label} <ArrowRight className="h-4 w-4" /></Link>
-                <Link to={to("/card")} className="inline-flex min-h-12 items-center gap-8 rounded-sm border border-[#d8ad54]/60 bg-black/35 px-5 text-sm font-black text-[#f2c761] backdrop-blur transition hover:bg-[#d8ad54]/10">{webT("web.openPromoCard")} <ArrowRight className="h-4 w-4" /></Link>
-              </div>
-            </div>
-          </div>
-          <Link to={to("/card")} aria-label={t("people.openCardAria")} className="absolute bottom-5 left-5 right-5 z-20 block sm:bottom-8 sm:left-auto sm:right-8 sm:w-[360px] lg:bottom-10 lg:right-10 lg:w-[390px]">
-            <p className="mb-2 text-[9px] font-black uppercase tracking-[.2em] text-[#f2c761]">{stage.cardLine}</p>
-            <PromoCardFace className="max-w-full shadow-[0_24px_70px_rgba(0,0,0,.62)] transition duration-500 hover:-translate-y-1" interactive={false} model={cardFace} compact />
-          </Link>
-        </section>
-      )}
-    >
-      {isPreview ? <nav aria-label={t("people.previewRoles")} className="pr-world-strip">{PREVIEW_ROLES.map((item) => <Link key={item} to={`/app-preview?role=${item}`} data-active={lens.role === item} className="pr-world-chip">{item}</Link>)}</nav> : null}
-
-      <LiveLoopActions role={lensRole} title="What to do next" completedActionIds={evidencedActionIds} />
-
-      <details className="rounded-sm  bg-white/[.02] p-5 sm:p-6">
-        <summary className="cursor-pointer list-none text-sm font-black text-white/70">Need a walkthrough for this role?</summary>
-        <div className="mt-6"><StakeholderSetupPlaybook role={lensRole} /></div>
-      </details>
-
-      <section aria-labelledby="objects-in-play">
-        <div className="dashboard-section-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-3"><div><p className="pr-world-kicker">Working context</p><h2 id="objects-in-play" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">Your work right now.</h2></div><p className="hidden max-w-xs text-xs leading-5 text-white/40 sm:block">What you can put in, what has been recorded, and where your work can create movement.</p></div>
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_.8fr_.8fr]">
-          <StakeholderPutInPass role={lensRole} />
-          {hasMovement ? <PaperReceipt heading={t("people.inPlay")} lines={[{ label: t("people.people"), value: String(data?.people || 0) }, { label: t("people.verifiedActivity"), value: money(Number(data?.earned || 0)) }, { label: t("people.given"), value: String(perksGiven) }, { label: t("people.onCardsNow"), value: String(claimed), strong: true }]} footer={ticker} /> : <div className="rounded-sm border border-dashed border-white/15 bg-white/[.025] p-6"><ShieldCheck className="h-5 w-5 text-white/35" /><p className="mt-8 pr-world-kicker">{webT("commercial.evidence.78")}</p><h3 className="mt-2 font-sans text-2xl font-bold">Nothing verified yet.</h3><p className="mt-3 text-sm leading-6 text-white/45">Your receipt appears only after recorded activity. Empty remains empty.</p></div>}
-          <Link to={primaryScene ? `/scenes/${primaryScene.slug}` : "/discover"} className="group relative min-h-[245px] overflow-hidden rounded-sm  bg-black">
-            <img src={streetArt} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45 transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><p className="pr-world-kicker">World context</p><h3 className="mt-2 font-sans text-2xl font-bold">{primaryScene?.title || "Find the Scene this work should move."}</h3><p className="mt-2 text-xs leading-5 text-white/45">{lens.world.meaning}</p></div>
-          </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="live-signals"><p className="pr-world-kicker">Results so far</p><h2 data-pm="feedback" id="live-signals" className="mt-2 font-sans text-4xl font-bold tracking-[-.04em]">What your work has moved.</h2><div className="mt-5 grid gap-px overflow-hidden rounded-sm  bg-white/10 sm:grid-cols-3">{[["People reached", Number(data?.people || 0)], ["On PromoCards", claimed], ["Verified actions", verified]].map(([label, value]) => <div key={String(label)} className="bg-[#0d0d0e] p-6"><p className="font-['Anton'] text-5xl text-white">{value}</p><p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-[#ff7a35]">{label}</p></div>)}</div></section>
-      <section className="space-y-4"><div className="flex items-center justify-between"><div><p className="pr-world-kicker">{webT("lens.demand")}</p><h2 className="mt-2 font-sans text-3xl font-bold">{t("people.whatTheyAsked")}</h2></div><Users className="h-5 w-5 text-[#ff5a1f]" /></div><DiscoveryDemandInbox role={resolveDemandRole(activeRole)} variant="peek" /></section>
-
-      {data?.perks?.length ? <section className="space-y-3"><p className="pr-world-kicker">Live inventory</p><h2 className="font-sans text-3xl font-bold">{t("people.perksYouCanGive")}</h2><div className="grid gap-3 md:grid-cols-2">{data.perks.slice(0, 3).map((perk: { id: string; source?: string; title: string; remaining?: number }) => <Link key={perk.id} to={to("/give")}><TicketPass kicker={perk.source === "yours" ? t("people.yours") : t("people.available")} title={perk.title} detail={perk.remaining != null ? t("people.remainingCount", { count: perk.remaining }) : t("people.readyToDrop")} stub="DROP" stubLabel="Perk" /></Link>)}</div></section> : null}
-
-      <details
-        open={operatorGuideOpen}
-        onToggle={(event) => {
-          setOperatorGuideOpen(event.currentTarget.open);
-          try {
-            window.localStorage.setItem(OPERATOR_GUIDE_OPEN_KEY, event.currentTarget.open ? "1" : "0");
-          } catch {
-            /* Preference persistence is optional. */
-          }
-        }}
-        className="group rounded-sm  bg-white/[.02] p-5 sm:p-6"
-      >
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-white/70 marker:content-none">
-          <span><span className="block text-[10px] uppercase tracking-[.18em] text-[#ff7a35]">Optional guide</span><span className="mt-1 block">How PROMORANG turns this work into value</span></span>
-          <span aria-hidden="true" className="text-xl font-normal text-white/35 transition group-open:rotate-45">+</span>
-        </summary>
-        <ParticipationEconomy variant="operator" className="mt-6 border-t border-white/10 pt-8" />
-      </details>
-      <Link to="/dashboard?view=studio" className="block text-center text-xs text-white/30">{t("people.olderStudio")}</Link>
-    </ExperienceShell>
-  );
+  return <ExperienceShell className="operator-experience" title={lens.workspaceLabel} seoTitle={t("people.homeSeo")} description={description}
+    hero={<OperatorToday role={lens.role} workspace={lens.workspaceLabel} greeting={greeting} preview={isPreview}
+      status={home.isLoading ? "loading" : home.isError ? "error" : "ready"} retry={() => void home.refetch()} retrying={home.isFetching} />}>
+    {isPreview ? <nav aria-label={t("people.previewRoles")} className="pr-world-strip">{PREVIEW_ROLES.map(item => <Link key={item} to={`/app-preview?role=${item}`} data-active={lens.role === item} className="pr-world-chip">{item}</Link>)}</nav> : null}
+  </ExperienceShell>;
 }

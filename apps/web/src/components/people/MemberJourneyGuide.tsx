@@ -5,6 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyPromoCard } from "@/hooks/usePeopleExperience";
 import { useI18n, useLocalizedText } from "@/i18n/I18nContext";
+import { askPostCopy } from "@/i18n/ask-post-copy";
 import { loadActivation, type ActivationReceipt } from "@/lib/stakeholder-activation";
 import { summarizeCardAccess, type CardAccess } from "@/lib/promocard-presence";
 
@@ -83,6 +84,7 @@ function GuideView({ moment, preview, receipt, access, cardNotice, progressNotic
   progressNotice?: ReactNode;
 }) {
   const { t, locale } = useI18n();
+  const askPost = askPostCopy[locale] || askPostCopy.en;
   const localizedText = useLocalizedText();
   const next = access
     ? { title: access.title, label: t("activation.memberCardReview"), href: "/card#use-this", detail: t(access.ready ? "activation.memberCardReady" : "activation.memberCardPending") }
@@ -90,7 +92,7 @@ function GuideView({ moment, preview, receipt, access, cardNotice, progressNotic
       ? { title: t("activation.memberFindPerks"), label: t("customer.offer.browseCurrent"), href: "/discover?tab=perks", detail: null }
       : moment
         ? { title: moment.title, label: localizedText("reliability.see-moment.c55ad4d"), href: moment.href, detail: null }
-        : { title: t("activation.memberDiscover"), label: t("homeIntro.explore"), href: "/discover", detail: null };
+        : { title: t("activation.memberAskTitle"), label: askPost.title, href: "/demand?ask=1", detail: null };
   // A Moment that is already displayed above is not another next-step card.
   // A genuine access entitlement or a recorded access objective remains useful.
   const actionable = Boolean(access || receipt?.objective === "access" || !moment);

@@ -8,6 +8,7 @@ import { participantReceipt } from "@/components/people/MemberJourneyGuide";
 import type { ActivationReceipt } from "@/lib/stakeholder-activation";
 
 const state = vi.hoisted(() => ({
+  activeRole: "participant",
   city: { id: "kingston", name: "Kingston & St. Andrew" },
   error: false,
   homeError:false,
@@ -27,7 +28,7 @@ const state = vi.hoisted(() => ({
   locale: "en" as "en"|"es-419"|"pt-BR",
 
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "synthetic-member-fixture", email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: "participant", roles: ["participant"] }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "synthetic-member-fixture", email: "alex@example.invalid" }, profile: { full_name: "Alex Morgan" }, activeRole: state.activeRole, roles: [state.activeRole] }) }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: state.city }) }));
 vi.mock("@/hooks/usePeopleExperience", () => ({ useMyPromoCard: () => ({data:state.card,isLoading:state.cardLoading,isError:state.cardError,isFetching:false,refetch:state.cardRetry}), useExperienceHome: () => ({ data: state.homeError || state.homeLoading ? undefined : { communities: [], card: {} }, isLoading: state.homeLoading, isError: state.homeError }) }));
 vi.mock("@tanstack/react-query", async (importOriginal) => {
@@ -63,6 +64,7 @@ vi.mock("@/components/people/ExperienceShell", () => ({
 }));
 
 beforeEach(() => {
+  state.activeRole = "participant";
   state.error = false;
   state.homeError=false;state.homeLoading=false;
   state.fetching = false;
@@ -155,11 +157,17 @@ describe("one verified next action on member Today",()=>{
     expect(screen.queryByText("No tracked goal is recorded yet.")).not.toBeInTheDocument();
     expect(screen.getByRole("link", {name:/Kingston music/})).toHaveAttribute("href","/moments/kingston-music");
   });
-  it("keeps a discovery action available when there is no eligible Moment",()=>{
+  it("opens an existing contribution path when there is no eligible Moment",()=>{
     state.moments=[];
     render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
-    expect(within(guide()).getByRole("link")).toHaveAttribute("href","/discover");
+    expect(within(guide()).getByRole("link",{name:"Ask or post"})).toHaveAttribute("href","/demand?ask=1");
+    expect(within(guide()).getByText("What would you like to do?")).toBeInTheDocument();
     expect(guide().querySelector("details")).toBeNull();
+  });
+  it.each([["es-419","Pregunta o publica"],["pt-BR","Pergunte ou publique"]] as const)("provides the same localized contribution route in %s", (locale,label)=>{
+    state.locale=locale;state.moments=[];
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(within(guide()).getByRole("link",{name:label})).toHaveAttribute("href","/demand?ask=1");
   });
   it("excludes expired and completed records from the photo rail",()=>{
     state.moments.push({id:"expired",title:"Expired inventory",location:"Kingston",starts_at:"2026-10-14T23:00:00Z",effective_ends_at:"2026-10-15T03:00:00Z",lifecycle:"upcoming"});
@@ -231,4 +239,36 @@ it("never invents time precision for date-only imported, unknown-zone or malform
   expect(memberMomentDate({...item,schedule_precision:"exact",timezone:null},"en")).not.toMatch(/\d+:\d{2}/);
   expect(memberMomentDate({...item,timezone:"invalid-zone"},"en")).toBe("");
   expect(memberMomentDate({...item,starts_at:"invalid"},"en")).toBe("");
+});
+describe("operator Today uses an actionable role-specific workspace",()=>{
+  it.each([
+    ["creator","Creator","Browse opportunities","/earn"],
+    ["host","Host","Create Moment","/create/moment"],
+    ["merchant","Merchant","Open inventory","/stock"],
+    ["brand","Brand","Open campaign planner","/create/campaign"],
+    ["agency","Agency","Open client workspace","/dashboard?view=studio&tab=clients"],
+    ["promoter","Promoter","Browse opportunities","/earn"],
+    ["marketing","Marketing","Open campaign planner","/create/campaign"],
+    ["admin","Admin","Open admin","/admin?tab=command"],
+  ])("shows the actual %s workspace with one primary task", (role, title, label, href)=>{
+    state.activeRole=role;render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.getByRole("heading",{level:1,name:title})).toBeVisible();
+    expect(screen.getByRole("link",{name:label})).toHaveAttribute("href",href);
+    expect(document.querySelectorAll(".operator-today-primary")).toHaveLength(1);
+    expect(screen.queryByText(/you get paid after/i)).toBeNull();
+    expect(screen.queryByText(/turn a release into a real move/i)).toBeNull();
+    expect(document.querySelector(".member-movement")).toBeNull();
+  });
+  it("keeps tools available when operator data fails",()=>{
+    state.activeRole="merchant";state.homeError=true;
+    render(<MemoryRouter initialEntries={["/today"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.getByRole("link",{name:"Open inventory"})).toBeVisible();
+    expect(screen.getByText("Workspace activity is unavailable. You can still open the tools.",{exact:false})).toBeVisible();
+  });
+  it("ignores role query on live routes and honors explicit participant view",()=>{
+    state.activeRole="creator";const view=render(<MemoryRouter initialEntries={["/today?role=brand"]}><PeopleHome/></MemoryRouter>);
+    expect(screen.getByRole("heading",{level:1,name:"Creator"})).toBeVisible();
+    view.unmount();render(<MemoryRouter initialEntries={["/dashboard?view=people"]}><PeopleHome/></MemoryRouter>);
+    expect(document.querySelector(".member-movement")).not.toBeNull();
+  });
 });

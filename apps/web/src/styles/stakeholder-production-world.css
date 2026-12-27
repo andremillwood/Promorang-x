@@ -103,3 +103,10 @@
     background: #0a0a0b !important;
   }
 }
+
+/* One solid operator chrome for installed mobile and desktop, including direct
+   links before Today has loaded. No decorative or unverified status signals. */
+[data-stakeholder-world] .operator-app-top {padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+[data-stakeholder-world] .operator-app-bottom {padding-bottom:max(0px,env(safe-area-inset-bottom));}
+[data-stakeholder-world] .operator-desktop-chrome {background:#0a0a09;color:#f7f3ed;}
+[data-stakeholder-world] .app-shell-mobile > aside.operator-sidebar {box-shadow:none!important;background:#0a0a09!important;}

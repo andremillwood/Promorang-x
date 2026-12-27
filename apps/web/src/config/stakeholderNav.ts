@@ -8,7 +8,9 @@ import {
   Gift,
   Home,
   MapPin,
+  Package,
   Plus,
+  Share2,
   Radio,
   Settings,
   Sparkles,
@@ -42,13 +44,13 @@ const OBJECT_ICONS: Record<StakeholderObjectId, LucideIcon> = {
 
 const PUT_IN_ICONS: Partial<Record<StakeholderNavRole, LucideIcon>> = {
   participant: Sparkles,
-  creator: Sparkles,
+  creator: Briefcase,
   host: Plus,
-  merchant: Gift,
-  brand: Gift,
+  merchant: Package,
+  brand: Package,
   agency: Briefcase,
-  promoter: Sparkles,
-  marketing: Gift,
+  promoter: Share2,
+  marketing: Package,
 };
 
 const EXTRA_ICONS: Record<string, LucideIcon> = {
@@ -70,9 +72,16 @@ const EXTRA_ICONS: Record<string, LucideIcon> = {
 
 export function stakeholderNavItems(role: StakeholderNavRole, t: Translate = translate): StakeholderNavItem[] {
   const lens = localizeLens(getStakeholderLens(role), t);
+  const operator = role !== "participant" && role !== "admin";
+  const taskLabel = role === "creator" ? t("people.opportunities") :
+    role === "host" ? t("dashboard.create") :
+    role === "agency" ? t("web.campaigns") :
+    role === "promoter" ? t("common.share") : t("people.inventory");
   const primary = lens.destinations.map((item) => ({
     icon: item.id === "putIn" ? PUT_IN_ICONS[lens.role] || Plus : OBJECT_ICONS[item.id],
-    label: item.label,
+    label: operator && item.id === "world" ? t("publicNav.discover") :
+      operator && item.id === "activity" ? t("people.activity") :
+      operator && item.id === "putIn" ? taskLabel : item.label,
     href: item.href,
     group: "primary" as const,
     accent: item.accent,
@@ -87,7 +96,5 @@ export function stakeholderNavItems(role: StakeholderNavRole, t: Translate = tra
 }
 
 export function stakeholderMobileNav(role: StakeholderNavRole, t: Translate = translate): StakeholderNavItem[] {
-  return stakeholderNavItems(role, t)
-    .filter((item) => item.group === "primary")
-    .map((item) => ({ ...item, accent: item.accent }));
+  return stakeholderNavItems(role, t).filter((item) => item.group === "primary");
 }

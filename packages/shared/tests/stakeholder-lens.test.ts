@@ -34,7 +34,10 @@ describe("stakeholder lens", () => {
 
     expect(host.activity.href).toBe("/happened");
     expect(merchant.activity.label).toBe("Used");
-    expect(brand.promise).toMatch(/recorded use/i);
+    expect(brand.promise).toMatch(/verified outcomes/i);
+    expect(brand.promise).toMatch(/approved campaign terms/i);
+    expect(getStakeholderLens("creator").promise).not.toMatch(/you get paid/i);
+    expect(getStakeholderLens("promoter").promise).not.toMatch(/you earn after/i);
     expect(merchant.promoCard.meaning).toMatch(/counter/i);
     expect(participant.promoCard.meaning).not.toBe(merchant.promoCard.meaning);
   });

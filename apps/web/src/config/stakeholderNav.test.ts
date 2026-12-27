@@ -11,9 +11,9 @@ describe("stakeholder navigation", () => {
     expect(putIn("merchant")).toBe("/stock");
   });
 
-  it("keeps World, Activity, and Card in the primary loop", () => {
+  it("uses literal Discover, Activity and Inventory labels in the operator loop", () => {
     const labels = stakeholderMobileNav("merchant").map((item) => item.label);
-    expect(labels).toEqual(["Today", "World", "Used", "Put up", "Card"]);
+    expect(labels).toEqual(["Today", "Discover", "Activity", "Inventory", "Card"]);
   });
 
   it("shows merchant redeem tools after the host-only manage bug", () => {
@@ -29,4 +29,13 @@ describe("stakeholder navigation", () => {
     expect(stakeholderNavItems("brand").map((item) => item.href)).toContain("/create/campaign");
     expect(stakeholderNavItems("creator").map((item) => item.href)).toContain("/content-drops");
   });
+});
+
+it("preserves existing role routes while clarifying operator tab labels",()=>{
+ for(const role of ["creator","host","merchant","brand","agency","promoter","marketing"] as const){
+  const old=stakeholderNavItems(role).filter(x=>x.group==="primary").map(x=>x.href);
+  const mobile=stakeholderMobileNav(role);
+  expect(mobile.map(x=>x.href)).toEqual(old);
+  expect(mobile.map(x=>x.label).slice(0,3)).toEqual(["Today","Discover","Activity"]);
+ }
 });

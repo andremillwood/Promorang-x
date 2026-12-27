@@ -50,3 +50,13 @@ it.each(["merchant","host","creator","brand","agency","admin"])("preserves %s wo
   expect(screen.getByRole("region", { name: `Workspace ${role}` })).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Participant shell" })).not.toBeInTheDocument();
 });
+it.each(["merchant","host","creator","brand","agency","admin","promoter","marketing"])("keeps the %s operating shell on Today", role=>{
+  auth.user={id:"test-user"};auth.activeRole=role;mount("/today");
+  expect(screen.getByRole("region",{name:`Workspace ${role}`})).toBeInTheDocument();
+  expect(screen.queryByRole("region",{name:"Participant shell"})).toBeNull();
+});
+it("an explicit People view keeps the participant shell without modifying the operator's active role",()=>{
+  auth.user={id:"test-user"};auth.activeRole="merchant";mount("/dashboard?view=people");
+  expect(screen.getByRole("region",{name:"Participant shell"})).toBeInTheDocument();
+  expect(auth.activeRole).toBe("merchant");
+});

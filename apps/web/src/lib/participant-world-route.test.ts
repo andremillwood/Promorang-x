@@ -42,6 +42,11 @@ describe("isParticipantWorldRoute", () => {
 
   it("honors an explicit people view without changing the active role", () => {
     expect(isParticipantWorldRoute("/dashboard", "?view=people", "brand")).toBe(true);
-    expect(isParticipantWorldRoute("/home", "", "creator")).toBe(true);
+    expect(isParticipantWorldRoute("/home", "", "creator")).toBe(false);
+    for (const role of ["creator","merchant","brand","host","agency","admin","promoter","marketing"]) {
+      expect(isParticipantWorldRoute("/today", "", role)).toBe(false);
+      expect(isParticipantWorldRoute("/home", "", role)).toBe(false);
+    }
+    expect(isParticipantWorldRoute("/today", "", "participant")).toBe(true);
   });
 });
