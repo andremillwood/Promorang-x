@@ -32,3 +32,11 @@ describe("compact card data boundaries", () => {
     expect(screen.getByRole("link", { name: "View offer" })).toHaveAttribute("href", item.href);
   });
 });
+
+it("reuses shared artwork presentation on public compact offer",()=>{
+  render(<MemoryRouter>{withI18n(<HomeOpportunityCard compact item={{...item,image:"/merchant/fixture.png"}} />)}</MemoryRouter>);
+  const link=screen.getByRole("link",{name:/Dinner/});
+  expect(link).toHaveClass("participation-row--artwork");
+  expect(link.querySelector("img")).toHaveAttribute("src","/merchant/fixture.png");
+  expect(link.querySelector("button")).toBeNull();
+});

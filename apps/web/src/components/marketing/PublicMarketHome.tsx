@@ -53,13 +53,13 @@ function MomentTile({ moment }: { moment: CanonicalMoment }) {
   const date = publicHomeMomentDate(moment, locale);
   const lifecycle = moment.lifecycle === "live" ? t("publicHome.lifecycleLive") : moment.lifecycle === "starting_soon" ? t("publicHome.lifecycleSoon") : date ? "" : t("publicHome.lifecycleUpcoming");
   const href = momentHref(moment);
-  return <div className="public-home-item public-home-item--tile">
-    <ParticipationLinkRow to={href} title={moment.title} lead
+  return <div className="public-home-item public-home-item--tile public-home-artwork-tile">
+    <ParticipationLinkRow to={href} title={moment.title} artwork
       dataKind="moment"
-      media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="(max-width: 767px) 48vw, 25vw" />}
+      media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes="(max-width: 767px) 86vw, 32vw" />}
       metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
       context={<>{moment.venue_name || moment.location || t("web.locationOnMoment")}{isUnclaimedImportedMoment(moment) ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</>}
-      />
+      actionLabel={t("momentCard.viewDetails")} />
     <div className="public-home-share"><ParticipantShare title={moment.title} href={href} /></div>
   </div>;
 }
@@ -104,7 +104,7 @@ export default function PublicMarketHome() {
         <div id="feed-start" className="public-home-feed">
           {moments.length ? <section id="moments" aria-labelledby="public-home-event-title" className="public-home-section">
             <header className="public-home-section-head"><h2 id="public-home-event-title">{t(hasCurrentMoments ? "publicHome.happening" : "discover.upcoming")}</h2><Link to="/live" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
-            <div className="public-home-inventory-rail">{moments.slice(0,4).map(moment => <MomentTile key={moment.id} moment={moment} />)}</div>
+            <div className="public-home-inventory-rail public-home-moment-rail">{moments.slice(0,4).map(moment => <MomentTile key={moment.id} moment={moment} />)}</div>
           </section> : null}
 
           {places.length ? <section id="discoveries" aria-labelledby="public-home-places-title" className="public-home-section">

@@ -21,7 +21,7 @@ export function HomeOpportunityCard({ item, compact = false }: { item: HomeOppor
   const formattedDate = date ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date) : null;
 
   if (compact) return <article className="public-home-item public-home-opportunity-item">
-    <ParticipationLinkRow to={item.href} title={item.title}
+    <ParticipationLinkRow to={item.href} title={item.title} artwork={Boolean(item.image)} dataKind={item.kind === "moments" ? "moment" : item.kind === "offers" ? "offer" : "mission"}
       media={item.image && failedImage !== item.image ? <img src={item.image} alt="" onError={() => setFailedImage(item.image)} /> : <span className="public-home-media-mark"><ImageOff size={26} aria-hidden="true" /><span className="sr-only">{t("homeOpportunity.noArtwork")}</span></span>}
       metadata={<>{t(`homeOpportunity.${item.kind}`)}{item.category ? ` · ${item.category}` : ""}</>}
       context={<>{item.location ? <span>{item.location}</span> : null}{item.location && item.description ? <> · </> : null}{item.description || null}</>}

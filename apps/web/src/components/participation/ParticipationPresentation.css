@@ -70,3 +70,30 @@
 
 .participation-row__action-label { margin-top:6px; font-size:.8125rem; font-weight:600; color:var(--participation-accent); overflow-wrap:anywhere; }
 .participation-row__context > * + * { margin-top:4px; }
+
+/* Artwork-first shared card. No extra inventory, admission or reward claims. */
+.participation-surface .participation-row--artwork {
+  display:grid; grid-template-columns:minmax(0,1fr) 20px; align-items:end; gap:0;
+  padding:0; min-height:0; border:1px solid var(--participation-rule); border-radius:14px;
+  overflow:hidden; background:var(--participation-panel); color:var(--participation-ink);
+}
+.participation-surface .participation-row--artwork .participation-row__media {
+  grid-column:1/-1; aspect-ratio:1.33; border-radius:0; background:var(--participation-wash);
+}
+.participation-surface .participation-row--artwork[data-kind="moment"] .participation-row__media img { object-fit:contain; }
+.participation-surface .participation-row--artwork .participation-row__body { padding:16px 0 16px 16px; }
+.participation-surface .participation-row--artwork .participation-row__meta {
+  color:var(--participation-accent); font-size:.8125rem; font-weight:600; line-height:1.4;
+}
+.participation-surface .participation-row--artwork h3 {
+  font:800 clamp(1.25rem,3.8vw,1.7rem)/1.18 var(--participation-type);
+  letter-spacing:-.035em; margin:7px 0 9px; text-wrap:initial; color:var(--participation-ink);
+}
+.participation-surface .participation-row--artwork .participation-row__context { font-size:.9375rem; line-height:1.4; }
+.participation-surface .participation-row--artwork .participation-row__action-label {
+  font-size:.875rem; font-weight:700; margin-top:12px; color:var(--participation-accent);
+}
+.participation-surface .participation-row--artwork .participation-row__arrow { margin:0 12px 18px 0; width:18px; height:18px; color:var(--participation-accent); transform:translateX(-5px); }
+.participation-surface .participation-row--artwork:hover h3 { color:var(--participation-accent); }
+.participation-surface .participation-row--artwork .brand-image-label { font-size:.6875rem; padding:4px 6px; right:8px; left:auto; bottom:8px; }
+@media(max-width:359px){.participation-surface .participation-row--artwork .participation-row__body{padding:12px 0 12px 12px;}}

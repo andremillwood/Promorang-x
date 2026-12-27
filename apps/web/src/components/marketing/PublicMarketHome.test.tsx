@@ -54,6 +54,8 @@ describe("public entrance", () => {
     render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
     const event = document.querySelector("#moments a[href='/moments/imported']");
     expect(event).toBeInTheDocument();
+    expect(event).toHaveClass("participation-row--artwork");
+    expect(event).toHaveTextContent("View details");
     expect(event?.querySelector("button")).toBeNull();
     expect(document.querySelector("#moments button[aria-label='Share Local festival']")).toBeInTheDocument();
   });

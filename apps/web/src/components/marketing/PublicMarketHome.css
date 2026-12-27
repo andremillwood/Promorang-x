@@ -285,3 +285,13 @@
 .public-home-opportunities .home-demand-choice { align-items:center; }
 .public-home-opportunities .home-demand-choice>svg:first-of-type { color:var(--participation-accent); }
 .public-home-opportunities .home-demand-choice[aria-pressed=true]>svg:first-of-type { color:#21160f; }
+
+/* The first public opportunity rail uses the same visual card as the member feed.
+   Keep a glimpse of the next card instead of shrinking event artwork to tiny tiles. */
+.public-home-first .public-home-moment-rail { grid-auto-columns:86%; gap:14px; padding-bottom:12px; }
+.public-home-first .public-home-artwork-tile .public-home-share { padding-right:8px; margin-top:4px; }
+@media(min-width:768px){
+ .public-home-first .public-home-moment-rail { grid-auto-columns:calc((100% - 28px)/3); }
+}
+.public-home-first .public-home-artwork-tile .participation-row--artwork h3 { font-size:clamp(1.25rem,3.8vw,1.7rem); font-weight:800; }
+.public-home-first .public-home-artwork-tile .participation-row--artwork .participation-row__context { font-size:.9375rem; }

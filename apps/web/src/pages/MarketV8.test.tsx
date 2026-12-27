@@ -100,3 +100,22 @@ describe("Market V8 actual entry point", () => {
     expect(isUpcomingEvent({...event,starts_at:"2020-01-01T00:00:00Z",country:"Jamaica",location:null,image_url:null},now)).toBe(false);
   });
 });
+
+it("shows source offer art and direct details, not a claim, and keeps no-photo offers neutral",()=>{
+  fixture.offers.data=[{...offer,image_url:"/merchant/fixture-offer.png"},{...offer,id:"no-photo",title:"No photo offer"}];
+  mount("/shop?view=offers");
+  const a=screen.getByRole("link",{name:/Synthetic benefit fixture/});
+  expect(a).toHaveClass("participation-row--artwork");
+  expect(a).toHaveAttribute("href","/offers/offer-fixture");
+  expect(a.querySelector("img")).toHaveAttribute("src","/merchant/fixture-offer.png");
+  expect(screen.getByRole("link",{name:"No photo offer"}).closest("article")?.querySelector("img")).toBeNull();
+  expect(screen.queryByRole("button",{name:/claim|redeem/i})).toBeNull();
+});
+it("shows actual product image with existing price and excludes sample from real artwork treatment",()=>{
+  fixture.shop.data=[{listing_id:"fixture-product",name:"Fixture local coffee",listing_kind:"product",merchant_user_id:"merchant-fixture",merchant_name:"Fixture merchant",price:2500,currency:"JMD",image_url:"/merchant/product.png"}];
+  mount("/shop");
+  const card=screen.getByRole("link",{name:"Fixture local coffee"}).closest("article")!;
+  expect(card).toHaveClass("market-product-artwork");
+  expect(card.querySelector("img")).toHaveAttribute("src","/merchant/product.png");
+  expect(card).toHaveTextContent(/2,500/);
+});
