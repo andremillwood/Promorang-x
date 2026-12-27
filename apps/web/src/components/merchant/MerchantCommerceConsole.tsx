@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/api";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -116,7 +117,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
     queryKey: ["merchant-sales-console", ownerId],
     enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/merchant/sales`, {
+      const response = await fetch(`${API_BASE_URL}/merchant/sales`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
@@ -129,7 +130,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
     queryKey: ["merchant-commerce-receipts", ownerId],
     enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/merchant/receipts`, {
+      const response = await fetch(`${API_BASE_URL}/merchant/receipts`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
@@ -142,7 +143,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
     queryKey: ["merchant-live-ops", ownerId],
     enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/merchant/live-ops`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
+      const response = await fetch(`${API_BASE_URL}/merchant/live-ops`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadOperationsError"));
       const error = webT("web.loadOperationsError");
@@ -154,7 +155,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
     queryKey: ["merchant-payment-orders", ownerId],
     enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/merchant/commerce/merchant-payment-orders`, {
+      const response = await fetch(`${API_BASE_URL}/merchant/commerce/merchant-payment-orders`, {
         headers: { Authorization: `Bearer ${session!.access_token}` },
       });
       const data = await response.json();
@@ -166,7 +167,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
     queryKey: ["merchant-direct-payment-methods", ownerId],
     enabled: !!session?.access_token && !!ownerId,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/merchant/commerce/direct-payment-methods`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
+      const response = await fetch(`${API_BASE_URL}/merchant/commerce/direct-payment-methods`, { headers: { Authorization: `Bearer ${session!.access_token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(webT("web.loadPaymentSettingsError"));
       return readRows<{ method_type: string; active: boolean; instructions?: string | null; payment_link?: string | null }>(data?.methods, webT("web.loadPaymentSettingsError"), "method_type");
@@ -216,7 +217,7 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
   );
   const casesQuery = useQuery({
     queryKey: ["merchant-commerce-cases", ownerId], enabled: !!session?.access_token && !!ownerId,
-    queryFn: async () => { const response = await fetch(`${API_URL}/api/support/merchant/commerce-cases`, { headers: { Authorization: `Bearer ${session!.access_token}` } }); const data = await response.json(); if (!response.ok) throw new Error(webT("web.loadCasesError")); return readRows<any>(data?.cases, webT("web.loadCasesError")); },
+    queryFn: async () => { const response = await fetch(`${API_BASE_URL}/support/merchant/commerce-cases`, { headers: { Authorization: `Bearer ${session!.access_token}` } }); const data = await response.json(); if (!response.ok) throw new Error(webT("web.loadCasesError")); return readRows<any>(data?.cases, webT("web.loadCasesError")); },
   });
   const openCases = (casesQuery.data || []).filter((item) => ["open", "in_progress"].includes(item.status));
   const respondToCase = async (caseId: string) => {

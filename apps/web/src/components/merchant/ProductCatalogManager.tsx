@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/api";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -103,7 +104,7 @@ const OwnerProductCatalog = () => {
         queryKey: ["merchant-product-catalog", ownerId],
         enabled: !!session?.access_token && !!ownerId,
         queryFn: async ({ signal }) => {
-            const response = await fetch(`${API_URL}/api/merchant/products`, { signal, headers: { Authorization: `Bearer ${session?.access_token}` } });
+            const response = await fetch(`${API_BASE_URL}/merchant/products`, { signal, headers: { Authorization: `Bearer ${session?.access_token}` } });
             if (!response.ok) throw new Error(webT("web.merchantCatalogUnavailable"));
             const data = await response.json();
             if (!Array.isArray(data) || data.some(row => !row || typeof row.id !== "string")) throw new Error(webT("web.merchantCatalogUnavailable"));
