@@ -11,12 +11,13 @@ export const ParticipationLinkRow = forwardRef<HTMLAnchorElement, {
   metadata?: ReactNode;
   context?: ReactNode;
   lead?: boolean;
+  artwork?: boolean;
   actionLabel?: string;
   dataKind?: string;
   onClick?: LinkProps["onClick"];
-}>(function ParticipationLinkRow({ to, title, media, metadata, context, lead = false, actionLabel, dataKind, onClick }, ref) {
+}>(function ParticipationLinkRow({ to, title, media, metadata, context, lead = false, artwork = false, actionLabel, dataKind, onClick }, ref) {
   return (
-    <Link ref={ref} to={to} data-kind={dataKind} onClick={onClick} className={lead ? "participation-row participation-row--lead" : "participation-row"}>
+    <Link ref={ref} to={to} data-kind={dataKind} onClick={onClick} className={artwork ? "participation-row participation-row--artwork" : lead ? "participation-row participation-row--lead" : "participation-row"}>
       <div className="participation-row__media">{media}</div>
       <div className="participation-row__body">
         {metadata ? <div className="participation-row__meta">{metadata}</div> : null}

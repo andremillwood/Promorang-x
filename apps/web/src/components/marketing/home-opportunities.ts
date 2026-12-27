@@ -1,3 +1,4 @@
+import { offerArtwork } from "@/lib/offer-artwork";
 import type { Offer } from "@/hooks/useOffers";
 import type { CanonicalMoment } from "@/services/moment-feed";
 export type OpportunityKind = "offers" | "moments" | "missions";
@@ -11,7 +12,7 @@ export function buildHomeOpportunities(offers: Offer[], moments: CanonicalMoment
     .sort((a, b) => featuredRank(b) - featuredRank(a) || Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const validOffers = offers.filter(offer => offer.status === "active" && Date.parse(offer.starts_at) <= now && (!offer.ends_at || Date.parse(offer.ends_at) > now) && (offer.quantity_total == null || offer.quantity_total > offer.quantity_reserved + offer.quantity_redeemed) && offer.offer_distributions?.some(d => d.channel === "direct" && d.is_active === true && (d.allocation_limit == null || (d.allocation_count != null && d.allocation_count < d.allocation_limit))));
   return [
-    ...validOffers.map(offer => ({ id: offer.id, kind: "offers" as const, title: offer.title, description: offer.description || undefined, href: `/offers/${encodeURIComponent(offer.id)}`, date: offer.ends_at || undefined })),
+    ...validOffers.map(offer => ({ id: offer.id, kind: "offers" as const, title: offer.title, description: offer.description || undefined, href: `/offers/${encodeURIComponent(offer.id)}`, image: offerArtwork(offer.image_url) || undefined, date: offer.ends_at || undefined })),
     ...activeMoments.map(moment => ({ id: moment.id, kind: "moments" as const, title: moment.title, description: moment.description || undefined, category: moment.category || undefined, href: `/moments/${encodeURIComponent(moment.slug || moment.id)}`, image: moment.image_url || undefined, date: moment.starts_at, location: moment.venue_name || moment.location || undefined })),
     ...missions.flatMap(mission => {
       const moment = activeMoments.find(item => item.id === mission.moment?.id);

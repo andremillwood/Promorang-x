@@ -13,6 +13,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import { interfaceClarityCopy } from "@/i18n/interface-clarity-copy";
 import "./MarketplaceClarity.css";
 import "./CommercePremium.css";
+import { offerArtwork } from "@/lib/offer-artwork";
 import { CommercePhoto } from "@/components/commerce/CommercePhoto";
 import { commerceDisplayPrice } from "@/lib/commerce-display-price";
 import { MarketOffers, MarketTickets } from "@/components/commerce/MarketBrowseSections";
@@ -292,7 +293,7 @@ const ShopCatalog = ({ bookingOnly = false }: { bookingOnly?: boolean }) => {
                         const actionable = hasActionableCommerceListing(listing);
                         const href = `/shop/${encodeURIComponent(listing.listing_id || "")}`;
                         return (
-                          <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive market-real-row"}`}>
+                          <article key={listing.listing_id} className={`marketplace-listing ${sample ? "marketplace-sample" : "marketplace-interactive market-real-row"} ${!sample && offerArtwork(listing.image_url) ? "market-product-artwork" : ""}`}>
                             <div className="commerce-photo-frame market-catalog-photo">
                               <CommercePhoto src={listing.image_url} name={listing.name} />
                               {sample && <span className="absolute left-3 top-3 bg-[#171714] border-2 border-[#f5f0e7] px-2 py-1 text-xs font-bold text-[#f5f0e7]">{t("market.sample")}</span>}

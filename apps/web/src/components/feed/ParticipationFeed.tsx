@@ -1,3 +1,5 @@
+import { CommercePhoto } from "@/components/commerce/CommercePhoto";
+import { offerArtwork } from "@/lib/offer-artwork";
 import { BrandImage } from "@/components/media/BrandImage";
 import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
@@ -60,17 +62,18 @@ function FeedCard({ item, unifiedHome }: { item: ParticipantFeedItem; unifiedHom
   const { t: webT } = useWebI18n();
   const ref = useCardImpression(item);
   const Icon = kindIcon[item.kind];
+  const artwork = item.kind === "moment" || ((item.kind === "content" || item.kind === "drop" || item.kind === "offer") && Boolean(item.imageUrl));
   // Flattened feed items lack independent allocation or provenance fields for
   // their counts and timestamps. Keep the real source destination; do not
   // promote legacy count/availability/engagement strings into scarcity claims.
   return (
-    <div className="participant-feed-item participation-feed-row">
-      <ParticipationLinkRow ref={ref} to={item.primaryAction.href} dataKind={item.kind} title={item.title} lead={unifiedHome}
+    <div className={"participant-feed-item participation-feed-row" + (artwork ? " participation-feed-artwork" : "")}>
+      <ParticipationLinkRow ref={ref} to={item.primaryAction.href} dataKind={item.kind} title={item.title} lead={unifiedHome} artwork={artwork}
         onClick={() => void trackGrowthEvent({ eventName: "participant_feed_card_open", journey: "participant", stage: "captured", entityType: item.kind, entityId: item.id, properties: { source: item.source, actionState: item.primaryAction.state, score: item.score } })}
-        media={item.kind === "content" ? <OrganicContentPreview mediaUrl={item.imageUrl} title={item.title} /> : item.imageUrl || item.kind === "moment" ? <BrandImage selectionKey={item.id} src={item.imageUrl} category={item.category} title={item.title} description={item.subtitle} kind={item.kind} sizes={unifiedHome ? "(max-width: 767px) 48vw, 30vw" : "112px"} /> : <span className="participation-feed-mark"><Icon size={28} aria-hidden="true" /></span>}
+        media={item.kind === "offer" && item.imageUrl ? <CommercePhoto src={item.imageUrl} name={item.title} /> : item.kind === "content" ? <OrganicContentPreview mediaUrl={item.imageUrl} title={item.title} /> : item.imageUrl || item.kind === "moment" ? <BrandImage selectionKey={item.id} src={item.imageUrl} category={item.category} title={item.title} description={item.subtitle} kind={item.kind} sizes={artwork ? "(max-width: 767px) 92vw, 32vw" : unifiedHome ? "(max-width: 767px) 48vw, 30vw" : "112px"} /> : <span className="participation-feed-mark"><Icon size={28} aria-hidden="true" /></span>}
         metadata={<>{webT(kindLabel[item.kind])}{item.sourceLabel ? <> · {item.sourceLabel}</> : null}{item.lifecycleLabel ? <> · {item.lifecycleLabel}</> : null}{item.dateLabel ? <> · {item.dateLabel}</> : null}{item.kind === "scene" && item.primaryAction.state === "joined" ? <> · {webT("activity.scene")}</> : null}</>}
         context={<>{item.location ? <p>{item.location}</p> : null}{item.externalListing ? <p>{webT("publicDiscover.guideExternalListing")}</p> : null}{item.subtitle && (!unifiedHome || item.kind !== "moment") ? <p className="participation-feed-copy">{item.subtitle}</p> : null}{item.kind === "want" && item.optionPreview?.length && !unifiedHome ? <div className="participation-feed-options">{item.optionPreview.slice(0,2).map(option => <span key={option}>{option}</span>)}</div> : null}</>}
-        actionLabel={unifiedHome ? undefined : webT("auth.open")} />
+        actionLabel={artwork ? (item.kind === "moment" ? webT("momentCard.viewDetails") : item.kind === "offer" ? webT("homeOpportunity.viewOffer") : webT("auth.open")) : unifiedHome ? undefined : webT("auth.open")} />
       <div className="participant-card-tools participation-feed-tools">{item.kind === "moment" ? <SaveButton momentId={item.id} className="participant-save" /> : null}<ParticipantShare title={item.title} href={item.primaryAction.href} /></div>
     </div>
   );
@@ -180,7 +183,7 @@ export function ParticipationFeed({ searchAbove = false, showEmpty = true, unifi
     // Only the market-scoped canonical public offer endpoint supplies discoverable offers.
     // Personal access and claimed benefits remain on PromoCard / MemberJourneyGuide.
     const offerItems = (offers.isError || offers.isLoading ? [] : offers.data || []).filter(offer => directOfferEvidence(offer, now) === "available").map(offer => ({
-      id: String(offer.id), kind: "offer" as const, source: "canonical_public_offers", title: offer.title, subtitle: offer.description, primaryAction: { label: webT("auth.open"), href: `/offers/${encodeURIComponent(offer.id)}`, state: "available" as const }, signals: { local: true, available: true, freshAt: offer.starts_at }
+      id: String(offer.id), kind: "offer" as const, source: "canonical_public_offers", title: offer.title, subtitle: offer.description, imageUrl: offerArtwork(offer.image_url), primaryAction: { label: webT("auth.open"), href: `/offers/${encodeURIComponent(offer.id)}`, state: "available" as const }, signals: { local: true, available: true, freshAt: offer.starts_at }
     }));
     const wantItems = (discoveries.isError || discoveries.isLoading ? [] : discoveries.data || []).filter(discovery => discovery.id && discovery.question?.trim()).map(discovery => ({
       id: String(discovery.id), kind: "want" as const, source: "listing_discovery_poll", title: discovery.question, subtitle: discovery.description, optionPreview: (discovery.options || []).map(option => option.text), primaryAction: { label: discovery.userVotedOptionId ? webT("web.view") : webT("findOrAsk.route.answer"), href: discovery.detailUrl || (discovery.slug ? `/discover/${encodeURIComponent(discovery.slug)}` : "/discover"), state: discovery.userVotedOptionId ? "completed" as const : "available" as const }, signals: { available: !discovery.userVotedOptionId }
@@ -229,7 +232,7 @@ export function ParticipationFeed({ searchAbove = false, showEmpty = true, unifi
       {!unifiedHome || !feedItems.length ? sourceNotice : null}
       {isLoading && !feedItems.length ? <div role="status" aria-label={webT("common.loading")} className="participation-feed-loading"><span aria-hidden="true" /><span aria-hidden="true" /></div> : null}
       {feedItems.length ? <div className="pr-mobile-feed-stream participation-feed-list">{feedItems.flatMap((item, index) => {
-        const card = <div key={`${item.kind}-${item.id}`} className="min-w-0"><FeedCard item={item} unifiedHome={unifiedHome} /></div>;
+        const card = <div key={`${item.kind}-${item.id}`} className={"min-w-0" + (item.kind === "moment" || ((item.kind === "content" || item.kind === "drop" || item.kind === "offer") && Boolean(item.imageUrl)) ? " participation-feed-artwork-cell" : "")}><FeedCard item={item} unifiedHome={unifiedHome} /></div>;
         return unifiedHome && (afterInitial || sourceNotice) && index === Math.min(1,feedItems.length-1) ? [card, <div key="member-next" className="participation-feed-next">{sourceNotice}{afterInitial}</div>] : index === 3 && !searchAbove ? [card, <FindOrAskCard key="find-or-ask" city={city.name} />] : [card];
       })}{feedItems.length < 4 && !searchAbove ? <FindOrAskCard city={city.name} /> : null}</div> : !isLoading && !hasError && !offerUnknown ? <div className="participation-feed-empty" role="status"><h3>{webT(selected === "all" ? "release.82" : "feed.emptyType")}</h3>{selected === "all" ? <p>{webT("compression.newRequestCopy")}</p> : null}<div>{searchAbove ? <Link to="/discover" className="participation-feed-link">{webT("publicHome.browseDiscoveries")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link> : <FindOrAskEntry source="home" city={city.name} compact className="max-w-xl" />}</div></div> : null}
       {!feedItems.length && afterInitial ? <div className="participation-feed-next">{afterInitial}</div> : null}

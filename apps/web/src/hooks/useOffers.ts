@@ -22,6 +22,7 @@ export type Offer = {
   owner_user_id?: string;
   title: string;
   description?: string | null;
+  image_url?: string | null;
   terms?: string | null;
   reward_type: string;
   fulfillment_type: string;
