@@ -3,6 +3,7 @@ import { MomentActions } from "@/pages/Growth";
 import { BrandImage } from "@/components/media/BrandImage";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { translate, useI18n as useWebI18n } from "@/i18n/I18nContext";
+import { ContextualInvite } from "@/components/participant/ContextualInvite";
 import { useState } from "react";
 import { SaveButton } from "@/components/SaveButton";
 import { externalEventPlanCopy } from "@/i18n/external-event-plan-copy";
@@ -72,11 +73,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
       setShareStatus("copied");
     } catch { setShareStatus("manual"); }
   };
-  const share = async () => {
-    if (!navigator.share) { await copyLink(); return; }
-    try { await navigator.share({ title: moment.title, text: moment.description || undefined, url: shareUrl }); }
-    catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) await copyLink(); }
-  };
+
 
   return <main className={`marketing-cinematic public-object-page public-moment-type min-h-screen bg-[#050505] text-white ${isExternalPlan ? "public-moment-entry--external" : ""}`}>
     <SEO title={moment.title} description={moment.description || webT("web.momentSeo", { title: moment.title })} image={moment.image_url || undefined} url={getSiteUrl(href)} noindex={moment.lifecycle === "recently_ended"} schema={moment.lifecycle === "recently_ended" ? undefined : generateEventSchema(moment)} />
@@ -84,7 +81,7 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
     <section className="public-object-hero border-b border-white/10 px-4 pb-7 pt-5 sm:px-6 md:pb-10 md:pt-9">
       {!isExternalPlan && <CurrentArc variant="hero" className="marketing-hero-current" />}
       <div className="relative mx-auto max-w-[1440px]">
-        <div className="moment-entry-toolbar mb-5 flex items-center justify-between"><Link to="/discover/moments" className="inline-flex min-h-12 items-center gap-2 text-xs font-semibold text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4" />{webT("web.allMoments")}</Link><button type="button" aria-label={webT("web.shareMoment")} onClick={() => void share()} className="grid h-12 w-12 place-items-center text-white/70 hover:text-white"><Share2 className="h-4 w-4" /></button></div>
+        <div className="moment-entry-toolbar mb-5 flex items-center justify-between"><Link to="/discover/moments" className="inline-flex min-h-12 items-center gap-2 text-xs font-semibold text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4" />{webT("web.allMoments")}</Link><ContextualInvite title={moment.title} href={href} kind="moment" trigger={<button type="button" aria-label={webT("web.shareMoment")} className="grid h-12 w-12 place-items-center text-white/70 hover:text-white"><Share2 className="h-4 w-4" /></button>}/></div>
         <div className="moment-entry-layout">
           <div className="public-object-hero__media moment-entry-media"><BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" loading="eager" />{!isExternalPlan && <span className="public-object-hero__state">{momentLifecycleLabel(moment.lifecycle)}</span>}</div>
           <div className="moment-entry-facts">

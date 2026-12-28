@@ -1,3 +1,4 @@
+import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { trackGrowthEvent } from "@/lib/marketing-attribution";
 import {ReturnCard} from "@/components/offers/ReturnCard";
@@ -96,7 +97,7 @@ export default function OfferDetail() {
     <section className="public-object-hero relative border-b border-white/10 px-5 pb-10 pt-14 sm:px-6 md:pt-20">
 
       <div className="relative mx-auto max-w-[1280px]">
-        <Link to="/discover/rewards" className="inline-flex items-center gap-2 text-xs font-bold text-white/48 hover:text-white"><ArrowLeft className="h-4 w-4"/>{webT("web.perksAccess")}</Link>
+        <div className="flex items-center justify-between"><Link to="/discover/rewards" className="inline-flex items-center gap-2 text-xs font-bold text-white/48 hover:text-white"><ArrowLeft className="h-4 w-4"/>{webT("web.perksAccess")}</Link>{canClaim && id ? <ParticipantShare title={x.title || x.name || webT("coupon.offer")} href={`/offers/${encodeURIComponent(id)}`} inviteKind="offer"/> : null}</div>
         <div className="mt-5 grid overflow-hidden border border-white/10 bg-[#090909] lg:grid-cols-[.9fr_1.1fr_320px]">
           <div key={id} data-pm="hero" className="public-object-hero__media">{design ? <div className="p-4 w-full"><ReturnCard merchant={design.merchant} title={x.title} terms={x.terms} finish={design.finish} label={availabilityLabel}/></div> : <BrandImage selectionKey={String(x.id || id)} src={image} category={typeof x.category === "string" ? x.category : null} title={x.title || x.name || localizedText("coupon.offer")} description={x.description || x.detail} kind="offer" loading="eager" />}{!design && <span className="public-object-hero__state">{availabilityLabel}</span>}</div>
           <div className="flex flex-col justify-center p-7 sm:p-10"><p className="text-[9px] font-black uppercase tracking-[.16em] text-orange-300">{t("customer.offer.perkOffer")}</p><h1 className="mt-4 text-4xl font-black leading-[.92] tracking-[-.05em] sm:text-6xl">{x.title || x.name}</h1>{x.description ? <p className="mt-5 text-sm leading-7 text-white/58">{x.description}</p> : null}<div className="mt-7 border-t border-white/10 pt-5"><p className="text-4xl font-black text-orange-300">{valueLabel}</p><p className="mt-2 text-xs text-white/38">{expiresAt ? t(isExpired ? "customer.offer.endedOn" : "customer.offer.availableUntil", { date: new Date(expiresAt).toLocaleDateString(locale) }) : t("customer.offer.whileAvailable")}</p></div></div>

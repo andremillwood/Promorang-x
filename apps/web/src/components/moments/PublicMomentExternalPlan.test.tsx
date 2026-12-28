@@ -55,8 +55,18 @@ it("copies the canonical source listing link, never an invented ticket",async()=
 it("offers a manual link when clipboard/native sharing is unavailable",async()=>{
   Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined});
   Object.defineProperty(navigator,"share",{configurable:true,value:undefined});
-  view();fireEvent.click(screen.getByRole("button",{name:"web.shareMoment"}));
+  view();fireEvent.click(screen.getByRole("button",{name:"Copy event link"}));
   expect((await screen.findByRole("textbox")).getAttribute("value")).toBe("https://www.promorang.co/moments/source-event");
+});
+it("offers a contextual invite fallback without losing the canonical event destination",async()=>{
+  Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined});
+  Object.defineProperty(navigator,"share",{configurable:true,value:undefined});
+  view();fireEvent.click(screen.getByRole("button",{name:"web.shareMoment"}));
+  fireEvent.click(screen.getByRole("button",{name:"Come with me."}));
+  fireEvent.click(screen.getByRole("button",{name:"Share invite"}));
+  const fallback=await screen.findByRole("textbox",{name:"Copy this message to share."});
+  expect(fallback).toHaveValue("Come with me.\nSource event\n"+new URL("/moments/source-event",window.location.origin).href);
+  expect(screen.queryByText(/50 Gems|10% commission/)).toBeNull();
 });
 it("fails closed on missing or conflicting external claim authority; preserves owned verified host records",()=>{
   expect(isUnclaimedImportedMoment(fixture)).toBe(true);

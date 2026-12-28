@@ -1723,6 +1723,153 @@
       "reference": "2026-12-27 live public.view_public_content_directory exact 18-column PUBLIC_CONTENT_FIELDS fixed literal verified SELECT for anon/authenticated. Filter by validated UUID list limited to 12, posted_at<=now, ordered bounded 48; client further restricts to IDs explicitly linked by opt-in creator projection. No new authority, no write.",
       "checkedAt": "2026-12-27T23:43:00Z",
       "test": "Production read-only SET LOCAL ROLE anon exact 18-field bounded projection returned aggregate 2 rows; no record values accessed. Isolated projection excludes non-public, other-creator or future work; hosted creator detail fixture verifies only allowed content ID, missing/empty states and no writes. 8 creator WebKit scenarios passed."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"world_crew_members\",\"crew_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crew seats, user_id=auth.uid(). Exact crew_id projection filtered own authenticated session and actor, bound LIMIT 2. No member roster or invitation code.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"world_crew_members\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crew seats, user_id=auth.uid(). Exact crew_id projection filtered own authenticated session and actor, bound LIMIT 2. No member roster or invitation code.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"operation\",\"public\",\"world_crew_members\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crew seats, user_id=auth.uid(). Exact crew_id projection filtered own authenticated session and actor, bound LIMIT 2. No member roster or invitation code.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"relation\",\"public\",\"world_crew_members\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crew seats, user_id=auth.uid(). Exact crew_id projection filtered own authenticated session and actor, bound LIMIT 2. No member roster or invitation code.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scene_memberships\",\"membership_state\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS own user or Scene owner read; helper explicitly binds session actor, user_id equality and active membership_state, scene_id only, bounded 30. No progression, counts, attributed value or other-member read.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scene_memberships\",\"scene_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS own user or Scene owner read; helper explicitly binds session actor, user_id equality and active membership_state, scene_id only, bounded 30. No progression, counts, attributed value or other-member read.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scene_memberships\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS own user or Scene owner read; helper explicitly binds session actor, user_id equality and active membership_state, scene_id only, bounded 30. No progression, counts, attributed value or other-member read.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"operation\",\"public\",\"scene_memberships\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS own user or Scene owner read; helper explicitly binds session actor, user_id equality and active membership_state, scene_id only, bounded 30. No progression, counts, attributed value or other-member read.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"relation\",\"public\",\"scene_memberships\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS own user or Scene owner read; helper explicitly binds session actor, user_id equality and active membership_state, scene_id only, bounded 30. No progression, counts, attributed value or other-member read.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"world_crews\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crews requires created_by=auth.uid(). Exact id,name query scoped to previously verified own seat; missing creator-only row preserves actual membership but hides name, not inferred.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"world_crews\",\"name\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crews requires created_by=auth.uid(). Exact id,name query scoped to previously verified own seat; missing creator-only row preserves actual membership but hides name, not inferred.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"operation\",\"public\",\"world_crews\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crews requires created_by=auth.uid(). Exact id,name query scoped to previously verified own seat; missing creator-only row preserves actual membership but hides name, not inferred.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"relation\",\"public\",\"world_crews\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. RLS Members read own crews requires created_by=auth.uid(). Exact id,name query scoped to previously verified own seat; missing creator-only row preserves actual membership but hides name, not inferred.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"image_url\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"slug\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"column\",\"public\",\"scenes\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"operation\",\"public\",\"scenes\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"apps/web/src/lib/profile-community.ts\",\"relation\",\"public\",\"scenes\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
+      "checkedAt": "2026-12-27T23:58:00Z",
+      "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

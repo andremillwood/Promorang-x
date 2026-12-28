@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
+import { ProfileCommunity } from "@/components/people/ProfileCommunity";
 import { FollowButton } from "@/components/FollowButton";
 import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { BrandImage } from "@/components/media/BrandImage";
@@ -133,8 +134,8 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                         isOwnProfile
                             ? supabase.from("moment_participants").select("*", { count: "exact", head: true }).eq("user_id", effectiveUserId).eq("status", "checked_in")
                             : Promise.resolve({ count: null, error: null }),
-                        supabase.from("user_follows").select("*", { count: "exact", head: true }).eq("following_id", effectiveUserId),
-                        supabase.from("user_follows").select("*", { count: "exact", head: true }).eq("follower_id", effectiveUserId),
+                        isOwnProfile ? supabase.from("user_follows").select("*", { count: "exact", head: true }).eq("following_id", effectiveUserId) : Promise.resolve({count:null,error:null}),
+                        isOwnProfile ? supabase.from("user_follows").select("*", { count: "exact", head: true }).eq("follower_id", effectiveUserId) : Promise.resolve({count:null,error:null}),
                     ]);
 
                     const statsQueryError =
@@ -274,7 +275,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
         ...(isOwnProfile ? [{ value: stats.momentsAttended, label: copy.checkedIn }] : []),
         { value: stats.followers, label: t("creatorProfile.followers") },
         { value: stats.following, label: t("launch.following") },
-    ].filter(item => item.value != null) : [];
+    ].filter(item => item.value != null && item.value > 0) : [];
     return (
         <div className="participation-surface profile-workspace">
             <div className="profile-workspace-inner profile-workspace-inner--ready">
@@ -305,6 +306,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                     {shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
                 </header>
                 <div className="profile-activity">
+                {isOwnProfile && effectiveUserId ? <ProfileCommunity key={effectiveUserId} userId={effectiveUserId} /> : null}
                 <nav className="profile-tabs" aria-label={copy.sections}>
                     {sections.map(section => <button key={section.id} type="button" aria-pressed={activeTab === section.id} className={cn(activeTab === section.id && "profile-tab-active")} onClick={() => setParams(previous => {const next = new URLSearchParams(previous); if (section.id === "hosted") next.delete("tab"); else next.set("tab", section.id); return next;})}><section.icon size={18} aria-hidden="true" />{section.label}</button>)}
                 </nav>

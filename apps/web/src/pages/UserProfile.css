@@ -72,3 +72,47 @@
  .profile-workspace-inner--ready .profile-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr)); gap:12px; }
 }
 @media(min-width:1024px) { .profile-workspace { min-height:calc(100dvh - 65px); } }
+
+/* Social identity: community tools and actual private affiliations, not dashboard KPIs. */
+.profile-community { margin:0 0 22px; min-width:0; }
+.profile-community-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.profile-community-heading h2 { font:750 1.25rem/1.2 var(--participation-type); color:var(--participation-ink); letter-spacing:-.035em; margin:0; }
+.profile-community-heading span { font-size:.74rem;color:var(--participation-muted); }
+.profile-social-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.profile-social-links a {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-width:0;min-height:58px;padding:10px 9px;background:var(--participation-wash);color:var(--participation-ink);text-decoration:none;border-radius:11px;font-weight:700;font-size:.82rem;}
+.profile-social-links a svg:first-child {color:var(--participation-accent)}
+.profile-social-links a svg:last-child {color:var(--participation-muted);}
+.profile-social-links a:hover,.profile-crew-current:hover {outline:1px solid var(--participation-rule);}
+.profile-crew-current {display:flex;align-items:center;gap:12px;background:var(--participation-panel);border:1px solid var(--participation-rule);border-radius:12px;padding:10px;margin-top:12px;color:var(--participation-ink);text-decoration:none;}
+.profile-crew-current>span:nth-child(2){min-width:0;display:grid;gap:2px;flex:1;}
+.profile-crew-current small {font-size:.72rem;color:var(--participation-muted);}
+.profile-crew-current strong {font-size:1rem;overflow-wrap:anywhere;}
+.profile-crew-emblem {width:45px;height:45px;display:grid;place-items:center;background:var(--participation-wash);color:var(--participation-accent);border-radius:10px;}
+.profile-scene-rail {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(104px,1fr);overflow-x:auto;gap:10px;margin-top:13px;scrollbar-width:thin;padding-bottom:3px;}
+.profile-scene-rail a {display:grid;gap:5px;color:var(--participation-ink);text-decoration:none;font-size:.82rem;align-content:start;}
+.profile-scene-image {aspect-ratio:1.65;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:var(--participation-wash);color:var(--participation-muted);}
+.profile-scene-image img {height:100%;width:100%;object-fit:cover;}
+.profile-community-status {font-size:.78rem;color:var(--participation-muted);margin:10px 0 0;line-height:1.35;}
+.profile-community-status button {color:var(--participation-accent);font-weight:700;min-height:32px;}
+.profile-community-skeleton {height:38px;}
+@media(max-width:399px){.profile-social-links a{grid-template-columns:auto 1fr;gap:6px;font-size:.75rem;min-height:52px}.profile-social-links a svg:first-child{width:19px;height:19px}.profile-social-links a svg:last-child{display:none}}
+@media(min-width:1024px){.profile-community-heading h2{font-size:1.5rem}.profile-social-links a{font-size:1rem;min-height:68px;padding:13px 15px;gap:12px}.profile-scene-rail{grid-auto-columns:minmax(150px,1fr)}.profile-community{margin-bottom:26px}}
+/* Preserve artwork as compact memberships, not viewport-wide promotional cards. */
+.profile-scene-rail { grid-auto-columns: clamp(126px, 39vw, 160px); justify-content: start; }
+.profile-scene-rail strong { font-weight:650; font-size:.78rem; line-height:1.25; }
+.profile-crew-current { padding:8px 10px; }
+@media(min-width:1024px) {
+ .profile-scene-rail { grid-auto-columns: clamp(170px,16vw,220px); }
+ .profile-scene-image { aspect-ratio:1.8; }
+ .profile-scene-rail strong { font-size:.86rem; }
+}
+@media(max-width:679px) {
+ .profile-community { margin-bottom:14px; }
+ .profile-workspace .profile-avatar {width:68px;height:68px;}
+ .profile-community-heading {margin-bottom:8px;}
+ .profile-social-links a {min-height:48px;}
+ .profile-crew-emblem {width:36px;height:36px;}
+ .profile-community .profile-scene-rail {margin-top:10px;}
+ .profile-workspace-inner {padding-top:16px;}
+ .profile-counts {padding-block:9px 6px;}
+}

@@ -1,3 +1,4 @@
+import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { Link } from "react-router-dom";
 import { ArrowRight, MapPin } from "lucide-react";
 import { OrganicContentPreview } from "./OrganicContentPreview";
@@ -11,7 +12,7 @@ export function DirectoryContentCard({item, focused=false}:{item:PublicDirectory
   const moment=item.linked_moment_slug || item.linked_moment_id;
   const sourceDate=<p className="text-sm text-muted-foreground">{item.platform?.trim() ? <>{item.platform} <span className="sr-only">{t("feed.filterContent")}</span><br/></> : null}<time dateTime={item.posted_at}>{publicContentDate(item,locale)}</time></p>;
   return <article className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground" aria-label={item.title}>
-    {focused ? <div className="space-y-2 p-4 sm:p-5"><h1 className="text-2xl font-bold leading-tight">{item.title}</h1>{sourceDate}</div> : null}
+    {focused ? <div className="space-y-2 p-4 sm:p-5"><div className="flex justify-between items-start gap-2"><h1 className="text-2xl font-bold leading-tight">{item.title}</h1><ParticipantShare title={item.title} href={publicContentHref(item.id)} inviteKind="content"/></div>{sourceDate}</div> : null}
     <div className={focused && !safeOrganicPreview(item.media_url) ? "h-24 bg-muted" : "aspect-video bg-muted"}>
       <OrganicContentPreview mediaUrl={item.media_url} title={item.title}/>
     </div>
