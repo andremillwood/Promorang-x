@@ -309,6 +309,12 @@ router.patch('/receipts/:id/status', requireAuth, async (req, res) => {
             return res.status(422).json({ error: 'status must be fulfilled, cancelled, or refunded' });
         }
 
+        if (status === 'refunded') {
+            // A merchant status edit cannot stand in for an actual refund.
+            const error = require('../services/merchantSettlementService').heldRefundError();
+            return res.status(503).json({ success: false, code: error.code, error: error.message });
+        }
+
         const db = req.supabase || global.supabase;
         const { data: existing, error: fetchError } = await db
             .from('commerce_receipts')
@@ -361,6 +367,7 @@ router.patch('/receipts/:id/status', requireAuth, async (req, res) => {
 
         if (error) throw error;
 
+        let settlement = null;
         if (existing.sale_id && status === 'fulfilled') {
             if (linkedOrderId) {
                 const { error: orderUpdateError } = await db.from('commerce_orders').update({
@@ -371,7 +378,7 @@ router.patch('/receipts/:id/status', requireAuth, async (req, res) => {
                 if (orderUpdateError) throw orderUpdateError;
 
                 const settlementService = require('../services/merchantSettlementService');
-                await settlementService.releaseOrderSettlement(linkedOrderId);
+                settlement = await settlementService.releaseOrderSettlement(linkedOrderId);
             }
             await db
                 .from('product_sales')
@@ -386,7 +393,7 @@ router.patch('/receipts/:id/status', requireAuth, async (req, res) => {
                 .eq('merchant_id', merchantId);
         }
 
-        res.json({ receipt });
+        res.json({ receipt, ...(settlement ? { settlement } : {}) });
     } catch (error) {
         console.error('Error updating merchant receipt status:', error);
         res.status(500).json({ error: error.message });

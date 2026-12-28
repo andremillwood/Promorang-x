@@ -36,6 +36,11 @@ export default {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
+        action: {
+          foreground: "hsl(var(--action-foreground))",
+          hover: "hsl(var(--action-hover))",
+          link: "hsl(var(--action-link))",
+        },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",

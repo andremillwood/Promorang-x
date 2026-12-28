@@ -4,8 +4,7 @@ const STARTING_SOON_MS = 3 * 60 * 60 * 1000;
 const RECENT_WINDOW_MS = 36 * 60 * 60 * 1000;
 const UPCOMING_WINDOW_MS = 45 * 24 * 60 * 60 * 1000;
 
-const HIDDEN_ORIGINS = new Set(['demo', 'platform_seed']);
-const HIDDEN_STATUSES = new Set(['cancelled', 'canceled', 'archived', 'rejected']);
+const { eligible: isPublicPublication } = require('./publicMomentRead');
 
 function asDate(value) {
   if (!value) return null;
@@ -44,13 +43,7 @@ function classifyMomentLifecycle(moment, referenceDate = new Date()) {
   else if (endMs <= now && now - endMs <= RECENT_WINDOW_MS) lifecycle = 'recently_ended';
   else lifecycle = endMs <= now ? 'completed' : 'scheduled_later';
 
-  const origin = String(moment.content_origin || 'stakeholder_created').toLowerCase();
-  const status = String(moment.status || '').toLowerCase();
-  const visibility = String(moment.visibility || 'open').toLowerCase();
-  const publicEligible = moment.is_active !== false
-    && !HIDDEN_ORIGINS.has(origin)
-    && !HIDDEN_STATUSES.has(status)
-    && !['private', 'hidden'].includes(visibility)
+  const publicEligible = isPublicPublication(moment)
     && !issues.includes('end_before_start')
     && ['live', 'starting_soon', 'upcoming', 'recently_ended'].includes(lifecycle);
 

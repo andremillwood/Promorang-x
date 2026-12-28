@@ -414,6 +414,8 @@ async function stripeWebhook(req, res) {
   }
 
   try {
+    await require('../services/commerceTerminalBoundary').assertTerminalDispatchSafe(event, supabaseAdmin);
+    require('../services/namedPaymentHold').assertNamedPaymentReconciled(event);
     if (await require('../services/commercialJm').live().event(event)) return res.json({received:true});
     if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
     switch (event.type) {
@@ -547,87 +549,16 @@ async function stripeWebhook(req, res) {
         break;
       }
 
-      case 'charge.refunded': {
-        const charge = event.data.object;
-        if (charge.payment_intent && supabaseAdmin) {
-          const { data: order, error: orderError } = await supabaseAdmin
-            .from('commerce_orders')
-            .select('*')
-            .eq('stripe_payment_intent_id', charge.payment_intent)
-            .maybeSingle();
-          if (orderError) throw orderError;
-          if (!order) break;
-
-          const refundedAmount = Number(((charge.amount_refunded || 0) / 100).toFixed(2));
-          const fullyRefunded = Boolean(charge.refunded) || refundedAmount >= Number(order.total_amount);
-          await supabaseAdmin.from('commerce_orders').update({
-            payment_status: fullyRefunded ? 'refunded' : 'partially_refunded',
-            updated_at: new Date().toISOString(),
-          }).eq('id', order.id);
-
-          const { data: receipt } = await supabaseAdmin.from('commerce_receipts')
-            .select('id,attribution').eq('sale_id', order.id).maybeSingle();
-          if (receipt) {
-            await supabaseAdmin.from('commerce_receipts').update({
-              status: fullyRefunded ? 'refunded' : 'issued',
-              attribution: {
-                ...(receipt.attribution || {}),
-                stripe_refund_reconciled_at: new Date().toISOString(),
-                stripe_charge_id: charge.id,
-                refund_amount: refundedAmount,
-                refund_source: 'stripe_webhook',
-              },
-            }).eq('id', receipt.id);
-          }
-
-          const settlementService = require('../services/merchantSettlementService');
-          await settlementService.reverseOrderSettlement(order.id, refundedAmount);
-        }
-        break;
-      }
-
+      case 'charge.refunded':
       case 'charge.dispute.created':
-      case 'charge.dispute.closed': {
-        const dispute = event.data.object;
-        if (supabaseAdmin && dispute.payment_intent) {
-          const disputeLost = event.type === 'charge.dispute.created' || dispute.status === 'lost';
-          await supabaseAdmin.from('commerce_orders').update({
-            payment_status: disputeLost ? 'disputed' : 'paid',
-            metadata: {
-              stripe_dispute_id: dispute.id,
-              stripe_dispute_status: dispute.status,
-              stripe_dispute_reason: dispute.reason,
-            },
-            updated_at: new Date().toISOString(),
-          }).eq('stripe_payment_intent_id', dispute.payment_intent);
-        }
+      case 'charge.dispute.closed':
+        // Canonical events cannot pass the terminal boundary above.
         break;
-      }
 
       case 'checkout.session.async_payment_failed':
       case 'checkout.session.expired':
       case 'payment_intent.payment_failed': {
         const object = event.data.object;
-        if (object.metadata?.commerce_flow === 'merchant_direct_order') {
-          // A failed attempt can be retried in the same Checkout session. Only terminal sessions release stock.
-          if (event.type === 'checkout.session.expired' || event.type === 'checkout.session.async_payment_failed') {
-            const { data: order, error } = await supabaseAdmin.from('commerce_orders').select('id,stripe_connected_account_id,stripe_checkout_session_id').eq('id', object.metadata.commerce_order_id).single();
-            if (error || order.stripe_connected_account_id !== event.account || (order.stripe_checkout_session_id && order.stripe_checkout_session_id !== object.id)) throw new Error('Checkout cancellation does not match order');
-            await require('../services/marketplaceService').cancelStripeOrder(order.id, event.type);
-          }
-          break;
-        }
-
-        if (event.type === 'payment_intent.payment_failed' && object.metadata?.commerce_order_id && supabaseAdmin) {
-          await supabaseAdmin.from('commerce_orders').update({
-            payment_status: 'failed',
-            metadata: {
-              payment_failure_code: object.last_payment_error?.code || null,
-              payment_failure_message: object.last_payment_error?.message || null,
-            },
-            updated_at: new Date().toISOString(),
-          }).eq('id', object.metadata.commerce_order_id).neq('payment_status', 'paid');
-        }
         const funnel = object.metadata?.revenue_funnel;
         if (funnel) {
           await recordRevenueFunnelSafely({
@@ -647,17 +578,9 @@ async function stripeWebhook(req, res) {
         break;
       }
 
-      case 'payment_intent.canceled': {
-        const intent = event.data.object;
-        if (intent.metadata?.commerce_order_id) {
-          const marketplaceService = require('../services/marketplaceService');
-          await marketplaceService.cancelStripeOrder(
-            intent.metadata.commerce_order_id,
-            intent.cancellation_reason || 'stripe_payment_intent_cancelled',
-          );
-        }
+      case 'payment_intent.canceled':
+        // Canonical events remain retryable; no order release from metadata.
         break;
-      }
 
       case 'payment_intent.succeeded': {
         const intent = event.data.object;

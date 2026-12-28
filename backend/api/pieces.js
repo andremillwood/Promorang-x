@@ -2506,49 +2506,9 @@ router.get('/gems/balance', requireAuth, async (req, res) => {
 });
 
 // POST /api/pieces/gems/purchase - Buy Gems with Stripe
-router.post('/gems/purchase', requireAuth, async (req, res) => {
-  try {
-    const rawAmount = req.body.usd_amount ?? req.body.amount;
-    const usd_amount = Number(rawAmount);
-    const userId = req.user.id;
-    const userEmail = req.user.email;
-    
-    if (!usd_amount || usd_amount <= 0 || isNaN(usd_amount)) {
-      return res.status(400).json({ error: 'Valid USD amount required' });
-    }
-    
-    // Check KYC for purchases over $100
-    if (usd_amount >= 100) {
-      const kycCheck = await simpleKYCService.checkUserCanTrade(userId);
-      if (!kycCheck.can_trade) {
-        return res.status(403).json({
-          error: 'KYC verification required for purchases over $100',
-          kyc_status: kycCheck.kyc_status,
-          needs_kyc: true,
-        });
-      }
-    }
-    
-    if (USE_DEMO || !supabase) {
-      return res.json({
-        success: true,
-        client_secret: 'demo_secret',
-        gems_amount: Math.floor(usd_amount / 1.00),
-        usd_amount: usd_amount,
-        exchange_rate: 1.00,
-      });
-    }
-    
-    const result = await gemsService.createPurchaseIntent(userId, usd_amount, userEmail);
-    
-    res.json(result);
-  } catch (error) {
-    console.error('[Pieces API] gems purchase error:', error);
-    res.status(400).json({
-      success: false,
-      error: error.message || 'Failed to create Gems purchase',
-    });
-  }
+router.post('/gems/purchase', requireAuth, (_req, res) => {
+  const error = require('../services/namedPaymentHold').heldPayment();
+  return res.status(error.statusCode).json({ success: false, code: error.code, error: error.message });
 });
 
 // GET /api/pieces/gems/transactions - Get Gems transaction history

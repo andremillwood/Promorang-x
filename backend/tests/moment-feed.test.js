@@ -2,13 +2,15 @@ const { buildMomentFeed, classifyMomentLifecycle } = require('../services/moment
 
 const NOW = new Date('2026-09-12T12:00:00.000Z');
 const base = {
-  id: 'moment-1', title: 'A real moment', is_active: true, status: 'draft',
+  id: 'moment-1', title: 'A real moment', is_active: true, status: 'scheduled',
   content_origin: 'stakeholder_created', visibility: 'open', venue_name: 'Sea Deck', host_id: 'host-1',
 };
 
 describe('canonical moment lifecycle', () => {
   test('derives live from timestamps instead of a contradictory draft status', () => {
-    expect(classifyMomentLifecycle({ ...base, starts_at: '2026-09-12T10:00:00Z', ends_at: '2026-09-12T14:00:00Z' }, NOW).lifecycle).toBe('live');
+    const state = classifyMomentLifecycle({ ...base, status: 'draft', starts_at: '2026-09-12T10:00:00Z', ends_at: '2026-09-12T14:00:00Z' }, NOW);
+    expect(state.lifecycle).toBe('live');
+    expect(state.publicEligible).toBe(false);
   });
 
   test('infers a bounded live window when an end time is missing', () => {
@@ -70,3 +72,6 @@ test('keeps I Luv Hip Hop on Thursdays in Jamaica and includes the current occur
   expect(next.moments[0].starts_at).toBe('2026-10-16T02:00:00.000Z');
   expect(buildMomentFeed([{...recurring,is_active:false}],{},new Date('2026-10-09T12:00:00Z')).moments).toHaveLength(0);
 });
+
+test.each(['draft','submitted','reviewed','closed','cancelled','archived'])('public feed never admits %s status based on timestamps', status => { const feed=buildMomentFeed([{...base,status,starts_at:'2026-09-12T14:00:00Z'}],{},NOW);expect(feed.moments).toHaveLength(0); });
+test.each(['invite','private',null])('public feed requires explicit open visibility: %s', visibility => { const feed=buildMomentFeed([{...base,visibility,starts_at:'2026-09-12T14:00:00Z'}],{},NOW);expect(feed.moments).toHaveLength(0); });

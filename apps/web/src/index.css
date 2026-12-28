@@ -69,6 +69,11 @@ body {
     --primary: 24 100% 50%;
     --primary-foreground: 0 0% 100%;
 
+    /* Filled controls need dark ink; link/focus ink is separate from the bright fill. */
+    --action-foreground: 0 0% 8%;
+    --action-hover: 24 100% 55%;
+    --action-link: 20 100% 29%;
+
     /* Secondary - Warm neutral */
     --secondary: 35 25% 93%;
     --secondary-foreground: 0 0% 15%;
@@ -137,6 +142,9 @@ body {
 
     --primary: 24 100% 55%;
     --primary-foreground: 0 0% 8%; /* High contrast charcoal for readability on bright orange */
+    --action-foreground: 0 0% 8%;
+    --action-hover: 24 100% 62%;
+    --action-link: 24 100% 66%;
 
     --secondary: 0 0% 15%;
     --secondary-foreground: 40 20% 90%;

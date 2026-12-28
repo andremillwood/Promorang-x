@@ -1926,6 +1926,97 @@
       "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
       "checkedAt": "2026-12-28T14:58:30Z",
       "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/services/commerceTerminalBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirms public.commerce_orders service_role SELECT; id UUID, stripe_payment_intent_id, stripe_checkout_session_id, stripe_connected_account_id text. This helper reads only id with limit(1), only the three fixed callsite filter columns; provider identifiers validated by prefix, no caller-controlled column or writes. Existing canonical order client DML protection unchanged.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role with synthetic nonmatching provider identifiers returned aggregate 0. Combined 158 isolated backend cases passed, including terminal metadata, stored binding, provider identity, fail-closed DB outage, signature and unrelated named dispatch."
+    },
+    {
+      "key": "[\"backend/services/commerceTerminalBoundary.js\",\"dynamic\",\"public\",\"commerce_orders\",\"filter column\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-28 live catalog confirms public.commerce_orders service_role SELECT; id UUID, stripe_payment_intent_id, stripe_checkout_session_id, stripe_connected_account_id text. This helper reads only id with limit(1), only the three fixed callsite filter columns; provider identifiers validated by prefix, no caller-controlled column or writes. Existing canonical order client DML protection unchanged.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role with synthetic nonmatching provider identifiers returned aggregate 0. Combined 158 isolated backend cases passed, including terminal metadata, stored binding, provider identity, fail-closed DB outage, signature and unrelated named dispatch."
+    },
+    {
+      "key": "[\"backend/services/commerceTerminalBoundary.js\",\"operation\",\"public\",\"commerce_orders\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirms public.commerce_orders service_role SELECT; id UUID, stripe_payment_intent_id, stripe_checkout_session_id, stripe_connected_account_id text. This helper reads only id with limit(1), only the three fixed callsite filter columns; provider identifiers validated by prefix, no caller-controlled column or writes. Existing canonical order client DML protection unchanged.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role with synthetic nonmatching provider identifiers returned aggregate 0. Combined 158 isolated backend cases passed, including terminal metadata, stored binding, provider identity, fail-closed DB outage, signature and unrelated named dispatch."
+    },
+    {
+      "key": "[\"backend/services/commerceTerminalBoundary.js\",\"relation\",\"public\",\"commerce_orders\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirms public.commerce_orders service_role SELECT; id UUID, stripe_payment_intent_id, stripe_checkout_session_id, stripe_connected_account_id text. This helper reads only id with limit(1), only the three fixed callsite filter columns; provider identifiers validated by prefix, no caller-controlled column or writes. Existing canonical order client DML protection unchanged.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role with synthetic nonmatching provider identifiers returned aggregate 0. Combined 158 isolated backend cases passed, including terminal metadata, stored binding, provider identity, fail-closed DB outage, signature and unrelated named dispatch."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"dynamic\",\"public\",\"view_public_moment_directory\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in view_public_moment_directory: id, slug, title, description, seo_title, seo_description, category, category_slug, city, city_slug, country, country_code, country_slug, location, venue_id, venue_name, venue_slug, image_url, starts_at, ends_at, reward, host_id, is_active, participant_count, associated_brand_ids, associated_brand_names, associated_brand_slugs, latitude, longitude, state, market_key, timezone, content_origin, ownership_status, claim_status, claimed_by, organizer_id, external_source_url, recurrence_timezone, status, visibility, ticket_status. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"operation\",\"public\",\"view_public_moment_directory\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in view_public_moment_directory: id, slug, title, description, seo_title, seo_description, category, category_slug, city, city_slug, country, country_code, country_slug, location, venue_id, venue_name, venue_slug, image_url, starts_at, ends_at, reward, host_id, is_active, participant_count, associated_brand_ids, associated_brand_names, associated_brand_slugs, latitude, longitude, state, market_key, timezone, content_origin, ownership_status, claim_status, claimed_by, organizer_id, external_source_url, recurrence_timezone, status, visibility, ticket_status. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"relation\",\"public\",\"view_public_moment_directory\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in view_public_moment_directory: id, slug, title, description, seo_title, seo_description, category, category_slug, city, city_slug, country, country_code, country_slug, location, venue_id, venue_name, venue_slug, image_url, starts_at, ends_at, reward, host_id, is_active, participant_count, associated_brand_ids, associated_brand_names, associated_brand_slugs, latitude, longitude, state, market_key, timezone, content_origin, ownership_status, claim_status, claimed_by, organizer_id, external_source_url, recurrence_timezone, status, visibility, ticket_status. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"column\",\"public\",\"moments\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"column\",\"public\",\"moments\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"column\",\"public\",\"moments\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"dynamic\",\"public\",\"moments\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"operation\",\"public\",\"moments\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/services/publicMomentRead.js\",\"relation\",\"public\",\"moments\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
+      "checkedAt": "2026-12-28T20:38:30Z",
+      "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

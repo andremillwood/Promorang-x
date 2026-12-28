@@ -236,6 +236,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     }
 
     try {
+        await require('../services/commerceTerminalBoundary').assertTerminalDispatchSafe(event, require('../lib/supabase').supabase);
+        require('../services/namedPaymentHold').assertNamedPaymentReconciled(event);
         if (await require('../services/commercialJm').live().event(event)) return res.json({received:true});
     if (await require('../services/ticketBilling').live().event(event)) return res.json({received:true});
     await stripeService.logWebhookEvent(event);
