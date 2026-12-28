@@ -1870,6 +1870,62 @@
       "reference": "2026-12-27 production schema and grant/policy readback. Public active or own RLS; helper projects id,slug,title,image_url only for actual own active seat IDs, visibility=public,status=active, bounded 30. No other profile membership display or private scene data.",
       "checkedAt": "2026-12-27T23:58:00Z",
       "test": "Read-only SET LOCAL ROLE authenticated, synthetic actor claim; exact bounded four projections returned aggregate 0 rows for each and no record values; 13 focused tests, including cross-account denial prior to read, unlisted name fallback and errors vs empty. Six private WebKit scenarios with only fixtures; owner-only section, other profile no membership reads, no writes."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"amount\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"currency\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"stripe_payment_intent_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"updated_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"column\",\"public\",\"stripe_payment_intents\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"operation\",\"public\",\"stripe_payment_intents\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
+    },
+    {
+      "key": "[\"backend/api/stripe.js\",\"relation\",\"public\",\"stripe_payment_intents\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-28 catalog verified exact recorded payment-intent projection; current authenticated SELECT RLS restricts user_id to auth.uid(). Requester-scoped client and explicit user_id and intent-ID filters; no provider object, secret, writes or authorization expansion.",
+      "checkedAt": "2026-12-28T14:58:30Z",
+      "test": "Read-only authenticated synthetic actor exact five-field projection with matching actor and synthetic intent ID returned aggregate 0 rows; no real record values accessed. 27 isolated tests covering owner scope, missing/unavailable, no provider creation and legacy fulfillment hold passed."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
