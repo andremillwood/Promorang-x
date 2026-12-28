@@ -5,6 +5,7 @@
  * Stripe-safe: Only handles Gems, never touches Pieces directly
  */
 
+const { heldPayment } = require('./namedPaymentHold');
 const { assertPiecesReleaseClearance } = require('./piecesReleaseHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 
@@ -265,175 +266,17 @@ async function recordGemsTransaction(userId, amount, type, metadata = {}) {
 /**
  * Create Gems purchase intent (Stripe)
  */
-async function createPurchaseIntent(userId, usdAmount, userEmail = null) {
-  if (!supabase) {
-    return {
-      success: true,
-      client_secret: 'demo_secret',
-      gems_amount: Math.floor(usdAmount / GEMS_EXCHANGE_RATE),
-      usd_amount: usdAmount,
-    };
-  }
-
-  // Validate amount
-  if (usdAmount < MIN_GEMS_PURCHASE * GEMS_EXCHANGE_RATE) {
-    throw new Error(`Minimum purchase is $${(MIN_GEMS_PURCHASE * GEMS_EXCHANGE_RATE).toFixed(2)}`);
-  }
-  if (usdAmount > MAX_GEMS_PURCHASE * GEMS_EXCHANGE_RATE) {
-    throw new Error(`Maximum purchase is $${(MAX_GEMS_PURCHASE * GEMS_EXCHANGE_RATE).toFixed(2)} per transaction`);
-  }
-
-  const gemsAmount = Math.floor(usdAmount / GEMS_EXCHANGE_RATE);
-  const actualUsdAmount = gemsAmount * GEMS_EXCHANGE_RATE;
-
-  // Resolve customer ID and email safely across users and profiles tables
-  let customerId = null;
-  let email = userEmail;
-
-  // 1. Try users table
-  try {
-    const { data: user } = await supabase
-      .from('users')
-      .select('email, stripe_customer_id')
-      .eq('id', userId)
-      .maybeSingle();
-    if (user) {
-      customerId = user.stripe_customer_id || null;
-      if (user.email) email = user.email;
-    }
-  } catch (err) {
-    console.warn('[gemsService] Error querying users table:', err.message);
-  }
-
-  // 2. Try profiles table if needed
-  if (!customerId || !email) {
-    try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('email, stripe_customer_id')
-        .eq('id', userId)
-        .maybeSingle();
-      if (profile) {
-        if (!customerId && profile.stripe_customer_id) customerId = profile.stripe_customer_id;
-        if (!email && profile.email) email = profile.email;
-      }
-    } catch (err) {
-      console.warn('[gemsService] Error querying profiles table:', err.message);
-    }
-  }
-
-  if (!process.env.STRIPE_SECRET_KEY) {
-    console.warn('[gemsService] STRIPE_SECRET_KEY is missing, returning demo client secret');
-    return {
-      success: true,
-      client_secret: 'demo_secret',
-      gems_amount: gemsAmount,
-      usd_amount: actualUsdAmount,
-      exchange_rate: GEMS_EXCHANGE_RATE,
-    };
-  }
-
-  const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-
-  if (!customerId) {
-    const customerPayload = {
-      metadata: { user_id: userId },
-    };
-    if (email) {
-      customerPayload.email = email;
-    }
-    const customer = await stripe.customers.create(customerPayload);
-    customerId = customer.id;
-
-    // Save customer ID if tables exist
-    try {
-      await supabase.from('users').update({ stripe_customer_id: customerId }).eq('id', userId);
-    } catch (_) {}
-    try {
-      await supabase.from('profiles').update({ stripe_customer_id: customerId }).eq('id', userId);
-    } catch (_) {}
-  }
-
-  // Create payment intent
-  const paymentIntent = await stripe.paymentIntents.create({
-    amount: Math.round(actualUsdAmount * 100), // cents
-    currency: 'usd',
-    customer: customerId,
-    description: `Purchase ${gemsAmount} Gems`,
-    metadata: {
-      user_id: userId,
-      gems_amount: String(gemsAmount),
-      usd_amount: String(actualUsdAmount),
-      type: 'gems_purchase',
-    },
-    automatic_payment_methods: { enabled: true },
-  });
-
-  return {
-    success: true,
-    client_secret: paymentIntent.client_secret,
-    payment_intent_id: paymentIntent.id,
-    gems_amount: gemsAmount,
-    usd_amount: actualUsdAmount,
-    exchange_rate: GEMS_EXCHANGE_RATE,
-  };
+async function createPurchaseIntent() {
+  throw heldPayment();
 }
 
 /**
  * Handle Stripe webhook for successful Gems purchase
  */
 async function handleStripeWebhook(event) {
-  const { type, data } = event;
-
-  if (type === 'payment_intent.succeeded') {
-    const paymentIntent = data.object;
-    const metadata = paymentIntent.metadata || {};
-
-    if (metadata.type !== 'gems_purchase') {
-      return { handled: false, reason: 'not_gems_purchase' };
-    }
-
-    const userId = metadata.user_id;
-    const gemsAmount = Number(metadata.gems_amount);
-    const usdAmount = Number(((paymentIntent.amount_received || paymentIntent.amount || 0) / 100).toFixed(2));
-
-    if (!userId || !Number.isFinite(gemsAmount) || gemsAmount <= 0) {
-      throw new Error('Gem payment intent is missing valid fulfillment metadata');
-    }
-    if (paymentIntent.status !== 'succeeded' || Number(paymentIntent.amount_received || 0) <= 0) {
-      throw new Error('Gem payment intent has not been paid');
-    }
-
-    const expectedUsdAmount = Number((gemsAmount * GEMS_EXCHANGE_RATE).toFixed(2));
-    if (usdAmount !== expectedUsdAmount) {
-      throw new Error(`Gem payment amount mismatch: expected ${expectedUsdAmount}, received ${usdAmount}`);
-    }
-
-    const idempotencyKey = `stripe:gems:${paymentIntent.id}`;
-    const { data: transaction, error } = await supabase.rpc('fulfill_purchased_gems', {
-      p_user_id: userId,
-      p_payment_intent_id: paymentIntent.id,
-      p_gems_amount: gemsAmount,
-      p_fiat_amount: usdAmount,
-      p_fiat_currency: String(paymentIntent.currency || 'usd').toUpperCase(),
-      p_livemode: Boolean(paymentIntent.livemode),
-    });
-    if (error) throw error;
-
-    return {
-      success: true,
-      handled: true,
-      user_id: userId,
-      gems_credited: gemsAmount,
-      usd_paid: usdAmount,
-      transaction_id: transaction?.transaction_id || null,
-      idempotency_key: idempotencyKey,
-      idempotent: Boolean(transaction?.idempotent),
-      purchased_available: Number(transaction?.purchased_available || 0),
-    };
-  }
-
-  return { handled: false, reason: 'unhandled_event_type' };
+  if (event?.type !== 'payment_intent.succeeded') return { handled: false, reason: 'unhandled_event_type' };
+  if (event.data?.object?.metadata?.type !== 'gems_purchase') return { handled: false, reason: 'not_gems_purchase' };
+  throw heldPayment();
 }
 
 // =====================================================

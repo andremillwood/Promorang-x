@@ -1,3 +1,4 @@
+const { heldPayment } = require('./namedPaymentHold');
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const supabase = global.supabase || serviceSupabase || null;
 
@@ -311,6 +312,13 @@ async function lockFundedEconomy(momentId, economics) {
 async function createMomentWithEconomy(userId, payload = {}) {
   if (!supabase) throw new Error('Database not available');
   const economy = validateEconomyPayload(payload);
+  // A caller-supplied funding reference is not proof of received value.
+  if (economy.totalFunded > 0) throw heldPayment();
+  // A zero pool must never advertise positive monetary liabilities.
+  if (economy.rewardPool === 0 && (economy.moves.some(move => move.reward_amount_jmd > 0) ||
+      economy.payoutRules.some(rule => rule.amount_jmd > 0 || rule.cap_jmd > 0))) {
+    throw heldPayment();
+  }
   const recurrence = normalizeRecurrencePayload(payload);
   const organizationId = payload.organization_id || null;
   const contentOrigin = CONTENT_ORIGINS.has(String(payload.content_origin || '').toLowerCase())
@@ -672,56 +680,8 @@ async function getMomentEconomy(momentId) {
   };
 }
 
-async function addFunding({ momentId, userId, amountJmd, reference = 'manual_funding', metadata = {} }) {
-  const amount = toMoney(amountJmd);
-  if (amount <= 0) throw new Error('Funding amount must be greater than zero');
-  if (reference) {
-    const { data: existingLedger, error: existingError } = await supabase
-      .from('moment_ledger')
-      .select('id, moment_id')
-      .eq('moment_id', momentId)
-      .eq('type', 'inflow')
-      .eq('reference', reference)
-      .maybeSingle();
-
-    if (existingError) throw existingError;
-    if (existingLedger) {
-      const { data: existingEconomics, error: economyError } = await supabase
-        .from('moment_economics')
-        .select('*')
-        .eq('moment_id', momentId)
-        .single();
-
-      if (economyError) throw economyError;
-      return existingEconomics;
-    }
-  }
-
-  const { data: current, error: currentError } = await supabase
-    .from('moment_economics')
-    .select('*')
-    .eq('moment_id', momentId)
-    .single();
-
-  if (currentError) throw currentError;
-
-  const nextTotal = toMoney(Number(current.total_funded_jmd || 0) + amount);
-  const fundingStatus = nextTotal >= Number(current.reward_pool_jmd || 0) ? 'funded' : 'pending';
-
-  const { data, error } = await supabase
-    .from('moment_economics')
-    .update({
-      total_funded_jmd: nextTotal,
-      funding_status: fundingStatus,
-    })
-    .eq('moment_id', momentId)
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  await createLedgerEntry({ momentId, type: 'inflow', amountJmd: amount, userId, reference, metadata });
-  return fundingStatus === 'funded' ? lockFundedEconomy(momentId, data) : data;
+async function addFunding() {
+  throw heldPayment();
 }
 
 async function recordEntryPayment({ momentId, userId, amountJmd, reference = null }) {
@@ -746,28 +706,10 @@ async function recordEntryPayment({ momentId, userId, amountJmd, reference = nul
 }
 
 async function confirmStripeMomentPaymentIntent(paymentIntent) {
-  const metadata = paymentIntent?.metadata || {};
-  if (metadata.economy_flow !== 'moment_economy_v1' || !metadata.moment_id) {
+  if (paymentIntent?.metadata?.economy_flow !== 'moment_economy_v1') {
     return { handled: false, reason: 'not_moment_economy_payment' };
   }
-
-  const amountJmd = toMoney(Number(paymentIntent.amount_received || paymentIntent.amount || 0) / 100);
-  if (amountJmd <= 0) return { handled: false, reason: 'zero_amount' };
-
-  const economics = await confirmMomentPayment({
-    momentId: metadata.moment_id,
-    userId: metadata.user_id || null,
-    amountJmd,
-    paymentReference: paymentIntent.id,
-    metadata: {
-      confirmed_via: 'stripe_webhook',
-      payment_type: metadata.payment_type || 'funding',
-      stripe_currency: paymentIntent.currency,
-      stripe_customer: paymentIntent.customer || null,
-    },
-  });
-
-  return { handled: true, economics };
+  throw heldPayment();
 }
 
 async function getRemainingRewardPool(momentId) {
@@ -1024,39 +966,12 @@ async function markManualPayoutPaid({ queueId, adminId, paymentReference, notes 
   return data;
 }
 
-async function createMomentPaymentIntent({ momentId, userId, amountJmd, paymentType = 'funding' }) {
-  const stripeService = require('./stripeService');
-  const amount = toMoney(amountJmd);
-  if (amount <= 0) throw new Error('Payment amount must be greater than zero');
-
-  if (!stripeService.isStripeConfigured()) {
-    return {
-      mode: 'manual',
-      manual_required: true,
-      amount_jmd: amount,
-      message: 'Stripe is not configured. Record a manual payment reference after external payment.',
-    };
-  }
-
-  return stripeService.createPaymentIntent(userId, amount, 'jmd', {
-    moment_id: momentId,
-    payment_type: paymentType,
-    economy_flow: 'moment_economy_v1',
-  });
+async function createMomentPaymentIntent() {
+  throw heldPayment();
 }
 
-async function confirmMomentPayment({ momentId, userId, amountJmd, paymentReference, metadata = {} }) {
-  if (!paymentReference) throw new Error('payment_reference is required');
-  return addFunding({
-    momentId,
-    userId,
-    amountJmd,
-    reference: paymentReference,
-    metadata: {
-      confirmed_via: 'moment_economy_api',
-      ...metadata,
-    },
-  });
+async function confirmMomentPayment() {
+  throw heldPayment();
 }
 
 async function attemptAutomatedPayout({ queueId, adminId }) {

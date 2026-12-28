@@ -4,18 +4,12 @@ const momentService = require('../services/momentService');
 const { requireAuth } = require('../middleware/auth');
 const { supabase } = require('../lib/supabase');
 const { buildMomentFeed } = require('../services/momentFeedService');
+const { listPublicMoments, readPublicMoment } = require('../services/publicMomentRead');
 
 // GET /api/moments/feed - Canonical, time-aware public inventory for every surface
 router.get('/feed', async (req, res) => {
     try {
-        const { data: moments, error } = await supabase
-            .from('moments')
-            .select('*')
-            .eq('is_active', true)
-            .order('starts_at', { ascending: true })
-            .limit(500);
-
-        if (error) throw error;
+        const moments = await listPublicMoments(supabase);
 
         const momentIds = (moments || []).map((moment) => moment.id);
         const venueIds = [...new Set((moments || []).map((moment) => moment.venue_id).filter(Boolean))];
@@ -50,10 +44,10 @@ router.get('/feed', async (req, res) => {
             return {
                 ...moment,
                 venue_name: moment.venue_name || venue?.name || null,
-                venue_slug: venue?.slug || null,
-                state: venue?.state || null,
-                market_key: venue?.market_key || null,
-                timezone: moment.recurrence_timezone || venue?.timezone || null,
+                venue_slug: moment.venue_slug || venue?.slug || null,
+                state: moment.state || venue?.state || null,
+                market_key: moment.market_key || venue?.market_key || null,
+                timezone: moment.timezone || moment.recurrence_timezone || venue?.timezone || null,
                 scene_id: sceneId,
                 scene_slug: scene?.slug || null,
                 scene_title: scene?.title || null,
@@ -112,7 +106,7 @@ router.get('/feed', async (req, res) => {
         }
 
         const feed = buildMomentFeed(enrichedMoments, brandsByMoment, new Date(), offersByMoment);
-        res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+        res.set('Cache-Control', 'no-store');
         res.json({ success: true, data: feed });
     } catch (err) {
         console.error('Canonical moment feed error:', err);
@@ -132,23 +126,9 @@ router.get('/me/history', requireAuth, async (req, res) => {
 
 // GET /api/moments/:id - Get a specific moment by UUID, slug, or title search
 router.get('/:id', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     try {
-        const id = req.params.id;
-        const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-        let moment = null;
-
-        if (UUID_PATTERN.test(id)) {
-            const { data } = await supabase.from('moments').select('*').eq('id', id).maybeSingle();
-            moment = data;
-        } else {
-            const { data: slugData } = await supabase.from('moments').select('*').eq('slug', id).maybeSingle();
-            if (slugData) {
-                moment = slugData;
-            } else {
-                const { data: titleData } = await supabase.from('moments').select('*').ilike('title', `%${id.replace(/-/g, ' ')}%`).maybeSingle();
-                moment = titleData;
-            }
-        }
+        const moment = await readPublicMoment(supabase, req.params.id);
 
         if (!moment) {
             return res.status(404).json({ error: 'Moment not found' });
@@ -156,22 +136,18 @@ router.get('/:id', async (req, res) => {
 
         res.json(moment);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Moment inventory unavailable' });
     }
 });
 
 // GET /api/moments - List active moments
 router.get('/', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     try {
-        const { data, error } = await supabase
-            .from('moments')
-            .select('*')
-            .order('starts_at', { ascending: true });
-
-        if (error) throw error;
-        res.json(data || []);
+        const data = await listPublicMoments(supabase);
+        res.json(data);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'Moment inventory unavailable' });
     }
 });
 

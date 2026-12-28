@@ -25,7 +25,7 @@ router.post('/moments', requireAuth, async (req, res) => {
     res.status(201).json({ success: true, ...result });
   } catch (error) {
     console.error('[Moment Economy] create moment error:', error);
-    res.status(400).json({ success: false, error: error.message });
+    res.status(error.statusCode || 400).json({ success: false, code: error.code, error: error.message });
   }
 });
 
@@ -120,7 +120,7 @@ router.post('/moments/:id/fund', requireAuth, async (req, res) => {
     res.json({ success: true, economics });
   } catch (error) {
     console.error('[Moment Economy] funding error:', error);
-    res.status(400).json({ success: false, error: error.message });
+    res.status(error.statusCode || 400).json({ success: false, code: error.code, error: error.message });
   }
 });
 
@@ -136,7 +136,7 @@ router.post('/moments/:id/payment-intent', requireAuth, async (req, res) => {
     res.json({ success: true, intent });
   } catch (error) {
     console.error('[Moment Economy] payment intent error:', error);
-    res.status(400).json({ success: false, error: error.message });
+    res.status(error.statusCode || 400).json({ success: false, code: error.code, error: error.message });
   }
 });
 
@@ -153,7 +153,7 @@ router.post('/moments/:id/payments/confirm', requireAuth, async (req, res) => {
     res.json({ success: true, economics });
   } catch (error) {
     console.error('[Moment Economy] payment confirmation error:', error);
-    res.status(400).json({ success: false, error: error.message });
+    res.status(error.statusCode || 400).json({ success: false, code: error.code, error: error.message });
   }
 });
 

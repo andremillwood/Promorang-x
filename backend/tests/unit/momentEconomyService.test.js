@@ -190,3 +190,50 @@ describe('momentEconomyService', () => {
     expect(economyInsert.payload.total_funded_jmd).toBe(0);
   });
 });
+
+describe('Moment money provenance hold', () => {
+  beforeEach(() => { jest.resetModules(); global.supabase = {from: jest.fn(() => {throw new Error('DB access forbidden in hold fixture')})}; });
+  afterEach(() => { delete global.supabase; });
+  test.each(['addFunding','confirmMomentPayment','createMomentPaymentIntent'])('%s holds before database access', async method => {
+    const svc = require('../../services/momentEconomyService');
+    await expect(svc[method]({momentId:'fixture',userId:'fixture',amountJmd:100,paymentReference:'made-up'}))
+      .rejects.toMatchObject({code:'NAMED_PAYMENT_RECONCILIATION_REQUIRED',statusCode:503});
+    expect(global.supabase.from).not.toHaveBeenCalled();
+  });
+  test('named webhook holds even with missing identity; unrelated payment ignored', async () => {
+    const svc = require('../../services/momentEconomyService');
+    await expect(svc.confirmStripeMomentPaymentIntent({metadata:{economy_flow:'moment_economy_v1'}})).rejects.toMatchObject({statusCode:503});
+    await expect(svc.confirmStripeMomentPaymentIntent({metadata:{type:'ticket_payment'}})).resolves.toEqual({handled:false,reason:'not_moment_economy_payment'});
+    expect(global.supabase.from).not.toHaveBeenCalled();
+  });
+  test.each([
+    {total_funded_jmd:10,funding_reference:'unverified'},
+    {total_funded_gems:10},
+    {initial_funding_jmd:10,total_funded_jmd:undefined},
+    {moves:[{title:'Unfunded reward',proof_type:'code',reward_amount_jmd:10,max_completions:2}]},
+  ])('blocks fabricated funding or zero-pool positive liability before creating records: %j', async override => {
+    const svc = require('../../services/momentEconomyService');
+    await expect(svc.createMomentWithEconomy('synthetic-user',basePayload(override))).rejects.toMatchObject({statusCode:503});
+    expect(global.supabase.from).not.toHaveBeenCalled();
+  });
+});
+
+describe('Paid-entry containment preserves free entry', () => {
+  beforeEach(() => jest.resetModules());
+  afterEach(() => delete global.supabase);
+  test.each([['entry',100,true],['hybrid',100,true],['hybrid',0,false],['host',0,false]])('money source %s fee %s held=%s',async(source,fee,held)=>{
+    const write=jest.fn(()=>{throw new Error('unexpected write')});
+    global.supabase={from:jest.fn(table=>({
+      select:()=>({eq:()=>({
+        maybeSingle:async()=>({data:{money_source:source,entry_fee_jmd:fee},error:null}),
+        order:async()=>({data:[],error:null})
+      })}),insert:write,update:write
+    }))};
+    const svc=require('../../services/momentEconomyService');
+    const result=svc.recordEntryPayment({momentId:'00000000-0000-4000-8000-000000000004',userId:'fixture',amountJmd:100,reference:'unverified'});
+    if(held)await expect(result).rejects.toMatchObject({statusCode:503,code:'NAMED_PAYMENT_RECONCILIATION_REQUIRED'});
+    else await expect(result).resolves.toBeNull();
+    expect(write).not.toHaveBeenCalled();
+    expect(global.supabase.from).toHaveBeenCalledTimes(4);
+  });
+});

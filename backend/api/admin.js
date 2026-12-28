@@ -587,6 +587,9 @@ router.post('/support/:id/resolve-commerce', async (req, res) => {
         ]);
         res.json({ success: true, ticket: updated, consequence });
     } catch (error) {
+        if (error.code === 'COMMERCE_REFUND_RECONCILIATION_REQUIRED') {
+            return res.status(503).json({ success: false, code: error.code, error: error.message });
+        }
         console.error('Commerce case resolution error:', error);
         res.status(500).json({ error: error.message || 'Failed to resolve commerce case' });
     }
@@ -1755,6 +1758,9 @@ router.patch('/commerce/receipts/:id/status', requirePlatformAdmin, async (req, 
 
         res.json({ success: true, receipt: data, stripe_refund: stripeRefund });
     } catch (error) {
+        if (error.code === 'COMMERCE_REFUND_RECONCILIATION_REQUIRED') {
+            return res.status(503).json({ success: false, code: error.code, error: error.message });
+        }
         console.error('Admin Commerce Receipt Status Error:', error);
         res.status(400).json({ success: false, error: error.message || 'Failed to update commerce receipt' });
     }

@@ -529,6 +529,7 @@ async function markWebhookEventProcessed(eventId, success = true, error = null) 
  * @param {object} event - Stripe event
  */
 async function processWebhookEvent(event) {
+    require('./namedPaymentHold').assertNamedPaymentReconciled(event);
     try {
         switch (event.type) {
             // Payment Intent events
