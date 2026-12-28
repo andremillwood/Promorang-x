@@ -1,0 +1,35 @@
+/* Shared PWA interaction timings. Animate compositor properties, not layout. */
+:root {
+  --prg-motion-press: 100ms;
+  --prg-motion-control: 150ms;
+  --prg-motion-surface: 200ms;
+  --prg-motion-enter: 240ms;
+  --prg-motion-ease: cubic-bezier(.2,.75,.25,1);
+}
+.prg-adaptive-dialog[data-state=open] { animation: prg-dialog-in var(--prg-motion-surface) var(--prg-motion-ease) both; }
+.prg-adaptive-dialog[data-state=closed] { animation: prg-dialog-out var(--prg-motion-control) ease-in both; }
+@keyframes prg-dialog-in { from{opacity:0;scale:.98} to{opacity:1;scale:1} }
+@keyframes prg-dialog-out { from{opacity:1;scale:1} to{opacity:0;scale:.98} }
+@keyframes prg-sheet-in { from{transform:translateY(100%);opacity:.8} to{transform:translateY(0);opacity:1} }
+@keyframes prg-sheet-out { from{transform:translateY(0);opacity:1} to{transform:translateY(100%);opacity:.8} }
+@media(max-width:639px) {
+ .prg-adaptive-dialog[data-state] {
+  inset:auto 0 var(--prg-sheet-keyboard-bottom,0px) 0;
+  max-width:none;
+  width:100%;
+  translate:none;
+  transform:none;
+  max-height:min(85dvh,var(--prg-sheet-viewport-height,85dvh));
+  border-radius:18px 18px 0 0;
+  padding-bottom:max(1.25rem,env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+ }
+ .prg-adaptive-dialog[data-state=open] {animation:prg-sheet-in var(--prg-motion-enter) var(--prg-motion-ease) both;}
+ .prg-adaptive-dialog[data-state=closed] {animation:prg-sheet-out var(--prg-motion-control) ease-in both;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .prg-adaptive-dialog[data-state] {animation:none!important;transition:none!important;scale:none;}
+}
+/* The visual viewport itself animates during keyboard appearance. Never interpolate
+   its bottom/height a second time; this prevents the primary action slipping under the keyboard. */
+.prg-adaptive-dialog[data-state] { transition-property:none!important; }

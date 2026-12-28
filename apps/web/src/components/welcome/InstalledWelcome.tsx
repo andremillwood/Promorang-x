@@ -86,17 +86,28 @@ export function InstalledWelcome({ onChoose, onClose }: WelcomeAction) {
   const { t, formatNumber } = useI18n();
   const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const gesture = useRef<{x:number;y:number}|null>(null);
   const slide = slides[step];
   const last = step === slides.length - 1;
   const move = (next: number) => {
+    if(next<0 || next>=slides.length || next===step) return;
     setStep(next);
     // Keep focus on the new title after moving, without any timed overlay.
     window.requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   };
   return (
     <main className="installed-welcome">
-      <div className={`welcome-art ${slide.className}`} aria-hidden="true">
-        <img className="welcome-image" src={slide.image} alt="" />
+      <div className={`welcome-art ${slide.className}`} aria-hidden="true"
+        onTouchStart={event=>{gesture.current=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null}}
+        onTouchCancel={()=>{gesture.current=null}}
+        onTouchEnd={event=>{
+          const start=gesture.current;gesture.current=null;
+          if(!start || event.changedTouches.length!==1) return;
+          const {clientX,clientY}=event.changedTouches[0];
+          const dx=clientX-start.x,dy=clientY-start.y;
+          if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4) move(step+(dx<0?1:-1));
+        }}>
+        <img key={step} className="welcome-image welcome-image-transition" src={slide.image} alt="" />
         <div className="welcome-art-caption">
           <img src="/pwa-192-v2.png" alt="" width={52} height={52} />
           <span>PROMORANG</span>
