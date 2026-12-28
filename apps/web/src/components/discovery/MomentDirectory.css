@@ -1,0 +1,31 @@
+.moments-directory-inner { max-width:1440px;margin-inline:auto;padding:24px 16px 36px;color:var(--participation-ink); }
+.moments-directory-header {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;}
+.moments-directory-header h1 {font:800 clamp(1.65rem,6vw,2.5rem)/1.1 var(--participation-type);letter-spacing:-.04em;margin:0;color:var(--participation-ink);}
+.moments-directory-header p,.moments-directory-muted {margin:7px 0 0;color:var(--participation-muted);font-size:.9rem;}
+.moments-directory-toolbar {display:grid;gap:10px;margin-bottom:16px;}
+.moments-directory-tabs {display:flex;gap:4px;min-width:0;overflow-x:auto;border-bottom:1px solid var(--participation-rule);}
+.moments-directory-tabs button {flex:1 0 auto;min-height:44px;padding:8px 9px;white-space:nowrap;font-size:.88rem;font-weight:650;color:var(--participation-muted);border-bottom:2px solid transparent;transition:color 150ms,border-color 150ms;}
+.moments-directory-tabs button[aria-pressed=true] {color:var(--participation-ink);border-color:var(--participation-accent);}
+.moments-directory-search {display:flex;align-items:center;gap:11px;min-height:48px;border:1px solid var(--participation-rule);border-radius:12px;background:var(--participation-panel);padding:6px 12px;}
+.moments-directory-search svg {color:var(--participation-accent);flex-shrink:0;}
+.moments-directory-search input {width:100%;min-width:0;background:transparent;color:var(--participation-ink);font-size:1rem;min-height:36px;outline:none;}
+.moments-directory-search:focus-within {outline:2px solid var(--participation-accent);outline-offset:1px;}
+.moments-directory-search button {white-space:nowrap;color:var(--participation-accent);font-size:.8rem;font-weight:650;min-height:40px;}
+.moments-directory-filters {display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin;}
+.moments-directory-filters button {flex-shrink:0;padding:8px 13px;border-radius:16px;background:var(--participation-wash);color:var(--participation-ink);min-height:42px;font-size:.8rem;font-weight:650;white-space:nowrap;border:1px solid transparent;}
+.moments-directory-filters button[aria-pressed=true] {border-color:var(--participation-accent);color:var(--participation-accent);}
+.moments-directory-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch;}
+.moment-directory-card {min-width:0;position:relative;display:flex;}
+.moment-directory-card .participation-row {width:100%;min-width:0;}
+.moment-directory-card-share {position:absolute;right:10px;top:10px;z-index:1;}
+.moment-directory-card-share .participant-share button {background:var(--participation-panel);border:1px solid var(--participation-rule);color:var(--participation-ink);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;}
+.moment-directory-card .participation-row__media {aspect-ratio:1.75;}
+.moments-directory-status {display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;padding:28px 10px;color:var(--participation-muted);}
+.moments-context-link,.moments-directory-secondary a,.moments-directory-secondary button,.moments-directory-more {font-weight:650;color:var(--participation-accent);min-height:44px;display:inline-flex;align-items:center;font-size:.9rem;}
+.moments-directory-more {width:100%;justify-content:center;margin-top:16px;border:1px solid var(--participation-rule);border-radius:10px;}
+.moments-directory-secondary {display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px;padding-top:12px;border-top:1px solid var(--participation-rule);}
+.moments-directory-example {background:var(--participation-panel);padding:14px;border-radius:10px;}
+.moments-directory-example p{font-size:.85rem;line-height:1.5;color:var(--participation-muted);}
+@media(min-width:680px){.moments-directory-inner{padding:30px 28px 56px}.moments-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}.moments-directory-tabs button{flex:0 1 180px;}}
+@media(min-width:1024px){.moments-directory-inner{padding:34px clamp(28px,3.6vw,58px) 64px}.moments-directory-toolbar{grid-template-columns:1fr minmax(280px,420px);align-items:center;gap:14px}.moments-directory-filters{grid-column:1/-1}.moments-directory-grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}.moment-directory-card .participation-row__media{aspect-ratio:1.6;}}
+@media(prefers-reduced-motion:reduce){.moments-directory-tabs button{transition:none}}

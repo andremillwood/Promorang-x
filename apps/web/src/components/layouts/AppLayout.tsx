@@ -10,6 +10,7 @@ import { PublicMobileNavigation } from "@/components/navigation/PublicMobileNavi
 import { MobileNavigationOwner } from "@/components/navigation/MobileNavigationOwner";
 import "@/components/navigation/public-mobile-navigation.css";
 import KnowledgeContext from "@/components/KnowledgeContext";
+import { OfflineNotice } from "@/components/OfflineNotice";
 import Footer from "@/components/Footer";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import { RankCelebrationModal } from "@/components/RankCelebrationModal";
@@ -93,6 +94,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
             <MobileNavigationOwner.Provider value={true}>
                 <div className={`flex min-h-screen min-w-0 flex-col ${!isCleanPage ? "public-navigation-shell" : ""}`}>
                     {!isCleanPage && <PublicHomeBar />}
+                    <OfflineNotice />
                     <div className="min-w-0 flex-1">
                         {children || <Outlet />}
                     </div>
@@ -122,6 +124,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         return (
             <MobileNavigationOwner.Provider value={true}>
                 <ParticipantWorldLayout>
+                    <OfflineNotice />
                     {children || <Outlet />}
                     <PWAInstallPrompt />
                 </ParticipantWorldLayout>
@@ -136,6 +139,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                 <div data-stakeholder-world data-stakeholder-role={stakeholderRole}>
                     <DashboardLayout currentRole={stakeholderRole as ComponentProps<typeof DashboardLayout>["currentRole"]}>
                         <KnowledgeContext />
+                        <OfflineNotice />
                         {children || <Outlet />}
                     </DashboardLayout>
                 </div>
@@ -146,6 +150,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
     return (
         <div className="min-h-screen flex flex-col bg-background overflow-x-clip">
             {!isCleanPage && <Header />}
+            <OfflineNotice />
             <main className="flex-1 overflow-x-clip">
                 {children || <Outlet />}
             </main>

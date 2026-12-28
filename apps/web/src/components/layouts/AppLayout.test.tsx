@@ -60,3 +60,11 @@ it("an explicit People view keeps the participant shell without modifying the op
   expect(screen.getByRole("region",{name:"Participant shell"})).toBeInTheDocument();
   expect(auth.activeRole).toBe("merchant");
 });
+it.each(["guest","participant","merchant"])("shows offline notice in the %s shell and keeps existing route content",role=>{
+ const online=vi.spyOn(window.navigator,"onLine","get").mockReturnValue(false);
+ if(role!=="guest"){auth.user={id:"test-user"};auth.activeRole=role}
+ mount(role==="guest"?"/":"/today");
+ expect(screen.getByText("You're offline.")).toBeVisible();
+ expect(screen.getByText("Shell owns navigation")).toBeVisible();
+ online.mockRestore();
+});

@@ -1,0 +1,10 @@
+import {expect,it} from "vitest";
+import {filterMomentDirectory,momentDirectoryDate} from "./moment-directory-presentation";
+import {ALL_CITY_HUBS} from "./city-hubs";
+import type {CanonicalMoment} from "@/services/moment-feed";
+const now=Date.parse("2026-12-28T00:00:00Z"),city=ALL_CITY_HUBS.find(c=>c.id==="kingston")!;
+const make=(id:string,extra:Partial<CanonicalMoment>={}):CanonicalMoment=>({id,title:id,city:"Kingston",country:"Jamaica",country_code:"JM",category:"Music & Parties",starts_at:"2027-01-05T20:00:00-05:00",effective_ends_at:"2027-01-06T02:00:00-05:00",timezone:"America/Jamaica",schedule_precision:"exact",lifecycle:"upcoming",content_origin:"stakeholder_created",...extra} as CanonicalMoment);
+const items=[make("Friday live",{lifecycle:"live"}),make("Pool party",{recurrence_enabled:true}),make("Past",{lifecycle:"recently_ended",starts_at:"2026-12-27T18:00:00-05:00",effective_ends_at:"2026-12-27T20:00:00-05:00"}),make("Expired",{effective_ends_at:"2026-12-27T18:00:00-05:00"}),make("London",{city:"London",country:"United Kingdom",country_code:"GB"})];
+it("uses selected market and truthful lifecycle, excludes expired from current",()=>{expect(filterMomentDirectory(items,city,"current","","all",now).map(m=>m.id)).toEqual(["Friday live","Pool party"]);expect(filterMomentDirectory(items,city,"recent","","all",now).map(m=>m.id)).toEqual(["Past"]);expect(filterMomentDirectory(items,city,"recurring","","all",now).map(m=>m.id)).toEqual(["Pool party"])});
+it("preserves actual categories and search, not invented popularity",()=>{expect(filterMomentDirectory(items,city,"current","pool","music",now).map(m=>m.id)).toEqual(["Pool party"]);expect(filterMomentDirectory(items,city,"current","","unknown",now)).toEqual([])});
+it("does not display an anchor hour for a date-only imported listing",()=>{const m=make("Import",{content_origin:"imported",schedule_precision:"date"});expect(momentDirectoryDate(m,"en-US")).toBe("Jan 5");expect(momentDirectoryDate(make("Exact"),"en-US")).toMatch(/8:00.*(?:EST|GMT-5)/)});
