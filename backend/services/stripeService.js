@@ -37,15 +37,15 @@ async function createPaymentIntent(userId, amount, currency = 'usd', metadata = 
     try {
         // Convert dollars to cents
         const amountInCents = Math.round(amount * 100);
+        // Named, server-owned callers supply metadata, but the authenticated
+        // actor must always win. Keep the same authoritative actor in tracking.
+        const intentMetadata = { ...metadata, user_id: userId };
 
         // Create payment intent
         const paymentIntent = await stripe.paymentIntents.create({
             amount: amountInCents,
             currency: currency.toLowerCase(),
-            metadata: {
-                user_id: userId,
-                ...metadata,
-            },
+            metadata: intentMetadata,
             automatic_payment_methods: {
                 enabled: true,
             },
@@ -60,7 +60,7 @@ async function createPaymentIntent(userId, amount, currency = 'usd', metadata = 
                 amount,
                 currency,
                 status: paymentIntent.status,
-                metadata,
+                metadata: intentMetadata,
             });
 
         return {

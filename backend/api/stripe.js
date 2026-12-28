@@ -16,34 +16,14 @@ const { requireAuth } = require('../middleware/auth');
  * POST /api/stripe/payment-intent
  * Create a payment intent for marketplace purchase
  */
-router.post('/payment-intent', requireAuth, async (req, res) => {
-    try {
-        const { amount, currency = 'usd', metadata = {} } = req.body;
-        const userId = req.user.id;
-
-        if (!amount || amount <= 0) {
-            return res.status(400).json({ error: 'Invalid amount' });
-        }
-
-        if (!stripeService.isStripeConfigured()) {
-            return res.status(503).json({
-                error: 'Payment processing is not configured. Please contact support.'
-            });
-        }
-
-        const paymentIntent = await stripeService.createPaymentIntent(
-            userId,
-            amount,
-            currency,
-            metadata
-        );
-
-        res.json(paymentIntent);
-    } catch (error) {
-        console.error('Error creating payment intent:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
+// No canonical consumer uses this arbitrary-amount/metadata endpoint. It
+// may not create a provider intent without a server-owned checkout contract.
+router.post('/payment-intent', requireAuth, async (_req, res) =>
+    res.status(503).json({
+        code: 'UNBOUND_PAYMENT_INTENT_HELD',
+        error: 'This payment option is temporarily unavailable.',
+    })
+);
 
 /**
  * POST /api/stripe/commerce/payment-intent
@@ -101,20 +81,29 @@ router.post('/commerce/checkout', requireAuth, async (req, res) => {
  * Get payment intent details
  */
 router.get('/payment-intent/:id', requireAuth, async (req, res) => {
+    // An intent ID is not an authorization credential. Read only the caller's
+    // recorded status; never return a raw provider object or client secret.
     try {
-        const { id } = req.params;
-
-        if (!stripeService.isStripeConfigured()) {
-            return res.status(503).json({
-                error: 'Payment processing is not configured.'
-            });
-        }
-
-        const paymentIntent = await stripeService.getPaymentIntent(id);
-        res.json(paymentIntent);
-    } catch (error) {
-        console.error('Error retrieving payment intent:', error);
-        res.status(500).json({ error: error.message });
+        const { getAuthenticatedSupabaseClient } = require('../lib/publicSupabase');
+        const db = getAuthenticatedSupabaseClient(req.headers.authorization);
+        if (!db || !req.user?.id) return res.status(503).json({ code: 'INTENT_READ_UNAVAILABLE', error: 'Payment status is temporarily unavailable.' });
+        const { data, error } = await db.from('stripe_payment_intents')
+            .select('stripe_payment_intent_id,amount,currency,status,updated_at')
+            .eq('stripe_payment_intent_id', req.params.id)
+            .eq('user_id', req.user.id)
+            .maybeSingle();
+        if (error || data === undefined) return res.status(503).json({ code: 'INTENT_READ_UNAVAILABLE', error: 'Payment status is temporarily unavailable.' });
+        if (!data) return res.status(404).json({error: 'Payment not found'});
+        return res.json({
+            id: data.stripe_payment_intent_id,
+            recorded_amount: data.amount,
+            currency: data.currency,
+            recorded_status: data.status,
+            updated_at: data.updated_at,
+            source: 'recorded',
+        });
+    } catch {
+        return res.status(503).json({ code: 'INTENT_READ_UNAVAILABLE', error: 'Payment status is temporarily unavailable.' });
     }
 });
 
