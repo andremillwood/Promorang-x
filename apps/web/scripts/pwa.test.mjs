@@ -13,7 +13,7 @@ function worker(fetchHandler = async (request) => networkResponse(typeof request
   const handlers = {}, entries = new Map(), deleted = [], deletedEntries = [], requests = [], windows = [], opened = [];
   const cacheKey = key => new URL(typeof key === 'string' ? key : key.url, 'https://promorang.co').href;
   const cache = { match: async key => entries.get(cacheKey(key)), put: async (key, value) => entries.set(cacheKey(key), value), delete: async key => { deletedEntries.push(cacheKey(key)); return entries.delete(cacheKey(key)); } };
-  const caches = { open: async () => cache, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe', 'promorang-pwa-shell-v2026-12-26-origin-safe-chrome'], delete: async key => deleted.push(key) };
+  const caches = { open: async () => cache, keys: async () => ['unrelated-cache', 'promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe', 'promorang-pwa-shell-v2026-12-26-origin-safe-chrome', 'promorang-pwa-shell-v2026-12-27-explicit-recovery'], delete: async key => deleted.push(key) };
   const fetch = async (request, options) => { requests.push({ url: cacheKey(request), options }); return fetchHandler(request, options); };
   vm.runInNewContext(source, { URL, Response, caches, fetch, self: { location: { origin: 'https://promorang.co' }, addEventListener: (name, cb) => handlers[name] = cb, skipWaiting: async () => {}, clients: { claim: async () => {}, matchAll: async () => windows, openWindow: async url => opened.push(url) } } });
   const run = async name => { let done; handlers[name]({ waitUntil: p => done = p }); await done; };
@@ -28,7 +28,7 @@ test('offline deep links receive the precached recovery page, not missing HTML',
   assert.equal((await w.request('/assets/missing.js', 'cors')).type, 'error');
 });
 test('only this app’s old caches are removed', async () => {
-  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe']);
+  const w = worker(); await w.run('activate'); assert.deepEqual(w.deleted, ['promorang-pwa-shell-v2026-10-11-icons', 'promorang-pwa-shell-v2026-12-26-origin-safe', 'promorang-pwa-shell-v2026-12-26-origin-safe-chrome']);
 });
 test('live data and authenticated HTML never enter the static cache', async () => {
   const w = worker(); assert.equal(w.request('/api/me'), undefined); assert.equal(w.request('https://other.test/assets/a.js', 'cors'), undefined); assert.equal(w.request('/private-data', 'cors'), undefined);
@@ -138,4 +138,26 @@ test("installed chrome and the native startup background share an opaque neutral
   assert.equal(manifest.background_color, "#0a0a09");
   assert.equal((html.match(/name="theme-color" content="#0a0a09"/g) || []).length, 2);
   assert.equal(manifest.start_url, "/today?source=pwa");
+});
+
+test('offline document uses connectivity hint and requires explicit retry; no automatic reload', () => {
+  const html = fs.readFileSync(new URL('../public/offline.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const events = {}, clicks = {}; let reloads = 0;
+  const elements = Object.fromEntries(['title','detail','retry'].map(key => [key,{textContent:'',disabled:false,addEventListener(name,fn){clicks[key+name]=fn;}}]));
+  const navigator = {language:'en',onLine:false};
+  vm.runInNewContext(script, {
+    document:{cookie:'',documentElement:{},getElementById:id=>elements[id]},
+    localStorage:{getItem:()=>''},navigator,
+    location:{pathname:'/today',reload:()=>reloads++},
+    window:{addEventListener:(name,fn)=>events[name]=fn}
+  });
+  assert.equal(elements.title.textContent,'You’re offline');
+  assert.equal(elements.retry.disabled,true);
+  clicks.retryclick(); assert.equal(reloads,0);
+  navigator.onLine=true; events.online();
+  assert.equal(elements.title.textContent,'Couldn’t connect');
+  assert.equal(elements.retry.disabled,false);assert.equal(reloads,0);
+  clicks.retryclick(); assert.equal(reloads,1);
+  navigator.onLine=false;events.offline();clicks.retryclick();assert.equal(reloads,1);
 });
