@@ -466,120 +466,12 @@ async function finalizeStripePurchase(paymentIntent) {
     if (metadata.commerce_flow !== 'merchant_product_purchase') {
         return { handled: false, reason: 'not_commerce_purchase' };
     }
-
-    const productId = metadata.product_id;
-    const userId = metadata.user_id;
-    const quantity = Math.max(1, Number(metadata.quantity || 1));
-    if (!productId || !userId) throw new Error('Commerce payment intent missing product_id or user_id');
-
-    const { data: possibleReceipts } = await supabase
-        .from('commerce_receipts')
-        .select('id, attribution')
-        .eq('user_id', userId)
-        .eq('listing_id', productId)
-        .eq('receipt_type', 'purchase')
-        .order('created_at', { ascending: false })
-        .limit(10);
-    const existingReceipt = (possibleReceipts || []).find((receipt) => (
-        receipt?.attribution?.stripe_payment_intent_id === paymentIntent.id
-    ));
-    if (existingReceipt?.id) return { handled: true, receipt_id: existingReceipt.id, idempotent: true };
-
-    const { data: product, error: prodError } = await supabase
-        .from('merchant_products')
-        .select('*')
-        .eq('id', productId)
-        .single();
-    if (prodError || !product) throw new Error('Product not found');
-
-    const amount = Number(((paymentIntent.amount_received || paymentIntent.amount || 0) / 100).toFixed(2));
-    const platformFee = Number((amount * PLATFORM_COMMISSION_RATE).toFixed(2));
-    const merchantPayout = Number((amount - platformFee).toFixed(2));
-
-    const { data: transaction, error: txError } = await supabase
-        .from('marketplace_transactions')
-        .insert({
-            user_id: userId,
-            product_id: productId,
-            merchant_id: product.merchant_id,
-            amount,
-            currency: (paymentIntent.currency || product.currency || 'usd').toUpperCase(),
-            quantity,
-            status: 'completed',
-            payment_method: 'stripe',
-            platform_fee: platformFee,
-            merchant_payout: merchantPayout,
-            metadata: {
-                product_name: product.name,
-                commission_rate: PLATFORM_COMMISSION_RATE,
-                stripe_payment_intent_id: paymentIntent.id,
-                payment_status: paymentIntent.status,
-                timestamp: new Date().toISOString(),
-            },
-        })
-        .select()
-        .single();
-    if (txError) throw txError;
-
-    const inventoryCount = product.inventory_quantity ?? product.inventory_count;
-    const updates = {
-        total_sales: (product.total_sales || 0) + quantity,
-        revenue_generated: Number(product.revenue_generated || 0) + amount,
-    };
-    if (inventoryCount !== null && inventoryCount !== undefined) {
-        const newInventory = Math.max(0, inventoryCount - quantity);
-        updates.inventory_quantity = newInventory;
-        updates.inventory_count = newInventory;
-    }
-    await supabase.from('merchant_products').update(updates).eq('id', productId);
-
-    const redemptionCode = generateRedemptionCode();
-    const { data: receipt, error: receiptError } = await supabase
-        .from('commerce_receipts')
-        .insert({
-            user_id: userId,
-            merchant_id: product.merchant_id,
-            listing_id: productId,
-            sale_id: transaction.id,
-            receipt_type: 'purchase',
-            status: 'issued',
-            amount,
-            currency: (paymentIntent.currency || product.currency || 'usd').toUpperCase(),
-            redemption_code: redemptionCode,
-            moment_id: product.linked_moment_id || paymentIntent.metadata?.moment_id || null,
-            attribution: {
-                source: 'stripe_commerce',
-                quantity,
-                stripe_payment_intent_id: paymentIntent.id,
-                platform_fee: platformFee,
-                merchant_payout: merchantPayout,
-                moment_id: product.linked_moment_id || paymentIntent.metadata?.moment_id || null,
-                content_id: paymentIntent.metadata?.content_id || paymentIntent.metadata?.source_content_id || null,
-            },
-        })
-        .select()
-        .single();
-    if (receiptError) throw receiptError;
-
-    const commerceOutcomeService = require('./commerceOutcomeService');
-    await commerceOutcomeService.processReceipt(receipt).catch((outcomeError) => console.warn('[Marketplace] Commerce outcomes skipped:', outcomeError.message));
-
-    const revenueFunnels = require('./revenueFunnelService');
-    await revenueFunnels.record({
-        userId,
-        funnel: 'marketplace',
-        stage: 'payment_succeeded',
-        entityType: 'marketplace_transaction',
-        entityId: transaction.id,
-        amount,
-        currency: (paymentIntent.currency || 'usd').toUpperCase(),
-        provider: 'stripe',
-        providerEventId: paymentIntent.id,
-        idempotencyKey: `stripe:${paymentIntent.id}:payment_succeeded`,
-        metadata: { product_id: productId, quantity, receipt_id: receipt.id },
-    });
-
-    return { handled: true, transaction_id: transaction.id, receipt_id: receipt.id, redemption_code: redemptionCode };
+    // No verified producer or canonical order for this legacy metadata-only
+    // flow. Keep a received provider event retryable for reconciliation rather
+    // than acknowledging payment as fulfillment or issuing a receipt.
+    const error = new Error('Legacy commerce payment requires reconciliation');
+    error.code = 'LEGACY_COMMERCE_PAYMENT_HELD';
+    throw error;
 }
 
 async function finalizeConnectedCheckout(session, connectedAccountId) {

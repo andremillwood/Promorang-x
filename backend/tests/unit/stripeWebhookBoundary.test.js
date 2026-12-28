@@ -5,6 +5,10 @@ jest.mock('../../middleware/auth', () => ({ requireAuth: (req, res, next) => nex
 jest.mock('../../services/stripeService', () => ({
   verifyWebhookSignature: jest.fn(), logWebhookEvent: jest.fn(), processWebhookEvent: jest.fn(),
 }));
+// Route-level signature tests isolate the newer named commercial/ticket
+// handlers; their provider clients are not initialized in a unit fixture.
+jest.mock('../../services/commercialJm', () => ({live: () => ({event: async () => false})}));
+jest.mock('../../services/ticketBilling', () => ({live: () => ({event: async () => false})}));
 const service = require('../../services/stripeService');
 const router = require('../../api/stripe');
 const secret = 'whsec_test_only';
