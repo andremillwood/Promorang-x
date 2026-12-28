@@ -1,109 +1,85 @@
+import { Component, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
-import React, { Component, ReactNode } from "react";
+import { recoveryCopy } from "@/i18n/recovery-copy";
+import { useNetworkConnectivity } from "@/hooks/useNetworkConnectivity";
+import { isRecoverableChunkError } from "@/lib/chunk-recovery";
 
 interface Props {
   children: ReactNode;
+  routeKey: string;
+  reloadPage: () => void;
+  atHome: boolean;
 }
 
 interface State {
   hasError: boolean;
   isChunkError: boolean;
+  routeKey: string;
 }
-
-const isDynamicImportFailure = (error: Error) => {
-  const message = String(error?.message || "");
-  const name = String(error?.name || "");
-
-  return (
-    name === "ChunkLoadError"
-    || message.includes("Failed to fetch dynamically imported module")
-    || message.includes("Importing a module script failed")
-    || /Loading chunk [\w-]+ failed/i.test(message)
-    || /dynamically imported module.*404/i.test(message)
-  );
-};
 
 export class ChunkErrorBoundary extends Component<Props, State> {
-  public state: State = { hasError: false, isChunkError: false };
+  public state: State = { hasError: false, isChunkError: false, routeKey: this.props.routeKey };
 
-  static getDerivedStateFromError(error: Error): State {
-    return {
-      hasError: true,
-      isChunkError: isDynamicImportFailure(error),
-    };
+  static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
+    // Reset a failed route on navigation without remounting healthy routes.
+    return props.routeKey !== state.routeKey
+      ? { routeKey: props.routeKey, hasError: false, isChunkError: false }
+      : null;
   }
 
-  componentDidCatch(error: Error) {
-    if (!isDynamicImportFailure(error)) {
-      console.error("Promorang view error", error);
-      return;
-    }
-
-    const CHUNK_RELOAD_KEY = "promorang:chunk-reload";
-    const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? 0);
-
-    // One automatic reload is useful after deployment/HMR changes asset hashes.
-    // Do not loop if the new bundle is still unavailable.
-    if (Date.now() - lastReload > 10_000) {
-      sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
-      window.location.reload();
-    }
+  static getDerivedStateFromError(error: Error): Partial<State> {
+    return { hasError: true, isChunkError: error?.name === "ChunkLoadError" || isRecoverableChunkError(String(error?.message || "")) };
   }
 
-  private retryView = () => {
-    this.setState({ hasError: false, isChunkError: false });
-  };
+  // Reloading while a user may have an unfinished transaction or draft is never
+  // automatic. Vite's rejection reaches this boundary; the user chooses recovery.
+  private retryView = () => this.setState({ hasError: false, isChunkError: false });
 
   render() {
-    if (!this.state.hasError) {
-      return this.props.children;
-    }
-
-    return <ChunkErrorContent isChunkError={this.state.isChunkError} onRetry={this.retryView} />;
+    if (!this.state.hasError) return this.props.children;
+    return <ChunkErrorContent isChunkError={this.state.isChunkError} onRetry={this.retryView} onReload={this.props.reloadPage} atHome={this.props.atHome} />;
   }
 }
 
-function ChunkErrorContent({ isChunkError, onRetry }: { isChunkError: boolean; onRetry: () => void }) {
-  const { t } = useI18n();
-    if (isChunkError) {
-      return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center bg-background text-foreground">
-          <h2 className="text-xl font-bold mb-2">{t("web.appUpdated")}</h2>
-          <p className="text-muted-foreground mb-4 max-w-md">
-            {t("web.oldChunk")}
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-full font-medium shadow hover:opacity-90 transition-opacity"
-          >
-            {t("web.reloadLatest")}
-          </button>
-        </div>
-      );
-    }
-
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center bg-background text-foreground">
-        <h2 className="text-xl font-bold mb-2">{t("web.viewError")}</h2>
-        <p className="text-muted-foreground mb-5 max-w-md">
-          {t("web.viewErrorHelp")}
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <button
-            onClick={onRetry}
-            className="px-5 py-2.5 border border-border bg-card text-foreground rounded-full font-medium hover:bg-muted transition-colors"
-          >
-            {t("web.retryView")}
-          </button>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-full font-medium shadow hover:opacity-90 transition-opacity"
-          >
-            {t("web.reloadPage")}
-          </button>
-        </div>
+function ChunkErrorContent({ isChunkError, onRetry, onReload, atHome }: {
+  isChunkError: boolean; onRetry: () => void; onReload: () => void; atHome: boolean;
+}) {
+  const { locale } = useI18n();
+  const copy = recoveryCopy[locale];
+  const online = useNetworkConnectivity();
+  // A lazy import's rejection is cached by React.lazy, so retrying that exact
+  // component without a fresh page cannot resolve it.
+  return (
+    <main className="min-h-[100dvh] flex flex-col items-center justify-center bg-background text-foreground px-5 py-10 text-center" aria-labelledby="route-error-title">
+      <div role="alert" className="max-w-sm">
+        <h1 id="route-error-title" className="text-xl font-bold mb-2">{isChunkError ? copy.chunkTitle : copy.genericTitle}</h1>
+        <p className="text-sm text-muted-foreground mb-5">{online ? (isChunkError ? copy.chunkDetail : copy.genericDetail) : copy.offlineDetail}</p>
       </div>
-    );
+      <div className="flex flex-col items-center gap-3 max-w-sm w-full">
+        {isChunkError ? (
+          <button type="button" disabled={!online} onClick={() => { if (navigator.onLine !== false) onReload(); }} className="min-h-11 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{copy.reload}</button>
+        ) : (
+          <>
+            <button type="button" disabled={!online} onClick={onRetry} className="min-h-11 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold disabled:opacity-50">{copy.retry}</button>
+            <button type="button" disabled={!online} onClick={() => { if (navigator.onLine !== false) onReload(); }} className="min-h-11 px-5 py-2.5 text-sm underline disabled:opacity-50">{copy.reload}</button>
+          </>
+        )}
+        {!atHome && <Link to="/" className="min-h-11 inline-flex items-center px-5 text-sm underline">{copy.home}</Link>}
+      </div>
+    </main>
+  );
 }
 
-export default ChunkErrorBoundary;
+export function RouteLoading() {
+  const { locale } = useI18n();
+  return <div role="status" className="min-h-[100dvh] flex flex-col gap-3 items-center justify-center text-muted-foreground">
+    <div aria-hidden="true" className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full motion-safe:animate-spin" />
+    <span className="text-sm">{recoveryCopy[locale].loading}</span>
+  </div>;
+}
+
+export default function RouteErrorBoundary({children, reloadPage = () => window.location.reload()}: {children: ReactNode; reloadPage?: () => void}) {
+  const location = useLocation();
+  return <ChunkErrorBoundary routeKey={location.key} atHome={location.pathname === "/"} reloadPage={reloadPage}>{children}</ChunkErrorBoundary>;
+}

@@ -17,7 +17,7 @@ import GrowthTracker from "@/components/GrowthTracker";
 import MetaPixel from "@/components/MetaPixel";
 import { MarketProvider } from "@/contexts/MarketContext";
 
-import ChunkErrorBoundary from "./components/ChunkErrorBoundary";
+import ChunkErrorBoundary, { RouteLoading } from "./components/ChunkErrorBoundary";
 import { MidasDemonstrationTour } from "./components/demo/MidasDemonstrationTour";
 import { PromorangRolePilotHUD } from "./components/onboarding/PromorangRolePilotHUD";
 import { WelcomeBackBrief } from "./components/onboarding/WelcomeBackBrief";
@@ -241,7 +241,7 @@ const App = () => (
                 <WelcomeBackBrief />
                 <IntentGoalModal />
                 <ChunkErrorBoundary>
-                  <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>}>
+                  <Suspense fallback={<RouteLoading />}>
                   <Routes>
                   <Route element={<AppLayout />}>
                     <Route path="/" element={<Index />} />
