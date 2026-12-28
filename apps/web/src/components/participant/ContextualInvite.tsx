@@ -15,7 +15,7 @@ export function ContextualInvite({title,href,kind,trigger}:{title:string;href:st
  async function copyMessage(){if(!url)return;try{await navigator.clipboard.writeText(message);setState("copied")}catch{setState("manual")}}
  async function send(){if(!url)return;try{if(navigator.share){await navigator.share({title,text,url});changeOpen(false)}else await copyMessage()}catch(e){if(!(e instanceof DOMException&&e.name==="AbortError"))setState("manual")}}
  return <Dialog open={open} onOpenChange={changeOpen}><DialogTrigger asChild>{trigger}</DialogTrigger>
- <DialogContent aria-describedby={undefined} className="sm:max-w-md max-h-[85dvh] overflow-y-auto p-5 rounded-2xl max-sm:!top-auto max-sm:!bottom-0 max-sm:!left-0 max-sm:!translate-x-0 max-sm:!translate-y-0 max-sm:!w-full max-sm:!max-w-none max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+ <DialogContent presentation="responsive-sheet" viewportActive={open} aria-describedby={undefined} className="sm:max-w-md max-h-[85dvh] overflow-y-auto p-5 rounded-2xl">
  <DialogHeader><DialogTitle>{copy.invite}</DialogTitle></DialogHeader>
  {!url?<p role="status" className="text-sm text-muted-foreground">{copy.unavailable}</p>:<>
  <p className="font-bold text-base break-words">{title}</p>

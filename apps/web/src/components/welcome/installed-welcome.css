@@ -97,3 +97,7 @@
 @media(prefers-reduced-motion:reduce) {
   .installed-welcome *, .promorang-auth-entry * {transition:none!important;animation:none!important;scroll-behavior:auto!important;}
 }
+
+/* Slide gestures are limited to artwork; vertical scrolling and explicit Next/Back remain available. */
+.welcome-art {touch-action:pan-y pinch-zoom;}
+@media(prefers-reduced-motion:no-preference){.welcome-image-transition{animation:welcome-image-arrive 180ms ease-out both;}@keyframes welcome-image-arrive{from{opacity:.75}to{opacity:1}}}

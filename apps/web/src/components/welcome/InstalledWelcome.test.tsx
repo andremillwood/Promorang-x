@@ -195,3 +195,19 @@ test("founder artwork is requested only during installed loading; artwork failur
  expect(status).toHaveTextContent(translations.en["installedWelcome.loading"]);
  v.unmount();
 });
+
+test("artwork supports directional single-finger swipe without intercepting vertical scroll",async()=>{
+ const v=mount();
+ const tx=translations.en;
+ await screen.findByRole("heading",{name:tx["installedWelcome.discoverTitle"]});
+ const art=v.container.querySelector(".welcome-art")!;
+ fireEvent.touchStart(art,{touches:[{clientX:300,clientY:110}]});
+ fireEvent.touchEnd(art,{changedTouches:[{clientX:140,clientY:115}]});
+ expect(screen.getByRole("heading",{name:tx["installedWelcome.participateTitle"]})).toBeVisible();
+ fireEvent.touchStart(art,{touches:[{clientX:100,clientY:100}]});
+ fireEvent.touchEnd(art,{changedTouches:[{clientX:103,clientY:220}]});
+ expect(screen.getByRole("heading",{name:tx["installedWelcome.participateTitle"]})).toBeVisible();
+ fireEvent.touchStart(art,{touches:[{clientX:100,clientY:100}]});
+ fireEvent.touchEnd(art,{changedTouches:[{clientX:240,clientY:100}]});
+ expect(screen.getByRole("heading",{name:tx["installedWelcome.discoverTitle"]})).toBeVisible();
+});
