@@ -6,14 +6,14 @@ import { commercialRoleCopy } from "@/i18n/commercial-role-copy";
 import ForMerchants from "./ForMerchants";
 import ForBrands from "./ForBrands";
 
-const state = vi.hoisted(()=>({ locale:"en" as Locale, isLoading:false, isError:false, user:null as null | { id:string }, questions:[] as unknown[] }));
+const state = vi.hoisted(()=>({ locale:"en" as Locale, isLoading:false, isError:false, authLoading:false, user:null as null | { id:string }, questions:[] as unknown[] }));
 vi.mock("@/i18n/I18nContext",()=>({useLocalizedText:()=>((key:string)=>key),useI18n:()=>({locale:state.locale,t:(key:keyof typeof translations.en, vars:Record<string,string|number>={})=>translations[state.locale][key].replace(/\{\{(\w+)\}\}/g, (_,name)=>String(vars[name]??name))})}));
-vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>({user:state.user})}));
+vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>({user:state.user,loading:state.authLoading})}));
 vi.mock("@/contexts/MarketContext",()=>({useMarket:()=>({city:{id:"kingston",name:"Kingston"},country:{slug:"jamaica"}})}));
 vi.mock("@/hooks/useDiscoveryDemand",()=>({useDiscoveryDemand:()=>({inbox:{questions:state.questions,city:"Kingston"},isLoading:state.isLoading,isError:state.isError})}));
 vi.mock("@/lib/marketing-attribution",()=>({trackGrowthEvent:vi.fn()}));
 vi.mock("@/components/SEO",()=>({default:()=>null}));
-afterEach(()=>{cleanup();state.locale="en";state.isLoading=false;state.isError=false;state.user=null;state.questions=[]});
+afterEach(()=>{cleanup();state.locale="en";state.isLoading=false;state.isError=false;state.authLoading=false;state.user=null;state.questions=[]});
 const mount=(path="/for-merchants")=>render(<MemoryRouter initialEntries={[path]}>{path.startsWith("/for-brands")?<ForBrands/>:<ForMerchants/>}</MemoryRouter>);
 describe("commercial stakeholder entry",()=>{
   it("prioritizes one goal selection and keeps all merchant tools, pilot and preview destinations",()=>{
@@ -95,5 +95,27 @@ describe("commercial stakeholder entry",()=>{
     expect(view.container.querySelector('a[href="/promocard-preview.html"]')).toBeNull();
     view.unmount(); mount("/for-brands");
     expect(screen.getByRole("heading",{name:commercialRoleCopy(locale).brandTitle})).toBeVisible();
+  });
+});
+
+describe("commercial guest illustrations",()=>{
+  it.each([["/for-merchants","merchant"],["/for-brands","brand"]])("shows only the selected role after actual tools and demand on %s",(path,role)=>{
+    const {container}=mount(path);
+    const preview=container.querySelector("[data-experience-preview]")!;
+    expect(preview).toHaveAttribute("data-experience-role",role);
+    expect(container.querySelector(".compact-business-demand")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(preview.querySelector("a,form,input,canvas,.experience-preview-roles")).toBeNull();
+    expect(container.querySelectorAll(".compact-business-primary")).toHaveLength(1);
+    fireEvent.click(within(preview as HTMLElement).getByRole("button",{name:"Next step"}));
+    expect(within(preview as HTMLElement).getByText("Step 2 of 3")).toBeInTheDocument();
+  });
+  it.each(["/for-merchants?claimVenue=Example","/for-merchants?business=Example&goal=trial"])("preserves direct merchant intent without acquisition distraction: %s",path=>{
+    expect(mount(path).container.querySelector("[data-experience-preview]")).toBeNull();
+  });
+  it.each(["/for-merchants","/for-brands"])("does not show an acquisition panel when identity is unresolved or signed in: %s",path=>{
+    state.authLoading=true;const first=mount(path);
+    expect(first.container.querySelector("[data-experience-preview]")).toBeNull();
+    first.unmount();state.authLoading=false;state.user={id:"synthetic"};
+    expect(mount(path).container.querySelector("[data-experience-preview]")).toBeNull();
   });
 });

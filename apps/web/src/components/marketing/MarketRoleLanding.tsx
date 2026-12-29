@@ -5,6 +5,8 @@ import SEO from "@/components/SEO";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { discoverPathHref } from "@/lib/discovery-path";
+import { useAuth } from "@/contexts/AuthContext";
+import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
 import { roleMarketingCopy } from "@/i18n/role-marketing-copy";
 import "./MarketRoleLandingV8.css";
 
@@ -24,10 +26,18 @@ type RoleLandingProps = {
 
 export default function MarketRoleLanding(props: RoleLandingProps) {
   const { t, locale } = useI18n();
+  const auth = useAuth();
+  const previewRole = props.role === "creator" || props.role === "host" ? props.role : null;
+  const showPreview = previewRole !== null && canShowExperiencePreview(auth);
   const copy = roleMarketingCopy[locale] || roleMarketingCopy.en;
   const { city, country } = useMarket();
   const { inbox, isLoading, isError } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
   const signal = !isLoading && !isError ? inbox.questions[0] : undefined;
+  const path = <ol>
+    <li><h3>{copy.listen}</h3><p>{copy.roles[props.role]}</p></li>
+    <li><h3>{copy.responses[props.role]}</h3><p>{props.responseDetail}</p></li>
+    <li><h3>{copy.results[props.role]}</h3><p>{props.proofDetail}</p></li>
+  </ol>;
   return <main className="role-landing-v8" data-market-role={props.role}>
     <SEO title={props.seoTitle} description={props.seoDescription} />
     <div className="role-landing-wrap">
@@ -40,14 +50,16 @@ export default function MarketRoleLanding(props: RoleLandingProps) {
         </div>
       </header>
 
-      <section className="role-landing-path" aria-labelledby="role-landing-path">
+      {showPreview && previewRole ? <>
+        <ExperiencePreview fixedRole={previewRole} />
+        <details className="role-landing-path role-landing-path--disclosure">
+          <summary>{copy.path}</summary>
+          {path}
+        </details>
+      </> : <section className="role-landing-path" aria-labelledby="role-landing-path">
         <h2 id="role-landing-path">{copy.path}</h2>
-        <ol>
-          <li><h3>{copy.listen}</h3><p>{copy.roles[props.role]}</p></li>
-          <li><h3>{copy.responses[props.role]}</h3><p>{props.responseDetail}</p></li>
-          <li><h3>{copy.results[props.role]}</h3><p>{props.proofDetail}</p></li>
-        </ol>
-      </section>
+        {path}
+      </section>}
 
       <div className="role-landing-lower">
         <section className="role-landing-market" aria-labelledby="role-landing-market">

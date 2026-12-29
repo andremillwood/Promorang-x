@@ -6,11 +6,12 @@ import type { Discovery } from "@promorang/shared";
 import type { CanonicalMoment } from "@/services/moment-feed";
 import PublicMarketHome, { publicHomeMomentDate } from "./PublicMarketHome";
 
+const account = vi.hoisted(()=>({user:null as null | {id:string},loading:false}));
 const inventory = vi.hoisted(() => ({ moments: [] as CanonicalMoment[], places: [] as Discovery[], loading: false, placesError: false, scenes: [] as { id: string; slug: string; title: string; description: string }[], error: false }));
 
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: [], isFetching: false, isError: false }) }));
 vi.mock("@/hooks/useOffers", () => ({ usePublicOffers: () => ({ data: [], isLoading: false, isError: false }) }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: account.user,loading:account.loading }) }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: { id: "kingston", name: "Kingston & St. Andrew" }, country: { slug: "jamaica" } }) }));
 vi.mock("@/hooks/useCanonicalMomentFeed", () => ({ useCanonicalMomentFeed: () => ({ data: { moments: inventory.moments }, isLoading: inventory.loading, isError: inventory.error, refetch: vi.fn() }) }));
 vi.mock("@/hooks/useDiscoveries", () => ({ useDiscoveries: () => ({ data: inventory.places, isLoading: false, isError: inventory.placesError, refetch: vi.fn() }) }));
@@ -23,7 +24,7 @@ vi.mock("@/i18n/I18nContext", async (importOriginal) => {
   return { ...actual, useLocalizedText: () => (key: string, vars?: Record<string, string | number>) => actual.translate(key, vars, "en"), useI18n: () => ({ locale: "en", t: (key: keyof typeof translations.en, vars: Record<string, string> = {}) => translations.en[key].replace(/\{\{(\w+)\}\}/g, (_, name) => vars[name] || name) }) };
 });
 
-beforeEach(() => { inventory.scenes = []; inventory.moments = []; inventory.places = []; inventory.loading = false; inventory.placesError = false; inventory.error = false; });
+beforeEach(() => { account.user=null;account.loading=false; inventory.scenes = []; inventory.moments = []; inventory.places = []; inventory.loading = false; inventory.placesError = false; inventory.error = false; });
 beforeAll(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
 afterAll(() => vi.unstubAllGlobals());
 
@@ -135,4 +136,28 @@ it("uses a desktop-specific discovery lead and does not default to the duplicate
     expect(document.querySelector(".home-opportunities")).not.toHaveTextContent("Desktop Moment");
     expect(document.querySelector(".home-opportunity-tabs button[aria-pressed=true]")).toHaveTextContent("Your next offer");
   } finally { Object.defineProperty(window,"matchMedia",{configurable:true,value:original}); }
+});
+
+it("shows the private preview only on browser acquisition, after actual opportunities",()=>{
+  render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+  const preview=document.querySelector("[data-experience-preview]")!;
+  expect(preview).toBeInTheDocument();
+  expect(document.querySelector(".public-home-opportunities")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText(/Example only/)).toBeInTheDocument();
+});
+it("keeps the installed PWA focused on use, not acquisition education",()=>{
+  const original=window.matchMedia;
+  Object.defineProperty(window,"matchMedia",{configurable:true,value:(query:string)=>({matches:query==="(display-mode: standalone)",media:query,addEventListener:vi.fn(),removeEventListener:vi.fn()})});
+  try {render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);expect(document.querySelector("[data-experience-preview]")).toBeNull();}
+  finally {Object.defineProperty(window,"matchMedia",{configurable:true,value:original});}
+});
+it("does not insert acquisition education into the signed-in experience",()=>{
+  account.user={id:"test-account"};
+  render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+  expect(document.querySelector("[data-experience-preview]")).toBeNull();
+});
+
+it("does not flash acquisition while identity hydrates",()=>{
+  account.loading=true;
+  expect(render(<MemoryRouter><PublicMarketHome /></MemoryRouter>).container.querySelector("[data-experience-preview]")).toBeNull();
 });

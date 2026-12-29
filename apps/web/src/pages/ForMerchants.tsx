@@ -28,6 +28,7 @@ export default function ForMerchants() {
     seoTitle={claimVenue ? t("commercial.placeSeo",{place:claimVenue}) : seoText("merchantsTitle")}
     seoDescription={t("commercial.more.visits.stronger.quiet.periods.product.movement.and.93")}
     primary={claim}
+    showExperience={!claimVenue && !demand}
     secondary={[
       ...(claimVenue ? [{href:"/business/start",label:copy.chooseGoal}] : [{href:registerHref,label:t("commercial.register.your.place.137")}]),
       {href:"/merchant/acquisition",label:growthT("growth.open-acquisition-desk")},
