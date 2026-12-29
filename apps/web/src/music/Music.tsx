@@ -16,13 +16,23 @@ import {
 import "./music.css";
 
 // Narrow RPC boundary until generated Supabase declarations include the migration.
-async function request<T>(
-  fn: "music_library" | "music_action",
-  args: Record<string, unknown> = {},
-) {
-  const { data, error } = await supabase.rpc(fn as never, args as never);
-  if (error || data == null) throw error || new Error(fn);
-  return data as T;
+type Reply<T> = PromiseLike<{ data: T | null; error: unknown }>;
+const musicDb = supabase as unknown as {
+  rpc(fn: "music_library"): Reply<Library>;
+  rpc(
+    fn: "music_action",
+    args: {
+      action: string;
+      target: string | null;
+      name: string | null;
+      tracks: string[] | null;
+    },
+  ): Reply<string>;
+};
+async function readLibrary() {
+  const { data, error } = await musicDb.rpc("music_library");
+  if (error || !data) throw error || new Error();
+  return data;
 }
 
 function Cover({ song }: { song: Song }) {
@@ -70,7 +80,7 @@ export default function Music() {
   const base = useHref("/music");
   const query = useQuery({
     queryKey: ["music-library", user || null],
-    queryFn: () => request<Library>("music_library"),
+    queryFn: readLibrary,
     refetchInterval: 60000,
     retry: 1,
   });
@@ -88,13 +98,13 @@ export default function Music() {
     setBusy(true);
     notify("");
     try {
-      const result = await request<string>("music_action", {
+      const { data: result, error } = await musicDb.rpc("music_action", {
         action,
         target: target || null,
-        ...(action === "publish"
-          ? { name: name.trim(), tracks: selection }
-          : {}),
+        name: action === "publish" ? name.trim() : null,
+        tracks: action === "publish" ? selection : null,
       });
+      if (error || !result) throw error || new Error();
       if (action === "publish") {
         select([]);
         rename("");

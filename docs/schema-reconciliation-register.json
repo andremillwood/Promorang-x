@@ -2017,6 +2017,34 @@
       "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
       "checkedAt": "2026-12-28T20:38:30Z",
       "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc-args\",\"public\",\"music_library\",\"\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229093000_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc\",\"public\",\"music_library\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229093000_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc-args\",\"public\",\"music_action\",\"action,name,target,tracks\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229093000_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc\",\"public\",\"music_action\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229093000_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
