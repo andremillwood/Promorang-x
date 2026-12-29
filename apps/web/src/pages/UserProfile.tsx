@@ -1,3 +1,4 @@
+import { MusicReleaseShelf } from "@/music/MusicReleaseRow";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { ProfileCommunity } from "@/components/people/ProfileCommunity";
@@ -307,6 +308,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                 </header>
                 <div className="profile-activity">
                 {isOwnProfile && effectiveUserId ? <ProfileCommunity key={effectiveUserId} userId={effectiveUserId} /> : null}
+                {effectiveUserId===profile.id ? <MusicReleaseShelf key={"music:"+profile.id} publisher={profile.id}/>:null}
                 <nav className="profile-tabs" aria-label={copy.sections}>
                     {sections.map(section => <button key={section.id} type="button" aria-pressed={activeTab === section.id} className={cn(activeTab === section.id && "profile-tab-active")} onClick={() => setParams(previous => {const next = new URLSearchParams(previous); if (section.id === "hosted") next.delete("tab"); else next.set("tab", section.id); return next;})}><section.icon size={18} aria-hidden="true" />{section.label}</button>)}
                 </nav>

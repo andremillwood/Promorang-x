@@ -1,3 +1,4 @@
+import { releaseReadCopy } from "@/i18n/release-read-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { Link } from "react-router-dom";
@@ -11,14 +12,16 @@ type CreatorReleaseWorkspaceBridgeProps = {
 
 export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWorkspaceBridgeProps) {
   const localizedText = useLocalizedText();
-  const { t: webT } = useWebI18n();
+  const { t: webT,locale } = useWebI18n();
+  const copy=releaseReadCopy(locale);
   const opportunitiesQuery = useContentDrops("active");
   const mineQuery = useMyContentDrops("all");
   const opportunities = opportunitiesQuery.data || [];
   const mine = mineQuery.data || [];
 
-  const loading = opportunitiesQuery.isLoading || mineQuery.isLoading;
-  const error = opportunitiesQuery.error || mineQuery.error;
+  if(mineQuery.managed&&mode==="create")return <p role="status" className="p-4 text-sm text-muted-foreground">{copy.managed}</p>;
+  const loading = opportunitiesQuery.isLoading || (!mineQuery.managed&&mineQuery.isLoading);
+  const error = opportunitiesQuery.error || (!mineQuery.managed&&mineQuery.error);
 
   if (loading) {
     return (
@@ -57,7 +60,6 @@ export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWo
         {opportunities.length ? (
           <div className="grid gap-3 lg:grid-cols-2">
             {opportunities.slice(0, 4).map((drop) => {
-              const reward = Number(drop.reward_config?.base_points || 0);
               const assets = drop.content_distribution_assets?.length || 0;
               return (
                 <article key={drop.id} className="rounded-sm  bg-[#101010] p-5 text-white">
@@ -65,12 +67,11 @@ export default function CreatorReleaseWorkspaceBridge({ mode }: CreatorReleaseWo
                     <div>
                       <span className="text-[9px] font-black uppercase tracking-[0.15em] text-purple-300">{drop.objective_type.replace("_", " ")}</span>
                       <h3 className="mt-2 text-lg font-black tracking-[-0.02em]">{drop.title}</h3>
-                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/50">{drop.description || "Open the release to see what action is expected and what counts as proof."}</p>
+                      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/50">{drop.description || ""}</p>
                     </div>
                     <RadioTower className="h-5 w-5 shrink-0 text-purple-300" />
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 text-[10px] text-white/45">
-                    <span className="rounded-full  px-2 py-1">{reward} Points base</span>
                     <span className="rounded-full  px-2 py-1">{assets} {assets === 1 ? "asset" : "assets"}</span>
                     {drop.linked_moment_id ? <span className="rounded-full border border-purple-400/20 bg-purple-400/10 px-2 py-1 text-purple-200">{webT("drops.linked")}</span> : null}
                   </div>

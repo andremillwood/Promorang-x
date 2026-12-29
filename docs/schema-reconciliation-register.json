@@ -2437,6 +2437,153 @@
       "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
       "checkedAt": "2026-12-29T06:08:00Z",
       "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/music/library.ts\",\"rpc-args\",\"public\",\"music_library\",\"\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed music_library() jsonb anon/auth execute, music_action(action text,target uuid,name text,tracks uuid[]) uuid auth only. Private source pins session token and validates response bounds/fields; stricter publication projection SQL remains a private fixture, not applied. No RPC invocation in production.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "apps/web/src/music/library.test.tsx; discovery.test.ts; Session.test.tsx; isolated T158D SQL fixture 7 groups. No real account read, music playback or action."
+    },
+    {
+      "key": "[\"apps/web/src/music/library.ts\",\"rpc\",\"public\",\"music_library\",null]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed music_library() jsonb anon/auth execute, music_action(action text,target uuid,name text,tracks uuid[]) uuid auth only. Private source pins session token and validates response bounds/fields; stricter publication projection SQL remains a private fixture, not applied. No RPC invocation in production.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "apps/web/src/music/library.test.tsx; discovery.test.ts; Session.test.tsx; isolated T158D SQL fixture 7 groups. No real account read, music playback or action."
+    },
+    {
+      "key": "[\"apps/web/src/music/library.ts\",\"dynamic\",\"public\",\"music_action\",\"rpc arguments\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed music_library() jsonb anon/auth execute, music_action(action text,target uuid,name text,tracks uuid[]) uuid auth only. Private source pins session token and validates response bounds/fields; stricter publication projection SQL remains a private fixture, not applied. No RPC invocation in production.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "apps/web/src/music/library.test.tsx; discovery.test.ts; Session.test.tsx; isolated T158D SQL fixture 7 groups. No real account read, music playback or action."
+    },
+    {
+      "key": "[\"apps/web/src/music/library.ts\",\"rpc\",\"public\",\"music_action\",null]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed music_library() jsonb anon/auth execute, music_action(action text,target uuid,name text,tracks uuid[]) uuid auth only. Private source pins session token and validates response bounds/fields; stricter publication projection SQL remains a private fixture, not applied. No RPC invocation in production.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "apps/web/src/music/library.test.tsx; discovery.test.ts; Session.test.tsx; isolated T158D SQL fixture 7 groups. No real account read, music playback or action."
+    },
+    {
+      "key": "[\"backend/services/contentDistributionService.js\",\"column\",\"public\",\"content_distribution_assets\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/contentDistributionService.js\",\"dynamic\",\"public\",\"content_distribution_campaigns\",\"update payload\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/contentDistributionService.js\",\"dynamic\",\"public\",\"content_distribution_assets\",\"insert payload\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"column\",\"public\",\"user_blocks\",\"blocked_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed user_blocks actual blocker_id and blocked_id. Exact actor-bound two-direction filter and count equality before public Release projection; bounded 1000, no block data in response. Existing service role, no change to policy/grants.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; mocked blocked owner and incoming block, count mismatch, error/no fallback, exact query."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"column\",\"public\",\"user_blocks\",\"blocker_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed user_blocks actual blocker_id and blocked_id. Exact actor-bound two-direction filter and count equality before public Release projection; bounded 1000, no block data in response. Existing service role, no change to policy/grants.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; mocked blocked owner and incoming block, count mismatch, error/no fallback, exact query."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"dynamic\",\"public\",\"user_blocks\",\"or filter expression\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed user_blocks actual blocker_id and blocked_id. Exact actor-bound two-direction filter and count equality before public Release projection; bounded 1000, no block data in response. Existing service role, no change to policy/grants.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; mocked blocked owner and incoming block, count mismatch, error/no fallback, exact query."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"operation\",\"public\",\"user_blocks\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed user_blocks actual blocker_id and blocked_id. Exact actor-bound two-direction filter and count equality before public Release projection; bounded 1000, no block data in response. Existing service role, no change to policy/grants.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; mocked blocked owner and incoming block, count mismatch, error/no fallback, exact query."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"relation\",\"public\",\"user_blocks\",null]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed user_blocks actual blocker_id and blocked_id. Exact actor-bound two-direction filter and count equality before public Release projection; bounded 1000, no block data in response. Existing service role, no change to policy/grants.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; mocked blocked owner and incoming block, count mismatch, error/no fallback, exact query."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"column\",\"public\",\"content_distribution_campaigns\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"column\",\"public\",\"content_distribution_campaigns\",\"metadata\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"column\",\"public\",\"content_distribution_campaigns\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"dynamic\",\"public\",\"content_distribution_campaigns\",\"embedded order column\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"dynamic\",\"public\",\"content_distribution_campaigns\",\"filter column\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"dynamic\",\"public\",\"content_distribution_campaigns\",\"or filter expression\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"dynamic\",\"public\",\"content_distribution_campaigns\",\"select projection\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"operation\",\"public\",\"content_distribution_campaigns\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/services/publicReleaseDirectory.js\",\"relation\",\"public\",\"content_distribution_campaigns\",null]",
+      "method": "live_catalog",
+      "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
+      "checkedAt": "2026-12-29T10:10:00Z",
+      "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

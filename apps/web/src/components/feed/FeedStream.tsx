@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Compass, Film, ShoppingBag, RefreshCw } from "lucide-react";
+import { MusicReleaseRow } from "@/music/MusicReleaseRow";
+import { discoverySongs,weaveMusic } from "@/music/discovery";
+import type {Song} from "@/music/model";
 import type { FeedItem } from "@/services/feed";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
@@ -26,18 +29,21 @@ export function checkedMomentDate(value: unknown, zone: unknown, locale: string)
   } catch { return null; }
 }
 
-export function FeedStream({items,isLoading,onRefresh,isRefreshing=false}:{items:FeedItem[];isLoading:boolean;onRefresh?:()=>void;isRefreshing?:boolean}) {
+export function FeedStream({items,songs=[],isLoading,onRefresh,isRefreshing=false}:{items:FeedItem[];songs?:Song[];isLoading:boolean;onRefresh?:()=>void;isRefreshing?:boolean}) {
   const {t,locale}=useI18n();
   const visible=items.filter(item=>["moment","content","product"].includes(item.object_type) && !!item.primary_cta.href);
+  const rows=weaveMusic(visible,discoverySongs(songs));
   return <div className="participation-surface">
     {isLoading ? <div className="space-y-3" role="status" aria-label={t("activation.feedLoading")}>
       {[0,1,2].map(i=><Skeleton key={i} className="h-28 rounded-xl"/>)}
-    </div> : visible.length===0 ? <div className="rounded-2xl border border-border px-5 py-8 text-center">
+    </div> : rows.length===0 ? <div className="rounded-2xl border border-border px-5 py-8 text-center">
       <Compass className="mx-auto h-7 w-7 text-primary" aria-hidden="true"/>
       <h3 className="mt-3 text-lg font-semibold">{t("activation.feedEmpty")}</h3>
       <Link to="/discover" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-primary">{t("activation.feedExplore")}<ArrowRight size={16} aria-hidden="true"/></Link>
     </div> : <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-      {visible.map(item=>{
+      {rows.map(row=>{
+        if(row.kind==="music")return <article key={"music:"+row.value.id} className="min-w-0 rounded-2xl border border-border p-3"><MusicReleaseRow song={row.value}/></article>;
+        const item=row.value;
         const raw=item.raw||{};
         const label=item.object_type==="moment"?t("activation.feedMoment"):item.object_type==="product"?t("activation.feedProduct"):t("activation.feedContent");
         const price=item.object_type==="product"?commerceDisplayPrice(raw.price,raw.currency,locale):null;

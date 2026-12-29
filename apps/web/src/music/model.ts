@@ -1,6 +1,7 @@
 export type Song = {
   curated?: boolean;
   manager?: string | null;
+  claimable?: boolean;
   request_status?: "pending" | "approved" | "declined" | null;
   id: string;
   title: string;
