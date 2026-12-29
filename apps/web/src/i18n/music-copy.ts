@@ -1,5 +1,7 @@
+export const AUDIOMACK = "Audiomack";
 const en = {
   music: "Music",
+  top: "Top 20", hot: "Hot 50",
   search: "Search songs and artists",
   latest: "New releases",
   chart: "Fan chart",
@@ -59,6 +61,7 @@ const en = {
 };
 const es: typeof en = {
   music: "Música",
+  top: "Top 20", hot: "Hot 50",
   search: "Buscar canciones y artistas",
   latest: "Novedades",
   chart: "Lista semanal",
@@ -118,6 +121,7 @@ const es: typeof en = {
 };
 const pt: typeof en = {
   music: "Música",
+  top: "Top 20", hot: "Hot 50",
   search: "Buscar músicas e artistas",
   latest: "Lançamentos",
   chart: "Parada dos fãs",

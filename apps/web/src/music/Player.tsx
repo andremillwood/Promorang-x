@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "@/i18n/I18nContext";
-import { musicCopy } from "./copy";
+import { musicCopy } from "../i18n/music-copy";
 import { playerSource, type Song } from "./model";
 import "./music.css";
 export default function Player({

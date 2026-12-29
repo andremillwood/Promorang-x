@@ -1,4 +1,4 @@
-import { musicCopy } from "@/music/copy";
+import { musicCopy } from "../i18n/music-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { ParticipationFeed } from "@/components/feed/ParticipationFeed";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";

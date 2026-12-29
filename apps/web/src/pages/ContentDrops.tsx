@@ -1,4 +1,4 @@
-import { musicCopy } from "@/music/copy";
+import { AUDIOMACK, musicCopy } from "../i18n/music-copy";
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Link2, Play, Plus, RadioTower, RefreshCcw } from "lucide-react";
@@ -47,7 +47,7 @@ const platformOptions = [
   { value: "tiktok", label: "TikTok" },
   { value: "youtube", label: "YouTube" },
   { value: "instagram", label: "Instagram" },
-  { value: "audiomack", label: "Audiomack" },
+  { value: "audiomack", label: AUDIOMACK },
   { value: "spotify", label: "Spotify" },
   { value: "soundcloud", label: "SoundCloud" },
 ];

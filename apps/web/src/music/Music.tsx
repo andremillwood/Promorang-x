@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
-import { musicCopy } from "./copy";
+import { musicCopy } from "../i18n/music-copy";
 import { usePlayer } from "./Session";
 import {
   chart,
@@ -273,7 +273,7 @@ export default function Music() {
       </div>
       {isChart && (
         <>
-          <h2>{genre ? "Top 20" : "Hot 50"}</h2>
+          <h2>{genre ? t.top : t.hot}</h2>
           <p>
             {t.week} {week} · {t.rule}
           </p>
