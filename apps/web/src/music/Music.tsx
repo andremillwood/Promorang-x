@@ -153,12 +153,19 @@ export default function Music() {
     single = params.get("song");
   const detail = !!(artist || single || params.get("list"));
   const ranked = chart(songs, genre);
+  // Keep the editorial URL stable. A matching credit alone cannot attach a publisher.
+  const credited = artist
+    ? songs.filter((s) => s.artist === params.get("name"))
+    : [];
+  const own = credited.filter((s) => s.publisher === artist);
+  const manager = own[0]?.curated ? own[0].manager : null;
+  const artistSongs = manager
+    ? [...own, ...credited.filter((s) => !s.curated && s.publisher === manager)]
+    : own;
   const source = single
     ? songs.filter((s) => s.id === single)
     : artist
-      ? songs.filter(
-          (s) => s.publisher === artist && s.artist === params.get("name"),
-        )
+      ? artistSongs
       : params.has("list")
         ? resolve(list?.tracks || [])
         : tab === "chart"
@@ -455,7 +462,18 @@ export default function Music() {
                   {s.artist ? (
                     <button
                       onClick={() =>
-                        go({ artist: s.publisher, name: s.artist! })
+                        go({
+                          artist:
+                            (s.curated
+                              ? undefined
+                              : songs.find(
+                                  (p) =>
+                                    p.curated &&
+                                    p.manager === s.publisher &&
+                                    p.artist === s.artist,
+                                )?.publisher) ?? s.publisher,
+                          name: s.artist!,
+                        })
                       }
                     >
                       {s.artist}
@@ -508,7 +526,18 @@ export default function Music() {
                     {!artist && !s.manager && (
                       <button
                         onClick={() =>
-                          go({ artist: s.publisher, name: s.artist! })
+                          go({
+                            artist:
+                              (s.curated
+                                ? undefined
+                                : songs.find(
+                                    (p) =>
+                                      p.curated &&
+                                      p.manager === s.publisher &&
+                                      p.artist === s.artist,
+                                  )?.publisher) ?? s.publisher,
+                            name: s.artist!,
+                          })
                         }
                       >
                         {t.request}
