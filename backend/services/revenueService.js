@@ -1,15 +1,13 @@
 /**
  * PROMOSHARE REVENUE SERVICE
- * Tracks platform revenue and allocates 5% to PromoShare prize pools.
+ * Legacy gross allocation is held until cleared net revenue is authoritative.
  */
 
 const { supabase: serviceSupabase } = require('../lib/supabase');
-const supabase = global.supabase || serviceSupabase || null;
-const promoShareService = require('./promoShareService');
+const supabase = serviceSupabase || null;
 
 const { normalizeCreatorTier, getCreatorTier } = require('../constants/pricing');
 
-const PROMOSHARE_PERCENTAGE = 0.05; // 5%
 
 function normalizeParticipantTier(tier) {
     if (!tier) return null;
@@ -25,52 +23,11 @@ const revenueService = {
      * @param {string} sourceId - Transaction ID (e.g. Stripe Payment Intent ID)
      * @param {string} sourceType - Type of revenue ('subscription', 'ad_spend', 'purchase')
      */
-    async trackRevenue(amount, sourceId, sourceType) {
-        if (!supabase) return null;
-        if (!amount || amount <= 0) return null;
-
-        const promoShareAmount = amount * PROMOSHARE_PERCENTAGE;
-        const parsedTransactionId = typeof sourceId === 'string' && /^[0-9a-f-]{36}$/i.test(sourceId)
-            ? sourceId
-            : null;
-
-        try {
-            // 1. Get Active Cycle to allocate to
-            // Using logic from promoShareService but direct query to avoid circular dependency issues if any
-            // or just use promoShareService if it's safe. It should be safe.
-            let activeCycle = await promoShareService.getActiveCycle();
-
-            // If no active cycle, we still record it but with null allocated_cycle_id? 
-            // Or ideally, we should always have a "next" cycle or "active" cycle.
-            // If strictly no active cycle, we leave it pending.
-
-            // 2. Record in Ledger
-            const { data: ledgerEntry, error } = await supabase
-                .from('promoshare_revenue_ledger')
-                .insert({
-                    source_transaction_id: parsedTransactionId,
-                    source_type: sourceType,
-                    total_amount: amount,
-                    promoshare_amount: promoShareAmount,
-                    status: activeCycle ? 'allocated' : 'pending',
-                    allocated_cycle_id: activeCycle ? activeCycle.id : null
-                })
-                .select()
-                .single();
-
-            if (error) throw error;
-
-            // 3. Update Jackpot if allocated
-            if (activeCycle) {
-                await this.addToJackpot(activeCycle.id, promoShareAmount);
-            }
-
-            return ledgerEntry;
-
-        } catch (error) {
-            console.error('[Revenue Service] Error tracking revenue:', error);
-            return null; // Don't block main flow
-        }
+    async trackRevenue() {
+        // A provider receipt, booking or gross transaction amount is not net
+        // platform income. Do not create an unfunded PromoShare liability or
+        // credit a cycle until cleared fees/costs/refund/tax evidence is bound.
+        return null;
     },
 
     normalizeParticipantTier,
@@ -118,30 +75,9 @@ const revenueService = {
     /**
      * Add amount to cycle jackpot
      */
-    async addToJackpot(cycleId, amount) {
-        if (!supabase) return;
-
-        try {
-            // Atomic update desirable, or Read-Write
-            // Supabase RPC 'increment_jackpot' would be best
-            // Fallback: Read-Write
-
-            const { data: cycle } = await supabase
-                .from('promoshare_cycles')
-                .select('jackpot_amount')
-                .eq('id', cycleId)
-                .single();
-
-            if (cycle) {
-                const newAmount = (Number(cycle.jackpot_amount) || 0) + Number(amount);
-                await supabase
-                    .from('promoshare_cycles')
-                    .update({ jackpot_amount: newAmount })
-                    .eq('id', cycleId);
-            }
-        } catch (error) {
-            console.error('[Revenue Service] Error updating jackpot:', error);
-        }
+    async addToJackpot() {
+        // Legacy read/modify/write is neither atomic nor evidence-bound.
+        return false;
     },
 
     /**
@@ -161,114 +97,27 @@ const revenueService = {
      * @param {string} momentId - The moment being settled
      * @param {string} userId - The user settling
      */
-    async recordRevenueFromRedemption(redemptionAmount, momentId, userId) {
-        if (!redemptionAmount || redemptionAmount <= 0) return null;
-
-        const fee = this.calculateSettlementFee(redemptionAmount);
-        if (fee <= 0) return null;
-
-        return await this.trackRevenue(fee, momentId, 'redemption_settlement');
+    async recordRevenueFromRedemption() {
+        // A calculated fee is not proof that the platform collected it.
+        return null;
     },
 
     /**
      * Track revenue from a Moment (SKU-based)
      */
-    async trackMomentRevenue(momentId, skuType, platformFee, brandCost, metadata = {}) {
-        if (!supabase) {
-            console.warn('[Revenue Service] Supabase not available, skipping revenue tracking');
-            return { success: false };
-        }
-
-        try {
-            const activeCycle = await this.getActiveCycle();
-            if (!activeCycle) {
-                console.warn('[Revenue Service] No active PromoShare cycle');
-                return { success: false };
-            }
-
-            // Calculate PromoShare allocation (5% of platform fee)
-            const promoShareAmount = platformFee * PROMOSHARE_PERCENTAGE;
-
-            // Record revenue transaction
-            const { error: txError } = await supabase
-                .from('revenue_transactions')
-                .insert({
-                    amount: platformFee,
-                    source_id: momentId,
-                    source_type: 'moment',
-                    promoshare_cycle_id: activeCycle.id,
-                    promoshare_allocated: promoShareAmount,
-                    metadata: {
-                        sku_type: skuType,
-                        brand_cost: brandCost,
-                        platform_fee: platformFee,
-                        ...metadata
-                    },
-                    created_at: new Date().toISOString()
-                });
-
-            if (txError) throw txError;
-
-            // Add to PromoShare jackpot
-            await this.addToJackpot(activeCycle.id, promoShareAmount);
-
-            console.log(`[Revenue Service] Tracked Moment revenue: $${platformFee} (SKU: ${skuType}), PromoShare: $${promoShareAmount}`);
-
-            return {
-                success: true,
-                platform_fee: platformFee,
-                promoshare_allocated: promoShareAmount,
-                cycle_id: activeCycle.id
-            };
-        } catch (error) {
-            console.error('[Revenue Service] Error tracking Moment revenue:', error);
-            return { success: false, error: error.message };
-        }
+    async trackMomentRevenue() {
+        return { success: false, error: 'Net platform revenue recognition unavailable' };
     },
 
     /**
      * Get revenue breakdown by SKU type
      */
-    async getRevenueBySKU(startDate, endDate) {
-        if (!supabase) {
-            return { success: false, error: 'Database not available' };
-        }
-
-        try {
-            const { data, error } = await supabase
-                .from('revenue_transactions')
-                .select('metadata, amount')
-                .eq('source_type', 'moment')
-                .gte('created_at', startDate)
-                .lte('created_at', endDate);
-
-            if (error) throw error;
-
-            // Aggregate by SKU type
-            const breakdown = {};
-            let total = 0;
-
-            data.forEach(tx => {
-                const skuType = tx.metadata?.sku_type || 'unknown';
-                if (!breakdown[skuType]) {
-                    breakdown[skuType] = { revenue: 0, count: 0 };
-                }
-                breakdown[skuType].revenue += parseFloat(tx.amount);
-                breakdown[skuType].count += 1;
-                total += parseFloat(tx.amount);
-            });
-
-            return {
-                success: true,
-                breakdown,
-                total,
-                period: { start: startDate, end: endDate }
-            };
-        } catch (error) {
-            console.error('[Revenue Service] Error getting SKU revenue:', error);
-            return { success: false, error: error.message };
-        }
+    async getRevenueBySKU() {
+        // The legacy revenue_transactions source is not provisioned in the
+        // current deployment. Do not substitute an apparent zero.
+        return { success: false, error: 'Verified revenue source unavailable' };
     }
+
 };
 
 module.exports = revenueService;

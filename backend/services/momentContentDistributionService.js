@@ -191,38 +191,9 @@ const momentContentDistributionService = {
   /**
    * Get featured content for moment category
    */
-  async getFeaturedContentForCategory(category, interactionType) {
-    if (!supabase) return [];
-
-    try {
-      const { data, error } = await supabase
-        .from('featured_placements')
-        .select(`
-          *,
-          user:user_id (display_name, profile_image)
-        `)
-        .eq('status', 'active')
-        .eq('placement_type', 'category_featured')
-        .lte('start_date', new Date().toISOString())
-        .gte('end_date', new Date().toISOString())
-        .limit(2);
-
-      if (error) throw error;
-
-      return (data || []).map(placement => ({
-        type: 'featured',
-        title: placement.entity_data?.title || 'Featured Content',
-        message: placement.entity_data?.description || '',
-        image_url: placement.entity_data?.image_url,
-        cta: 'View',
-        cta_url: this.getEntityUrl(placement),
-        sponsor_name: placement.user?.display_name,
-        style: 'card',
-      }));
-    } catch (error) {
-      console.error('[Content Distribution] Error getting featured:', error);
-      return [];
-    }
+  async getFeaturedContentForCategory() {
+    // No unverified purchased placement enters a contextual public lane.
+    return [];
   },
 
   /**

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -14,19 +13,14 @@ import {
 } from 'lucide-react';
 import SEO from '@/components/SEO';
 import { useI18n } from '@/i18n/I18nContext';
+import { activationTruthCopy } from '@/i18n/activation-truth-copy';
 
 export default function ActivatePage() {
-  const { t: webT } = useI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const copy = activationTruthCopy(locale);
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [activeStats, setActiveStats] = useState({
-    earners: 127,
-    payout: 0.3,
-    earnings: 12
-  });
-
   const handleCtaClick = () => {
     const origin = new URLSearchParams();
     const discoveryId = searchParams.get("origin_discovery");
@@ -41,25 +35,12 @@ export default function ActivatePage() {
     }
   };
 
-  // Animate stats on load
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveStats(prev => ({
-        earners: prev.earners + Math.floor(Math.random() * 5),
-        payout: prev.payout + (Math.random() * 0.1),
-        earnings: prev.earnings + Math.floor(Math.random() * 3)
-      }));
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">
           <div className="animate-spin w-12 h-12 border-3 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground font-medium">{webT("common.loading")}</p>
+          <p className="text-muted-foreground font-medium">{t("common.loading")}</p>
         </div>
       </div>
     );
@@ -68,8 +49,8 @@ export default function ActivatePage() {
   return (
     <div className="min-h-screen bg-background">
       <SEO 
-        title={t("activatePage.seoTitle")}
-        description={t("activatePage.seoDesc")}
+        title={copy.seoTitle}
+        description={copy.seoDesc}
       />
 
       {/* Modern Navigation */}
@@ -96,7 +77,7 @@ export default function ActivatePage() {
                 variant="hero"
                 size="sm"
               >
-                {t("activatePage.navLaunch")}
+                {copy.cta}
               </Button>
             </div>
           </div>
@@ -109,19 +90,19 @@ export default function ActivatePage() {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold mb-8 border border-primary/20">
                <Sparkles className="w-4 h-4 mr-2" />
-               {t("activatePage.heroBadge")}
+               {copy.heroBadge}
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight mb-6 animate-slide-up">
-              {t("activatePage.heroTitlePart1")}
+              {copy.heroTitle}
               <span className="block text-gradient-primary">
-                {t("activatePage.heroTitlePart2")}
+                {copy.heroAccent}
               </span>
             </h1>
             
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-              {t("activatePage.heroSubtitlePart1")} 
-              <span className="font-semibold text-foreground"> {t("activatePage.heroSubtitlePart2")}</span>
+              {copy.subtitle}
+
             </p>
 
             {/* CTAs */}
@@ -132,15 +113,15 @@ export default function ActivatePage() {
                 size="xl"
                 className="group"
               >
-                {t("activatePage.heroCta")}
+                {copy.cta}
                 <ArrowRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
               </Button>
             </div>
 
             <div className="flex flex-wrap justify-center gap-8 text-sm font-medium text-muted-foreground">
               <div className="flex items-center"><CheckCircle className="w-5 h-5 text-green-500 mr-2" /> {t("activatePage.featVerifiedActions")}</div>
-              <div className="flex items-center"><CheckCircle className="w-5 h-5 text-green-500 mr-2" /> {t("activatePage.featUgcRights")}</div>
-              <div className="flex items-center"><CheckCircle className="w-5 h-5 text-green-500 mr-2" /> {t("activatePage.feat5DayDelivery")}</div>
+              <div className="flex items-center"><CheckCircle className="w-5 h-5 text-green-500 mr-2" /> {copy.rights}</div>
+              <div className="flex items-center"><CheckCircle className="w-5 h-5 text-green-500 mr-2" /> {copy.timeline}</div>
             </div>
 
             <div className="mt-6 -mx-4 overflow-x-auto px-4 touch-pan-x snap-x-mandatory scrollbar-none sm:hidden">
@@ -149,10 +130,7 @@ export default function ActivatePage() {
                   <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary/80">{t("activatePage.journeyTitle")}</p>
                   <p className="mt-2 text-sm font-medium text-foreground">{t("activatePage.journeyDesc")}</p>
                 </div>
-                <div className="min-w-[220px] snap-start rounded-2xl border border-border bg-card p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.24em] text-muted-foreground">{t("activatePage.touchFlowTitle")}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{t("activatePage.touchFlowDesc")}</p>
-                </div>
+
               </div>
             </div>
           </div>
@@ -164,7 +142,7 @@ export default function ActivatePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-5xl font-bold mb-4">{t("activatePage.packagesTitle")}</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{t("activatePage.packagesSubtitle")}</p>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{copy.packagesSubtitle}</p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-3 md:gap-8">
@@ -175,15 +153,15 @@ export default function ActivatePage() {
               </div>
               <h3 className="text-2xl font-bold mb-2">{t("activatePage.heroBundleTitle")}</h3>
               <div className="text-4xl font-black text-primary mb-4">{t("activatePage.heroBundlePrice")}</div>
-              <p className="text-muted-foreground mb-8 font-semibold">{t("activatePage.heroBundleDesc")}</p>
+              <p className="text-muted-foreground mb-8 font-semibold">{copy.heroDescription}</p>
               <ul className="space-y-4 mb-10">
                 <li className="flex items-start">
                    <CheckCircle className="w-6 h-6 text-green-500 mr-4 flex-shrink-0" />
-                   <span>{t("activatePage.heroBundleFeat1")}</span>
+                   <span>{copy.heroActions}</span>
                 </li>
                 <li className="flex items-start">
                    <CheckCircle className="w-6 h-6 text-green-500 mr-4 flex-shrink-0" />
-                   <span>{t("activatePage.heroBundleFeat2")}</span>
+                   <span>{copy.ugc}</span>
                 </li>
                 <li className="flex items-start">
                    <CheckCircle className="w-6 h-6 text-green-500 mr-4 flex-shrink-0" />
@@ -191,7 +169,7 @@ export default function ActivatePage() {
                 </li>
               </ul>
               <Button onClick={handleCtaClick} variant="hero" size="lg" className="w-full">
-                {t("activatePage.heroBundleCta")}
+                {copy.cta}
               </Button>
             </div>
 
@@ -203,7 +181,7 @@ export default function ActivatePage() {
               <ul className="space-y-4 mb-10">
                 <li className="flex items-start">
                    <CheckCircle className="w-6 h-6 text-muted-foreground mr-4 flex-shrink-0" />
-                   <span>{t("activatePage.custActivationFeat1")}</span>
+                   <span>{copy.coreActions}</span>
                 </li>
                 <li className="flex items-start">
                    <CheckCircle className="w-6 h-6 text-muted-foreground mr-4 flex-shrink-0" />
@@ -215,7 +193,7 @@ export default function ActivatePage() {
                 </li>
               </ul>
               <Button onClick={handleCtaClick} variant="warm" size="lg" className="w-full font-bold">
-                {t("activatePage.custActivationCta")}
+                {copy.cta}
               </Button>
             </div>
 
@@ -239,7 +217,7 @@ export default function ActivatePage() {
                 </li>
               </ul>
               <Button onClick={handleCtaClick} variant="outline" size="lg" className="w-full font-bold">
-                {t("activatePage.alwaysOnCta")}
+                {copy.cta}
               </Button>
             </div>
           </div>
@@ -251,9 +229,9 @@ export default function ActivatePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col items-stretch gap-10 lg:flex-row lg:items-center lg:gap-16">
             <div className="lg:w-1/2">
-              <h2 className="text-3xl md:text-5xl font-bold mb-6">{t("activatePage.outcomesTitle")}</h2>
+              <h2 className="text-3xl md:text-5xl font-bold mb-6">{copy.proofTitle}</h2>
               <p className="text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed">
-                {t("activatePage.outcomesDesc")}
+                {copy.proofDescription}
               </p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="bg-card p-6 rounded-2xl shadow-soft border border-border flex items-center space-x-4 hover:shadow-card transition-shadow">
@@ -278,15 +256,13 @@ export default function ActivatePage() {
             <div className="lg:w-1/2">
                <div className="space-y-6 rounded-3xl border border-border bg-card p-6 shadow-elevated md:space-y-8 md:p-10">
                   <div>
-                    <div className="text-sm font-black text-primary uppercase mb-2">{t("activatePage.liveProofBadge")}</div>
-                    <div className="text-3xl font-bold">{t("activatePage.liveProofCount")}</div>
-                    <div className="text-muted-foreground">{t("activatePage.liveProofDesc")}</div>
+                    <div className="text-sm font-black text-primary uppercase mb-2">{copy.proofBadge}</div>
+                    <div className="text-3xl font-bold">{copy.proofCount}</div>
+                    <div className="text-muted-foreground">{copy.proofDetail}</div>
                   </div>
-                  <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                    <div className="h-full bg-primary w-3/4 rounded-full shadow-glow"></div>
-                  </div>
+
                   <Button onClick={handleCtaClick} variant="hero" size="xl" className="w-full font-black">
-                    {t("activatePage.secureReachCta")}
+                    {copy.cta}
                   </Button>
                </div>
             </div>
