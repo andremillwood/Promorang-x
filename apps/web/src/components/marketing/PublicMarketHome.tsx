@@ -4,6 +4,7 @@ import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { matchesCityHub } from "@/lib/city-hubs";
 import { HomeOpportunities } from "./HomeOpportunities";
+import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
 import type { TranslationKey } from "@/i18n/translations";
 import { useMemo, useEffect, useState } from "react";
 import { ArrowRight, Camera, Compass, Heart, Megaphone, MoonStar, Palette, Radio, ShoppingBag, Store, UtensilsCrossed, WalletCards } from "lucide-react";
@@ -69,7 +70,8 @@ function MomentTile({ moment }: { moment: CanonicalMoment }) {
 export default function PublicMarketHome() {
   const growthT = useGrowthText();
   const { t, locale } = useI18n();
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth;
   const { city, country } = useMarket();
   const marketName = city.name === "All Jamaica" ? "Jamaica" : city.name;
   const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1024px)")?.matches === true);
@@ -142,6 +144,8 @@ export default function PublicMarketHome() {
             <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{desktop ? desktopLead.opportunities : t("homeIntro.boardTitle")}</h2>{desktop ? null : <p>{t("homeOpportunity.intro")}</p>}</div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
             <HomeOpportunities compact prioritizeNonMoments={desktop} market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
           </section>
+
+          {canShowExperiencePreview(auth) && <ExperiencePreview />}
 
           {wantsLoading ? <p className="public-home-notice" role="status">{t("publicDiscover.loadingWants")}</p> : wantsError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : wants.length ? <section id="wanted" aria-labelledby="public-home-wants-title" className="public-home-section">
             <header className="public-home-section-head"><div><h2 id="public-home-wants-title">{t("publicHome.peopleWant",{market:marketName})}</h2><p>{t("publicHome.peopleWantCopy")}</p></div><Link to="/discover?tab=wants" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>

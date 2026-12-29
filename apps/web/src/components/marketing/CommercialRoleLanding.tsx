@@ -9,6 +9,8 @@ import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { useMarket } from "@/contexts/MarketContext";
 import { discoverPathHref } from "@/lib/discovery-path";
 import SEO from "@/components/SEO";
+import { useAuth } from "@/contexts/AuthContext";
+import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
 import { BusinessFeature, BusinessQuickTools, BusinessToolsDisclosure } from "./CompactBusinessParts";
 import merchantImage from "@/assets/moment-food-festival.jpg";
 import brandImage from "@/assets/moment-coffee-meetup.jpg";
@@ -31,11 +33,13 @@ type Props = {
   primary?: Action & {title:string;description:string};
   secondary: Action[];
   context?: ReactNode;
+  showExperience?: boolean;
   extra?: ReactNode;
   cardLinks?: ReactNode;
 };
-export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,secondary,context,extra,cardLinks}:Props){
+export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,secondary,context,extra,cardLinks,showExperience=true}:Props){
   const {locale,t}=useI18n();
+  const auth=useAuth();
   const participationRoutes=[
     {href:"/create/campaign?participation=challenge",label:t("commercial.create.challenge.250")},
     {href:"/create/campaign?participation=gig",label:t("commercial.create.gig.252")},
@@ -85,6 +89,7 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
         {requests.length>0&&<p className="compact-business-demand-note">{copy.demandIntro}</p>}
         <Link to="/discover?tab=wants">{copy.demandBrowse}<ArrowRight size={16} aria-hidden="true"/></Link>
       </section>
+      {showExperience && !primary && canShowExperiencePreview(auth) && <ExperiencePreview fixedRole={role}/> }
       <BusinessToolsDisclosure label={copy.feesHeading} show={merchant?["business","retail"]:["brand","retail"]}>
         <p>{copy.toolsNote}</p>
         <div className="compact-business-links">{secondary.filter(action=>action.href!=="/business/start").map(action=><Link key={action.href} to={action.href}>{action.label}<ArrowRight size={16} aria-hidden="true"/></Link>)}</div>

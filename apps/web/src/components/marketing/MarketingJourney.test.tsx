@@ -10,12 +10,14 @@ import ForEnterprise from "@/pages/ForEnterprise";
 import ForCauses from "@/pages/ForCauses";
 import Join from "@/pages/Join";
 
+const account = vi.hoisted(()=>({user:null as null | {id:string},loading:false}));
+vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>account}));
 const demand = vi.hoisted(() => ({ loading: false, error: false, questions: [] as Array<{poll: {question: string}}> }));
 vi.mock("@/components/SEO", () => ({ default: () => null }));
 vi.mock("@/contexts/MarketContext", () => ({ useMarket: () => ({ city: { id: "kingston", name: "Kingston" }, country: { slug: "jamaica" } }) }));
 vi.mock("@/hooks/useDiscoveryDemand", () => ({ useDiscoveryDemand: () => ({ inbox: { questions: demand.questions }, isLoading: demand.loading, isError: demand.error }) }));
 vi.mock("@/components/promorang/SignatureObjects", () => ({ PromoCardFace: () => <div>PromoCard product</div> }));
-afterEach(() => { cleanup(); demand.loading = false; demand.error = false; demand.questions = []; });
+afterEach(() => { cleanup(); account.user=null; account.loading=false; demand.loading = false; demand.error = false; demand.questions = []; });
 const mount = (page: JSX.Element) => render(withI18n(<MemoryRouter>{page}</MemoryRouter>));
 
 describe("role-specific marketing journeys", () => {
@@ -125,5 +127,40 @@ describe("specialist entry tabs", () => {
     expect(tabs[1]).toHaveFocus();
     fireEvent.keyDown(tabs[1], { key: "Home" });
     expect(tabs[0]).toHaveFocus();
+  });
+});
+
+describe("fixed-role product illustrations",()=>{
+  it.each([["creator",ForCreators,3],["host",Hosting,4]] as const)("illustrates %s without duplicating its real signup action",(role,Page,total)=>{
+    const {container}=mount(<Page/>);
+    const preview=container.querySelector("[data-experience-preview]")!;
+    expect(preview).toHaveAttribute("data-experience-role",role);
+    expect(preview.querySelectorAll(".experience-preview-steps button")).toHaveLength(total);
+    expect(preview.querySelector(".experience-preview-roles")).toBeNull();
+    expect(preview.querySelector("a,form,input,canvas")).toBeNull();
+    expect(container.querySelectorAll(".role-landing-primary")).toHaveLength(1);
+    expect(container.querySelector("details.role-landing-path")).not.toHaveAttribute("open");
+    expect(container.querySelectorAll(".role-landing-path li")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button",{name:"Next step"}));
+    expect(screen.getByText("Step 2 of "+total)).toBeInTheDocument();
+  });
+  it.each([ForCommunities,ForAgencies,ForEnterprise,ForCauses])("does not imply an unevaluated role has a matching example",(Page)=>{
+    const {container}=mount(<Page/>);
+    expect(container.querySelector("[data-experience-preview]")).toBeNull();
+    expect(container.querySelector("section.role-landing-path")).toBeInTheDocument();
+  });
+  it.each([ForCreators,Hosting])("suppresses acquisition during auth hydration and signed-in operation",(Page)=>{
+    account.loading=true;
+    const view=mount(<Page/>);
+    expect(view.container.querySelector("[data-experience-preview]")).toBeNull();
+    view.unmount();account.loading=false;account.user={id:"synthetic"};
+    const {container}=mount(<Page/>);
+    expect(container.querySelector("[data-experience-preview]")).toBeNull();
+  });
+  it("does not insert the role illustration into installed PWA navigation",()=>{
+    const original=window.matchMedia;
+    Object.defineProperty(window,"matchMedia",{configurable:true,value:(q:string)=>({matches:q==="(display-mode: standalone)"})});
+    try {expect(mount(<Hosting/>).container.querySelector("[data-experience-preview]")).toBeNull();}
+    finally {Object.defineProperty(window,"matchMedia",{configurable:true,value:original});}
   });
 });
