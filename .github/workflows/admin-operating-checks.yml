@@ -40,7 +40,7 @@ jobs:
       - name: Test legacy financial table and revoked-role access boundaries
         run: node --test scripts/tests/production-reconciliation/legacy-financial-table-boundary.test.mjs scripts/tests/production-reconciliation/legacy-role-policy-boundary.test.mjs
       - name: Test approved event-source specificity and legacy economy ledgers
-        run: node --test scripts/tests/event-discovery/exact-event-scope.test.mjs scripts/tests/production-reconciliation/economy-ledger-boundary.test.mjs
+        run: node --test scripts/tests/event-discovery/exact-event-scope.test.mjs scripts/tests/event-discovery/exact-event-scope-dec29.test.mjs scripts/tests/production-reconciliation/economy-ledger-boundary.test.mjs
       - name: Test private coupon and notification database access boundaries
         run: node --test scripts/tests/production-reconciliation/coupon-containment.test.mjs scripts/tests/production-reconciliation/private-email-queue-boundary.test.cjs
       - name: Test private user preferences owner access boundary
