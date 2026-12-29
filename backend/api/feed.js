@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { supabase: supabaseAdmin } = require('../lib/supabase'); // Service-role client for feed assembly
 const { requireAuth } = require('../middleware/auth');
+const { listPublicMoments } = require('../services/publicMomentRead');
+const { buildMomentFeed } = require('../services/momentFeedService');
 
 // Demo feed content for unauthenticated users or when database is unavailable
 const DEMO_FEED = [
@@ -168,23 +170,29 @@ const scoreInterestMatch = (item, userPrefs) => {
     return Math.min(matches.length * 8, 24);
 };
 
-const scoreGeography = (item, userPrefs) => {
-    let score = 0;
-
-    if (userPrefs?.location_data?.city && item.location_city) {
-        if (userPrefs.location_data.city.toLowerCase() === item.location_city.toLowerCase()) {
-            score += 14;
-        }
-    }
-
-    if (userPrefs?.location_data?.country && item.country) {
-        if (userPrefs.location_data.country.toLowerCase() === item.country.toLowerCase()) {
-            score += 8;
-        }
-    }
-
-    return score;
+const normalizedPlace = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+const isSavedArea = (item, prefs) => {
+    const city = normalizedPlace(prefs?.location_data?.city);
+    const country = normalizedPlace(prefs?.location_data?.country);
+    return Boolean(city && country && city === normalizedPlace(item.city || item.location_city)
+        && country === normalizedPlace(item.country));
 };
+const scoreGeography = (item, prefs) => isSavedArea(item, prefs) ? 22 : 0;
+
+// Evening means a start at or after 18:00 on the event's recorded local date.
+// Missing/invalid timezone, an already-ended event or a different date do not qualify.
+function isTonight(item, now = Date.now()) {
+    if (item.type !== 'event' || typeof item.timezone !== 'string' || !item.timezone.includes('/')) return false;
+    const start = Date.parse(item.starts_at);
+    const end = Date.parse(item.ends_at);
+    if (!Number.isFinite(start) || (start < now && (!Number.isFinite(end) || end <= now || item.end_time_inferred))) return false;
+    try {
+        const fmt = new Intl.DateTimeFormat('en-CA', {timeZone:item.timezone, year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+        const parts = d => Object.fromEntries(fmt.formatToParts(new Date(d)).map(x=>[x.type,x.value]));
+        const a=parts(start), b=parts(now);
+        return a.year===b.year && a.month===b.month && a.day===b.day && Number(a.hour)>=18;
+    } catch { return false; }
+}
 
 const scoreDemographics = (item, userContext = {}) => {
     let score = 0;
@@ -478,9 +486,9 @@ const buildReasonLabels = (item, intent, scoreBreakdown = null) => {
     const labels = [];
 
     if (item.is_sponsored) labels.push('Sponsored');
-    if ((scoreBreakdown?.proximity || 0) >= 10 || (intent === 'nearby' && (item.location_city || item.location))) labels.push('Near you');
-    if ((scoreBreakdown?.urgency || 0) >= 10 || (intent === 'tonight' && (item.start_date || item.starts_at || item.date))) labels.push('Tonight');
-    if ((scoreBreakdown?.value || 0) >= 8 || (intent === 'earn' && (item.gem_reward_base || item.value || item.reward_type))) labels.push('Earn now');
+    if (item.in_saved_area === true) labels.push('In saved area');
+    // A ranking score is not evidence that an event happens tonight in the user's timezone.
+    // Never turn an unverified reward hint or score into a payment promise.
     if ((scoreBreakdown?.relevance || 0) >= 18) labels.push('Matches your interests');
     if ((scoreBreakdown?.behavior || 0) >= 4 && item.behavior_reason) labels.push(item.behavior_reason);
     if (item.type === 'coupon') labels.push('Brand-funded');
@@ -495,7 +503,7 @@ const buildPrimaryAction = (item, objectType) => {
         return {
             label: 'View Moment',
             action: 'view',
-            href: `/moments/${item.id}`,
+            href: `/moments/${encodeURIComponent(item.id)}`,
         };
     }
 
@@ -515,7 +523,8 @@ const buildPrimaryAction = (item, objectType) => {
         };
     }
 
-    if (objectType === 'product') return { label: 'Shop', action: 'view', href: `/shop/${item.entity_id || item.id}` };
+    if (objectType === 'product') return { label: 'Shop', action: 'view', href: `/shop/${encodeURIComponent(item.entity_id || item.id)}` };
+    if (objectType === 'content') return { label: 'Open', action: 'view', href: `/discover/content?content=${encodeURIComponent(item.id)}` };
     if (objectType === 'piece') return { label: 'View Piece', action: 'view', href: `/pieces/${item.piece_type || 'content'}/${item.entity_id || item.id}` };
     if (objectType === 'promoshare_draw' || objectType === 'promoshare_receipt') {
         return { label: 'Open PromoShare', action: 'view', href: '/promoshare' };
@@ -537,20 +546,16 @@ const serializeFeedItem = (item, intent) => {
         entity_id: item.entity_id || item.id,
         title: item.title || item.content_title || 'Recommended for you',
         subtitle: item.creator_name || item.sponsor_name || item.platform || null,
-        image_url: item.image_url || item.media_url || item.flyer_url || item.banner_url || item.image || null,
+        image_url: item.image_url || item.thumbnail_url || item.media_url || null,
         reason_labels: buildReasonLabels(item, intent, item.score_breakdown),
         primary_cta: buildPrimaryAction(item, objectType),
-        secondary_cta: {
-            label: 'Save',
-            action: 'save',
-        },
         context: {
-            starts_at: item.starts_at || item.start_date || item.event_date || item.date || item.expires_at || null,
+            starts_at: objectType === 'moment' ? item.starts_at : null,
             location_name: item.location || item.location_name || item.location_city || null,
             city: item.location_city || item.city || null,
-            reward_value: item.value || item.gem_reward_base || null,
-            reward_label: item.reward_label || (item.gem_reward_base ? `${item.gem_reward_base} Gems` : null),
-            participants_count: item.attendees || item.current_participants || item.participant_count || null,
+            reward_value: null,
+            reward_label: null,
+            participants_count: null,
             host_name: item.host_name || null,
             venue_name: item.venue_name || null,
             brand_name: item.sponsor_name || null,
@@ -560,7 +565,7 @@ const serializeFeedItem = (item, intent) => {
             venue_id: item.venue_id || null,
             merchant_id: item.merchant_user_id || item.merchant_id || null,
             sponsored: item.type === 'coupon' || !!item.is_sponsored,
-            expires_soon: !!item.expires_at,
+            expires_soon: false,
             available_here_now: !!item.available_here_now || !!item.moment_exclusive,
         },
         piece: item.type === 'piece' ? {
@@ -646,178 +651,85 @@ const diversifyFeedItems = (items) => {
     return ordered;
 };
 
+// Use only the current member's explicit preferences while legacy contextual
+// sources are reconciled. No demographic, calendar or cross-account profile reads.
 const buildUserContext = async (userId) => {
-    let userPrefs = {};
-    let userDemographics = null;
-    let userCalendar = [];
-    let globalContext = null;
-    let userInteractions = [];
-
-    if (!userId) {
-        return {
-            userPrefs,
-            userContext: {
-                demographics: null,
-                age: null,
-                upcoming_personal_events: [],
-                global_context: null,
-                weather: null,
-            },
-            userInteractions,
-        };
-    }
-
+    const userContext = { demographics: null, age: null, upcoming_personal_events: [], global_context: null, weather: null };
+    const userPrefs = { interests: [], location_data: {} };
+    if (!userId) return { userPrefs, userContext, userInteractions: [], unavailable: true };
     try {
-        const [
-            prefsResult,
-            demographicsResult,
-            calendarResult,
-            globalEventsResult,
-            interactionsResult,
-            explicitPreferencesResult,
-        ] = await Promise.all([
-            supabaseAdmin
-                .from('users')
-                .select('preferences, location_data')
-                .eq('id', userId)
-                .single()
-                .catch(() => ({ data: null })),
-            supabaseAdmin
-                .from('user_demographics')
-                .select('*')
-                .eq('user_id', userId)
-                .single()
-                .catch(() => ({ data: null })),
-            supabaseAdmin
-                .from('user_calendar')
-                .select('*')
-                .eq('user_id', userId)
-                .gte('event_date', new Date().toISOString().split('T')[0])
-                .lte('event_date', new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0])
-                .catch(() => ({ data: [] })),
-            supabaseAdmin
-                .from('active_global_events')
-                .select('*')
-                .limit(10)
-                .catch(() => ({ data: [] })),
-            supabaseAdmin
-                .from('user_interactions')
-                .select('item_type, item_id, interaction_type, weight, meta_data, created_at')
-                .eq('user_id', userId)
-                .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-                .catch(() => ({ data: [] })),
-            supabaseAdmin
-                .from('user_preferences')
-                .select('interests, location_data, demographics, psychographics')
-                .eq('user_id', userId)
-                .maybeSingle()
-                .catch(() => ({ data: null })),
-        ]);
-
-        userPrefs = {
-            ...(prefsResult.data?.preferences || {}),
-            ...(explicitPreferencesResult.data || {}),
-        };
-        userPrefs.interests = explicitPreferencesResult.data?.interests || userPrefs.interests || [];
-        userPrefs.location_data = explicitPreferencesResult.data?.location_data || prefsResult.data?.location_data || {};
-
-        userDemographics = demographicsResult.data;
-        userCalendar = calendarResult.data || [];
-        userInteractions = interactionsResult.data || [];
-
-        const sportsEvents = globalEventsResult.data?.filter((event) => event.event_type === 'sports') || [];
-        const musicEvents = globalEventsResult.data?.filter((event) => event.event_type === 'music') || [];
-        const holidays = globalEventsResult.data?.filter((event) => event.event_type === 'holiday') || [];
-        const nextHoliday = holidays.length > 0 ? holidays[0] : null;
-
-        const month = new Date().getMonth() + 1;
-        let currentSeason = 'spring';
-        if (month >= 6 && month <= 8) currentSeason = 'summer';
-        if (month >= 9 && month <= 11) currentSeason = 'fall';
-        if (month === 12 || month <= 2) currentSeason = 'winter';
-
-        const { data: seasonalConfig } = await supabaseAdmin
-            .from('seasonal_config')
-            .select('*')
-            .eq('season', currentSeason)
-            .eq('hemisphere', 'northern')
-            .eq('active', true)
-            .single()
-            .catch(() => ({ data: null }));
-
-        globalContext = {
-            current_season: currentSeason,
-            outdoor_boost: seasonalConfig?.outdoor_activity_weight > 60,
-            indoor_boost: seasonalConfig?.indoor_activity_weight > 60,
-            active_sports_events: sportsEvents,
-            active_music_events: musicEvents,
-            next_holiday: nextHoliday,
-            days_until_holiday: nextHoliday
-                ? Math.ceil((new Date(nextHoliday.start_date) - new Date()) / (1000 * 60 * 60 * 24))
-                : null,
-        };
-    } catch (contextError) {
-        console.warn('Could not fetch full user context:', contextError.message);
+        const result = await supabaseAdmin.from('user_preferences')
+            .select('user_id,interests,location_data').eq('user_id', userId).maybeSingle();
+        if (result.error || (result.data && result.data.user_id !== userId)) {
+            return { userPrefs, userContext, userInteractions: [], unavailable: true };
+        }
+        const data = result.data;
+        if (Array.isArray(data?.interests)) userPrefs.interests = data.interests.filter(v => typeof v === 'string').slice(0, 50);
+        for (const key of ['city', 'country']) {
+            if (typeof data?.location_data?.[key] === 'string') userPrefs.location_data[key] = data.location_data[key];
+        }
+        return { userPrefs, userContext, userInteractions: [] };
+    } catch {
+        return { userPrefs, userContext, userInteractions: [], unavailable: true };
     }
-
-    let userAge = null;
-    if (userDemographics?.birthday) {
-        const birthDate = new Date(userDemographics.birthday);
-        userAge = Math.floor((Date.now() - birthDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-    }
-
-    return {
-        userPrefs,
-        userContext: {
-            demographics: userDemographics,
-            age: userAge,
-            upcoming_personal_events: userCalendar.map((event) => ({
-                type: event.event_type,
-                title: event.title,
-                days_until: Math.ceil((new Date(event.event_date) - new Date()) / (1000 * 60 * 60 * 24)),
-            })),
-            global_context: globalContext,
-            weather: null,
-        },
-        userInteractions,
-    };
 };
 
-const fetchFeedCandidates = async (userId) => {
+// Personalized ranking is not publication authority. Read the same
+// published directory as public discovery and keep only presentation fields.
+const MOMENT_FEED_FIELDS = [
+    'id','slug','title','description','category','city','country','location','venue_name','image_url',
+    'starts_at','ends_at','host_id','organizer_id','timezone','content_origin','status','visibility','is_active',
+    'lifecycle','end_time_inferred',
+];
+async function fetchPublicMomentCandidates(db) {
     try {
-        const [moments, eventsTable, drops, content, forecasts, coupons, relays, commerce, pieces, authoredLinks, promoShareCycles, promoShareTickets] = await Promise.all([
-            supabaseAdmin.from('moments').select('*').eq('is_active', true).neq('content_origin', 'demo').order('created_at', { ascending: false }).limit(30).catch(() => ({ data: [] })),
-            supabaseAdmin.from('events').select('*').neq('status', 'cancelled').order('event_date', { ascending: true }).limit(30).catch(() => ({ data: [] })),
-            Promise.resolve({ data: [] }),
-            supabaseAdmin.from('content_items').select('*').neq('content_origin', 'demo').in('status', ['published', 'ghost']).order('posted_at', { ascending: false }).limit(30).catch(() => ({ data: [] })),
-            Promise.resolve({ data: [] }),
-            Promise.resolve({ data: [] }),
-            Promise.resolve({ data: [] }),
-            supabaseAdmin.from('view_public_commerce_directory').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(30).catch(() => ({ data: [] })),
-            supabaseAdmin.from('content_piece_stats').select('*,content_items:content_id(title,description,media_url,creator_id)').order('updated_at', { ascending: false }).limit(20).catch(() => ({ data: [] })),
-            supabaseAdmin.from('experience_commerce_links').select('*').order('created_at', { ascending: false }).limit(80).catch(() => ({ data: [] })),
-            supabaseAdmin.from('promoshare_cycles').select('id,cycle_type,status,start_at,end_at,jackpot_amount').eq('status', 'active').order('end_at', { ascending: true }).limit(4).catch(() => ({ data: [] })),
-            supabaseAdmin.from('promoshare_tickets').select('id,cycle_id,ticket_number,source_action,source_id,multiplier,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(20).catch(() => ({ data: [] })),
-        ]);
+        const listed = await listPublicMoments(db);
+        const records = listed.map(row=>({...row,timezone:row.timezone||row.recurrence_timezone||null}));
+        // Reuse the public occurrence/lifecycle service, without taking inferred
+        // durations as evidence that a live event is still accepting people.
+        const moments = buildMomentFeed(records).moments.filter(row =>
+            ['starting_soon','upcoming'].includes(row.lifecycle) || (row.lifecycle==='live' && !row.end_time_inferred));
+        return {data:moments.slice(0,60).map(row=>Object.fromEntries(MOMENT_FEED_FIELDS.filter(key=>Object.hasOwn(row,key)).map(key=>[key,row[key]])))};
+    } catch { return {data:[],unavailable:true}; }
+}
 
-        return { moments, eventsTable, drops, content, forecasts, coupons, relays, commerce, pieces, authoredLinks, promoShareCycles, promoShareTickets };
-    } catch (fetchError) {
-        console.error('Error fetching feed candidates:', fetchError);
-        return {
-            moments: { data: [] },
-            eventsTable: { data: [] },
-            drops: { data: [] },
-            content: { data: [] },
-            forecasts: { data: [] },
-            coupons: { data: [] },
-            relays: { data: [] },
-            commerce: { data: [] },
-            pieces: { data: [] },
-            authoredLinks: { data: [] },
-            promoShareCycles: { data: [] },
-            promoShareTickets: { data: [] },
-        };
+// PostgREST query builders are thenables; await inside an isolated try/catch,
+// not a chained .catch that can abort the entire candidate assembly.
+async function readPublicCandidates(makeQuery, fields, eligible) {
+    try {
+        const result = await makeQuery();
+        if (result.error || !Array.isArray(result.data)) return { data: [], unavailable: true };
+        return { data: result.data.filter(eligible).map(row => Object.fromEntries(
+            fields.filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]])
+        )) };
+    } catch {
+        return { data: [], unavailable: true };
     }
+}
+const PUBLIC_CONTENT_FIELDS = [
+    'id', 'creator_id', 'title', 'description', 'media_url', 'thumbnail_url',
+    'platform', 'status', 'posted_at', 'city', 'country', 'content_origin',
+];
+const PUBLIC_CATALOG_FIELDS = [
+    'listing_id', 'source_id', 'source_table', 'listing_kind', 'name', 'description',
+    'category', 'price', 'currency', 'image_url', 'merchant_user_id', 'merchant_name',
+    'city', 'country', 'visibility', 'moment_exclusive', 'is_active', 'created_at', 'expires_at',
+];
+const fetchFeedCandidates = async () => {
+    const [moments, content, commerce] = await Promise.all([
+        fetchPublicMomentCandidates(supabaseAdmin),
+        readPublicCandidates(() => supabaseAdmin.from('content_items')
+            .select(PUBLIC_CONTENT_FIELDS.join(',')).eq('status','published')
+            .eq('content_origin','stakeholder_created').lte('posted_at',new Date().toISOString()).order('posted_at',{ascending:false}).limit(30),
+        PUBLIC_CONTENT_FIELDS, row => row?.id && row.title?.trim() && row.status === 'published' && row.content_origin === 'stakeholder_created' && Number.isFinite(Date.parse(row.posted_at)) && Date.parse(row.posted_at) <= Date.now()),
+        readPublicCandidates(() => supabaseAdmin.from('view_public_commerce_directory')
+            .select(PUBLIC_CATALOG_FIELDS.join(',')).eq('is_active',true).eq('visibility','public')
+            .eq('moment_exclusive',false).order('created_at',{ascending:false}).limit(30),
+        PUBLIC_CATALOG_FIELDS, row => row?.listing_id && row.is_active === true && row.visibility === 'public'
+            && row.moment_exclusive === false && ['merchant_products','products'].includes(row.source_table)
+            && (!row.expires_at || (Number.isFinite(Date.parse(row.expires_at)) && Date.parse(row.expires_at) >= Date.now()))),
+    ]);
+    return { moments, content, commerce };
 };
 
 const scoreFeedItem = (item, rankingProfile, intent, userPrefs, userContext, userInteractions) => {
@@ -838,11 +750,14 @@ const scoreFeedItem = (item, rankingProfile, intent, userPrefs, userContext, use
 // GET FOR YOU FEED (Enhanced with Contextual Targeting)
 // ============================================
 router.get('/for-you', requireAuth, async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
     try {
         const userId = req.user?.id;
-        const { limit = 20, offset = 0, intent = null } = req.query;
+        const limit = Math.min(60, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+        const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+        const intent = ['nearby','tonight','earn'].includes(req.query.intent) ? req.query.intent : null;
         const rankingProfile = resolveRankingProfile(req.user);
-        const [{ userPrefs, userContext, userInteractions }, candidates, blocksResult] = await Promise.all([
+        const [{ userPrefs, userContext, userInteractions, unavailable: preferencesUnavailable }, candidates, blocksResult] = await Promise.all([
             buildUserContext(userId),
             fetchFeedCandidates(userId),
             supabaseAdmin.from('user_blocks').select('blocked_id').eq('blocker_id', userId),
@@ -854,120 +769,30 @@ router.get('/for-you', requireAuth, async (req, res) => {
             throw new Error('Personalized feed block list unavailable');
         }
 
-        let feedItems = [];
-
-        if (candidates.moments?.data) {
-            feedItems.push(...candidates.moments.data.map((item) => scoreFeedItem({ ...item, type: 'event' }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.eventsTable?.data) {
-            feedItems.push(...candidates.eventsTable.data.map((item) => scoreFeedItem({
-                ...item,
-                type: 'event',
-                starts_at: item.starts_at || item.event_date,
-                ends_at: item.ends_at || item.event_end_date,
-                location: item.location || item.location_name,
-                image_url: item.image_url || item.flyer_url || item.banner_url,
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.drops.data) {
-            feedItems.push(...candidates.drops.data.map((item) => scoreFeedItem({ ...item, type: 'drop' }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.content.data) {
-            feedItems.push(...candidates.content.data.map((item) => scoreFeedItem({ ...item, type: 'content' }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.forecasts.data) {
-            feedItems.push(...candidates.forecasts.data.map((item) => scoreFeedItem({
-                ...item,
-                type: 'prediction',
-                creator_name: item.creator?.display_name || 'Anonymous Creator',
-                creator_avatar: item.creator?.avatar_url,
-                quality_boost: 2,
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.coupons.data) {
-            feedItems.push(...candidates.coupons.data.map((item) => scoreFeedItem({
-                ...item,
-                type: 'coupon',
-                title: item.advertiser_coupons?.title || 'Exclusive Reward',
-                description: item.advertiser_coupons?.description,
-                reward_type: item.advertiser_coupons?.reward_type,
-                value: item.advertiser_coupons?.value,
-                value_unit: item.advertiser_coupons?.value_unit,
-                expires_at: item.advertiser_coupons?.end_date,
-                earned_at: item.assigned_at,
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.relays.data) {
-            feedItems.push(...candidates.relays.data.map((item) => scoreFeedItem({ ...item, type: 'movement' }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.commerce.data) {
-            const linksByTarget = new Map((candidates.authoredLinks.data || []).map(link => [String(link.target_id), link]));
-            feedItems.push(...candidates.commerce.data.map((item) => { const authored = linksByTarget.get(String(item.source_id)); const sponsored = authored?.relationship === 'sponsors' || authored?.attribution?.sponsored === true; const placementWeight = Math.min(Math.max(Number(authored?.attribution?.placement_weight || 0), 0), 8); return scoreFeedItem({
-                ...item,
-                type: item.discount_value ? 'offer' : 'product',
-                title: item.name,
-                image_url: item.image_url,
-                reward_label: item.discount_value ? `${item.discount_value}${item.discount_type === 'percentage' ? '%' : ''} off` : undefined,
-                merchant_name: item.merchant_name,
-                entity_id: item.listing_id,
-                quality_boost: sponsored ? 4 + placementWeight : authored ? 5 : item.moment_exclusive ? 3 : 1,
-                connected_context: authored || null,
-                reason_label: authored ? 'Connected to a Moment' : undefined,
-                is_sponsored: sponsored,
-                sponsor_source_type: sponsored ? authored.source_type : null,
-                sponsor_source_id: sponsored ? authored.source_id : null,
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions) }));
-        }
-        if (candidates.pieces.data) {
-            feedItems.push(...candidates.pieces.data.map((item) => scoreFeedItem({
-                ...item,
-                id: item.content_id,
-                entity_id: item.content_id,
-                type: 'piece',
-                title: item.content_items?.title || 'Content Piece',
-                description: item.content_items?.description || 'Own a piece of the momentum and follow its return.',
-                image_url: item.content_items?.media_url,
-                current_price: item.current_price,
-                change_24h: item.change_24h,
-                available_pieces: item.available_pieces,
-                holder_count: item.holder_count,
-                quality_boost: 2,
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.promoShareCycles.data) {
-            feedItems.push(...candidates.promoShareCycles.data.map((item) => scoreFeedItem({
-                ...item,
-                type: 'promoshare_draw',
-                title: `${item.cycle_type?.[0]?.toUpperCase() || ''}${item.cycle_type?.slice(1) || ''} PromoShare Draw`,
-                description: 'Your verified actions can issue named Tickets into this draw.',
-                reward_value: Number(item.jackpot_amount || 0),
-                reward_label: item.jackpot_amount ? `${Number(item.jackpot_amount).toLocaleString()} Gems` : 'Named rewards',
-                expires_at: item.end_at,
-                quality_boost: 3,
-                promoshare: { cycle_id: item.id, cycle_type: item.cycle_type, ticket_count: 0, draw_at: item.end_at, status: 'closing' },
-            }, rankingProfile, intent, userPrefs, userContext, userInteractions)));
-        }
-        if (candidates.promoShareTickets.data) {
-            const cyclesById = new Map((candidates.promoShareCycles.data || []).map((cycle) => [String(cycle.id), cycle]));
-            feedItems.push(...candidates.promoShareTickets.data.map((item) => {
-                const cycle = cyclesById.get(String(item.cycle_id));
-                return scoreFeedItem({
-                    ...item,
-                    type: 'promoshare_receipt',
-                    title: 'PromoShare Ticket earned',
-                    description: `Your ${String(item.source_action || 'verified action').replaceAll('_', ' ')} counted.`,
-                    expires_at: cycle?.end_at,
-                    quality_boost: 5,
-                    promoshare: { cycle_id: item.cycle_id, cycle_type: cycle?.cycle_type, ticket_count: 1, source_action: item.source_action, source_id: item.source_id, draw_at: cycle?.end_at, status: 'entered' },
-                }, rankingProfile, intent, userPrefs, userContext, userInteractions);
-            }));
-        }
+        const feedItems = [
+            ...candidates.moments.data.map(item => scoreFeedItem({...item, type:'event',in_saved_area:isSavedArea(item,userPrefs)},
+                rankingProfile,intent,userPrefs,userContext,userInteractions)),
+            ...candidates.content.data.map(item => scoreFeedItem({...item,type:'content',in_saved_area:isSavedArea(item,userPrefs)},
+                rankingProfile,intent,userPrefs,userContext,userInteractions)),
+            ...candidates.commerce.data.map(item => scoreFeedItem({...item, id:item.listing_id,
+                entity_id:item.listing_id, title:item.name, type:'product',in_saved_area:isSavedArea(item,userPrefs)},
+                rankingProfile,intent,userPrefs,userContext,userInteractions)),
+        ];
+        const partialSources = Object.entries(candidates).filter(([,value]) => value.unavailable).map(([key]) => key);
+        if (Object.values(candidates).every(value=>value.unavailable)) throw new Error('All feed sources unavailable');
+        if (preferencesUnavailable) partialSources.push('preferences');
+        // No direct legacy event, raw placement, unvalidated Piece market or draw/receipt rows.
+        // This does not remove their canonical independent experiences or recorded holdings.
+        const heldSources = ['legacy_events','drops','pieces','promoshare','authored_placements','offers'];
 
         const blockedUserIds = new Set(blocksResult.data.map((row) => String(row.blocked_id)));
         const visibleItems = feedItems.filter((item) =>
             !feedOwnerIds(item).some((ownerId) => blockedUserIds.has(String(ownerId)))
         );
-        const diversifiedItems = diversifyFeedItems(visibleItems);
+        const intentItems = intent === 'nearby' ? visibleItems.filter(item=>item.in_saved_area)
+            : intent === 'tonight' ? visibleItems.filter(item=>isTonight(item))
+                : intent === 'earn' ? [] : visibleItems;
+        const diversifiedItems = diversifyFeedItems(intentItems);
         const numericOffset = parseInt(offset, 10);
         const numericLimit = parseInt(limit, 10);
         const pagedItems = diversifiedItems
@@ -976,10 +801,13 @@ router.get('/for-you', requireAuth, async (req, res) => {
 
         res.json({
             status: 'success',
+            ...(partialSources.length ? { warning: 'Some feed sources could not be loaded' } : {}),
             data: {
                 feed: pagedItems,
                 meta: {
                     user_interests: userPrefs.interests || [],
+                    partial_sources: partialSources,
+                    held_sources: heldSources,
                     next_offset: numericOffset + pagedItems.length,
                     has_more: diversifiedItems.length > numericOffset + pagedItems.length,
                     active_intent: intent,
@@ -990,16 +818,16 @@ router.get('/for-you', requireAuth, async (req, res) => {
 
     } catch (error) {
         console.error('Error fetching feed:', error);
-        // Return empty feed instead of 500
-        res.json({
-            status: 'success',
+        // Do not represent a safety boundary or backend outage as a valid empty feed.
+        res.status(503).json({
+            status: 'error',
             data: {
                 feed: [],
                 meta: {
                     user_interests: [],
-                    next_offset: parseInt(req.query?.offset || 0, 10),
+                    next_offset: Math.max(0, Number.parseInt(req.query?.offset, 10) || 0),
                     has_more: false,
-                    active_intent: req.query?.intent || null,
+                    active_intent: ['nearby','tonight','earn'].includes(req.query?.intent) ? req.query.intent : null,
                     ranking_profile: resolveRankingProfile(req.user),
                 }
             },

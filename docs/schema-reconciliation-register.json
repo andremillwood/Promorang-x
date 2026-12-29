@@ -2017,6 +2017,34 @@
       "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
       "checkedAt": "2026-12-28T20:38:30Z",
       "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"backend/api/feed.js\",\"dynamic\",\"public\",\"content_items\",\"select projection\"]",
+      "method": "live_catalog",
+      "reference": "Dec28 2026 21:07 Jamaica live catalog content_items 12 exact projection columns and published stakeholder_created-only public RLS. Explicit owner identifier for block filtering, title and dated publication; excludes raw media metadata/proof. Existing directory detail uses same published source and posted_at limit. No DML/role changes.",
+      "checkedAt": "2026-12-29T02:07:00Z",
+      "test": "backend/tests/unit/mobileFeedSafety.test.js; synthetic canonical published/blocked/partial/no raw fallback and product restrictions; no actual authenticated user read. Existing public directory metadata verified only."
+    },
+    {
+      "key": "[\"backend/api/feed.js\",\"column\",\"public\",\"view_public_commerce_directory\",\"moment_exclusive\"]",
+      "method": "live_catalog",
+      "reference": "Dec28 2026 21:07 Jamaica live non-updatable commerce directory metadata: 19 exact selected fields, text visibility and boolean moment_exclusive, active public nonexclusive approved product sources only, expiry checked. Explicit projection excludes linked Moment fields, stock, variants and payment data. No DML or permission changes.",
+      "checkedAt": "2026-12-29T02:07:00Z",
+      "test": "backend/tests/unit/mobileFeedSafety.test.js; synthetic canonical published/blocked/partial/no raw fallback and product restrictions; no actual authenticated user read. Existing public directory metadata verified only."
+    },
+    {
+      "key": "[\"backend/api/feed.js\",\"column\",\"public\",\"view_public_commerce_directory\",\"visibility\"]",
+      "method": "live_catalog",
+      "reference": "Dec28 2026 21:07 Jamaica live non-updatable commerce directory metadata: 19 exact selected fields, text visibility and boolean moment_exclusive, active public nonexclusive approved product sources only, expiry checked. Explicit projection excludes linked Moment fields, stock, variants and payment data. No DML or permission changes.",
+      "checkedAt": "2026-12-29T02:07:00Z",
+      "test": "backend/tests/unit/mobileFeedSafety.test.js; synthetic canonical published/blocked/partial/no raw fallback and product restrictions; no actual authenticated user read. Existing public directory metadata verified only."
+    },
+    {
+      "key": "[\"backend/api/feed.js\",\"dynamic\",\"public\",\"view_public_commerce_directory\",\"select projection\"]",
+      "method": "live_catalog",
+      "reference": "Dec28 2026 21:07 Jamaica live non-updatable commerce directory metadata: 19 exact selected fields, text visibility and boolean moment_exclusive, active public nonexclusive approved product sources only, expiry checked. Explicit projection excludes linked Moment fields, stock, variants and payment data. No DML or permission changes.",
+      "checkedAt": "2026-12-29T02:07:00Z",
+      "test": "backend/tests/unit/mobileFeedSafety.test.js; synthetic canonical published/blocked/partial/no raw fallback and product restrictions; no actual authenticated user read. Existing public directory metadata verified only."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
