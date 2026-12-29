@@ -1,0 +1,440 @@
+import { useState, useEffect } from "react";
+import { Link, useHref, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n/I18nContext";
+import { supabase } from "@/integrations/supabase/client";
+import { musicCopy } from "./copy";
+import { usePlayer } from "./Session";
+import {
+  chart,
+  playerSource,
+  secureLink,
+  type Library,
+  type Song,
+} from "./model";
+import "./music.css";
+
+// Narrow RPC boundary until generated Supabase declarations include the migration.
+async function request<T>(
+  fn: "music_library" | "music_action",
+  args: Record<string, unknown> = {},
+) {
+  const { data, error } = await supabase.rpc(fn as never, args as never);
+  if (error || data == null) throw error || new Error(fn);
+  return data as T;
+}
+
+function Cover({ song }: { song: Song }) {
+  const [failed, setFailed] = useState(false);
+  const url = secureLink(song.cover);
+  return (
+    <span
+      className="mu-art"
+      aria-hidden
+      style={{
+        backgroundColor: ["#814228", "#404583", "#156255", "#742a50"][
+          song.id.charCodeAt(0) % 4
+        ],
+      }}
+    >
+      {url && !failed ? (
+        <img
+          alt=""
+          src={url.href}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <b>{song.title.slice(0, 2)}</b>
+      )}
+    </span>
+  );
+}
+
+export default function Music() {
+  const { session, activeRole } = useAuth();
+  const user = session?.user.id;
+  const { locale } = useI18n();
+  const t = musicCopy(locale);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") || "latest",
+    genre = params.get("genre") || "";
+  const [search, find] = useState(""),
+    [selection, select] = useState<string[]>([]),
+    [name, rename] = useState("");
+  const { current, start } = usePlayer();
+  const [message, notify] = useState(""),
+    [busy, setBusy] = useState(false);
+  const base = useHref("/music");
+  const query = useQuery({
+    queryKey: ["music-library", user || null],
+    queryFn: () => request<Library>("music_library"),
+    refetchInterval: 60000,
+    retry: 1,
+  });
+  useEffect(() => {
+    select([]);
+    rename("");
+    notify("");
+  }, [user]);
+  function go(next: Record<string, string>) {
+    find("");
+    notify("");
+    setParams(next);
+  }
+  async function act(action: string, target?: string) {
+    setBusy(true);
+    notify("");
+    try {
+      const result = await request<string>("music_action", {
+        action,
+        target: target || null,
+        ...(action === "publish"
+          ? { name: name.trim(), tracks: selection }
+          : {}),
+      });
+      if (action === "publish") {
+        select([]);
+        rename("");
+        go({ list: result });
+        notify(t.saved);
+      }
+      if (action === "remove") go({ tab: "playlists" });
+      await query.refetch();
+    } catch {
+      notify(t.error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function share(key: string, id: string) {
+    const url = new URL(base, window.location.origin);
+    url.searchParams.set(key, id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      notify(t.copied);
+    } catch {
+      notify(url.href);
+    }
+  }
+  if (!query.data || query.error)
+    return (
+      <section className="mu">
+        <h1>{t.music}</h1>
+        {query.error ? (
+          <div role="alert">
+            {t.unavailable}{" "}
+            <button onClick={() => query.refetch()}>{t.retry}</button>
+          </div>
+        ) : (
+          <p role="status">{t.loading}</p>
+        )}
+      </section>
+    );
+  const { week, lists } = query.data;
+  const songs = query.data.songs.filter((s) => secureLink(s.url));
+  const byId = new Map(songs.map((s) => [s.id, s]));
+  const resolve = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? []);
+  const list = lists.find((l) => l.id === params.get("list"));
+  const artist = params.get("artist"),
+    single = params.get("song");
+  const detail = !!(artist || single || params.get("list"));
+  const ranked = chart(songs, genre);
+  const source = single
+    ? songs.filter((s) => s.id === single)
+    : artist
+      ? songs.filter(
+          (s) => s.publisher === artist && s.artist === params.get("name"),
+        )
+      : params.has("list")
+        ? resolve(list?.tracks || [])
+        : tab === "chart"
+          ? ranked
+          : tab === "following"
+            ? songs.filter((s) => s.following)
+            : songs;
+  const matches = (value: string) =>
+    value.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
+  const visible = source.filter((s) =>
+    matches([s.title, s.artist, s.genre].join(" ")),
+  );
+
+  const heading = artist
+    ? source[0]?.artist
+    : single
+      ? source[0]?.title
+      : list?.title;
+  function listen(s: Song) {
+    start(visible, s.id);
+  }
+  function toggle(id: string) {
+    if (selection.includes(id)) select(selection.filter((x) => x !== id));
+    else if (selection.length < 50) select([...selection, id]);
+    else notify(t.limit);
+  }
+  const tabs = ["latest", "chart", "playlists", "following"] as const;
+  const isChart = !detail && tab === "chart";
+  const showLists = !detail && tab === "playlists";
+  const filteredLists = lists.filter(
+    (l) =>
+      matches(l.title) ||
+      resolve(l.tracks).some((s) => matches(s.title + " " + (s.artist || ""))),
+  );
+  return (
+    <section className={"mu" + (current ? " mu-active" : "")}>
+      <header>
+        <h1>{t.music}</h1>
+        {["brand", "merchant", "agency", "host", "admin"].includes(
+          String(activeRole),
+        ) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
+      </header>
+      <nav aria-label={t.music}>
+        {detail ? (
+          <button onClick={() => go({})}>← {t.back}</button>
+        ) : (
+          tabs.map((x) => (
+            <button
+              key={x}
+              aria-pressed={tab === x}
+              onClick={() => go({ tab: x })}
+            >
+              {t[x]}
+            </button>
+          ))
+        )}
+      </nav>
+      {!detail && (
+        <input
+          type="search"
+          aria-label={t.search}
+          placeholder={t.search}
+          value={search}
+          onChange={(e) => find(e.target.value)}
+        />
+      )}
+      {!user && (
+        <Link
+          className="mu-sign"
+          to={"/auth?next=" + encodeURIComponent("/music?" + params.toString())}
+        >
+          {t.sign} ↗
+        </Link>
+      )}
+      {user && selection.length > 0 && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void act("publish");
+          }}
+        >
+          <strong>
+            {t.selection} · {selection.length}/50
+          </strong>
+          <div className="mu-chips">
+            {selection.map((id) => (
+              <button type="button" key={id} onClick={() => toggle(id)}>
+                {byId.get(id)?.title || t.missing} ×
+              </button>
+            ))}
+          </div>
+          <input
+            required
+            maxLength={60}
+            value={name}
+            onChange={(e) => rename(e.target.value)}
+            placeholder={t.title}
+            aria-label={t.title}
+          />
+          <button
+            className="mu-primary"
+            disabled={
+              busy ||
+              !name.trim() ||
+              resolve(selection).length !== selection.length
+            }
+          >
+            {t.publish}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              select([]);
+              rename("");
+            }}
+          >
+            {t.cancel}
+          </button>
+        </form>
+      )}
+      <div role="status" className="mu-notice">
+        {message}
+      </div>
+      {isChart && (
+        <>
+          <h2>{genre ? "Top 20" : "Hot 50"}</h2>
+          <p>
+            {t.week} {week} · {t.rule}
+          </p>
+          <select
+            aria-label={t.genre}
+            value={genre}
+            onChange={(e) => go({ tab: "chart", genre: e.target.value })}
+          >
+            <option value="">{t.all}</option>
+            {[
+              ...new Set(
+                songs.map((s) => s.genre).filter((g): g is string => !!g),
+              ),
+            ].map((g) => (
+              <option key={g}>{g}</option>
+            ))}
+          </select>
+        </>
+      )}
+      {detail && (
+        <header>
+          <h2>{heading || t.missing}</h2>
+          {list && (
+            <>
+              <button onClick={() => share("list", list.id)}>{t.copy}</button>
+              {list.mine && (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm(t.confirm)) void act("remove", list.id);
+                  }}
+                >
+                  {t.delete}
+                </button>
+              )}
+            </>
+          )}
+        </header>
+      )}
+      {artist && source[0] && (
+        <Link to={"/profile/" + artist}>{t.publisher} ↗</Link>
+      )}
+      {showLists ? (
+        <div className="mu-shelf">
+          {!filteredLists.length && <p>{search ? t.none : t.noLists}</p>}
+          {filteredLists.map((l) => (
+            <button key={l.id} onClick={() => go({ list: l.id })}>
+              {resolve(l.tracks)[0] && <Cover song={resolve(l.tracks)[0]} />}
+              <strong>{l.title}</strong>
+              <small>{l.tracks.length} ♪</small>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          {!detail && tab === "latest" && visible.length > 0 && (
+            <>
+              <h2>{t.latest}</h2>
+              <div className="mu-shelf">
+                {visible.slice(0, 10).map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => listen(s)}
+                    aria-label={t.listen + " · " + s.title}
+                  >
+                    <Cover song={s} />
+                    <strong>{s.title}</strong>
+                    <small>{s.artist || t.unknown}</small>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {!visible.length && (
+            <p>
+              {search
+                ? t.none
+                : isChart
+                  ? t.noVotes
+                  : detail
+                    ? t.missing
+                    : t.empty}
+            </p>
+          )}
+          {visible.map((s) => (
+            <article key={s.id} aria-current={current === s.id}>
+              <div className="mu-row">
+                {isChart && <b>{ranked.indexOf(s) + 1}</b>}
+                <button
+                  className="mu-play"
+                  aria-label={t.listen + " · " + s.title}
+                  onClick={() => listen(s)}
+                >
+                  <Cover song={s} />
+                  <span>▶</span>
+                </button>
+                <div className="mu-info">
+                  <strong>{s.title}</strong>
+                  {s.artist ? (
+                    <button
+                      onClick={() =>
+                        go({ artist: s.publisher, name: s.artist! })
+                      }
+                    >
+                      {s.artist}
+                    </button>
+                  ) : (
+                    <Link to={"/profile/" + s.publisher}>{t.publisher}</Link>
+                  )}
+                  <small>
+                    {[
+                      s.genre,
+                      playerSource(s.url)?.name || secureLink(s.url)?.hostname,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </div>
+                <div className="mu-vote">
+                  {user && (
+                    <button
+                      disabled={busy || s.voted}
+                      onClick={() => act("vote", s.id)}
+                    >
+                      {s.voted ? "✓ " + t.voted : t.vote}
+                    </button>
+                  )}
+                  <small>
+                    {s.votes} {t.votes}
+                  </small>
+                </div>
+              </div>
+              <div className="mu-chips">
+                {user && (
+                  <button
+                    aria-pressed={selection.includes(s.id)}
+                    onClick={() => toggle(s.id)}
+                  >
+                    {selection.includes(s.id) ? "✓ " + t.remove : "＋ " + t.add}
+                  </button>
+                )}
+                <button onClick={() => share("song", s.id)}>{t.copy}</button>
+                {s.moment && (
+                  <Link to={"/moments/" + s.moment}>{t.moment} ↗</Link>
+                )}
+                <Link to={"/content-drops/" + s.id}>{t.release} ↗</Link>
+                {user && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      act(s.following ? "unfollow" : "follow", s.publisher)
+                    }
+                  >
+                    {s.following ? t.unfollow : t.follow}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}

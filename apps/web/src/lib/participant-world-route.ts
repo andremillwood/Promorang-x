@@ -2,6 +2,7 @@ const participantJourneyRoots = [
   "/today",
   "/dashboard",
   "/home",
+  "/music",
   "/discover",
   "/discovery",
   "/discoveries",

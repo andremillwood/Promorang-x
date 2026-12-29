@@ -151,3 +151,27 @@ Before redesign code: identify route + role, user job and intended outcome; exis
 Maintain the Platform Upgrade Control work queue and graph: route → role → job → component/primitive → canonical data and authority → fixture/device journey → release. Examine sibling consumers and affected edges; record evidence, owner and gate. Repeat until confirmed gaps fixed, retired with evidence or explicitly blocked. Prioritize P0 truth/security/revenue, then journey quality, then polish. A mapped route is not a working experience.
 
 **Final human test:** Would someone who has never heard of PROMORANG know what to do, feel it is worth doing and understand what happened? If not, redesign the experience before adding features.
+
+## 9. Music and browsing continuity
+
+Use Spotify as a reference for browsing rhythm and playback continuity across PROMORANG. Keep the existing Poppins hierarchy, paper and obsidian themes, Signal orange actions, original iconography and stable navigation. Use licensed artwork. Keep provider marks, colours and controls inside their official players.
+
+### Apply across discovery surfaces
+
+- **Home and Discover.** Start with a compact heading and immediately visible content. Give horizontal shelves a short, specific reason to exist. Show a partial next item where space permits, support keyboard and touch scrolling, and provide a route to the collection. Keep the unified feed and existing primary tabs. Music is reachable through Discover and Releases.
+- **Object identity.** Use square covers for music, portraits for people and contextual photography for Moments and Places. Keep title and creator below artwork. Preserve room for long titles, missing art, text enlargement and translated labels. A typographic fallback conveys no artist verification.
+- **Ordering.** Lead with the primary action. Offer quieter follow, playlist, copy and related Moment actions nearby. Keep vote counts distinct from popularity outside PROMORANG. Label paid placements separately. Never manufacture trending, scarcity or featured artists.
+- **Return.** Preserve context across search, lists and detail views. Use stable share links into a song or public playlist. A linked Moment should lead to the existing ticket, PromoCard and attendance journey.
+
+### Listening contract
+
+A song belongs to a published Content Release. The artist credit is supplied by its publisher. Group credits within a publisher and identify whose account a follow affects. A credited name alone grants no account rights.
+
+1. Open a player only on explicit intent. Keep one provider frame mounted across supported browsing routes. A queue captures the visible order at selection time. Previous and next change the selected recording. The provider controls playback, duration, availability, seeking and volume. Never imply a selection is a completed listen.
+2. Keep the original link available during consent, regional restrictions and embed errors. Render an external action for unsupported sources. Use official HTTPS embed paths only. Never extract audio, cover provider controls with PROMORANG actions or play hidden video.
+3. On phones, dock above navigation and safe areas. Always expose close and keep the last row reachable. Shrink only where supported by the provider. On desktop, reserve space alongside browsing. On native, use equivalent platform controls or open the official source until a supported player is available. End playback before private workflows or account changes.
+4. Weekly fan votes start Friday at 00:00 America/Jamaica. Count one authenticated vote per eligible Release per week. Display only voted entries, preserve ranks during search and distinguish total and genre charts. No payments, Points, Gems, PromoShare entries, admission or competition scores follow a music play, open or vote.
+
+### Release checks
+
+Verify both themes, keyboard focus, screen readers, 320px and 390px phones, installed iOS safe areas, landscape and desktop. Exercise blocked embeds, source removal, expired campaigns, duplicate votes, Friday rollover and guest-to-member transitions. Check that following a publisher cannot be mistaken for following a verified artist. Validate Music against staging before enabling production discovery links.

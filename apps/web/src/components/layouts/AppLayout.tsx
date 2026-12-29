@@ -55,7 +55,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         "/economy", "/promopush/info", "/careers", "/go", "/free", "/campaigns"
     ];
     const isPublicDiscoveryRoute = !loading && !user && [
-        "/live", "/discover", "/discoveries", "/moments", "/scenes", "/venues",
+        "/live", "/music", "/discover", "/discoveries", "/moments", "/scenes", "/venues",
         "/creators", "/offers", "/storefront", "/profile", "/shop",
     ].some(path => location.pathname === path || location.pathname.startsWith(path + "/"));
     const isMarketingRoute = marketingRoutes.some(path =>
