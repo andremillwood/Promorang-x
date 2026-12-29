@@ -1,117 +1,58 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Compass, RefreshCw } from "lucide-react";
+import { ArrowRight, CalendarDays, Compass, Film, ShoppingBag, RefreshCw } from "lucide-react";
 import type { FeedItem } from "@/services/feed";
-import { logFeedInteraction } from "@/services/feed";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EditorialFeedCard } from "@/components/feed/EditorialFeedCard";
+import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
+import { commerceDisplayPrice } from "@/lib/commerce-display-price";
+import { safeOrganicPreview } from "@/lib/public-content-directory";
+import { useI18n } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 
-function TrackedFeedItem({ item, children, className }: { item: FeedItem; children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const logged = useRef(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || logged.current) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting || logged.current) return;
-      logged.current = true;
-      void logFeedInteraction({
-        itemType: item.object_type,
-        itemId: item.entity_id,
-        interactionType: "impression",
-        metaData: {
-          source: "for_you_feed",
-          feed_item_id: item.id,
-          reason_labels: item.reason_labels,
-        },
-      });
-      observer.disconnect();
-    }, { threshold: 0.35 });
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [item]);
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      onClickCapture={() => {
-        void logFeedInteraction({
-          itemType: item.object_type,
-          itemId: item.entity_id,
-          interactionType: "click",
-          metaData: { source: "for_you_feed", feed_item_id: item.id },
-        });
-      }}
-    >
-      {children}
-    </div>
-  );
+function FeedMedia({ item }: { item: FeedItem }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const image = safeOrganicPreview(item.image_url);
+  const Icon = item.object_type === "moment" ? CalendarDays : item.object_type === "product" ? ShoppingBag : Film;
+  return image && image !== failed
+    ? <img src={image} alt="" loading="lazy" onError={() => setFailed(image)} />
+    : <div className="grid h-full place-items-center"><Icon size={28} aria-hidden="true" /></div>;
 }
 
-export function FeedStream({
-  items,
-  isLoading,
-  onRefresh,
-  isRefreshing = false,
-}: {
-  items: FeedItem[];
-  isLoading: boolean;
-  onRefresh?: () => void;
-  isRefreshing?: boolean;
-}) {
-  if (isLoading) {
-    return (
-      <div className="grid gap-5 lg:grid-cols-2" aria-label="Loading your feed">
-        <Skeleton className="min-h-[520px] rounded-[1.75rem] bg-white/[0.06] lg:col-span-2" />
-        <Skeleton className="min-h-[420px] rounded-[1.75rem] bg-white/[0.06]" />
-        <Skeleton className="min-h-[420px] rounded-[1.75rem] bg-white/[0.06]" />
-      </div>
-    );
-  }
+export function checkedMomentDate(value: unknown, zone: unknown, locale: string): string | null {
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value)) ||
+      typeof zone !== "string" || !zone.includes("/")) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, {timeZone:zone, weekday:"short", month:"short",day:"numeric",hour:"numeric", minute:"2-digit",timeZoneName:"short"}).format(new Date(value));
+  } catch { return null; }
+}
 
-  if (items.length === 0) {
-    return (
-      <div className="rounded-[2rem] border border-dashed border-white/15 bg-white/[0.025] px-6 py-20 text-center text-white">
-        <Compass className="mx-auto h-9 w-9 text-primary" />
-        <h3 className="mt-5 font-serif text-3xl font-bold">Your next signal is still forming.</h3>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/45">Follow a scene, join a Moment, or explore what is live. Your feed will learn from what you choose.</p>
-        <Link to="/discover" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-black text-black">Explore what’s moving <ArrowRight className="h-4 w-4" /></Link>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <div className="grid gap-x-5 gap-y-8 lg:grid-cols-2">
-        {items.map((item, index) => {
-          const featured = index === 0;
-          const wide = !featured && (item.object_type === "piece" || index === items.length - 1);
-          const spansGrid = featured || wide;
-          return (
-            <TrackedFeedItem key={item.id} item={item} className={cn(spansGrid && "lg:col-span-2")}>
-              <EditorialFeedCard item={item} featured={featured} wide={wide} />
-            </TrackedFeedItem>
-          );
-        })}
-      </div>
-      {onRefresh ? (
-        <div className="mt-12 flex justify-center border-t border-white/10 pt-8">
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-bold text-white/60 transition hover:border-primary hover:text-white disabled:opacity-50"
-          >
-            <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-            Refresh your mix
-          </button>
-        </div>
-      ) : null}
-    </>
-  );
+export function FeedStream({items,isLoading,onRefresh,isRefreshing=false}:{items:FeedItem[];isLoading:boolean;onRefresh?:()=>void;isRefreshing?:boolean}) {
+  const {t,locale}=useI18n();
+  const visible=items.filter(item=>["moment","content","product"].includes(item.object_type) && !!item.primary_cta.href);
+  return <div className="participation-surface">
+    {isLoading ? <div className="space-y-3" role="status" aria-label={t("activation.feedLoading")}>
+      {[0,1,2].map(i=><Skeleton key={i} className="h-28 rounded-xl"/>)}
+    </div> : visible.length===0 ? <div className="rounded-2xl border border-border px-5 py-8 text-center">
+      <Compass className="mx-auto h-7 w-7 text-primary" aria-hidden="true"/>
+      <h3 className="mt-3 text-lg font-semibold">{t("activation.feedEmpty")}</h3>
+      <Link to="/discover" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-primary">{t("activation.feedExplore")}<ArrowRight size={16} aria-hidden="true"/></Link>
+    </div> : <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      {visible.map(item=>{
+        const raw=item.raw||{};
+        const label=item.object_type==="moment"?t("activation.feedMoment"):item.object_type==="product"?t("activation.feedProduct"):t("activation.feedContent");
+        const price=item.object_type==="product"?commerceDisplayPrice(raw.price,raw.currency,locale):null;
+        const date=item.object_type==="moment"?checkedMomentDate(item.context.starts_at,raw.timezone,locale):null;
+        return <article key={item.id} className="min-w-0 rounded-2xl border border-border p-3">
+          <ParticipationLinkRow dataKind={item.object_type} to={item.primary_cta.href!} title={item.title}
+            artwork={!!safeOrganicPreview(item.image_url)} media={<FeedMedia item={item}/>}
+            metadata={label} context={<>
+              {date?<p>{date}</p>:null}{item.context.location_name?<p>{item.context.location_name}</p>:null}
+              {price?<p className="font-bold">{price}</p>:null}
+              {item.subtitle?<p>{item.subtitle}</p>:null}
+            </>} actionLabel={t("auth.open")}/>
+        </article>;
+      })}
+    </div>}
+    {onRefresh&&!isLoading?<div className="mt-5 flex justify-center"><button type="button" onClick={onRefresh} disabled={isRefreshing} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold disabled:opacity-50"><RefreshCw aria-hidden="true" className={cn("h-4 w-4",isRefreshing&&"animate-spin motion-reduce:animate-none")}/>{t("activation.feedRefresh")}</button></div>:null}
+  </div>;
 }

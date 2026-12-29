@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
+import { translate } from "@/i18n/I18nContext";
+import { isPublicContentId, publicContentHref, safeOrganicPreview } from "@/lib/public-content-directory";
 import type {
   FeedAction,
   FeedContext,
@@ -11,290 +13,103 @@ import type {
 
 export type { FeedAction, FeedContext, FeedIntent, FeedItem, FeedResponse, FeedScoreBreakdown } from "@promorang/shared";
 
-const feedAuthHeaders = async (): Promise<Record<string, string>> => {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token
-    ? { Authorization: `Bearer ${data.session.access_token}` }
-    : {};
-};
-
 interface RawFeedItem extends Record<string, any> {
   id: string;
   type?: string;
   object_type?: string;
 }
 
-export function isItemTonight(item: RawFeedItem): boolean {
-  const dateStr = item.starts_at || item.start_date || item.date;
-  if (!dateStr) return false;
-  const start = new Date(dateStr);
-  if (isNaN(start.getTime())) return false;
-  const now = new Date();
-  const diffHours = (start.getTime() - now.getTime()) / (1000 * 60 * 60);
-  // Live now or starting within next 28 hours (same day/evening)
-  return diffHours >= -4 && diffHours <= 28;
-}
-
-export function isItemEarning(item: RawFeedItem): boolean {
-  // The API can group Discoveries under generic "content". Preserve the
-  // domain type so the UI never presents a place as a creator story.
-  const rawType = item.type === "discovery" ? "discovery" : item.object_type || item.type;
-  if (rawType === "coupon" || rawType === "offer" || rawType === "drop" || rawType === "bounty") {
-    return true;
-  }
-  if (item.reward && String(item.reward).trim().length > 0) {
-    return true;
-  }
-  if (Number(item.gem_reward_base || 0) > 0 || Number(item.payout_amount || 0) > 0 || Number(item.value || 0) > 0) {
-    return true;
-  }
-  return false;
-}
-
-export function isItemNearby(item: RawFeedItem): boolean {
-  const loc = item.location || item.city || item.location_address || item.venue_name;
-  return Boolean(loc && String(loc).trim().length > 0);
-}
-
-const inferReasonLabels = (item: RawFeedItem, intent: FeedIntent | null): string[] => {
-  const labels: string[] = [];
-
-  if (isItemNearby(item)) labels.push("Near you");
-  if (isItemTonight(item)) labels.push("Tonight");
-  if (isItemEarning(item)) labels.push("Earn now");
-
-  if (item.score >= 140) labels.push("High match");
-  if (item.type === "coupon" || item.object_type === "offer") labels.push("Brand-funded");
-  if (item.type === "drop" || item.object_type === "drop") labels.push("Proof-based");
-
-  return Array.from(new Set(labels)).slice(0, 3);
-};
-
-const normalizeFeedItem = (item: RawFeedItem, intent: FeedIntent | null): FeedItem => {
-  const rawType = item.object_type || item.type;
-  const objectType: FeedItem["object_type"] =
-    rawType === "event" || rawType === "moment"
-      ? "moment"
-      : rawType === "discovery"
-        ? "discovery"
-      : rawType === "drop"
-        ? "drop"
-        : rawType === "coupon" || rawType === "offer"
-          ? "offer"
-          : rawType === "product"
-            ? "product"
-            : rawType === "piece"
-              ? "piece"
-              : rawType === "promoshare_draw"
-                ? "promoshare_draw"
-                : rawType === "promoshare_receipt"
-                  ? "promoshare_receipt"
-              : "content";
-
-  const entityId = item.entity_id || item.id;
-  const title =
-    item.title ||
-    item.content_title ||
-    item.advertiser_coupons?.title ||
-    "Recommended for you";
-
-  const description =
-    item.description ||
-    item.advertiser_coupons?.description ||
-    item.message ||
-    "";
-
-  const imageUrl =
-    item.image_url ||
-    item.media_url ||
-    item.image ||
-    item.advertiser_coupons?.image_url;
-
-  const startsAt = item.starts_at || item.start_date || item.date || item.expires_at;
-  const locationName = item.location || item.location_name || item.location_city || item.city;
-  const rewardValue = item.value || item.gem_reward_base || item.reward_value;
-  const rewardLabel =
-    item.reward_label ||
-    (item.reward ? String(item.reward) : undefined) ||
-    (item.gem_reward_base ? `${item.gem_reward_base} Gems` : undefined) ||
-    (item.value && item.value_unit ? `${item.value}${item.value_unit}` : undefined);
-
-  const primaryHref =
-    objectType === "moment"
-      ? `/moments/${entityId}`
-      : objectType === "discovery"
-        ? `/discoveries/${item.slug || entityId}`
-      : objectType === "drop"
-        ? `/content-drops/${entityId}`
-        : objectType === "offer"
-          ? item.type === "coupon" ? `/offers/${entityId}` : `/shop/${encodeURIComponent(String(entityId))}`
-        : objectType === "product"
-          ? `/shop/${encodeURIComponent(String(entityId))}`
-          : objectType === "piece"
-            ? `/pieces/content/${entityId}`
-            : objectType === "promoshare_draw" || objectType === "promoshare_receipt"
-              ? "/promoshare"
-          : item.cta_url || "/explore/moments";
-
-  const primaryLabel =
-    objectType === "moment"
-      ? "View Moment"
-      : objectType === "discovery"
-        ? "View Discovery"
-      : objectType === "drop"
-        ? "Open Release"
-        : objectType === "offer"
-          ? "See offer"
-          : objectType === "product"
-            ? "View product"
-            : objectType === "piece"
-              ? "View Piece"
-              : objectType === "promoshare_draw" || objectType === "promoshare_receipt"
-                ? "Open PromoShare"
-          : "Open";
-
+const normalizeFeedItem = (item: RawFeedItem): FeedItem => {
+  const type=item.object_type as "moment"|"content"|"product";
+  const id=String(item.entity_id);
+  const href=type==="moment"?`/moments/${encodeURIComponent(id)}`:type==="product"?`/shop/${encodeURIComponent(id)}`:publicContentHref(id);
   return {
-    id: `feed:${objectType}:${item.id}`,
-    object_type: objectType,
-    entity_id: String(entityId),
-    title,
-    subtitle:
-      item.creator_name ||
-      item.host_name ||
-      item.sponsor_name ||
-      item.platform ||
-      undefined,
-    description,
-    image_url: imageUrl,
-    reason_labels: inferReasonLabels(item, intent),
-    score: item.score,
-    score_breakdown: item.score_breakdown,
-    primary_cta: {
-      label: primaryLabel,
-      action: "view",
-      href: primaryHref,
-    },
-    secondary_cta: {
-      label: "Save",
-      action: "save",
-    },
-    context: {
-      starts_at: startsAt,
-      location_name: locationName,
-      city: item.location_city || item.city,
-      reward_value: typeof rewardValue === "number" ? rewardValue : undefined,
-      reward_label: rewardLabel,
-      participants_count: item.attendees || item.current_participants || item.participant_count,
-      host_name: item.host_name,
-      venue_name: item.venue_name,
-      brand_name: item.sponsor_name || item.brand_name || item.merchant_name,
-      sponsored: item.type === "coupon" || item.type === "offer" || Boolean(item.is_sponsored),
-      expires_soon: Boolean(item.expires_at),
-    },
-    piece: item.piece,
-    promoshare: item.promoshare,
-    raw: item,
+    id:`feed:${type}:${id}`, object_type:type, entity_id:id, title:item.title,
+    subtitle: type==="product"?item.merchant_name:type==="content"?item.platform:undefined,
+    description:item.description, image_url:safeOrganicPreview(item.image_url)||undefined,
+    reason_labels:item.reason_labels, score:item.score,
+    primary_cta:{label:translate("auth.open"),action:"view",href},
+    context:{starts_at:type==="moment"?item.starts_at:undefined,ends_at:type==="moment"?item.ends_at:undefined,
+      location_name:item.venue_name||item.location||[item.city,item.country].filter(Boolean).join(", ")||undefined, city:item.city},
+    raw:item,
   };
 };
 
+// Defend the browser boundary as well as the canonical API. Do not restore
+// direct raw table reads when an account has no feed or the API fails.
+const publicFeedCandidate = (item: RawFeedItem): RawFeedItem | null => {
+  if (!item?.id || typeof item.id !== "string" || typeof item.title !== "string" || !item.title.trim()) return null;
+  const type = item.object_type || item.type;
+  let allowed: string[];
+  if (type === "moment" || type === "event") {
+    if (!isPublicContentId(item.id) || !Number.isFinite(Date.parse(item.starts_at)) || !["live","starting_soon","upcoming"].includes(item.lifecycle) || item.is_active !== true || item.visibility !== "open" || !["approved_unfunded","funded","joinable","active","processing","scheduled"].includes(item.status) || !["stakeholder_created","imported"].includes(item.content_origin)) return null;
+    allowed = ["starts_at","ends_at","timezone","location","city","country","venue_name","lifecycle","status"];
+  } else if (type === "content") {
+    if (!isPublicContentId(item.id) || !Number.isFinite(Date.parse(item.posted_at)) || Date.parse(item.posted_at)>Date.now() || item.status !== "published" || item.content_origin !== "stakeholder_created") return null;
+    allowed = ["posted_at","platform","city","country","status"];
+  } else if (type === "product") {
+    if (!/^(merchant_product|organization_product):[0-9a-f-]{36}$/i.test(String(item.listing_id||"")) || !isPublicContentId(String(item.listing_id).split(":")[1]) || item.is_active !== true || item.visibility !== "public" || item.moment_exclusive !== false || !["merchant_products","products"].includes(item.source_table) || (item.source_table==="merchant_products"? !String(item.listing_id).startsWith("merchant_product:") : !String(item.listing_id).startsWith("organization_product:"))) return null;
+    if (item.expires_at && (!Number.isFinite(Date.parse(item.expires_at)) || Date.parse(item.expires_at) < Date.now())) return null;
+    allowed = ["listing_id","merchant_name","price","currency","city","country","expires_at"];
+  } else return null;
+  const safe: RawFeedItem = { id:item.id, object_type:type === "event" ? "moment" : type };
+  for (const key of ["title","description","image_url","score",...allowed]) {
+    const value = item[key];
+    if (typeof value === "string" || (typeof value === "number" && Number.isFinite(value))) safe[key] = value;
+  }
+  // Canonical identity comes from the selected public row, not arbitrary CTA/routing metadata.
+  safe.entity_id = safe.object_type === "product" && typeof safe.listing_id === "string" ? safe.listing_id : safe.id;
+  safe.reason_labels = Array.isArray(item.reason_labels) ? item.reason_labels.filter((x: unknown) => typeof x === "string" && ["In saved area","Matches your interests","High match"].includes(x)) : [];
+  return safe;
+};
+
+export class FeedUnavailableError extends Error {}
+
 export const getForYouFeed = async ({
+  actorId,
   intent = null,
   offset = 0,
   limit = 24,
+  signal,
 }: {
+  actorId: string;
   intent?: FeedIntent | null;
   offset?: number;
   limit?: number;
+  signal?: AbortSignal;
 }): Promise<FeedResponse> => {
-  let rawFeed: RawFeedItem[] = [];
-
-  try {
-    const params = new URLSearchParams();
-    params.set("offset", String(offset));
-    params.set("limit", String(limit));
-    if (intent) params.set("intent", intent);
-
-    const response = await fetch(`${API_BASE_URL}/feed/for-you?${params.toString()}`, {
-      credentials: "include",
-      headers: await feedAuthHeaders(),
-    });
-
-    if (response.ok) {
-      const payload = await response.json();
-      rawFeed = payload?.data?.feed || [];
-    }
-  } catch (e) {
-    console.warn("Feed API endpoint fallback to Supabase DB:", e);
-  }
-
-  // Fallback to querying Supabase DB directly for Moments, Discoveries & Missions
-  if (rawFeed.length === 0) {
-    const [{ data: dbMoments }, { data: dbDiscoveries }, { data: dbMissions }] = await Promise.all([
-      supabase.from("moments").select("*").order("starts_at", { ascending: false }).limit(limit),
-      supabase.from("discoveries" as any).select("*").eq("verification_status", "approved").limit(limit),
-      supabase.from("moment_bounties" as any).select("*").order("created_at", { ascending: false }).limit(limit),
-    ]);
-
-    rawFeed = [
-      ...(dbMoments || []).map((m) => ({ ...m, object_type: "moment", type: "event" })),
-      ...(dbDiscoveries || []).map((d) => ({ ...d, object_type: "discovery", type: "discovery" })),
-      ...(dbMissions || []).map((b) => ({ ...b, object_type: "drop", type: "bounty" })),
-    ];
-  }
-
-  // Filter rawFeed according to intent criteria strictly
-  if (intent === "tonight") {
-    rawFeed = rawFeed.filter(isItemTonight);
-  } else if (intent === "earn") {
-    rawFeed = rawFeed.filter(isItemEarning);
-  } else if (intent === "nearby") {
-    rawFeed = rawFeed.filter(isItemNearby);
-  }
-
+  const initial = await supabase.auth.getSession();
+  const session = initial.data.session;
+  if (initial.error || !session?.access_token || session.user.id !== actorId) throw new FeedUnavailableError();
+  const params = new URLSearchParams({offset:String(offset),limit:String(limit)});
+  if (intent) params.set("intent",intent);
+  const response = await fetch(`${API_BASE_URL}/feed/for-you?${params.toString()}`, {
+    credentials: "omit", cache: "no-store", signal,
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (!response.ok) throw new FeedUnavailableError();
+  const payload = await response.json();
+  const current = await supabase.auth.getSession();
+  if (current.error || current.data.session?.user.id !== actorId || signal?.aborted) throw new FeedUnavailableError();
+  if (payload?.status !== "success" || !Array.isArray(payload.data?.feed) || !payload.data?.meta) throw new FeedUnavailableError();
+  const meta = payload.data.meta;
+  if (payload.warning && !Array.isArray(meta.partial_sources)) throw new FeedUnavailableError();
+  let rows: RawFeedItem[] = payload.data.feed.map(publicFeedCandidate).filter((x: RawFeedItem|null): x is RawFeedItem => x !== null);
+  if (intent === "tonight") rows = rows.filter(item => item.object_type==="moment");
+  else if (intent === "nearby") rows = rows.filter(item => item.reason_labels?.includes("In saved area"));
+  // Unverified earning inventory stays in its separately verified offer/access path.
+  else if (intent === "earn") rows = [];
+  const safeSources = (value: unknown): string[] => Array.isArray(value) ? value.filter((x): x is string => typeof x === "string").slice(0,20) : [];
   return {
-    feed: rawFeed.map((item) => normalizeFeedItem(item, intent)),
+    feed: rows.map(item => normalizeFeedItem(item)),
     meta: {
-      next_offset: offset + rawFeed.length,
-      has_more: false,
+      next_offset: Number.isFinite(meta.next_offset) ? meta.next_offset : offset+payload.data.feed.length,
+      has_more: meta.has_more === true,
       active_intent: intent,
-      ranking_profile: "participant",
-      user_interests: [],
+      ranking_profile: meta.ranking_profile === "creator" ? "creator" : "participant",
+      user_interests: safeSources(meta.user_interests),
+      partial_sources: safeSources(meta.partial_sources),
+      held_sources: safeSources(meta.held_sources),
     },
   };
-};
-
-export const logFeedInteraction = async ({
-  itemType,
-  itemId,
-  interactionType,
-  metaData = {},
-}: {
-  itemType: string;
-  itemId: string;
-  interactionType: string;
-  metaData?: Record<string, unknown>;
-}) => {
-  const normalizedItemType =
-    itemType === "moment"
-      ? "event"
-      : itemType === "offer"
-        ? "campaign"
-        : itemType === "piece"
-          ? "content"
-        : itemType;
-
-  await fetch(`${API_BASE_URL}/feed/interaction`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(await feedAuthHeaders()),
-    },
-    body: JSON.stringify({
-      item_type: normalizedItemType,
-      item_id: itemId,
-      interaction_type: interactionType,
-      meta_data: metaData,
-    }),
-  }).catch(() => undefined);
 };

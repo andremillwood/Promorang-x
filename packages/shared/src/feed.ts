@@ -104,6 +104,8 @@ export type FeedResponse = {
     active_intent: FeedIntent | null;
     ranking_profile: string;
     user_interests: string[];
+    partial_sources?: string[];
+    held_sources?: string[];
   };
 };
 
