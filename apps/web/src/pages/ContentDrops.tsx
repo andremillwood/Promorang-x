@@ -1,7 +1,9 @@
+import { ReleaseDraftRecovery } from "@/components/content/ReleaseDraftRecovery";
+import { releaseReadCopy } from "../i18n/release-read-copy";
 import { AUDIOMACK, musicCopy } from "../i18n/music-copy";
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, BadgeCheck, Link2, Play, Plus, RadioTower, RefreshCcw } from "lucide-react";
+import { ArrowRight, Link2, Play, Plus, RadioTower, RefreshCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,15 +19,14 @@ import {
   useContentDrops,
   useCreateContentDrop,
   useMyContentDrops,
+  useReleaseOwnerScope,
   useUpdateContentDropStatus,
 } from "@/hooks/useContentDistribution";
 import { useAuth } from "@/contexts/AuthContext";
-import { OpportunityTerms } from "@/components/economy/OpportunityTerms";
 import { StakeholderHowLead } from "@/components/people/StakeholderLoop";
 import { RELEASE_KINDS, RELEASE_KIND_META, type ReleaseKind } from "@promorang/shared";
 import { useI18n } from "@/i18n/I18nContext";
 import { useToast } from "@/hooks/use-toast";
-import { useFindOrAskOriginOutcome } from "@/hooks/useFindOrAskOriginOutcome";
 
 const defaultDrop = {
   title: "",
@@ -36,10 +37,6 @@ const defaultDrop = {
   artist: "", genre: "", cover: "",
   asset_title: "",
   platform: "external",
-  linked_moment_id: "",
-  linked_offer_id: "",
-  base_points: "0",
-  entries_per_action: "0",
 };
 
 const platformOptions = [
@@ -61,9 +58,6 @@ function DropCard({ drop }: { drop: ContentDistributionCampaign }) {
   const { t, formatNumber } = useI18n();
   const assets = getAssets(drop);
   const primary = assets[0];
-  const points = Number(drop.reward_config?.base_points || 0);
-  const entries = Number(drop.promoshare_config?.entries_per_action || 0);
-  const fundedGems = Math.max(...Object.values(drop.reward_config?.gems_by_action || {}).map(Number), 0);
 
   return (
     <Card className="group overflow-hidden rounded-2xl border-white/10 bg-white/[0.045] text-white transition hover:border-primary/50">
@@ -89,33 +83,12 @@ function DropCard({ drop }: { drop: ContentDistributionCampaign }) {
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{webT("dashboard.contentDrop")}</p>
               <h2 className="mt-2 line-clamp-2 text-2xl font-black tracking-tight">{drop.title}</h2>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/50">{drop.description || "Open the release to see what action is expected and what counts as proof."}</p>
+              <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/50">{drop.description || ""}</p>
             </div>
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              {[
-                { label: t("drops.points"), value: points },
-                { label: t("drops.entries"), value: entries },
-                { label: t("drops.assets"), value: assets.length },
-              ].map((item) => (
-                <div key={item.label} className="rounded-xl bg-white/[0.06] p-3">
-                  <p className="text-xl font-black">{formatNumber(item.value)}</p>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">{item.label}</p>
-                </div>
-              ))}
-            </div>
-            <OpportunityTerms
-              dark
-              compact
-              className="mt-3"
-              cost={t("drops.costFree")}
-              reward={`${points} Points + ${entries} entr${entries === 1 ? "y" : "ies"}${fundedGems > 0 ? ` + up to ${fundedGems} Gems` : ""}`}
-              funding={t(drop.linked_moment_id ? "drops.linkedPool" : "drops.campaignAllocation")}
-              proof={t("drops.proof")}
-              settlement={t("drops.settlement")}
-            />
-            <Button asChild className="mt-5 w-full justify-between">
-              <Link to={`/content-drops/${drop.id}`}>Open Drop<ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+            <p className="mt-4 text-sm text-white/55">{formatNumber(assets.length)} {t("drops.assets")}</p>
+            {drop.status === "active" && <Button asChild className="mt-5 w-full justify-between">
+              <Link to={`/content-drops/${drop.id}`}>{webT("auth.open")}<ArrowRight className="h-4 w-4" /></Link>
+            </Button>}
           </div>
         </div>
       </CardContent>
@@ -123,32 +96,41 @@ function DropCard({ drop }: { drop: ContentDistributionCampaign }) {
   );
 }
 
-export default function ContentDrops() {
+export default function ContentDrops(){
+  const scope=useReleaseOwnerScope();
+  return <ContentDropsWorkspace key={scope.key}/>;
+}
+
+function ContentDropsWorkspace() {
   const { t: webT } = useI18n();
   const { t, formatNumber } = useI18n();
-  const { session, activeRole } = useAuth();
+  const { session, activeRole, roles } = useAuth();
   const { toast } = useToast();
   const [params] = useSearchParams();
-  const music = musicCopy(useI18n().locale);
+  const {locale}=useI18n();
+  const music = musicCopy(locale);
+  const publicationCopy=releaseReadCopy(locale);
   const lensRole = params.get("role") || activeRole;
-  const canOwnDrop = ["brand", "merchant", "agency", "host", "admin"].includes(String(activeRole || ""));
+  const ownerScope=useReleaseOwnerScope();
+  const canOwnDrop = ownerScope.ready && !!session?.user?.email_confirmed_at && (roles || []).some(role => ["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role)));
   const requestedTab = params.get("tab");
-  const defaultTab = canOwnDrop && requestedTab === "create" ? "create" : requestedTab === "mine" && canOwnDrop ? "mine" : "discover";
+  const defaultTab = canOwnDrop && requestedTab === "create" ? "create" : requestedTab === "mine" && ownerScope.ready ? "mine" : "discover";
   const dropsQuery = useContentDrops("active");
   const myDropsQuery = useMyContentDrops("all");
   const createDrop = useCreateContentDrop();
-  const originOutcome = useFindOrAskOriginOutcome();
+  const hasOrigin=params.has("origin_discovery");
   const addAsset = useAddContentDropAsset();
   const updateStatus = useUpdateContentDropStatus();
   const [draft, setDraft] = useState({...defaultDrop, release_kind: params.get("kind")==="song" ? "song" as const : defaultDrop.release_kind});
   const song = draft.release_kind === "song";
+  const [rightsConfirmed, setRightsConfirmed]=useState(false);
 
   const drops = useMemo(() => dropsQuery.data || [], [dropsQuery.data]);
   const myDrops = useMemo(() => myDropsQuery.data || [], [myDropsQuery.data]);
+  const canManageOwn=ownerScope.ready&&(canOwnDrop||myDrops.length>0||requestedTab==="mine");
   const totals = useMemo(() => ({
     active: drops.filter((drop) => drop.status === "active").length,
     assets: drops.reduce((sum, drop) => sum + getAssets(drop).length, 0),
-    linked: drops.filter((drop) => !!drop.linked_moment_id).length,
   }), [drops]);
   const liveTotalsAvailable = !dropsQuery.isLoading && !dropsQuery.error;
 
@@ -158,6 +140,8 @@ export default function ContentDrops() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canOwnDrop || !rightsConfirmed) return;
+    const attempt=ownerScope.key;
     let campaignId: string | null = null;
 
     try {
@@ -166,28 +150,14 @@ export default function ContentDrops() {
         description: draft.description,
         objective_type: draft.objective_type,
         status: "draft",
-        linked_moment_id: draft.linked_moment_id || null,
-        reward_config: song ? { base_points: 0, points_by_action: {} } : {
-          base_points: Number(draft.base_points || 0),
-          points_by_action: {
-            click: Number(draft.base_points || 0),
-            proof_verified: Number(draft.base_points || 0) * 3,
-          },
-        },
-        promoshare_config: song ? {enabled:false, actions:[], entries_per_action:0} : {
-          enabled: Number(draft.entries_per_action || 0) > 0,
-          actions: ["click", "proof_verified", "conversion"],
-          entries_per_action: Number(draft.entries_per_action || 0),
-        },
         metadata: {
           source_platform: draft.platform,
           release_kind: draft.release_kind,
           ...(song ? { creator: draft.artist.trim(), genre: draft.genre.trim() } : {}),
-          original_url: draft.external_url,
-          linked_offer_id: draft.linked_offer_id || null,
         },
       });
 
+      if(!ownerScope.isCurrent(attempt))return;
       campaignId = response.data.id;
 
       await addAsset.mutateAsync({
@@ -202,31 +172,23 @@ export default function ContentDrops() {
         },
       });
 
-      await updateStatus.mutateAsync({ campaignId, status: "active" });
+      if(!ownerScope.isCurrent(attempt))return;
+      await updateStatus.mutateAsync({ campaignId, status: "active", rightsConfirmed });
+      if(!ownerScope.isCurrent(attempt))return;
 
-      const attachedToAsk = await originOutcome.attachCreatedOutcome({
-        canonicalObjectType: "content",
-        canonicalObjectId: campaignId,
-        canonicalObjectUrl: `/content-drops/${encodeURIComponent(campaignId)}`,
-        sourceLabel: draft.title,
-        sourceUrl: draft.external_url || undefined,
-      });
-      if (originOutcome.hasOrigin && !attachedToAsk) {
-        toast({
-          title: "Release published; response link needs attention",
-          description: "The Content Drop is live, but PROMORANG could not attach it back to the originating question yet.",
-          variant: "destructive",
-        });
-      }
+      // A Release campaign is not an organic content_items record. Do not
+      // submit an unverified cross-object proposal or raw source URL.
+      if(hasOrigin)toast({title:publicationCopy.askTitle,description:publicationCopy.ask});
 
       setDraft(defaultDrop);
+      setRightsConfirmed(false);
       toast({
         title: "Release published",
         description: "The release record and its asset are saved, and the opportunity is now active.",
       });
       await Promise.all([dropsQuery.refetch(), myDropsQuery.refetch()]);
     } catch (error) {
-      if (campaignId) {
+      if (campaignId && ownerScope.isCurrent(attempt)) {
         await myDropsQuery.refetch();
         toast({
           title: "Release not published",
@@ -245,14 +207,16 @@ export default function ContentDrops() {
           <Link className="inline-flex min-h-11 items-center font-bold" to="/music">♪ {music.music}</Link>
           <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">{canOwnDrop ? "Put content into motion." : "Find something worth helping move."}</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-white/60">
-            Content Drops are distribution opportunities: watch, share, refer, remix or create around real content when the Drop asks for it. Points, entries or funded value only follow actions the Drop actually records and verifies.
+            {publicationCopy.publication}
           </p>
+          {ownerScope.managed?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.managed}</p>:null}
+          {ownerScope.ready&&canOwnDrop?<p className="mt-3 text-xs text-white/65">{publicationCopy.personal}</p>:null}
+          {hasOrigin?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.ask}</p>:null}
           <div className="mt-5 max-w-2xl"><StakeholderHowLead role={lensRole} surface="drops" /></div>
-          <div className="mt-6 grid max-w-2xl grid-cols-3 gap-2">
+          <div className="mt-6 grid max-w-2xl grid-cols-2 gap-2">
             {[
               { label: "Live releases", value: liveTotalsAvailable ? totals.active : null, icon: RadioTower },
               { label: webT("drops.assets"), value: liveTotalsAvailable ? totals.assets : null, icon: Link2 },
-              { label: "Linked Moments", value: liveTotalsAvailable ? totals.linked : null, icon: BadgeCheck },
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
                 <item.icon className="h-4 w-4 text-primary" />
@@ -263,16 +227,16 @@ export default function ContentDrops() {
           </div>
         </section>
 
-        <Tabs defaultValue={defaultTab} className="mt-6">
+        <Tabs key={ownerScope.key} defaultValue={defaultTab} className="mt-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Content distribution</p>
               <h2 className="mt-1 text-3xl font-black">{canOwnDrop ? "Find movement—or publish the next Drop." : "Choose a live Drop to help distribute."}</h2>
             </div>
-            <TabsList className={`grid w-full bg-white/[0.06] ${canOwnDrop ? "grid-cols-3 sm:w-[420px]" : "grid-cols-1 sm:w-[180px]"}`}>
+            <TabsList className={`grid w-full bg-white/[0.06] ${canOwnDrop ? "grid-cols-3 sm:w-[420px]" : canManageOwn ? "grid-cols-2 sm:w-[320px]" : "grid-cols-1 sm:w-[180px]"}`}>
               <TabsTrigger value="discover">Find Drops</TabsTrigger>
               {canOwnDrop ? <TabsTrigger value="create">Publish Drop</TabsTrigger> : null}
-              {canOwnDrop ? <TabsTrigger value="mine">My Drops</TabsTrigger> : null}
+              {canManageOwn ? <TabsTrigger value="mine">{publicationCopy.mine}</TabsTrigger> : null}
             </TabsList>
           </div>
 
@@ -309,7 +273,7 @@ export default function ContentDrops() {
                   <div className="rounded-md border bg-muted p-5"><p className="font-semibold">{t("drops.signInTitle")}</p><p className="mt-1 text-sm text-muted-foreground">{t("drops.signInCopy")}</p></div>
                 ) : (
                   <form onSubmit={submit} className="grid gap-4 lg:grid-cols-2">
-                    <div className="lg:col-span-2 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">Before publishing, be able to answer: who should this reach, what distribution action matters, what counts as proof, and what value—if any—does the participant receive?</div>
+                    <div className="lg:col-span-2 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-muted-foreground">{publicationCopy.publication}</div>
                     <div><Label htmlFor="drop-title">{t("drops.dropTitle")}</Label><Input id="drop-title" required value={draft.title} onChange={(e) => updateDraft("title", e.target.value)} className="mt-2" placeholder={t("drops.dropPlaceholder")} /></div>
                     <div><Label>What is this?</Label><Select value={draft.release_kind} onValueChange={(value) => updateDraft("release_kind", value)}><SelectTrigger className="mt-2"><SelectValue /></SelectTrigger><SelectContent>{RELEASE_KINDS.map((kind) => <SelectItem key={kind} value={kind}>{RELEASE_KIND_META[kind].label}</SelectItem>)}</SelectContent></Select></div>
                     <div><Label>{t("drops.platform")}</Label><Select value={draft.platform} onValueChange={(value) => updateDraft("platform", value)}><SelectTrigger className="mt-2"><SelectValue /></SelectTrigger><SelectContent>{platformOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></div>
@@ -320,21 +284,16 @@ export default function ContentDrops() {
                     </>}
                     <div><Label htmlFor="external-url">{t("drops.externalLink")}</Label><Input id="external-url" pattern={song?"https://.+":undefined} required type="url" value={draft.external_url} onChange={(e) => updateDraft("external_url", e.target.value)} className="mt-2" placeholder="https://..." /></div>
                     <div className="lg:col-span-2"><Label htmlFor="asset-title">{t("drops.assetLabel")}</Label><Input id="asset-title" value={draft.asset_title} onChange={(e) => updateDraft("asset_title", e.target.value)} className="mt-2" placeholder={t("drops.assetPlaceholder")} /></div>
-                    <div><Label htmlFor="linked-moment">Attach a Moment ID</Label><Input id="linked-moment" value={draft.linked_moment_id} onChange={(e) => updateDraft("linked_moment_id", e.target.value)} className="mt-2" placeholder={webT("discover.pathBrowseEyebrow")} /></div>
-                    <div><Label htmlFor="linked-offer">Attach an offer ID</Label><Input id="linked-offer" value={draft.linked_offer_id} onChange={(e) => updateDraft("linked_offer_id", e.target.value)} className="mt-2" placeholder={webT("discover.pathBrowseEyebrow")} /></div>
                     <div className="lg:col-span-2"><Label htmlFor="drop-description">What should this release cause?</Label><Textarea id="drop-description" required value={draft.description} onChange={(e) => updateDraft("description", e.target.value)} className="mt-2 min-h-[110px]" placeholder="Describe the audience action and why it matters." /></div>
-                    {!song && <>
-                    <div><Label htmlFor="base-points">Points per accepted action</Label><Input id="base-points" type="number" min="0" value={draft.base_points} onChange={(e) => updateDraft("base_points", e.target.value)} className="mt-2" /></div>
-                    <div><Label htmlFor="entries">PromoShare entries per action</Label><Input id="entries" type="number" min="0" value={draft.entries_per_action} onChange={(e) => updateDraft("entries_per_action", e.target.value)} className="mt-2" /></div>
-                    </>}
-                    <div className="lg:col-span-2"><Button disabled={createDrop.isPending || addAsset.isPending || updateStatus.isPending} type="submit"><RadioTower className="mr-2 h-4 w-4" />Publish release</Button></div>
+                    <label className="lg:col-span-2 flex min-h-11 items-center gap-3"><input type="checkbox" required checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/><span>{publicationCopy.rights}</span></label>
+                    <div className="lg:col-span-2"><Button disabled={!rightsConfirmed || createDrop.isPending || addAsset.isPending || updateStatus.isPending} type="submit"><RadioTower className="mr-2 h-4 w-4" />{publicationCopy.publish}</Button></div>
                   </form>
                 )}
               </CardContent>
             </Card>
           </TabsContent> : null}
 
-          {canOwnDrop ? <TabsContent value="mine" className="mt-5">
+          {canManageOwn ? <TabsContent value="mine" className="mt-5">
             {!session?.access_token ? (
               <Card><CardContent className="p-8 text-center text-muted-foreground">{t("drops.signInCopy")}</CardContent></Card>
             ) : myDropsQuery.isLoading ? (
@@ -351,7 +310,7 @@ export default function ContentDrops() {
               </Card>
             ) : (
               <div className="grid gap-4 lg:grid-cols-2">
-                {myDrops.map((drop) => <DropCard key={drop.id} drop={drop} />)}
+                {myDrops.map((drop) => <div key={drop.id} className="space-y-2"><DropCard drop={drop}/>{canOwnDrop&&drop.status==="draft"?<ReleaseDraftRecovery key={drop.id} drop={drop}/>:null}{drop.status==="active" && <Button type="button" variant="outline" disabled={updateStatus.isPending} onClick={()=>updateStatus.mutate({campaignId:drop.id,status:"paused"})}>{publicationCopy.pause}</Button>}</div>)}
                 {!myDrops.length && <Card><CardContent className="p-8 text-center text-muted-foreground">You have not published a release yet. Publish one only when there is a real action worth creating or measuring.</CardContent></Card>}
               </div>
             )}

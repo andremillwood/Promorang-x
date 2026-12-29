@@ -1,5 +1,5 @@
+import { releaseReadCopy } from "../i18n/release-read-copy";
 import { musicCopy } from "../i18n/music-copy";
-import { useLocalizedText } from "@/i18n/I18nContext";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -25,45 +25,31 @@ import {
   useContentDrop,
   useContentDropLeaderboard,
   useContentDropContext,
-  useRecordContentDropAction,
   ContentDistributionRequestError,
 } from "@/hooks/useContentDistribution";
-import { useAuth } from "@/contexts/AuthContext";
 import {
   ContributionReceipt,
 } from "@/components/promorang/ExperiencePrimitives";
-import { OpportunityTerms } from "@/components/economy/OpportunityTerms";
 import { PieceAllocationEvidence } from "@/components/participation/PieceAllocationEvidence";
-import { ProofReceipt, type RewardItem } from "@/components/value/ValueJourney";
-import { useState } from "react";
-import { recordJourneyEvent } from "@/lib/value-journey";
 import { useI18n } from "@/i18n/I18nContext";
-import { RELEASE_KIND_META, releaseConsequenceHrefs, releaseFromDrop, releasePaysForAction } from "@promorang/shared";
+import { RELEASE_KIND_META, releaseFromDrop } from "@promorang/shared";
 
 export default function ContentDropDetail() {
-  const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
   const { t, locale, formatNumber } = useI18n();
   const { id } = useParams();
-  const { session } = useAuth();
   const dropQuery = useContentDrop(id);
   const leaderboardQuery = useContentDropLeaderboard(id);
   const contextQuery = useContentDropContext(id);
-  const recordAction = useRecordContentDropAction(id);
-  const [receipt, setReceipt] = useState<{ action: string; items: RewardItem[] } | null>(null);
 
   const drop = dropQuery.data;
   const assets = drop?.content_distribution_assets || [];
   const primary = assets[0];
-  const pointsPerAction = Number(drop?.reward_config?.base_points || 0);
-  const entriesPerAction = Number(drop?.promoshare_config?.entries_per_action ?? 0);
-  const fundedGems = Math.max(...Object.values(drop?.reward_config?.gems_by_action || {}).map(Number), 0);
   const leaderboard = useMemo(() => leaderboardQuery.data || [], [leaderboardQuery.data]);
   const leaderboardReady = !leaderboardQuery.isLoading && !leaderboardQuery.error;
   const context = contextQuery.data;
   const release = drop ? releaseFromDrop(drop) : null;
   const kindMeta = release ? RELEASE_KIND_META[release.kind] : null;
-  const consequences = release ? releaseConsequenceHrefs(release) : [];
 
   const totals = useMemo(() => ({
     shares: leaderboard.reduce((sum, row) => sum + Number(row.shares_count || 0), 0),
@@ -71,42 +57,6 @@ export default function ContentDropDetail() {
     entries: leaderboard.reduce((sum, row) => sum + Number(row.promoshare_entries_earned || 0), 0),
     score: leaderboard.reduce((sum, row) => sum + Number(row.distribution_score || 0), 0),
   }), [leaderboard]);
-
-  const record = (actionType: string) => {
-    if (recordAction.isPending) return;
-    recordAction.mutate({
-      action_type: actionType,
-      asset_id: primary?.id,
-      destination_url: primary?.target_url,
-      metadata: {
-        source: "content_drop_detail",
-      },
-    }, {
-      onSuccess: (payload: unknown) => {
-        const action = ((payload as { data?: { points_awarded?: number; promoshare_entries_awarded?: number } })?.data || {});
-        const pays = releasePaysForAction(actionType);
-        const items: RewardItem[] = [
-          { label: "Opened", value: "Original opened with attribution", kind: "status" },
-          {
-            label: pays ? "Counts" : "Does not pay",
-            value: pays
-              ? `+${Number(action.points_awarded ?? 0)} contribution value`
-              : "Distribution recorded; this action has no configured payout",
-            kind: "points",
-          },
-        ];
-        if (pays && fundedGems > 0) items.push({ label: "Funded reward", value: `Up to ${fundedGems} Gems after claim or RSVP`, kind: "gems", pending: true });
-        setReceipt({ action: actionType, items });
-        recordJourneyEvent(session?.access_token, {
-          event_name: "content_contribution_recorded",
-          journey_stage: "first_value",
-          object_type: "content_drop",
-          object_id: id,
-          metadata: { action_type: actionType, points: Number(action.points_awarded ?? 0) },
-        });
-      },
-    });
-  };
 
   if (dropQuery.isLoading) {
     return <div className="p-8 text-muted-foreground">{t("dropDetail.loading")}</div>;
@@ -159,19 +109,6 @@ export default function ContentDropDetail() {
   return (
     <div className="min-h-screen bg-[#070707] text-white">
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        {receipt ? (
-          <div className="mb-6">
-            <ProofReceipt
-              title={t("dropDetail.receiptTitle")}
-              description={t("dropDetail.receiptCopy", { action: receipt.action })}
-              items={receipt.items}
-              nextHref="/content-drops"
-              nextLabel={t("dropDetail.another")}
-              secondaryHref="/wallet"
-              secondaryLabel={t("dropDetail.kept")}
-            />
-          </div>
-        ) : null}
         <Button asChild variant="ghost" className="mb-5 text-white/65 hover:bg-white/10 hover:text-white">
           <Link to="/content-drops"><ArrowLeft className="mr-2 h-4 w-4" />{t("drops.browse")}</Link>
         </Button>
@@ -197,7 +134,7 @@ export default function ContentDropDetail() {
                   <span className="mb-5 grid h-14 w-14 place-items-center rounded-full border border-white/35 bg-black/45"><Play className="h-5 w-5 fill-white" /></span>
                   <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">{t("drops.signal")}</p>
                   <h1 className="mt-3 max-w-4xl font-sans text-5xl font-black uppercase leading-[0.86] tracking-[-0.065em] sm:text-7xl">{drop.title}</h1>
-                  <p className="mt-5 max-w-2xl text-base leading-7 text-white/60">{drop.description || t("dropDetail.defaultCopy")}</p>
+                  <p className="mt-5 max-w-2xl text-base leading-7 text-white/60">{drop.description || ""}</p>
                   <PieceAllocationEvidence scope="content" />
                 </div>
               </div>
@@ -245,56 +182,18 @@ export default function ContentDropDetail() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="grid gap-3">
-                <OpportunityTerms
-                  dark
-                  className="mb-2"
-                  cost="Free"
-                  reward={[pointsPerAction > 0 ? `${pointsPerAction} configured contribution value` : null, entriesPerAction > 0 ? `${entriesPerAction} possible reward entr${entriesPerAction === 1 ? "y" : "ies"}` : null, fundedGems > 0 ? `up to ${fundedGems} Gems after an eligible consequence` : null].filter(Boolean).join(" + ") || "No configured reward"}
-                  funding={drop?.linked_moment_id ? "Linked Moment pool" : "Activation allocation"}
-                  proof="Attributed contribution"
-                  settlement="After review"
-                />
-                <div className="mb-2 grid grid-cols-3 gap-2">
-                  {[
-                    [kindMeta?.verb || "Open", "The original"],
-                    ["Catch", "Room or perk"],
-                    ["Earn", "After that consequence"],
-                  ].map(([label, detail], index) => (
-                    <div key={label} className="rounded-xl bg-black/30 p-3">
-                      <p className="text-[9px] font-black text-primary">0{index + 1}</p>
-                      <p className="mt-2 text-sm font-bold">{label}</p>
-                      <p className="text-[9px] text-white/35">{detail}</p>
-                    </div>
-                  ))}
-                </div>
-                {recordAction.isError ? <p role="alert" className="text-sm text-red-200">{localizedText("reliability.the-original-opened-but-your.5503220")}</p> : null}
-                {recordAction.isPending ? <p role="status" className="text-sm text-white/60">{localizedText("reliability.recording-contribution.6c34712")}</p> : null}
                 {release?.kind === "song" && drop.status === "active" && (
                   <Button asChild><Link to={'/music?song='+drop.id}>{musicCopy(locale).music} ♪</Link></Button>
                 )}
                 {primary?.target_url && (
                   <Button asChild className="justify-between">
-                    <a href={primary.target_url} target="_blank" rel="noreferrer" onClick={() => release?.kind !== "song" && session?.access_token && record("click")}>
+                    <a href={primary.target_url} target="_blank" rel="noreferrer">
                       {kindMeta ? kindMeta.openLabel : t("dropDetail.openOriginal")}
                       <ExternalLink className="h-4 w-4" />
                     </a>
                   </Button>
                 )}
-                {consequences.map((item) => (
-                  <Button key={item.id} asChild variant="outline" className="justify-between border-white/15 bg-black/25 text-white hover:bg-white/10 hover:text-white">
-                    <Link to={item.href}>
-                      {item.label}
-                      <ArrowLeft className="h-4 w-4 rotate-180" />
-                    </Link>
-                  </Button>
-                ))}
-                {!session?.access_token ? (
-                  <p className="rounded-xl border border-white/10 bg-black/25 p-4 text-sm text-white/50">
-                    {t("dropDetail.signIn")}
-                  </p>
-                ) : (
-                  <p className="text-xs leading-5 text-white/40">Distribution can still matter even when it does not pay. This Drop only awards value for the actions its terms explicitly configure; opening, sharing, referral and the final consequence remain separate records.</p>
-                )}
+                <p className="text-xs leading-5 text-white/55">{releaseReadCopy(locale).recordingUnavailable}</p>
               </CardContent>
             </Card>
 

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMusicLibrary } from "./library";
 import type { Song } from "./model";
 const Player = lazy(() => import("./Player"));
 const Context = createContext<{
@@ -20,19 +21,30 @@ export const usePlayer = () => useContext(Context);
 // Keep the same provider frame mounted across discovery and cultural routes.
 // End the session on identity changes and before entering private workflows.
 export function MusicSession({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
+  const { session, user, loading } = useAuth();
+  const actor=session?.user?.id??null;
+  const ready=!loading&&(user?.id??null)===actor;
   const { pathname } = useLocation();
   const [songs, queue] = useState<Song[]>([]);
+  const [queueOwner,setQueueOwner]=useState<string|null>(null);
   const [current, move] = useState("");
-  const index = songs.findIndex((s) => s.id === current);
   const browse =
-    /^\/(music|content-drops|moments|discover|scenes|venues|profile|today|home|creators|search)(\/|$)/.test(
+    pathname === "/" || /^\/(music|content-drops|moments|discover|scenes|venues|profile|today|home|creators|search|for-you)(\/|$)/.test(
       pathname,
     );
+  const {query}=useMusicLibrary(browse&&ready&&queueOwner===actor&&songs.length>0);
+  const active=ready&&browse&&queueOwner===actor&&query.data
+    ? songs.flatMap(song=>query.data!.songs.find(s=>s.id===song.id&&(!s.ends_at||Date.parse(s.ends_at)>Date.now()))??[])
+    : [];
+  const index=active.findIndex(s=>s.id===current);
   useEffect(() => {
     move("");
     queue([]);
-  }, [session?.user.id, browse]);
+    setQueueOwner(actor);
+  }, [actor, browse,ready]);
+  useEffect(()=>{
+    if(songs.length&&query.data&&index<0){move("");queue([]);}
+  },[query.data,index,songs.length]);
   useEffect(() => {
     if (!songs.length) return;
     const expiry = Math.min(
@@ -60,17 +72,19 @@ export function MusicSession({ children }: { children: ReactNode }) {
       value={{
         current,
         start: (items, id) => {
+          if(!ready||!browse||!items.some(song=>song.id===id&&(!song.ends_at||Date.parse(song.ends_at)>Date.now())))return;
+          setQueueOwner(actor);
           queue(items);
           move(id);
         },
       }}
     >
       {children}
-      {browse && index >= 0 && (
+      {index >= 0 && (
         <Suspense fallback={null}>
           <div className="mu-dock">
             <Player
-              songs={songs}
+              songs={active}
               index={index}
               move={move}
               close={() => {

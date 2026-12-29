@@ -21,3 +21,14 @@ it("no invented timezone or invalid date, and retries an honest empty state",()=
  render(withI18n(<MemoryRouter><FeedStream items={[]} isLoading={false} onRefresh={refresh}/></MemoryRouter>));
  expect(screen.getByText("No matching listings yet")).toBeVisible();fireEvent.click(screen.getByRole("button",{name:"Refresh"}));expect(refresh).toHaveBeenCalledOnce();
 });
+it("music card is woven among actual inventory with exact song link and no reward",()=>{
+ const songId="00000000-0000-4000-8000-000000000003",publisher="00000000-0000-4000-8000-000000000001";
+ const song={id:songId,publisher,title:"Synthetic release",artist:"Fixture artist",genre:null,url:"https://example.invalid/song",cover:null,moment:null,votes:90,voted:false,following:true};
+ render(withI18n(<MemoryRouter><FeedStream items={[product("JMD",100,"one"),product("JMD",200,"two"),product("JMD",300,"three")]} songs={[song]} isLoading={false}/></MemoryRouter>));
+ const link=screen.getByRole("link",{name:/Synthetic release/});
+ expect(link).toHaveAttribute("href","/music?song="+songId);
+ expect(link).toHaveTextContent("Fixture artist");
+ expect(link).not.toHaveTextContent("90");
+ expect(link).not.toHaveTextContent(/Gem|Points|reward/i);
+ expect(screen.getAllByRole("link").map(l=>l.getAttribute("href")).filter(x=>x?.startsWith("/shop")||x?.startsWith("/music"))).toEqual(["/shop/one","/shop/two","/music?song="+songId,"/shop/three"]);
+});

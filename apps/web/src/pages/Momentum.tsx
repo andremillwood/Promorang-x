@@ -305,7 +305,7 @@ export default function Momentum() {
       stepNumber: "01",
       icon: RadioTower,
       kicker: "Signal",
-      title: topSignal?.title || "No active drop",
+      title: topSignal?.title || (dropsQuery.isLoading || dropsQuery.isError ? webT("reliability.releases-could-not-be-loaded.44c9bbc") : "No active drop"),
       detail: "Creator content asset open for live distribution.",
       active: true,
     },
@@ -396,7 +396,7 @@ export default function Momentum() {
               {/* Integrated Hero Metric Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-[420px] shrink-0 pt-2 lg:pt-0">
                 {[
-                  { label: webT("brandDash.signals"), value: drops.length, icon: RadioTower, color: "text-primary" },
+                  { label: webT("brandDash.signals"), value: dropsQuery.isLoading || dropsQuery.isError ? "—" : drops.length, icon: RadioTower, color: "text-primary" },
                   { label: "Landings", value: activeMoments.length, icon: MapPin, color: "text-amber-500" },
                   { label: webT("web.entries"), value: promoShareTotals.entries, icon: Ticket, color: "text-accent" },
                   { label: "Markets", value: pieces.length, icon: WalletCards, color: "text-emerald-500" },
@@ -477,7 +477,7 @@ export default function Momentum() {
                   </p>
                 </div>
                 <Button asChild variant="ghost" size="sm" className="text-xs font-semibold hover:text-primary">
-                  <Link to="/content-drops">All drops ({drops.length})</Link>
+                  <Link to="/content-drops">{webT("drops.browse")}{dropsQuery.isLoading || dropsQuery.isError ? "" : ` (${drops.length})`}</Link>
                 </Button>
               </div>
 
@@ -487,7 +487,11 @@ export default function Momentum() {
                     <Skeleton key={item} className="h-32 rounded-xl bg-card/80" />
                   ))}
 
-                {!dropsQuery.isLoading && drops.length === 0 && (
+                {dropsQuery.isError && <div className="rounded-xl border border-border/80 p-4 text-center">
+                  <p role="status">{webT("reliability.releases-could-not-be-loaded.44c9bbc")}</p>
+                  <Button type="button" variant="outline" className="mt-3" onClick={() => dropsQuery.refetch()}>{webT("common.tryAgain")}</Button>
+                </div>}
+                {!dropsQuery.isError && !dropsQuery.isLoading && drops.length === 0 && (
                   <div className="rounded-xl border border-dashed border-border/80 p-8 text-center">
                     <RadioTower className="mx-auto h-8 w-8 text-muted-foreground/60 mb-2" />
                     <p className="text-sm font-semibold text-foreground">No active content drops</p>

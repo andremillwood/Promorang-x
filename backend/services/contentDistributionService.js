@@ -1,5 +1,6 @@
 const { supabase } = require('../lib/supabase');
 const promoShareService = require('./promoShareService');
+const { draftInput, assetInput, publicationMetadata, ReleaseInputError } = require('./releasePublicationAuthority');
 
 const ACTION_WEIGHTS = {
   impression: 0.05,
@@ -113,33 +114,7 @@ function releaseRewardDefaults(payload) {
 async function createCampaign(ownerId, payload) {
   if (!supabase) throw new Error('Database not available');
 
-  const draft = {
-    ...payload,
-    metadata: payload.metadata || {},
-  };
-  const release = isReleaseCampaign(draft);
-  const { rewards, promo } = release ? releaseRewardDefaults(draft) : {
-    rewards: payload.reward_config || {},
-    promo: payload.promoshare_config || {},
-  };
-
-  const insertPayload = {
-    owner_id: ownerId,
-    sponsor_id: isUuid(payload.sponsor_id) ? payload.sponsor_id : null,
-    linked_moment_id: isUuid(payload.linked_moment_id) ? payload.linked_moment_id : null,
-    title: payload.title,
-    description: payload.description || null,
-    objective_type: payload.objective_type || 'engagement',
-    status: payload.status || 'draft',
-    starts_at: payload.starts_at || null,
-    ends_at: payload.ends_at || null,
-    reward_config: rewards,
-    promoshare_config: promo,
-    attribution_config: payload.attribution_config || {},
-    budget_amount: Number(payload.budget_amount || 0),
-    budget_currency: payload.budget_currency || 'USD',
-    metadata: payload.metadata || {}
-  };
+  const insertPayload = { ...draftInput(payload), owner_id: ownerId };
 
   const { data, error } = await supabase
     .from('content_distribution_campaigns')
@@ -151,7 +126,7 @@ async function createCampaign(ownerId, payload) {
   return data;
 }
 
-async function updateCampaignStatus(campaignId, status, actorId) {
+async function updateCampaignStatus(campaignId, status, actorId, rightsConfirmed = false) {
   if (!supabase) throw new Error('Database not available');
 
   const allowedStatuses = new Set(['draft', 'active', 'paused', 'completed', 'cancelled']);
@@ -161,9 +136,18 @@ async function updateCampaignStatus(campaignId, status, actorId) {
   if (!campaign) throw new Error('Content distribution campaign not found');
   if (campaign.owner_id !== actorId) throw new Error('Not authorized to manage this campaign');
 
+  const patch = { status, updated_at: new Date().toISOString() };
+  if (status === 'active') {
+    const assets = await supabase.from('content_distribution_assets')
+      .select('id,campaign_id,title,description,asset_type,target_url,media_url,status')
+      .eq('campaign_id',campaignId).eq('status','active').limit(12);
+    if (assets.error) throw assets.error;
+    patch.metadata = publicationMetadata(campaign, assets.data, rightsConfirmed);
+  }
+
   const { data, error } = await supabase
     .from('content_distribution_campaigns')
-    .update({ status, updated_at: new Date().toISOString() })
+    .update(patch)
     .eq('id', campaignId)
     .eq('owner_id', actorId)
     .select()
@@ -180,21 +164,11 @@ async function addAsset(campaignId, payload, actorId) {
   if (!campaign) throw new Error('Content distribution campaign not found');
   if (campaign.owner_id !== actorId) throw new Error('Not authorized to manage this campaign');
 
+  if (campaign.status !== 'draft') throw new ReleaseInputError('Attach content while the release is a draft',409);
+  const nextAsset = assetInput(payload);
   const { data, error } = await supabase
     .from('content_distribution_assets')
-    .insert({
-      campaign_id: campaignId,
-      content_item_id: isUuid(payload.content_item_id) ? payload.content_item_id : null,
-      creator_id: isUuid(payload.creator_id) ? payload.creator_id : null,
-      title: payload.title,
-      description: payload.description || null,
-      asset_type: payload.asset_type || 'content',
-      target_url: payload.target_url || null,
-      media_url: payload.media_url || null,
-      status: payload.status || 'active',
-      attribution_slug: payload.attribution_slug || null,
-      metadata: payload.metadata || {}
-    })
+    .insert({ ...nextAsset, campaign_id: campaignId })
     .select()
     .single();
 

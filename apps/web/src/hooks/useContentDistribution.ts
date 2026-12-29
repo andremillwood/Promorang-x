@@ -1,7 +1,9 @@
+import { useEffect,useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import type { ContentContext } from "@promorang/shared";
 
 export type ContentDistributionAsset = {
@@ -105,93 +107,165 @@ async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
   return response.json();
 }
 
+// Public results are account-aware (blocks); never reuse another user's cache
+// or silently read as guest during a session transition or auth error.
+function useReleaseReadScope() {
+  const { session, user, loading } = useAuth();
+  const actor = session?.user?.id ?? null;
+  const ready = !loading && (user?.id ?? null) === actor && (!actor || !!session?.access_token);
+  const key = ready ? (actor || "guest") : "pending";
+  async function read<T>(path: string): Promise<T> {
+    if (!ready) throw new ContentDistributionRequestError("Release source unavailable", 503);
+    const before = await supabase.auth.getSession();
+    const current = before.data.session;
+    if (before.error || (current?.user?.id ?? null) !== actor || (actor && !current?.access_token)) {
+      throw new ContentDistributionRequestError("Release source unavailable", 503);
+    }
+    const data = await apiFetch<T>(path, { token: current?.access_token });
+    const after = await supabase.auth.getSession();
+    if (after.error || (after.data.session?.user?.id ?? null) !== actor) {
+      throw new ContentDistributionRequestError("Release source unavailable", 503);
+    }
+    return data;
+  }
+  return { actor, key, ready, read };
+}
+
+// Release publication is personal to the verified actor, not an action
+// on behalf of a managed client. Workspace switches invalidate an attempt.
+export function useReleaseOwnerScope() {
+  const { session, user, loading, activeOrgId, agencyClients, organizations } = useAuth();
+  const actor = session?.user?.id ?? null;
+  const managed = Boolean(activeOrgId && ((agencyClients||[]).some(client=>client.id===activeOrgId) || !(organizations||[]).some(org=>org.id===activeOrgId)));
+  const ready = !loading && !!actor && user?.id===actor && !!session?.access_token && !managed;
+  const key = ready ? JSON.stringify([actor,activeOrgId||null]) : managed ? "managed" : "unavailable";
+  const current = useRef({key,ready});
+  current.current={key,ready};
+  useEffect(()=>{current.current={key,ready};return()=>{current.current={key,ready:false};};},[key,ready]);
+  const isCurrent=(expected:string)=>current.current.ready&&current.current.key===expected;
+  async function request<T>(path:string,options:ApiOptions={}) {
+    if (!isCurrent(key)) throw new ContentDistributionRequestError("Release source unavailable",503);
+    const before=await supabase.auth.getSession();
+    const verified=before.data.session;
+    if (!isCurrent(key)||before.error||verified?.user?.id!==actor||!verified?.access_token)
+      throw new ContentDistributionRequestError("Release source unavailable",503);
+    const data=await apiFetch<T>(path,{...options,token:verified.access_token});
+    const after=await supabase.auth.getSession();
+    if (!isCurrent(key)||after.error||after.data.session?.user?.id!==actor)
+      throw new ContentDistributionRequestError("Release source unavailable",503);
+    return data;
+  }
+  return {actor,managed,ready,loading,key,isCurrent,request};
+}
+
 export function useContentDrops(status = "active") {
-  return useQuery({
-    queryKey: ["content-drops", status],
+  const scope = useReleaseReadScope();
+  const query = useQuery({
+    queryKey: ["content-drops", status, scope.key],
     queryFn: async () => {
-      const payload = await apiFetch<{ success: boolean; data: ContentDistributionCampaign[] }>(
-        `/content-distribution/campaigns?status=${status}`
+      const payload = await scope.read<{ success: boolean; data: ContentDistributionCampaign[] }>(
+        `/content-distribution/campaigns?status=${encodeURIComponent(status)}`
       );
       return payload.data;
     },
+    enabled: scope.ready,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return { ...query, isLoading: !scope.ready || query.isLoading, data: scope.ready && !query.error ? query.data : undefined };
 }
 
 export function useMyContentDrops(status = "all") {
-  const { session } = useAuth();
-
-  return useQuery({
-    queryKey: ["my-content-drops", status, session?.user?.id],
+  const scope = useReleaseOwnerScope();
+  const query = useQuery({
+    queryKey: ["my-content-drops", status, scope.key],
     queryFn: async () => {
-      const payload = await apiFetch<{ success: boolean; data: ContentDistributionCampaign[] }>(
-        `/content-distribution/me/campaigns?status=${status}`,
-        { token: session?.access_token }
+      const payload = await scope.request<{ success: boolean; data: ContentDistributionCampaign[] }>(
+        `/content-distribution/me/campaigns?status=${encodeURIComponent(status)}`
       );
       return payload.data;
     },
-    enabled: !!session?.access_token,
+    enabled: scope.ready,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return { ...query, isLoading:scope.loading||query.isLoading, managed:scope.managed, data: scope.ready && !query.error ? query.data : undefined };
 }
 
 export function useContentDrop(campaignId?: string) {
-  return useQuery({
-    queryKey: ["content-drop", campaignId],
+  const scope = useReleaseReadScope();
+  const query = useQuery({
+    queryKey: ["content-drop", campaignId, scope.key],
     queryFn: async () => {
-      const payload = await apiFetch<{ success: boolean; data: ContentDistributionCampaign }>(
-        `/content-distribution/campaigns/${campaignId}`
+      const payload = await scope.read<{ success: boolean; data: ContentDistributionCampaign }>(
+        `/content-distribution/campaigns/${encodeURIComponent(campaignId || "")}`
       );
       return payload.data;
     },
-    enabled: !!campaignId,
+    enabled: scope.ready && !!campaignId,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return { ...query, isLoading: !scope.ready || query.isLoading, data: scope.ready && !query.error ? query.data : undefined };
 }
 
 export function useContentDropContext(campaignId?: string) {
-  const { session } = useAuth();
-  return useQuery({
-    queryKey: ["content-drop-context", campaignId, session?.user?.id],
+  const scope = useReleaseReadScope();
+  const query = useQuery({
+    queryKey: ["content-drop-context", campaignId, scope.key],
     queryFn: async () => {
-      const payload = await apiFetch<{ success: boolean; data: ContentContext }>(`/content-distribution/campaigns/${campaignId}/context`, { token: session?.access_token });
+      const payload = await scope.read<{ success: boolean; data: ContentContext }>(`/content-distribution/campaigns/${encodeURIComponent(campaignId || "")}/context`);
       return payload.data;
     },
-    enabled: !!campaignId,
+    enabled: scope.ready && !!campaignId,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return { ...query, isLoading: !scope.ready || query.isLoading, data: scope.ready && !query.error ? query.data : undefined };
 }
 
 export function useContentDropLeaderboard(campaignId?: string) {
-  return useQuery({
-    queryKey: ["content-drop-leaderboard", campaignId],
+  const scope = useReleaseReadScope();
+  const query = useQuery({
+    queryKey: ["content-drop-leaderboard", campaignId, scope.key],
     queryFn: async () => {
-      const payload = await apiFetch<{ success: boolean; data: ContentDistributionLeaderboardRow[] }>(
-        `/content-distribution/campaigns/${campaignId}/leaderboard`
+      const payload = await scope.read<{ success: boolean; data: ContentDistributionLeaderboardRow[] }>(
+        `/content-distribution/campaigns/${encodeURIComponent(campaignId || "")}/leaderboard`
       );
       return payload.data;
     },
-    enabled: !!campaignId,
+    enabled: scope.ready && !!campaignId,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return { ...query, isLoading: !scope.ready || query.isLoading, data: scope.ready && !query.error ? query.data : undefined };
 }
 
 export function useCreateContentDrop() {
-  const { session } = useAuth();
+  const scope=useReleaseOwnerScope();
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
     mutationFn: (body: Record<string, unknown>) =>
-      apiFetch<{ success: boolean; data: ContentDistributionCampaign }>("/content-distribution/campaigns", {
+      scope.request<{ success: boolean; data: ContentDistributionCampaign }>("/content-distribution/campaigns", {
         method: "POST",
-        token: session?.access_token,
         body,
       }),
-    onSuccess: () => {
+    onMutate:()=>({key:scope.key}),
+    onSuccess: (_data,_vars,context) => {
       queryClient.invalidateQueries({ queryKey: ["content-drops"] });
       queryClient.invalidateQueries({ queryKey: ["my-content-drops"] });
+      if(!context||!scope.isCurrent(context.key))return;
       toast({
         title: "Release record created",
         description: "The release record is saved. Publishing is complete only after its asset is attached and the record is activated.",
       });
     },
-    onError: (error: Error) => {
+    onError: (error: Error,_vars,context) => {
+      if(!context||!scope.isCurrent(context.key))return;
       toast({
         title: "Drop creation failed",
         description: error.message,
@@ -202,17 +276,16 @@ export function useCreateContentDrop() {
 }
 
 export function useUpdateContentDropStatus() {
-  const { session } = useAuth();
+  const scope=useReleaseOwnerScope();
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ campaignId, status }: { campaignId: string; status: ContentDistributionCampaign["status"] }) =>
-      apiFetch<{ success: boolean; data: ContentDistributionCampaign }>(
+    mutationFn: ({ campaignId, status, rightsConfirmed }: { campaignId: string; status: ContentDistributionCampaign["status"]; rightsConfirmed?: boolean }) =>
+      scope.request<{ success: boolean; data: ContentDistributionCampaign }>(
         `/content-distribution/campaigns/${campaignId}/status`,
         {
           method: "PATCH",
-          token: session?.access_token,
-          body: { status },
+            body: { status, ...(rightsConfirmed === true ? {rights_confirmed:true} : {}) },
         }
       ),
     onSuccess: (_data, variables) => {
@@ -224,17 +297,16 @@ export function useUpdateContentDropStatus() {
 }
 
 export function useAddContentDropAsset() {
-  const { session } = useAuth();
+  const scope=useReleaseOwnerScope();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ campaignId, body }: { campaignId: string; body: Record<string, unknown> }) =>
-      apiFetch<{ success: boolean; data: ContentDistributionAsset }>(
+      scope.request<{ success: boolean; data: ContentDistributionAsset }>(
         `/content-distribution/campaigns/${campaignId}/assets`,
         {
           method: "POST",
-          token: session?.access_token,
-          body,
+            body,
         }
       ),
     onSuccess: (_data, variables) => {

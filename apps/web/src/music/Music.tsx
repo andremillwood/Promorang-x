@@ -1,40 +1,20 @@
+import { useReleaseOwnerScope } from "@/hooks/useContentDistribution";
 import { MusicEmail } from "./MusicEmail";
 import { useState, useEffect } from "react";
 import { Link, useHref, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
-import { supabase } from "@/integrations/supabase/client";
 import { musicCopy } from "../i18n/music-copy";
 import { usePlayer } from "./Session";
 import {
   chart,
   playerSource,
   secureLink,
-  type Library,
   type Song,
 } from "./model";
 import "./music.css";
 
-// Narrow RPC boundary until generated Supabase declarations include the migration.
-type Reply<T> = PromiseLike<{ data: T | null; error: unknown }>;
-const musicDb = supabase as unknown as {
-  rpc(fn: "music_library"): Reply<Library>;
-  rpc(
-    fn: "music_action",
-    args: {
-      action: string;
-      target: string | null;
-      name: string | null;
-      tracks: string[] | null;
-    },
-  ): Reply<string>;
-};
-async function readLibrary() {
-  const { data, error } = await musicDb.rpc("music_library");
-  if (error || !data) throw error || new Error();
-  return data;
-}
+import { useMusicLibrary, recordMusicAction } from "./library";
 
 function Cover({ song }: { song: Song }) {
   const [failed, setFailed] = useState(false);
@@ -65,8 +45,9 @@ function Cover({ song }: { song: Song }) {
 }
 
 export default function Music() {
-  const { session, activeRole } = useAuth();
-  const user = session?.user.id;
+  const { session, roles } = useAuth();
+  const publisherScope=useReleaseOwnerScope();
+  const {actor:user,ready,query}=useMusicLibrary();
   const { locale } = useI18n();
   const t = musicCopy(locale);
   const [params, setParams] = useSearchParams();
@@ -79,12 +60,6 @@ export default function Music() {
   const [message, notify] = useState(""),
     [busy, setBusy] = useState(false);
   const base = useHref("/music");
-  const query = useQuery({
-    queryKey: ["music-library", user || null],
-    queryFn: readLibrary,
-    refetchInterval: 60000,
-    retry: 1,
-  });
   useEffect(() => {
     select([]);
     rename("");
@@ -96,16 +71,16 @@ export default function Music() {
     setParams(next);
   }
   async function act(action: string, target?: string) {
+    if(!ready||!user)return;
     setBusy(true);
     notify("");
     try {
-      const { data: result, error } = await musicDb.rpc("music_action", {
+      const result = await recordMusicAction(user, {
         action,
         target: target || null,
         name: action === "publish" ? name.trim() : null,
         tracks: action === "publish" ? selection : null,
       });
-      if (error || !result) throw error || new Error();
       if (action === "publish") {
         select([]);
         rename("");
@@ -157,7 +132,7 @@ export default function Music() {
     ? songs.filter((s) => s.id === single)
     : artist
       ? songs.filter(
-          (s) => s.publisher === artist && s.artist === params.get("name"),
+          (s) => s.publisher === artist && (!params.has("name")||s.artist === params.get("name")),
         )
       : params.has("list")
         ? resolve(list?.tracks || [])
@@ -197,9 +172,7 @@ export default function Music() {
     <section className={"mu" + (current ? " mu-active" : "")}>
       <header>
         <h1>{t.music}</h1>
-        {["brand", "merchant", "agency", "host", "admin"].includes(
-          String(activeRole),
-        ) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
+        {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
       </header>
       <nav aria-label={t.music}>
         {detail ? (
@@ -305,7 +278,7 @@ export default function Music() {
           </select>
         </>
       )}
-      {detail && (
+      {detail && (!single || !visible.length) && (
         <header>
           <h2>{heading || t.missing}</h2>
           {list && (
@@ -341,7 +314,7 @@ export default function Music() {
         </div>
       ) : (
         <>
-          {!detail && tab === "latest" && visible.length > 0 && (
+          {!detail && tab === "latest" && !search && visible.length >= 4 && (
             <>
               <h2>{t.latest}</h2>
               <div className="mu-shelf">
@@ -413,9 +386,7 @@ export default function Music() {
                       {s.voted ? "✓ " + t.voted : t.vote}
                     </button>
                   )}
-                  <small>
-                    {s.votes} {t.votes}
-                  </small>
+                  {(isChart || s.votes > 0) && <small>{s.votes} {t.votes}</small>}
                 </div>
               </div>
               <div className="mu-chips">

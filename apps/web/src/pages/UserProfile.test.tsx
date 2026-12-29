@@ -10,6 +10,7 @@ const fixture = vi.hoisted(() => ({
   profileError:false, tabError:false, statsError:false,
 }));
 vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>fixture.auth}));
+vi.mock("@/music/library",()=>({useMusicLibrary:()=>({query:{data:{songs:[]},isError:false}})}));
 vi.mock("@/lib/account-profile",()=>({fetchProfileRow:async (_:unknown, id:string)=>fixture.profileError?{error:new Error("fail")}:{data:{user_id:id,full_name:id==="own"?"Sample Person":"Other Person",location:"Kingston",bio:"Music and culture"},error:null}}));
 vi.mock("@/components/pioneer/VerifiedPioneerBadge",()=>({default:()=>null}));
 vi.mock("@/components/FollowButton",()=>({FollowButton:()=> <button>Follow</button>}));
