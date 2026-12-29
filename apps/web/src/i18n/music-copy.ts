@@ -1,5 +1,19 @@
 export const AUDIOMACK = "Audiomack";
 const en = {
+  browse: "Discover",
+  picks: "Jamaica • PROMORANG picks",
+  curated: "Curated by PROMORANG",
+  unclaimed: "Unclaimed artist page",
+  request: "Request this artist page",
+  loginClaim: "Sign in to claim this artist page",
+  proof: "Use a confirmed account. Share a public link showing your role. We verify control independently before approval.",
+  evidence: "Public evidence URL",
+  submit: "Submit for review",
+  pending: "Pending review",
+  declined: "Request declined",
+  managed: "Verified representative",
+  official: "Official video",
+
   music: "Music",
   mail: "Music email preferences",
   socialDigest: "Up to one daily update on votes and playlist additions for songs you publish.",
@@ -66,6 +80,20 @@ const en = {
   artistPage: "Artist releases",
 };
 const es: typeof en = {
+  browse: "Explorar",
+  picks: "Jamaica • Selección de PROMORANG",
+  curated: "Selección de PROMORANG",
+  unclaimed: "Página de artista sin reclamar",
+  request: "Solicitar esta página",
+  loginClaim: "Inicia sesión para reclamar esta página",
+  proof: "Usa una cuenta confirmada. Comparte un enlace público que demuestre tu función. Verificamos el control antes de aprobar.",
+  evidence: "URL pública de evidencia",
+  submit: "Enviar para revisión",
+  pending: "En revisión",
+  declined: "Solicitud rechazada",
+  managed: "Representante verificado",
+  official: "Vídeo oficial",
+
   music: "Música",
   mail: "Preferencias de correo de música",
   socialDigest: "Hasta un resumen diario de votos y listas para las canciones que publicas.",
@@ -132,6 +160,20 @@ const es: typeof en = {
   artistPage: "Lanzamientos del artista",
 };
 const pt: typeof en = {
+  browse: "Explorar",
+  picks: "Jamaica • Seleção PROMORANG",
+  curated: "Seleção PROMORANG",
+  unclaimed: "Página de artista sem responsável",
+  request: "Solicitar esta página",
+  loginClaim: "Entre para reivindicar esta página",
+  proof: "Use uma conta confirmada. Envie um link público que mostre sua função. Verificamos o controle antes de aprovar.",
+  evidence: "URL pública de comprovação",
+  submit: "Enviar para análise",
+  pending: "Em análise",
+  declined: "Solicitação recusada",
+  managed: "Representante verificado",
+  official: "Vídeo oficial",
+
   music: "Música",
   mail: "Preferências de email de música",
   socialDigest: "Até um resumo diário de votos e playlists das músicas que você publica.",

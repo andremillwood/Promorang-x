@@ -1,0 +1,7 @@
+# Jamaican editorial catalogue
+
+Editorial picks have no publisher account, campaign, advertising, automatic rewards or publisher mail. Store the official YouTube channel URL and video ID only after checking official artist provenance and an oEmbed iframe. Recheck before promotion. Disable a withdrawn video immediately with visible=false. Player access depends on the provider and region. Never copy audio or video. The web app uses a privacy-enhanced iframe and links to the original.
+
+For rollback, set visible=false on the affected music_private.picks before reverting the UI. Keep claims private. For the pilot check music_private.artist_requests daily via the restricted database console. Join artists on artist_id. Only consider pending requests. Treat evidence as untrusted. Verify authority independently through the official channel, require proof of control and confirm the public representative account. Never accept a public URL alone. Record the decision with music_private.review_artist(artist_id,member,true or false) inside an operator transaction. No public review RPC exists. Approval links a representative profile, preserves editorial credit and conveys no rights to the recording, financial settings or publishing role. Use existing publisher onboarding for release and campaign access.
+
+Run node tests/music/catalog.mjs with PGlite. Cover disabled inventory, private evidence, cross-user visibility, operator-only decisions, duplicate votes, mixed playlists and withdrawal.

@@ -95,14 +95,14 @@ export default function Music() {
     notify("");
     setParams(next);
   }
-  async function act(action: string, target?: string) {
+  async function act(action: string, target?: string, proof?: string) {
     setBusy(true);
     notify("");
     try {
       const { data: result, error } = await musicDb.rpc("music_action", {
         action,
         target: target || null,
-        name: action === "publish" ? name.trim() : null,
+        name: action === "publish" ? name.trim() : (proof ?? null),
         tracks: action === "publish" ? selection : null,
       });
       if (error || !result) throw error || new Error();
@@ -211,7 +211,7 @@ export default function Music() {
               aria-pressed={tab === x}
               onClick={() => go({ tab: x })}
             >
-              {t[x]}
+              {x === "latest" && songs.some((s) => s.curated) ? t.browse : t[x]}
             </button>
           ))
         )}
@@ -325,7 +325,66 @@ export default function Music() {
           )}
         </header>
       )}
-      {artist && source[0] && (
+      {artist && !single && source[0]?.curated && (
+        <div key={artist}>
+          <p>
+            {t.curated} ·{" "}
+            {source[0].manager ? (
+              <Link to={"/profile/" + source[0].manager}>{t.managed} ↗</Link>
+            ) : (
+              t.unclaimed
+            )}
+          </p>
+          {!source[0].manager &&
+            (!user ? (
+              <Link
+                to={
+                  "/auth?next=" +
+                  encodeURIComponent(base + "?" + params.toString())
+                }
+              >
+                {t.loginClaim} ↗
+              </Link>
+            ) : source[0].request_status ? (
+              <p role="status">
+                {source[0].request_status === "declined"
+                  ? t.declined
+                  : t.pending}
+              </p>
+            ) : (
+              <details>
+                <summary>{t.request}</summary>
+                <p>{t.proof}</p>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void act(
+                      "artist_request",
+                      artist,
+                      String(
+                        new FormData(e.currentTarget).get("evidence"),
+                      ).trim(),
+                    );
+                  }}
+                >
+                  <input
+                    name="evidence"
+                    aria-label={t.evidence}
+                    placeholder={t.evidence}
+                    required
+                    type="url"
+                    pattern="https://.+"
+                    maxLength={400}
+                  />
+                  <button disabled={busy} type="submit">
+                    {t.submit}
+                  </button>
+                </form>
+              </details>
+            ))}
+        </div>
+      )}
+      {artist && !single && source[0] && !source[0].curated && (
         <Link to={"/profile/" + artist}>{t.publisher} ↗</Link>
       )}
       {showLists ? (
@@ -343,7 +402,13 @@ export default function Music() {
         <>
           {!detail && tab === "latest" && visible.length > 0 && (
             <>
-              <h2>{t.latest}</h2>
+              <h2>
+                {visible.every((s) => s.curated)
+                  ? t.picks
+                  : visible.some((s) => s.curated)
+                    ? t.browse
+                    : t.latest}
+              </h2>
               <div className="mu-shelf">
                 {visible.slice(0, 10).map((s) => (
                   <button
@@ -353,7 +418,10 @@ export default function Music() {
                   >
                     <Cover song={s} />
                     <strong>{s.title}</strong>
-                    <small>{s.artist || t.unknown}</small>
+                    <small>
+                      {s.artist || t.unknown}
+                      {s.curated && " · " + t.curated}
+                    </small>
                   </button>
                 ))}
               </div>
@@ -395,6 +463,7 @@ export default function Music() {
                   ) : (
                     <Link to={"/profile/" + s.publisher}>{t.publisher}</Link>
                   )}
+                  {s.curated && <small>{t.curated}</small>}
                   <small>
                     {[
                       s.genre,
@@ -431,8 +500,25 @@ export default function Music() {
                 {s.moment && (
                   <Link to={"/moments/" + s.moment}>{t.moment} ↗</Link>
                 )}
-                <Link to={"/content-drops/" + s.id}>{t.release} ↗</Link>
-                {user && (
+                {s.curated ? (
+                  <>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      {t.official} ↗
+                    </a>
+                    {!artist && !s.manager && (
+                      <button
+                        onClick={() =>
+                          go({ artist: s.publisher, name: s.artist! })
+                        }
+                      >
+                        {t.request}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <Link to={"/content-drops/" + s.id}>{t.release} ↗</Link>
+                )}
+                {user && !s.curated && (
                   <button
                     disabled={busy}
                     onClick={() =>

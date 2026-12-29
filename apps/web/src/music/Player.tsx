@@ -32,7 +32,10 @@ export default function Player({
         </button>
         <div>
           <strong>{song.title}</strong>
-          <small>{song.artist || source?.name || t.unknown}</small>
+          <small>
+            {song.artist || source?.name || t.unknown}
+            {song.curated && " · " + t.curated}
+          </small>
         </div>
         <button
           disabled={index === songs.length - 1}
