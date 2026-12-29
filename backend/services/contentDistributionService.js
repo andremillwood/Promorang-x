@@ -38,8 +38,12 @@ function releasePaysForAction(actionType) {
   return RELEASE_PAYING_ACTIONS.has(action);
 }
 
+function isSongOpen(campaign, actionType) {
+  return campaign?.metadata?.release_kind === 'song' && ['click', 'open'].includes(String(actionType).toLowerCase());
+}
+
 function calculatePoints(actionType, campaign, metadata = {}) {
-  if (isReleaseCampaign(campaign) && !releasePaysForAction(actionType)) return 0;
+  if (isSongOpen(campaign, actionType) || (isReleaseCampaign(campaign) && !releasePaysForAction(actionType))) return 0;
 
   const rewards = campaign?.reward_config || {};
   const explicit = rewards?.points_by_action?.[actionType];
@@ -52,7 +56,7 @@ function calculatePoints(actionType, campaign, metadata = {}) {
 }
 
 function shouldAwardPromoShare(actionType, campaign) {
-  if (isReleaseCampaign(campaign) && !releasePaysForAction(actionType)) return false;
+  if (isSongOpen(campaign, actionType) || (isReleaseCampaign(campaign) && !releasePaysForAction(actionType))) return false;
 
   const config = campaign?.promoshare_config || {};
   if (config.enabled === false) return false;
@@ -225,7 +229,7 @@ async function recordAction(userId, payload) {
   }
 
   const actionType = payload.action_type || 'engage';
-  const pays = !isReleaseCampaign(campaign) || releasePaysForAction(actionType);
+  const pays = !isSongOpen(campaign, actionType) && (!isReleaseCampaign(campaign) || releasePaysForAction(actionType));
   const verified = pays && Boolean(VERIFIED_ACTIONS.has(actionType) || actionType === 'click' || actionType === 'open');
   const pointsAwarded = calculatePoints(actionType, campaign, payload.metadata);
   const promoshareEntries = shouldAwardPromoShare(actionType, campaign)

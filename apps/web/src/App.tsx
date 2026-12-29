@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { TourProvider } from "@/contexts/TourContext";
 import { DemoExperienceProvider } from "@/contexts/DemoExperienceContext";
+import { MusicSession } from "./music/Session";
 import { lazy, Suspense } from "react";
 import ScrollToHash from "./components/ScrollToHash";
 import RouteScrollManager from "./components/RouteScrollManager";
@@ -157,6 +158,7 @@ const UserProfile = lazy(() => import("./pages/UserProfile"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const PromoShare = lazy(() => import("./pages/PromoShare"));
 const CardDropClaim = lazy(() => import("./pages/CardDropClaim"));
+const Music = lazy(() => import("./music/Music"));
 const ContentDrops = lazy(() => import("./pages/ContentDrops"));
 const ContentDropDetail = lazy(() => import("./pages/ContentDropDetail"));
 const ShoppingCart = lazy(() => import("./pages/ShoppingCart"));
@@ -240,6 +242,7 @@ const App = () => (
                 <PromorangRolePilotHUD />
                 <WelcomeBackBrief />
                 <IntentGoalModal />
+                <MusicSession>
                 <ChunkErrorBoundary>
                   <Suspense fallback={<RouteLoading />}>
                   <Routes>
@@ -512,6 +515,7 @@ const App = () => (
                     <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
                     <Route path="/promoshare" element={<PromoShare />} />
                     <Route path="/claim-drop" element={<CardDropClaim />} />
+                    <Route path="/music" element={<Music />} />
                     <Route path="/content-drops" element={<ContentDrops />} />
                     <Route path="/content-drops/:id" element={<ContentDropDetail />} />
                     <Route path="/offers" element={<ProtectedRoute><OfferStudio /></ProtectedRoute>} />
@@ -568,6 +572,7 @@ const App = () => (
                 </Routes>
                 </Suspense>
                 </ChunkErrorBoundary>
+                </MusicSession>
               </DemoExperienceProvider>
               </MarketProvider>
             </BrowserRouter>
