@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api";
+import { ownerTodayCopy } from "@/i18n/owner-today-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -39,6 +40,7 @@ type Sale = {
 
 type ReceiptRow = {
   id: string;
+  merchant_id?: string | null;
   receipt_type: string;
   status: string;
   amount: number | string;
@@ -103,7 +105,8 @@ export function MerchantCommerceConsole(props: { onOpenProducts?: () => void; on
 }
 function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenProducts?: () => void; onOpenValidation?: () => void }) {
   const localizedText = useLocalizedText();
-  const { t: webT, formatNumber } = useWebI18n();
+  const { t: webT, formatNumber, locale } = useWebI18n();
+  const ownerCopy=ownerTodayCopy[locale]||ownerTodayCopy.en;
   const { session } = useAuth();
   const ownerId = session?.user?.id;
   const { toast } = useToast();
@@ -290,7 +293,25 @@ function MerchantCommerceOwner({ onOpenProducts, onOpenValidation }: { onOpenPro
   const isLoading = false;
 
   const reads = [salesQuery, receiptsQuery, liveOpsQuery, merchantPaymentOrders, directMethods, casesQuery];
-  if (!ownerId || !session?.access_token || reads.some((query) => query.isError)) return <section role="alert" className="rounded-sm border border-destructive/30 p-5"><h2 className="text-xl font-semibold">{localizedText("reliability.orders-could-not-be-loaded.db57347")}</h2><p className="mt-2 text-sm text-muted-foreground">{localizedText("reliability.refresh-the-order-queue-before.760d958")}</p><Button variant="outline" className="mt-3" disabled={reads.some((query) => query.isFetching)} onClick={() => void Promise.allSettled(reads.map((query) => query.refetch()))}>{localizedText("release.18")}</Button></section>;
+  if (!ownerId || !session?.access_token || reads.some((query) => query.isError)) {
+    // Keep every existing mutation locked on partial failure. Show only the
+    // independently returned, explicitly owner-bound pending receipt facts.
+    // An unavailable order/payment source is not an empty action queue.
+    const ownedReceipts=ownerId&&session?.access_token&&receiptsQuery.isSuccess&&Array.isArray(receiptsQuery.data)&&receiptsQuery.data.every(row=>row.merchant_id===ownerId)?receiptsQuery.data:null;
+    const pendingReview=ownedReceipts?.filter(row=>row.status==="pending"&&["claim","reservation","purchase","redemption"].includes(row.receipt_type))||[];
+    return <section className="space-y-4">
+      <div role="alert" className="rounded-sm border border-destructive/30 p-5">
+        <h2 className="text-xl font-semibold">{localizedText("reliability.orders-could-not-be-loaded.db57347")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{ownerCopy.readOnly}</p>
+        <Button variant="outline" className="mt-3" disabled={!ownerId||reads.some(query=>query.isFetching)} onClick={()=>void Promise.allSettled(reads.map(query=>query.refetch()))}>{localizedText("release.18")}</Button>
+      </div>
+      <section className="rounded-sm border border-border p-4" aria-label={ownerCopy.receiptList}>
+        <h3 className="font-semibold">{ownerCopy.receiptList}</h3>
+        {!ownedReceipts?<p className="mt-2 text-sm text-muted-foreground">{ownerCopy.receiptUnavailable}</p>:pendingReview.length===0?<p className="mt-2 text-sm text-muted-foreground">{ownerCopy.receiptNoPending}</p>:
+          <ul className="mt-2 divide-y divide-border">{pendingReview.slice(0,8).map(row=><li key={row.id} className="flex min-h-12 items-center justify-between gap-3 py-2"><span>{commerceReceiptType(webT,row.receipt_type)}</span><span className="text-sm text-muted-foreground">{commerceStatus(webT,row.status)}</span></li>)}</ul>}
+      </section>
+    </section>;
+  }
 
   if (reads.some(query => !query.isSuccess)) return <section aria-busy="true" className="space-y-3"><p role="status">{webT("common.loading")}</p><Skeleton className="h-32" /><Skeleton className="h-48" /></section>;
 

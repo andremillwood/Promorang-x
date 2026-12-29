@@ -88,7 +88,7 @@ describe("participant dashboard", () => {
     expect(within(calendar).getByRole("link", { name: /Kingston music/ })).toHaveAttribute("href", "/moments/kingston-music");
     expect(within(calendar).queryByText("Miami music")).not.toBeInTheDocument();
     expect(within(calendar).queryByText("Ended event")).not.toBeInTheDocument();
-    expect(calendar.querySelector(".participation-row--lead img")).toBeInTheDocument();
+    expect(calendar.querySelector(".participation-row--artwork img")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level:1 })).toHaveTextContent("Alex");
   });
   it("keeps independent local feed inventory visible when the private home read is unavailable or pending",()=> {

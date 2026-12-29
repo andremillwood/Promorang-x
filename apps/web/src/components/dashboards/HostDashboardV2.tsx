@@ -29,7 +29,7 @@ export function HostDashboardV2() {
       label: webT("findOrAsk.moments"),
       hint: "Create and manage experiences",
       icon: Calendar,
-      count: momentsLoading ? "Checking" : `${momentCount} ${momentCount === 1 ? "Moment" : "Moments"}`,
+      count: momentsLoading ? "Checking" : momentsError ? "—" : `${momentCount} ${momentCount === 1 ? "Moment" : "Moments"}`,
     },
     { id: "pulse", label: "Live arrivals", hint: "Open the Door Board", icon: Radio, count: "Operate" },
     { id: "review", label: webT("hostDash.proofReview"), hint: "Verify participation", icon: ShieldCheck, count: "Review" },
