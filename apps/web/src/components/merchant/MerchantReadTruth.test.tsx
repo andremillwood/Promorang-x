@@ -30,3 +30,14 @@ it("catalog owner change cannot render previous owner's cached product",async()=
 it("commerce waits for all six reads before enabling controls",async()=>{let release:()=>void;state.fetch.mockImplementation((url:string)=>url.endsWith("/direct-payment-methods")?new Promise(r=>{release=()=>r({ok:true,json:async()=>({methods:[]})})}):allReads(url));mount(<MerchantCommerceConsole/>);await waitFor(()=>expect(state.fetch).toHaveBeenCalledTimes(6));expect(state.fetch.mock.calls.every(([url])=>String(url).startsWith(API_BASE_URL+"/"))).toBe(true);expect(screen.getByRole("status")).toHaveTextContent("Loading");expect(screen.queryByText("Cash on pickup")).not.toBeInTheDocument();release!();await screen.findByText("Cash on pickup")});
 it("merchant payment methods failure does not falsely show disabled controls",async()=>{state.fetch.mockImplementation((url:string)=>url.endsWith("/direct-payment-methods")?response({success:false},false):allReads(url));mount(<MerchantCommerceConsole/>);await screen.findByRole("alert");expect(screen.queryByText("Cash on pickup")).not.toBeInTheDocument();expect(screen.queryByText("Nothing waiting")).not.toBeInTheDocument()});
 it("merchant values show explicit JMD and USD rather than an assumed single sum",async()=>{state.fetch.mockImplementation(allReads);mount(<MerchantCommerceConsole/>);await screen.findByText(/Commerce totals reflect only the returned records/);expect(screen.getAllByText(/JMD.*2,500/).length).toBeGreaterThan(0);expect(screen.getAllByText(/USD.*5/).length).toBeGreaterThan(0);expect(screen.queryByText(/USD.*2,505/)).not.toBeInTheDocument()});
+it("keeps explicitly owned pending receipt facts visible while all mutation controls stay locked on payment-order outage",async()=>{
+ state.fetch.mockImplementation((url:string)=>url.endsWith("/merchant-payment-orders")?response({success:false},false):
+ url.endsWith("/receipts")?response({receipts:[{id:"receipt-1",merchant_id:state.owner,status:"pending",receipt_type:"reservation",occurred_at:"2026-12-27T14:00:00Z",redemption_code:"PRIVATE_CODE",amount:2500,currency:"JMD"}]}):allReads(url));
+ mount(<MerchantCommerceConsole/>);
+ await screen.findByText("Pending receipts returned");
+ expect(screen.getByRole("alert")).toHaveTextContent("Record review only.");
+ expect(screen.getByText("Reservation")).toBeVisible();
+ expect(screen.queryByText("PRIVATE_CODE")).not.toBeInTheDocument();
+ expect(screen.queryByText("Cash on pickup")).not.toBeInTheDocument();
+ expect(screen.queryByText("Nothing waiting")).not.toBeInTheDocument();
+});

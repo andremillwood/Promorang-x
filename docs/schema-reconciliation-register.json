@@ -2171,6 +2171,272 @@
       "reference": "Dec28 2026 21:07 Jamaica live non-updatable commerce directory metadata: 19 exact selected fields, text visibility and boolean moment_exclusive, active public nonexclusive approved product sources only, expiry checked. Explicit projection excludes linked Moment fields, stock, variants and payment data. No DML or permission changes.",
       "checkedAt": "2026-12-29T02:07:00Z",
       "test": "backend/tests/unit/mobileFeedSafety.test.js; synthetic canonical published/blocked/partial/no raw fallback and product restrictions; no actual authenticated user read. Existing public directory metadata verified only."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"content_origin\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"ends_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"host_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"organizer_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"recurrence_enabled\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"recurrence_timezone\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"schedule_precision\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"starts_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"dynamic\",\"public\",\"moments\",\"or filter expression\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"moments\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"moments\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"commerce_receipts\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"commerce_receipts\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"commerce_receipts\",\"occurred_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"commerce_receipts\",\"receipt_type\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"commerce_receipts\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"commerce_receipts\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"commerce_receipts\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: authenticated SELECT with RLS own merchant_id or buyer, chosen filter merchant_id only rechecked, pending allowed receipt type constrained; exact id/merchant/type/status and occurred_at sort. No recipient/amount/credential/order detail or implied payment or fulfillment.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"merchant_products\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"merchant_products\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"merchant_products\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"merchant_products\",\"name\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"merchant_products\",\"updated_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"merchant_products\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"merchant_products\",null]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled, authenticated SELECT, owner merchant_id auth.uid() policy; explicit own merchant match and returned row recheck, minimal id/name/active fields and ordering, no stock/payment assumptions or raw metadata.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"category\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"description\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"image_url\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"location\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"max_participants\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"reward\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"updated_at\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"moments\",\"venue_name\"]",
+      "method": "live_catalog",
+      "reference": "2026-12-29 live catalog: RLS enabled and authenticated SELECT, owner host_id or organizer_id permissive and prepublication restricted; owner UUID validated before literal OR and every returned owner rechecked, actor session captured before and after. Exact projection/filters supported live, no raw check-in, payment or user rows. Current exact nonrecurring schedule or own prepub only; Studio owner record matches.",
+      "checkedAt": "2026-12-29T06:08:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; synthetic identity mismatch, foreign row, partial/outage, owner host or organizer and scoped receipt/listing. No actual private rows or role/permission changes."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

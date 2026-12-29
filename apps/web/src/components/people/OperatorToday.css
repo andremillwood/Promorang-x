@@ -38,3 +38,5 @@
   .operator-today-row:active {background:#ff65000b;}
 }
 @media(prefers-reduced-motion:reduce){.operator-today *{transition:none!important;scroll-behavior:auto!important;}}
+.operator-today-task-meta {font-weight:700;letter-spacing:.02em;}
+@media(max-width:899px){.operator-today-next-text:has(.operator-today-task-meta) .operator-today-role-icon{grid-row:1 / 4;}.operator-today-next-text .operator-today-task-meta{grid-column:2;grid-row:1}.operator-today-next-text:has(.operator-today-task-meta) h2{grid-column:2;grid-row:2}.operator-today-next-text p:not(.operator-today-task-meta){grid-column:2;}}

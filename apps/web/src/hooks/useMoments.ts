@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { fetchMomentGoingCount } from "@/lib/moment-going";
+import { readHostedMomentRecords } from "@/services/operator-today";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
@@ -40,24 +41,22 @@ export interface MomentWithParticipants extends Moment {
 
 // Fetch moments hosted by user
 export function useHostedMoments() {
-  const { user } = useAuth();
-
-  return useQuery({
-    queryKey: ["hosted-moments", user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-
-      const { data, error } = await supabase
-        .from("moments")
-        .select("*")
-        .eq("host_id", user.id)
-        .order("starts_at", { ascending: true });
-
-      if (error) throw error;
-      return data as Moment[];
+  const { user, session, loading, activeOrgId, agencyClients, organizations } = useAuth();
+  const actor=session?.user?.id;
+  const managed=Boolean(activeOrgId&&((agencyClients||[]).some(client=>client.id===activeOrgId)||!(organizations||[]).some(org=>org.id===activeOrgId)));
+  const eligible=!!actor&&actor===user?.id&&!!session?.access_token&&!loading&&!managed;
+  const query=useQuery({
+    queryKey: ["hosted-moments", actor, activeOrgId||null],
+    queryFn: ({signal}) => {
+      if(!eligible) throw new Error();
+      return readHostedMomentRecords(actor!,signal);
     },
-    enabled: !!user,
+    enabled: eligible,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
+  return {...query,data:eligible&&!query.isError?query.data:undefined,isLoading:loading||query.isLoading,isError:query.isError||(!loading&&!eligible)};
 }
 
 // Fetch moments joined by user

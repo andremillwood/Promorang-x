@@ -60,13 +60,8 @@ export function HostMomentsStagingConsole() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {moments.map((moment: any) => {
-            const capacity = Number(moment.capacity);
-            const hasCapacity = Number.isFinite(capacity) && capacity > 0;
-            const participantCount = Number(moment.participant_count);
-            const hasParticipantCount = Number.isFinite(participantCount) && participantCount >= 0;
-            const occupancy = hasCapacity && hasParticipantCount
-              ? Math.min(100, Math.max(0, Math.round((participantCount / capacity) * 100)))
-              : null;
+            const capacity = moment.max_participants;
+            const hasCapacity = typeof capacity === "number" && Number.isFinite(capacity) && capacity > 0;
             const hasReward = typeof moment.reward === "string" && moment.reward.trim().length > 0;
 
             return (
@@ -97,13 +92,12 @@ export function HostMomentsStagingConsole() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-sm  bg-white/[.025] p-4">
                       <p className="text-[9px] font-black uppercase tracking-[.14em] text-white/30">RSVP / participant record</p>
-                      <p className="mt-2 text-lg font-black text-white">{hasParticipantCount ? participantCount.toLocaleString(currentUiLocale()) : webT("activationCommerce.notRecorded")}</p>
+                      <p className="mt-2 text-lg font-black text-white">{webT("activationCommerce.notRecorded")}</p>
                       <p className="mt-1 text-[10px] leading-4 text-white/30">Not the same as verified attendance.</p>
                     </div>
                     <div className="rounded-sm  bg-white/[.025] p-4">
                       <p className="text-[9px] font-black uppercase tracking-[.14em] text-white/30">{webT("momentDetail.capacity")}</p>
                       <p className="mt-2 text-lg font-black text-white">{hasCapacity ? capacity.toLocaleString(currentUiLocale()) : webT("activationCommerce.notRecorded")}</p>
-                      {occupancy !== null ? <p className="mt-1 text-[10px] leading-4 text-white/30">{occupancy}% of recorded capacity by participant count.</p> : null}
                     </div>
                   </div>
 
