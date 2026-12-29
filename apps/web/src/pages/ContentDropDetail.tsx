@@ -1,3 +1,4 @@
+import { musicCopy } from "../i18n/music-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -42,7 +43,7 @@ import { RELEASE_KIND_META, releaseConsequenceHrefs, releaseFromDrop, releasePay
 export default function ContentDropDetail() {
   const localizedText = useLocalizedText();
   const { t: webT } = useI18n();
-  const { t, formatNumber } = useI18n();
+  const { t, locale, formatNumber } = useI18n();
   const { id } = useParams();
   const { session } = useAuth();
   const dropQuery = useContentDrop(id);
@@ -268,9 +269,12 @@ export default function ContentDropDetail() {
                 </div>
                 {recordAction.isError ? <p role="alert" className="text-sm text-red-200">{localizedText("reliability.the-original-opened-but-your.5503220")}</p> : null}
                 {recordAction.isPending ? <p role="status" className="text-sm text-white/60">{localizedText("reliability.recording-contribution.6c34712")}</p> : null}
+                {release?.kind === "song" && drop.status === "active" && (
+                  <Button asChild><Link to={'/music?song='+drop.id}>{musicCopy(locale).music} ♪</Link></Button>
+                )}
                 {primary?.target_url && (
                   <Button asChild className="justify-between">
-                    <a href={primary.target_url} target="_blank" rel="noreferrer" onClick={() => session?.access_token && record("click")}>
+                    <a href={primary.target_url} target="_blank" rel="noreferrer" onClick={() => release?.kind !== "song" && session?.access_token && record("click")}>
                       {kindMeta ? kindMeta.openLabel : t("dropDetail.openOriginal")}
                       <ExternalLink className="h-4 w-4" />
                     </a>

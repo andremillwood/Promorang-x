@@ -1,3 +1,4 @@
+import { musicCopy } from "../i18n/music-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { ParticipationFeed } from "@/components/feed/ParticipationFeed";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
@@ -425,7 +426,7 @@ const SignedInDiscover = () => {
   ] as const;
   const navigation = <nav className="discovery-workspace-tabs" aria-label={copy.discover}>
     {discoveryTabs.map(tab=><button key={tab.id} aria-current={activeTab===tab.id?"page":undefined} type="button" onClick={()=>handleTabChange(tab.id)}>{tab.label}</button>)}
-    <Link to="/scenes">{copy.scenes}</Link><Link to="/demand">{copy.wants}</Link>
+    <Link to="/music">{musicCopy(locale).music}</Link><Link to="/scenes">{copy.scenes}</Link><Link to="/demand">{copy.wants}</Link>
   </nav>;
 
   const path = (

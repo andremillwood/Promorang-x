@@ -2017,6 +2017,132 @@
       "reference": "2026-12-28 live catalog confirmed service_role SELECT and every exact fixed allowlisted column in moments: id, type, banner_image_url, schedule_precision, moment_mode, max_participants, created_at, recurrence_enabled, recurrence_frequency, recurrence_interval, recurrence_by_weekday, recurrence_day_of_month, recurrence_until, recurrence_count, recurrence_timezone, status, visibility, is_active, content_origin. Public canonical view controls publication (30 rows, prepub0); raw supplemental Moment read restricted to IDs already returned by canonical view, active/open/status/origin, no wildcard, no caller-controlled projection or write.",
       "checkedAt": "2026-12-28T20:38:30Z",
       "test": "Read-only SET LOCAL ROLE service_role exact 42-field directory and 19-field bounded supplemental projections returned 30 rows each; no individual values read. 32 isolated public feed/detail tests and 158 combined backend tests passed, including publication boundary, projection, recurrence and outage. No deployment preview data claim; preview Supabase service credential absent."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc-args\",\"public\",\"music_library\",\"\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229052645_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc\",\"public\",\"music_library\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229052645_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc-args\",\"public\",\"music_action\",\"action,name,target,tracks\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229052645_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"apps/web/src/music/Music.tsx\",\"rpc\",\"public\",\"music_action\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229052645_music.sql · isolated PGlite, no live schema claim",
+      "checkedAt": "2026-12-28",
+      "test": "tests/music/library.mjs verifies anonymous reads, authenticated writes, deduplication, playlist ownership, active songs, follows and expiry."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc-args\",\"public\",\"prepare_music_mail\",\"\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc\",\"public\",\"prepare_music_mail\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc-args\",\"public\",\"claim_music_mail\",\"\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc\",\"public\",\"claim_music_mail\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc-args\",\"public\",\"finish_music_mail\",\"claim,job,receipt\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc\",\"public\",\"finish_music_mail\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc-args\",\"public\",\"stop_music_mail\",\"secret\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/musicMail.js\",\"rpc\",\"public\",\"stop_music_mail\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/notificationPreferencesService.js\",\"rpc-args\",\"public\",\"merge_notification_options\",\"member_id,options\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/notificationPreferencesService.js\",\"rpc\",\"public\",\"merge_notification_options\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/notificationPreferencesService.js\",\"rpc-args\",\"public\",\"notification_mail_history\",\"category,member_id,page_offset,page_size\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"backend/services/notificationPreferencesService.js\",\"rpc\",\"public\",\"notification_mail_history\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"apps/web/src/music/MusicEmail.tsx\",\"rpc-args\",\"public\",\"music_email_preference\",\"enabled,language_code\"]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
+    },
+    {
+      "key": "[\"apps/web/src/music/MusicEmail.tsx\",\"rpc\",\"public\",\"music_email_preference\",null]",
+      "method": "tested_migration",
+      "reference": "supabase/migrations/20261229053114_music_mail.sql applied to PromorangVerc. Function permissions and private table boundaries checked on 2026-12-29.",
+      "checkedAt": "2026-12-29",
+      "test": "tests/music/mail.mjs and tests/music/worker.cjs cover opted-in eligibility, leases, duplicate prevention, scoped history, JSON merge, provider outcomes and opt-out. No live recipient test."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

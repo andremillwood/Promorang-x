@@ -1,3 +1,4 @@
+import { AUDIOMACK, musicCopy } from "../i18n/music-copy";
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Link2, Play, Plus, RadioTower, RefreshCcw } from "lucide-react";
@@ -32,6 +33,7 @@ const defaultDrop = {
   objective_type: "content_launch",
   release_kind: "video" as ReleaseKind,
   external_url: "",
+  artist: "", genre: "", cover: "",
   asset_title: "",
   platform: "external",
   linked_moment_id: "",
@@ -45,6 +47,7 @@ const platformOptions = [
   { value: "tiktok", label: "TikTok" },
   { value: "youtube", label: "YouTube" },
   { value: "instagram", label: "Instagram" },
+  { value: "audiomack", label: AUDIOMACK },
   { value: "spotify", label: "Spotify" },
   { value: "soundcloud", label: "SoundCloud" },
 ];
@@ -126,6 +129,7 @@ export default function ContentDrops() {
   const { session, activeRole } = useAuth();
   const { toast } = useToast();
   const [params] = useSearchParams();
+  const music = musicCopy(useI18n().locale);
   const lensRole = params.get("role") || activeRole;
   const canOwnDrop = ["brand", "merchant", "agency", "host", "admin"].includes(String(activeRole || ""));
   const requestedTab = params.get("tab");
@@ -136,7 +140,8 @@ export default function ContentDrops() {
   const originOutcome = useFindOrAskOriginOutcome();
   const addAsset = useAddContentDropAsset();
   const updateStatus = useUpdateContentDropStatus();
-  const [draft, setDraft] = useState(defaultDrop);
+  const [draft, setDraft] = useState({...defaultDrop, release_kind: params.get("kind")==="song" ? "song" as const : defaultDrop.release_kind});
+  const song = draft.release_kind === "song";
 
   const drops = useMemo(() => dropsQuery.data || [], [dropsQuery.data]);
   const myDrops = useMemo(() => myDropsQuery.data || [], [myDropsQuery.data]);
@@ -162,14 +167,14 @@ export default function ContentDrops() {
         objective_type: draft.objective_type,
         status: "draft",
         linked_moment_id: draft.linked_moment_id || null,
-        reward_config: {
+        reward_config: song ? { base_points: 0, points_by_action: {} } : {
           base_points: Number(draft.base_points || 0),
           points_by_action: {
             click: Number(draft.base_points || 0),
             proof_verified: Number(draft.base_points || 0) * 3,
           },
         },
-        promoshare_config: {
+        promoshare_config: song ? {enabled:false, actions:[], entries_per_action:0} : {
           enabled: Number(draft.entries_per_action || 0) > 0,
           actions: ["click", "proof_verified", "conversion"],
           entries_per_action: Number(draft.entries_per_action || 0),
@@ -177,6 +182,7 @@ export default function ContentDrops() {
         metadata: {
           source_platform: draft.platform,
           release_kind: draft.release_kind,
+          ...(song ? { creator: draft.artist.trim(), genre: draft.genre.trim() } : {}),
           original_url: draft.external_url,
           linked_offer_id: draft.linked_offer_id || null,
         },
@@ -190,6 +196,7 @@ export default function ContentDrops() {
           title: draft.asset_title || draft.title,
           asset_type: "link",
           target_url: draft.external_url,
+          ...(song && draft.cover ? {media_url:draft.cover} : {}),
           attribution_slug: draft.platform,
           metadata: { source_platform: draft.platform },
         },
@@ -235,6 +242,7 @@ export default function ContentDrops() {
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
         <section className="rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/10 via-black to-black p-6 sm:p-8">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Distribution · Content Drops</p>
+          <Link className="inline-flex min-h-11 items-center font-bold" to="/music">♪ {music.music}</Link>
           <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">{canOwnDrop ? "Put content into motion." : "Find something worth helping move."}</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-white/60">
             Content Drops are distribution opportunities: watch, share, refer, remix or create around real content when the Drop asks for it. Points, entries or funded value only follow actions the Drop actually records and verifies.
@@ -305,13 +313,20 @@ export default function ContentDrops() {
                     <div><Label htmlFor="drop-title">{t("drops.dropTitle")}</Label><Input id="drop-title" required value={draft.title} onChange={(e) => updateDraft("title", e.target.value)} className="mt-2" placeholder={t("drops.dropPlaceholder")} /></div>
                     <div><Label>What is this?</Label><Select value={draft.release_kind} onValueChange={(value) => updateDraft("release_kind", value)}><SelectTrigger className="mt-2"><SelectValue /></SelectTrigger><SelectContent>{RELEASE_KINDS.map((kind) => <SelectItem key={kind} value={kind}>{RELEASE_KIND_META[kind].label}</SelectItem>)}</SelectContent></Select></div>
                     <div><Label>{t("drops.platform")}</Label><Select value={draft.platform} onValueChange={(value) => updateDraft("platform", value)}><SelectTrigger className="mt-2"><SelectValue /></SelectTrigger><SelectContent>{platformOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></div>
-                    <div><Label htmlFor="external-url">{t("drops.externalLink")}</Label><Input id="external-url" required type="url" value={draft.external_url} onChange={(e) => updateDraft("external_url", e.target.value)} className="mt-2" placeholder="https://..." /></div>
+                    {song && <>
+                      <div><Label htmlFor="song-artist">{music.artist}</Label><Input id="song-artist" required maxLength={100} pattern=".*\S.*" value={draft.artist} onChange={e=>updateDraft("artist",e.target.value)} /></div>
+                      <div><Label htmlFor="song-genre">{music.genre}</Label><Input id="song-genre" required maxLength={40} value={draft.genre} onChange={e=>updateDraft("genre",e.target.value)} /></div>
+                      <div><Label htmlFor="song-cover">{music.cover}</Label><Input id="song-cover" type="url" pattern="https://.+" value={draft.cover} onChange={e=>updateDraft("cover",e.target.value)} /></div>
+                    </>}
+                    <div><Label htmlFor="external-url">{t("drops.externalLink")}</Label><Input id="external-url" pattern={song?"https://.+":undefined} required type="url" value={draft.external_url} onChange={(e) => updateDraft("external_url", e.target.value)} className="mt-2" placeholder="https://..." /></div>
                     <div className="lg:col-span-2"><Label htmlFor="asset-title">{t("drops.assetLabel")}</Label><Input id="asset-title" value={draft.asset_title} onChange={(e) => updateDraft("asset_title", e.target.value)} className="mt-2" placeholder={t("drops.assetPlaceholder")} /></div>
                     <div><Label htmlFor="linked-moment">Attach a Moment ID</Label><Input id="linked-moment" value={draft.linked_moment_id} onChange={(e) => updateDraft("linked_moment_id", e.target.value)} className="mt-2" placeholder={webT("discover.pathBrowseEyebrow")} /></div>
                     <div><Label htmlFor="linked-offer">Attach an offer ID</Label><Input id="linked-offer" value={draft.linked_offer_id} onChange={(e) => updateDraft("linked_offer_id", e.target.value)} className="mt-2" placeholder={webT("discover.pathBrowseEyebrow")} /></div>
                     <div className="lg:col-span-2"><Label htmlFor="drop-description">What should this release cause?</Label><Textarea id="drop-description" required value={draft.description} onChange={(e) => updateDraft("description", e.target.value)} className="mt-2 min-h-[110px]" placeholder="Describe the audience action and why it matters." /></div>
+                    {!song && <>
                     <div><Label htmlFor="base-points">Points per accepted action</Label><Input id="base-points" type="number" min="0" value={draft.base_points} onChange={(e) => updateDraft("base_points", e.target.value)} className="mt-2" /></div>
                     <div><Label htmlFor="entries">PromoShare entries per action</Label><Input id="entries" type="number" min="0" value={draft.entries_per_action} onChange={(e) => updateDraft("entries_per_action", e.target.value)} className="mt-2" /></div>
+                    </>}
                     <div className="lg:col-span-2"><Button disabled={createDrop.isPending || addAsset.isPending || updateStatus.isPending} type="submit"><RadioTower className="mr-2 h-4 w-4" />Publish release</Button></div>
                   </form>
                 )}
