@@ -47,3 +47,11 @@ it("unrelated context loading cannot hide the verified-absence statement",()=>{
 it.each([["es-419","No se ha verificado una asignación gratuita para este Contenido."],["pt-BR","Nenhuma alocação gratuita foi verificada para este Conteúdo."]])("localized unknown %s",(locale,label)=>{
  view(locale);expect(screen.getByText(label)).toBeTruthy();
 });
+it("opening an original never writes a contribution or promises a reward while source is held",()=>{
+ state.session=true;state.contextError=true;const {container}=view();
+ const original=container.querySelector('a[href="https://example.invalid/original"]')!;
+ expect(original).toBeTruthy();fireEvent.click(original);
+ expect(state.mutate).not.toHaveBeenCalled();
+ expect(screen.getByText(/Contribution recording and rewards are not available/)).toBeTruthy();
+ expect(screen.queryByText("Attach a room or perk")).toBeNull();
+});

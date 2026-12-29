@@ -1,3 +1,5 @@
+import { releaseReadCopy } from "../../i18n/release-read-copy";
+import { useI18n } from "@/i18n/I18nContext";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -21,7 +23,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { RadioTower, Plus, Sparkles, Link2, Film } from "lucide-react";
-import { useCreateContentDrop, useAddContentDropAsset } from "@/hooks/useContentDistribution";
+import { useCreateContentDrop, useAddContentDropAsset, useUpdateContentDropStatus,useReleaseOwnerScope } from "@/hooks/useContentDistribution";
 import { RELEASE_KINDS, RELEASE_KIND_META, type ReleaseKind } from "@promorang/shared";
 
 interface LaunchContentDropModalProps {
@@ -29,8 +31,13 @@ interface LaunchContentDropModalProps {
   onSuccess?: () => void;
 }
 
-export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDropModalProps) {
+export function LaunchContentDropModal(props:LaunchContentDropModalProps){
+  const scope=useReleaseOwnerScope();
+  return scope.ready?<LaunchPersonalRelease key={scope.key} {...props}/>:null;
+}
+function LaunchPersonalRelease({ trigger, onSuccess }: LaunchContentDropModalProps) {
   const { user } = useAuth();
+  const scope=useReleaseOwnerScope();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState("");
@@ -38,14 +45,17 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
   const [platform, setPlatform] = useState("tiktok");
   const [externalUrl, setExternalUrl] = useState("");
   const [description, setDescription] = useState("");
-  const [basePoints, setBasePoints] = useState("10");
-  const [ticketEntries, setTicketEntries] = useState("2");
+  const [rightsConfirmed,setRightsConfirmed]=useState(false);
+  const copy=releaseReadCopy(useI18n().locale);
 
   const createDrop = useCreateContentDrop();
   const addAsset = useAddContentDropAsset();
+  const updateStatus=useUpdateContentDropStatus();
 
   const handleLaunch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!scope.ready||!rightsConfirmed) return;
+    const attempt=scope.key;
     if (!title.trim() || !externalUrl.trim()) {
       toast.error("Please enter a drop title and content URL.");
       return;
@@ -57,26 +67,14 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
         title,
         description,
         objective_type: "content_launch",
-        status: "active",
-        reward_config: {
-          base_points: Number(basePoints || 10),
-          points_by_action: {
-            click: Number(basePoints || 10),
-            proof_verified: Number(basePoints || 10) * 3,
-          },
-        },
-        promoshare_config: {
-          enabled: true,
-          actions: ["click", "proof_verified"],
-          entries_per_action: Number(ticketEntries || 2),
-        },
+        status: "draft",
         metadata: {
           source_platform: platform,
           release_kind: releaseKind,
-          original_url: externalUrl,
         },
       });
 
+      if(!scope.isCurrent(attempt))return;
       if (response?.data?.id) {
         await addAsset.mutateAsync({
           campaignId: response.data.id,
@@ -88,23 +86,28 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
             metadata: { source_platform: platform },
           },
         });
-      }
+        if(!scope.isCurrent(attempt))return;
+        await updateStatus.mutateAsync({campaignId:response.data.id,status:"active",rightsConfirmed});
+        if(!scope.isCurrent(attempt))return;
+      } else { throw new Error("Release unavailable"); }
 
-      toast.success("Release published. Opening the original counts. Sharing does not pay.");
+      toast.success(copy.publish);
       setTitle("");
       setExternalUrl("");
       setDescription("");
+      setRightsConfirmed(false);
       setOpen(false);
       if (onSuccess) onSuccess();
     } catch (err: any) {
-      toast.error(err?.message || "Could not publish this Release.");
+      if(scope.isCurrent(attempt))toast.error(err?.message || "Could not publish this Release.");
     } finally {
       setLoading(false);
     }
   };
 
+  if(!scope.ready)return null;
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog key={scope.key} open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
           <Button variant="default" className="gap-2 bg-primary font-bold hover:bg-orange-500 text-white">
@@ -120,7 +123,7 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
             Publish a Release
           </DialogTitle>
           <DialogDescription className="text-white/60">
-            Put the original up. Attach a room or perk next. Opening it counts. Sharing does not pay.
+            {copy.publication}
           </DialogDescription>
         </DialogHeader>
 
@@ -169,19 +172,7 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ticket-entries" className="text-xs font-bold text-white/80">
-                PromoShare Tickets
-              </Label>
-              <Input
-                id="ticket-entries"
-                type="number"
-                min="1"
-                value={ticketEntries}
-                onChange={(e) => setTicketEntries(e.target.value)}
-                className="border-white/10 bg-white/[0.06] text-white"
-              />
-            </div>
+
           </div>
 
           <div className="space-y-1.5">
@@ -208,7 +199,7 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
             </Label>
             <Textarea
               id="drop-description"
-              placeholder="Watch the video, share it with 3 friends, or recreate this video to earn points and entry tickets..."
+              placeholder=""
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="border-white/10 bg-white/[0.06] text-white placeholder:text-white/30"
@@ -216,13 +207,14 @@ export function LaunchContentDropModal({ trigger, onSuccess }: LaunchContentDrop
             />
           </div>
 
+          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={rightsConfirmed} required onChange={e=>setRightsConfirmed(e.target.checked)}/><span>{copy.rights}</span></label>
           <div className="pt-2">
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !rightsConfirmed}
               className="w-full font-bold bg-primary hover:bg-orange-500 text-white"
             >
-              {loading ? "Publishing Drop..." : "Launch Drop & Enable Rewards"}
+              {loading ? "Publishing Drop..." : copy.publish}
             </Button>
           </div>
         </form>
