@@ -652,29 +652,16 @@ async function stripeWebhook(req, res) {
           throw err;
         }
 
-        let transactionId = null;
         try {
-          transactionId = await ensureSubscriptionPaymentTransaction(intent);
+          await ensureSubscriptionPaymentTransaction(intent);
         } catch (err) {
           console.error('[payments.webhook.stripe] Failed to persist local transaction', err);
         }
 
-        const isLikelySubscriptionIntent = Boolean(
-          intent.invoice ||
-          intent.subscription ||
-          normalizeParticipantTier(intent.metadata?.plan_id || intent.metadata?.plan)
-        );
-
-        if (!isLikelySubscriptionIntent) {
-          // Track non-subscription Stripe revenue for PromoShare (5% allocation).
-          try {
-            const revenueService = require('../services/revenueService');
-            const amountUsd = intent.amount_received / 100;
-            await revenueService.trackRevenue(amountUsd, transactionId || intent.id, 'stripe_payment');
-          } catch (err) {
-            console.error('[payments.webhook.stripe] Failed to track revenue', err);
-          }
-        }
+        // Gross provider receipts, including wallet top-ups and merchant
+        // commerce, are not cleared net platform revenue. Retain the separate
+        // provider event/transaction history above; no generic cycle award.
+        // Subscription allocation has its own separately reconciled pathway.
 
         break;
       }
