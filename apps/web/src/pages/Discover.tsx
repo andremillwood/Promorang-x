@@ -1,3 +1,4 @@
+import { MusicReleaseShelf } from "@/music/MusicReleaseRow";
 import { musicCopy } from "../i18n/music-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { ParticipationFeed } from "@/components/feed/ParticipationFeed";
@@ -477,7 +478,8 @@ const SignedInDiscover = () => {
           <TasteCalibration marketLabel={city.name} compact />
         </div>
 
-        <LiveReleaseSignal drops={releaseDrops} />
+        <LiveReleaseSignal drops={releaseDrops.filter(drop=>drop.metadata?.release_kind!=="song")} />
+        <MusicReleaseShelf/>
           </div>
         </div>
       </div>

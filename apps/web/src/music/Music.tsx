@@ -1,40 +1,20 @@
+import { useReleaseOwnerScope } from "@/hooks/useContentDistribution";
 import { MusicEmail } from "./MusicEmail";
 import { useState, useEffect } from "react";
 import { Link, useHref, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nContext";
-import { supabase } from "@/integrations/supabase/client";
 import { musicCopy } from "../i18n/music-copy";
 import { usePlayer } from "./Session";
 import {
   chart,
   playerSource,
   secureLink,
-  type Library,
   type Song,
 } from "./model";
 import "./music.css";
 
-// Narrow RPC boundary until generated Supabase declarations include the migration.
-type Reply<T> = PromiseLike<{ data: T | null; error: unknown }>;
-const musicDb = supabase as unknown as {
-  rpc(fn: "music_library"): Reply<Library>;
-  rpc(
-    fn: "music_action",
-    args: {
-      action: string;
-      target: string | null;
-      name: string | null;
-      tracks: string[] | null;
-    },
-  ): Reply<string>;
-};
-async function readLibrary() {
-  const { data, error } = await musicDb.rpc("music_library");
-  if (error || !data) throw error || new Error();
-  return data;
-}
+import { useMusicLibrary, recordMusicAction } from "./library";
 
 function Cover({ song }: { song: Song }) {
   const [failed, setFailed] = useState(false);
@@ -65,8 +45,9 @@ function Cover({ song }: { song: Song }) {
 }
 
 export default function Music() {
-  const { session, activeRole } = useAuth();
-  const user = session?.user.id;
+  const { session, roles } = useAuth();
+  const publisherScope=useReleaseOwnerScope();
+  const {actor:user,ready,query}=useMusicLibrary();
   const { locale } = useI18n();
   const t = musicCopy(locale);
   const [params, setParams] = useSearchParams();
@@ -79,12 +60,6 @@ export default function Music() {
   const [message, notify] = useState(""),
     [busy, setBusy] = useState(false);
   const base = useHref("/music");
-  const query = useQuery({
-    queryKey: ["music-library", user || null],
-    queryFn: readLibrary,
-    refetchInterval: 60000,
-    retry: 1,
-  });
   useEffect(() => {
     select([]);
     rename("");
@@ -96,16 +71,16 @@ export default function Music() {
     setParams(next);
   }
   async function act(action: string, target?: string, proof?: string) {
+    if(!ready||!user)return;
     setBusy(true);
     notify("");
     try {
-      const { data: result, error } = await musicDb.rpc("music_action", {
+      const result = await recordMusicAction(user, {
         action,
         target: target || null,
         name: action === "publish" ? name.trim() : (proof ?? null),
         tracks: action === "publish" ? selection : null,
       });
-      if (error || !result) throw error || new Error();
       if (action === "publish") {
         select([]);
         rename("");
@@ -153,15 +128,15 @@ export default function Music() {
     single = params.get("song");
   const detail = !!(artist || single || params.get("list"));
   const ranked = chart(songs, genre);
-  // Keep the editorial URL stable. A matching credit alone cannot attach a publisher.
-  const credited = artist
-    ? songs.filter((s) => s.artist === params.get("name"))
-    : [];
-  const own = credited.filter((s) => s.publisher === artist);
-  const manager = own[0]?.curated ? own[0].manager : null;
-  const artistSongs = manager
-    ? [...own, ...credited.filter((s) => !s.curated && s.publisher === manager)]
-    : own;
+  // Editorial artist and platform account IDs are separate identity types.
+  // Preserve existing named links, but do not identify an artist by credit alone.
+  const artistKind = params.get("artistKind");
+  const artistMatches = artist ? songs.filter(s => s.publisher === artist && (!params.has("name") || s.artist === params.get("name"))) : [];
+  const editorial = artistMatches.filter(s => s.curated);
+  const owned = artistMatches.filter(s => !s.curated);
+  const artistSongs = artistKind === "owned" || (!editorial.length && artistKind !== "curated")
+    ? owned
+    : [...editorial, ...songs.filter(s => !s.curated && editorial.some(p => p.manager === s.publisher))];
   const source = single
     ? songs.filter((s) => s.id === single)
     : artist
@@ -204,9 +179,7 @@ export default function Music() {
     <section className={"mu" + (current ? " mu-active" : "")}>
       <header>
         <h1>{t.music}</h1>
-        {["brand", "merchant", "agency", "host", "admin"].includes(
-          String(activeRole),
-        ) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
+        {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
       </header>
       <nav aria-label={t.music}>
         {detail ? (
@@ -312,7 +285,7 @@ export default function Music() {
           </select>
         </>
       )}
-      {detail && (
+      {detail && (!single || !visible.length) && (
         <header>
           <h2>{heading || t.missing}</h2>
           {list && (
@@ -335,14 +308,14 @@ export default function Music() {
       {artist && !single && source[0]?.curated && (
         <div key={artist}>
           <p>
-            {t.curated} ·{" "}
+            {t.curated}{source[0].manager||source[0].claimable ? " · " : ""}
             {source[0].manager ? (
               <Link to={"/profile/" + source[0].manager}>{t.managed} ↗</Link>
             ) : (
-              t.unclaimed
+              source[0].claimable ? t.unclaimed : null
             )}
           </p>
-          {!source[0].manager &&
+          {source[0].claimable &&
             (!user ? (
               <Link
                 to={
@@ -407,7 +380,7 @@ export default function Music() {
         </div>
       ) : (
         <>
-          {!detail && tab === "latest" && visible.length > 0 && (
+          {!detail && tab === "latest" && !search && visible.length >= 4 && (
             <>
               <h2>
                 {visible.every((s) => s.curated)
@@ -461,20 +434,7 @@ export default function Music() {
                   <strong>{s.title}</strong>
                   {s.artist ? (
                     <button
-                      onClick={() =>
-                        go({
-                          artist:
-                            (s.curated
-                              ? undefined
-                              : songs.find(
-                                  (p) =>
-                                    p.curated &&
-                                    p.manager === s.publisher &&
-                                    p.artist === s.artist,
-                                )?.publisher) ?? s.publisher,
-                          name: s.artist!,
-                        })
-                      }
+                      onClick={() => go({artist:s.publisher, artistKind:s.curated?"curated":"owned", name:s.artist!})}
                     >
                       {s.artist}
                     </button>
@@ -500,9 +460,7 @@ export default function Music() {
                       {s.voted ? "✓ " + t.voted : t.vote}
                     </button>
                   )}
-                  <small>
-                    {s.votes} {t.votes}
-                  </small>
+                  {(isChart || s.votes > 0) && <small>{s.votes} {t.votes}</small>}
                 </div>
               </div>
               <div className="mu-chips">
@@ -523,19 +481,11 @@ export default function Music() {
                     <a href={s.url} target="_blank" rel="noopener noreferrer">
                       {t.official} ↗
                     </a>
-                    {!artist && !s.manager && (
+                    {!artist && s.claimable && (
                       <button
                         onClick={() =>
                           go({
-                            artist:
-                              (s.curated
-                                ? undefined
-                                : songs.find(
-                                    (p) =>
-                                      p.curated &&
-                                      p.manager === s.publisher &&
-                                      p.artist === s.artist,
-                                  )?.publisher) ?? s.publisher,
+                            artist:s.publisher, artistKind:s.curated?"curated":"owned",
                             name: s.artist!,
                           })
                         }

@@ -1,3 +1,5 @@
+import { useMusicLibrary } from "@/music/library";
+import { musicCopy } from "@/i18n/music-copy";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Compass, MapPin, MoonStar, Gift } from "lucide-react";
@@ -23,9 +25,12 @@ const lenses: Array<{
 ];
 
 const ForYou = () => {
-  const { t } = useI18n();
+  const { t,locale } = useI18n();
+  const musicText=musicCopy(locale);
   const [activeIntent, setActiveIntent] = useState<FeedIntent | null>(null);
   const feedQuery = useForYouFeed(activeIntent);
+  const {query:musicQuery}=useMusicLibrary(activeIntent===null);
+  const songs=activeIntent===null?(musicQuery.data?.songs||[]):[];
   const savedAsk = readStoredDiscoverQuery();
   const rankedItems = useMemo(
     () => feedQuery.data?.feed || [],
@@ -79,6 +84,7 @@ const ForYou = () => {
       </section>
 
       <section className="relative pt-4 sm:pt-5" aria-label={t("activation.feedResults")}>
+        {activeIntent===null&&musicQuery.isError?<p role="status" className="mb-3 text-sm text-muted-foreground">{musicText.unavailable} <button type="button" className="min-h-11 underline" onClick={()=>musicQuery.refetch()}>{musicText.retry}</button></p>:null}
         {feedQuery.isError ? (
           <div role="alert" className="space-y-3 rounded-2xl border border-border p-4">
             <p>{t("activation.feedUnavailable")}</p>
@@ -89,12 +95,14 @@ const ForYou = () => {
             {!!feedQuery.data?.meta.partial_sources?.length && <p role="status" className="mb-3 text-sm text-muted-foreground">{t("activation.feedPartial")}</p>}
             <FeedStream
               items={rankedItems}
-              isLoading={feedQuery.isLoading && !rankedItems.length}
-              isRefreshing={feedQuery.isFetching}
-              onRefresh={() => void feedQuery.refetch()}
+              songs={songs}
+              isLoading={(feedQuery.isLoading||(activeIntent===null&&musicQuery.isLoading))&&!rankedItems.length&&!songs.length}
+              isRefreshing={feedQuery.isFetching||(activeIntent===null&&musicQuery.isFetching)}
+              onRefresh={() => {void feedQuery.refetch();if(activeIntent===null)void musicQuery.refetch();}}
             />
           </>
         )}
+        {feedQuery.isError&&songs.length>0?<FeedStream items={[]} songs={songs} isLoading={false}/>:null}
       </section>
       <DiscoveriesFeedSection />
     </main>

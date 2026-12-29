@@ -1,88 +1,55 @@
 const express = require('express');
 const router = express.Router();
-const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
 const { supabase } = require('../lib/supabase');
 const contentDistributionService = require('../services/contentDistributionService');
+const { readPublicReleases } = require('../services/publicReleaseDirectory');
+const { canPublish, ReleaseInputError } = require('../services/releasePublicationAuthority');
 
-router.get('/campaigns', async (req, res) => {
+// An explicitly supplied credential must be verified, not downgraded to guest.
+// Public reads can differ by account block list and must never be shared cached.
+function releaseReadAuth(req, res, next) {
+  res.set('Cache-Control', 'private, no-store');
+  res.vary('Authorization');
+  return req.headers.authorization !== undefined ? requireAuth(req, res, next) : next();
+}
+const unavailable = res => res.status(503).json({ success: false, error: 'Release source unavailable' });
+const notFound = res => res.status(404).json({ success: false, error: 'Content drop not found' });
+const actor = req => req.user?.id || null;
+
+router.get('/campaigns', releaseReadAuth, async (req, res) => {
+  // Non-public status reads belong exclusively to the authenticated owner route.
+  if (req.query.status !== undefined && req.query.status !== 'active')
+    return res.status(400).json({ success: false, error: 'Only active public releases are available here' });
   try {
-    const campaigns = await contentDistributionService.listCampaigns({
-      status: req.query.status || 'active',
-      limit: req.query.limit
-    });
-
-    res.json({ success: true, data: campaigns });
-  } catch (error) {
-    console.error('[Content Distribution] list campaigns failed:', error);
-    res.status(500).json({ success: false, error: 'Failed to list content distribution campaigns' });
+    const data = await readPublicReleases(supabase, { actorId: actor(req), limit: req.query.limit });
+    return res.json({ success: true, data });
+  } catch {
+    return unavailable(res);
   }
 });
 
-router.get('/campaigns/:campaignId', async (req, res) => {
+router.get('/campaigns/:campaignId', releaseReadAuth, async (req, res) => {
   try {
-    const campaign = await contentDistributionService.getCampaignDetail(req.params.campaignId);
-    if (!campaign) return res.status(404).json({ success: false, error: 'Content drop not found' });
-
-    res.json({ success: true, data: campaign });
-  } catch (error) {
-    console.error('[Content Distribution] get campaign failed:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch content distribution campaign' });
+    const [data] = await readPublicReleases(supabase, { actorId: actor(req), id: req.params.campaignId });
+    return data ? res.json({ success: true, data }) : notFound(res);
+  } catch {
+    return unavailable(res);
   }
 });
 
-router.get('/campaigns/:campaignId/context', optionalAuth, async (req, res) => {
+// Related records and contributor identity require their own public/consent
+// projections. Do not substitute zero stats, expose raw records or infer access.
+async function heldReleaseContext(req, res) {
   try {
-    const campaign = await contentDistributionService.getCampaignDetail(req.params.campaignId);
-    if (!campaign) return res.status(404).json({ success: false, error: 'Content drop not found' });
-    const primary = campaign.content_distribution_assets?.[0] || null;
-    const contentId = primary?.content_item_id || null;
-    const userId = req.user?.id || null;
-    const [momentResult, ownerResult, sponsorResult, productsResult, statsResult, positionResult] = await Promise.all([
-      campaign.linked_moment_id ? supabase.from('moments').select('id,title,location,image_url,starts_at,host_id').eq('id', campaign.linked_moment_id).maybeSingle() : Promise.resolve({ data: null }),
-      campaign.owner_id ? supabase.from('profiles').select('id,display_name,username,avatar_url').eq('id', campaign.owner_id).maybeSingle() : Promise.resolve({ data: null }),
-      campaign.sponsor_id ? supabase.from('brand_profiles').select('id,company_name,logo_url').eq('id', campaign.sponsor_id).maybeSingle() : Promise.resolve({ data: null }),
-      campaign.linked_moment_id ? supabase.from('merchant_products').select('id,name,image_url,price,currency').eq('linked_moment_id', campaign.linked_moment_id).eq('is_active', true).limit(8) : Promise.resolve({ data: [] }),
-      contentId ? supabase.from('content_piece_stats').select('current_price,change_24h,volume_24h').eq('content_id', contentId).maybeSingle() : Promise.resolve({ data: null }),
-      contentId && userId ? supabase.from('content_piece_positions').select('pieces_owned').eq('content_id', contentId).eq('holder_id', userId).maybeSingle() : Promise.resolve({ data: null }),
-    ]);
-    const sourceFailure = [
-      momentResult,
-      ownerResult,
-      sponsorResult,
-      productsResult,
-      statsResult,
-      positionResult,
-    ].find((result) => result?.error)?.error;
-    if (sourceFailure) throw sourceFailure;
-
-    const stakeholders = [];
-    if (ownerResult.data) stakeholders.push({ id: ownerResult.data.id, role: 'creator', name: ownerResult.data.display_name || ownerResult.data.username || 'Creator', image_url: ownerResult.data.avatar_url });
-    if (sponsorResult.data) stakeholders.push({ id: sponsorResult.data.id, role: 'brand', name: sponsorResult.data.company_name || 'Brand partner', image_url: sponsorResult.data.logo_url });
-    res.json({ success: true, data: {
-      campaign_id: campaign.id,
-      content_id: contentId,
-      original_url: primary?.target_url || null,
-      moment: momentResult.data || null,
-      stakeholders,
-      commerce: productsResult.data || [],
-      piece: statsResult.data ? { ...statsResult.data, user_quantity: Number(positionResult.data?.pieces_owned || 0) } : null,
-      promoshare: { enabled: campaign.promoshare_config?.enabled === true, entries_per_action: Number(campaign.promoshare_config?.entries_per_action ?? 0) },
-    } });
-  } catch (error) {
-    console.error('[Content Distribution] context failed:', error);
-    res.status(500).json({ success: false, error: 'Failed to load content context' });
+    const [visible] = await readPublicReleases(supabase, { actorId: actor(req), id: req.params.campaignId });
+    return visible ? unavailable(res) : notFound(res);
+  } catch {
+    return unavailable(res);
   }
-});
-
-router.get('/campaigns/:campaignId/leaderboard', async (req, res) => {
-  try {
-    const leaderboard = await contentDistributionService.getLeaderboard(req.params.campaignId, req.query.limit);
-    res.json({ success: true, data: leaderboard });
-  } catch (error) {
-    console.error('[Content Distribution] leaderboard failed:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch content distribution leaderboard' });
-  }
-});
+}
+router.get('/campaigns/:campaignId/context', releaseReadAuth, heldReleaseContext);
+router.get('/campaigns/:campaignId/leaderboard', releaseReadAuth, heldReleaseContext);
 
 router.use(requireAuth);
 
@@ -103,14 +70,8 @@ router.get('/me/campaigns', async (req, res) => {
 
 router.post('/campaigns', async (req, res) => {
   try {
-    const publishRoles = new Set(['brand', 'merchant', 'agency', 'host', 'admin', 'administrator', 'master_admin']);
-    const userRoles = new Set([req.user?.role, req.user?.user_type, ...(req.user?.roles || [])].filter(Boolean));
-    const canPublish = [...userRoles].some((role) => publishRoles.has(role));
-    if (!canPublish) {
-      return res.status(403).json({
-        success: false,
-        error: 'Publishing Content Drops is limited to approved brand, merchant, agency, host or platform operator accounts. Participants and creators can distribute live Drops.',
-      });
+    if (!canPublish(req.user)) {
+      return res.status(403).json({ success: false, error: 'A verified release publisher account is required' });
     }
 
     if (!req.body?.title) {
@@ -120,6 +81,7 @@ router.post('/campaigns', async (req, res) => {
     const campaign = await contentDistributionService.createCampaign(req.user.id, req.body);
     res.status(201).json({ success: true, data: campaign });
   } catch (error) {
+    if (error instanceof ReleaseInputError) return res.status(error.status).json({success:false,error:error.message});
     console.error('[Content Distribution] create campaign failed:', error);
     res.status(500).json({ success: false, error: 'Failed to create content distribution campaign' });
   }
@@ -133,13 +95,16 @@ router.patch('/campaigns/:campaignId/status', async (req, res) => {
       return res.status(400).json({ success: false, error: 'valid status is required' });
     }
 
+    if (status === 'active' && !canPublish(req.user)) return res.status(403).json({success:false,error:'A verified release publisher account is required'});
     const campaign = await contentDistributionService.updateCampaignStatus(
       req.params.campaignId,
       status,
-      req.user.id
+      req.user.id,
+      req.body?.rights_confirmed === true
     );
     res.json({ success: true, data: campaign });
   } catch (error) {
+    if (error instanceof ReleaseInputError) return res.status(error.status).json({success:false,error:error.message});
     console.error('[Content Distribution] update campaign status failed:', error);
     const status = error.message === 'Content distribution campaign not found'
       ? 404
@@ -156,31 +121,21 @@ router.post('/campaigns/:campaignId/assets', async (req, res) => {
       return res.status(400).json({ success: false, error: 'title is required' });
     }
 
+    if (!canPublish(req.user)) return res.status(403).json({success:false,error:'A verified release publisher account is required'});
     const asset = await contentDistributionService.addAsset(req.params.campaignId, req.body, req.user.id);
     res.status(201).json({ success: true, data: asset });
   } catch (error) {
+    if (error instanceof ReleaseInputError) return res.status(error.status).json({success:false,error:error.message});
     console.error('[Content Distribution] add asset failed:', error);
     res.status(500).json({ success: false, error: 'Failed to add content distribution asset' });
   }
 });
 
-router.post('/campaigns/:campaignId/actions', async (req, res) => {
-  try {
-    const action = await contentDistributionService.recordAction(req.user.id, {
-      ...req.body,
-      campaign_id: req.params.campaignId
-    });
-
-    res.status(201).json({ success: true, data: action });
-  } catch (error) {
-    console.error('[Content Distribution] record action failed:', error);
-    const status = error.message === 'Content distribution campaign not found'
-      ? 404
-      : error.message === 'Not authorized to manage this campaign'
-        ? 403
-        : 500;
-    res.status(status).json({ success: false, error: error.message || 'Failed to record content distribution action' });
-  }
-});
+// Client declarations are not authoritative proof or a funded award. Until
+// eligibility, idempotency and server-owned verification are reconciled,
+// this legacy producer must not write actions, Points, or PromoShare entries.
+router.post('/campaigns/:campaignId/actions', (_req, res) =>
+  res.status(503).json({ success: false, error: 'Contribution recording is temporarily unavailable', code: 'CONTENT_ACTION_HELD' })
+);
 
 module.exports = router;
