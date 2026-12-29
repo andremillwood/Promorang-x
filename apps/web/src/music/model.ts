@@ -1,4 +1,7 @@
 export type Song = {
+  curated?: boolean;
+  manager?: string | null;
+  request_status?: "pending" | "approved" | "declined" | null;
   id: string;
   title: string;
   artist: string | null;
