@@ -1,6 +1,12 @@
 export const AUDIOMACK = "Audiomack";
 const en = {
   music: "Music",
+  mail: "Music email preferences",
+  socialDigest: "Up to one daily update on votes and playlist additions for songs you publish.",
+  fullDigest: "Up to one daily update on your songs, releases from publishers you follow and Friday charts.",
+  blocked: "A confirmed account with daily or instant social email enabled is required.",
+  startMail: "Opt in to Music emails",
+  stopMail: "Stop Music emails",
   top: "Top 20", hot: "Hot 50",
   search: "Search songs and artists",
   latest: "New releases",
@@ -61,6 +67,12 @@ const en = {
 };
 const es: typeof en = {
   music: "Música",
+  mail: "Preferencias de correo de música",
+  socialDigest: "Hasta un resumen diario de votos y listas para las canciones que publicas.",
+  fullDigest: "Hasta un resumen diario de tus canciones, novedades de los editores que sigues y listas de los viernes.",
+  blocked: "Se necesita una cuenta confirmada con correo social diario o inmediato.",
+  startMail: "Recibir correos de música",
+  stopMail: "Cancelar correos de música",
   top: "Top 20", hot: "Hot 50",
   search: "Buscar canciones y artistas",
   latest: "Novedades",
@@ -121,6 +133,12 @@ const es: typeof en = {
 };
 const pt: typeof en = {
   music: "Música",
+  mail: "Preferências de email de música",
+  socialDigest: "Até um resumo diário de votos e playlists das músicas que você publica.",
+  fullDigest: "Até um resumo diário das suas músicas, novidades dos editores que você segue e paradas de sexta-feira.",
+  blocked: "É preciso confirmar a conta e ativar emails sociais diários ou imediatos.",
+  startMail: "Receber emails de música",
+  stopMail: "Cancelar emails de música",
   top: "Top 20", hot: "Hot 50",
   search: "Buscar músicas e artistas",
   latest: "Lançamentos",

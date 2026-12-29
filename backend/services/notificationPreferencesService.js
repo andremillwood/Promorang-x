@@ -1,89 +1,37 @@
 const { supabase } = require('../lib/supabase');
 
-/**
- * Notification Preferences Service
- * Manages user preferences for email notifications and digest frequency
- */
+const defaults = {
+    email_low_stock: true, email_redemptions: true, email_payouts: true,
+    email_budget_alerts: true, email_weekly_summary: true, digest_frequency: 'immediate'
+};
 
-/**
- * Get user notification preferences
- * @param {string} userId - User ID
- * @returns {object} Notification preferences
- */
+const storedKeys = {email_low_stock:'low_stock',email_redemptions:'redemptions',email_payouts:'payouts', email_budget_alerts:'budget_alerts',email_weekly_summary:'weekly_summary'};
+function normalize(input = {}) {
+    const safe = {};
+    for (const key of Object.keys(defaults)) {
+        const value = input?.[storedKeys[key] || key] ?? input?.[key];
+        if (key === 'digest_frequency' ? ['immediate','daily','weekly','never'].includes(value) : typeof value === 'boolean') safe[key] = value;
+    }
+    return safe;
+}
+
 async function getPreferences(userId) {
-    try {
-        const { data, error } = await supabase
-            .from('notification_preferences')
-            .select('*')
-            .eq('user_id', userId)
-            .single();
-
-        // If no preferences exist, create default ones
-        if (error && error.code === 'PGRST116') {
-            return await createDefaultPreferences(userId);
-        }
-
-        if (error) throw error;
-        return data;
-    } catch (error) {
-        console.error('Error fetching notification preferences:', error);
-        throw error;
-    }
+    const {data,error} = await supabase.from('notification_preferences').select('*')
+        .eq('user_id',userId).maybeSingle();
+    if (error) throw error;
+    return {user_id:userId,...defaults,...normalize(data?.preferences)};
 }
 
-/**
- * Update user notification preferences
- * @param {string} userId - User ID
- * @param {object} preferences - Preference updates
- * @returns {object} Updated preferences
- */
 async function updatePreferences(userId, preferences) {
-    try {
-        const { data, error } = await supabase
-            .from('notification_preferences')
-            .upsert({
-                user_id: userId,
-                ...preferences,
-                updated_at: new Date().toISOString()
-            })
-            .select()
-            .single();
-
-        if (error) throw error;
-        return data;
-    } catch (error) {
-        console.error('Error updating notification preferences:', error);
-        throw error;
-    }
+    const {data,error} = await supabase.rpc('merge_notification_options', {
+        member_id:userId, options:Object.fromEntries(Object.entries(normalize(preferences)).map(([key,value])=>[storedKeys[key]||key,value]))
+    });
+    if (error) throw error;
+    return {user_id:userId,...defaults,...normalize(data)};
 }
 
-/**
- * Create default notification preferences for a user
- * @param {string} userId - User ID
- * @returns {object} Default preferences
- */
 async function createDefaultPreferences(userId) {
-    try {
-        const { data, error } = await supabase
-            .from('notification_preferences')
-            .insert({
-                user_id: userId,
-                email_low_stock: true,
-                email_redemptions: true,
-                email_payouts: true,
-                email_budget_alerts: true,
-                email_weekly_summary: true,
-                digest_frequency: 'immediate'
-            })
-            .select()
-            .single();
-
-        if (error) throw error;
-        return data;
-    } catch (error) {
-        console.error('Error creating default preferences:', error);
-        throw error;
-    }
+    return updatePreferences(userId, {});
 }
 
 /**
@@ -104,11 +52,10 @@ async function shouldSendNotification(userId, notificationType) {
             'weekly_summary': preferences.email_weekly_summary
         };
 
-        return preferenceMap[notificationType] !== false;
+        return preferenceMap[notificationType] === true && preferences.digest_frequency !== "never";
     } catch (error) {
         console.error('Error checking notification preference:', error);
-        // Default to true if we can't check preferences
-        return true;
+        return false;
     }
 }
 
@@ -121,26 +68,11 @@ async function shouldSendNotification(userId, notificationType) {
 async function getEmailHistory(userId, options = {}) {
     const { limit = 50, offset = 0, emailType } = options;
 
-    try {
-        let query = supabase
-            .from('email_logs')
-            .select('*')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false })
-            .range(offset, offset + limit - 1);
-
-        if (emailType) {
-            query = query.eq('email_type', emailType);
-        }
-
-        const { data, error } = await query;
-        if (error) throw error;
-
-        return data || [];
-    } catch (error) {
-        console.error('Error fetching email history:', error);
-        throw error;
-    }
+    const {data,error} = await supabase.rpc('notification_mail_history',{
+        member_id:userId,category:emailType || null,page_size:Number(limit)||50,page_offset:Number(offset)||0
+    });
+    if(error) throw error;
+    return data || [];
 }
 
 module.exports = {

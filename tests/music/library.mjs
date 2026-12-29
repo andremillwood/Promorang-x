@@ -12,7 +12,7 @@ create table content_distribution_assets(id uuid,campaign_id uuid,status text,ta
 insert into content_distribution_campaigns select ('00000000-0000-4000-8000-00000000000'||i)::uuid,'Track','${id(1)}',now(),'{"release_kind":"song"}',null,case when i=3 then 'draft' else 'active' end,null,null from generate_series(1,3) i;
 insert into content_distribution_assets select id,id,'active','https://example.com',null from content_distribution_campaigns;`);
 await db.exec(
-  fs.readFileSync("supabase/migrations/20261229093000_music.sql", "utf8"),
+  fs.readFileSync("supabase/migrations/20261229052645_music.sql", "utf8"),
 );
 const get = async (sql) =>
   (await db.query("select " + sql + " as x")).rows[0].x;

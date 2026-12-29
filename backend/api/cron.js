@@ -103,6 +103,11 @@ async function runDailyEmailMaintenance() {
     results.merchantSettlements = { success: false, error: error.message };
   }
 
+  try {
+    results.musicMail = await require('../services/musicMail').run(require('../lib/supabase').supabase);
+  } catch {
+    results.musicMail = { success: false };
+  }
   return results;
 }
 

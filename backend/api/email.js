@@ -79,4 +79,18 @@ router.post('/contact', async (req, res) => {
   }
 });
 
+// GET previews are inert so a mailbox link scanner cannot unsubscribe a member.
+router.get('/music/unsubscribe/:token', (_req,res) => {
+  res.set('Cache-Control','no-store').set('Referrer-Policy','no-referrer').type('html')
+    .send('<meta name="viewport" content="width=device-width"><h1>PROMORANG Music</h1><form method="post"><button>Stop Music emails / Cancelar correos / Cancelar emails</button></form>');
+});
+router.post('/music/unsubscribe/:token',async (req,res) => {
+  res.set('Cache-Control','no-store');
+  try {
+    if(await require('../services/musicMail').stop(require('../lib/supabase').supabase,req.params.token))
+      return res.type('text').send('Music emails stopped. / Correos cancelados. / Emails cancelados.');
+  } catch { /* Never log opt-out tokens. */ }
+  return res.status(503).type('text').send('Could not update preferences. Please try again.');
+});
+
 module.exports = router;

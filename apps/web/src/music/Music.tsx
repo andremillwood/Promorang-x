@@ -1,3 +1,4 @@
+import { MusicEmail } from "./MusicEmail";
 import { useState, useEffect } from "react";
 import { Link, useHref, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -232,6 +233,7 @@ export default function Music() {
           {t.sign} ↗
         </Link>
       )}
+      {user && <MusicEmail key={user} />}
       {user && selection.length > 0 && (
         <form
           onSubmit={(e) => {
