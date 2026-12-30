@@ -1,3 +1,4 @@
+import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useAuth } from "@/contexts/AuthContext";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
@@ -256,6 +257,7 @@ export function PublicDiscoverExperience() {
           ) : filteredMoments.length ? (
             <div className="discover-guide-editorial">
               {eventCard(filteredMoments[0], true)}
+              {!hasFilters && filteredMoments.length === 1 && <DiscoveryShortcuts />}
               {filteredMoments.length > 1 ? <div className="discover-guide-followups">{filteredMoments.slice(1,4).map(moment => eventCard(moment))}</div> : null}
             </div>
           ) : (

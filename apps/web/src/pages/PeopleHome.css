@@ -222,3 +222,37 @@
 
 
 .dashboard-home .pr-world-canvas > .member-movement { margin-top:8px; }
+
+.dashboard-home .member-cover {
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:center; gap:18px; overflow:hidden;
+  min-height:clamp(178px,20vw,292px); border-radius:18px; padding:clamp(20px,3vw,44px);
+  background:#161517;
+}
+.member-cover img,.member-cover::before {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:85% 42%; z-index:-2;
+}
+.member-cover::before { content:""; z-index:-1; background:linear-gradient(90deg,#08080adb,#08080a88 54%,transparent); }
+.dashboard-home .member-cover h1 {
+  color:white; font:800 clamp(1.75rem,3.7vw,3.5rem)/1.1 var(--participation-type);
+  max-width:15ch; text-wrap:balance; overflow-wrap:anywhere; letter-spacing:-.04em;
+}
+.dashboard-home .member-cover a {
+  display:inline-flex; align-items:center; gap:12px; padding:10px 18px; min-height:46px;
+  border-radius:999px; font-size:.9375rem; font-weight:600; background:var(--pr-action); color:var(--pr-onAction);
+}
+.dashboard-home.participation-surface .member-search { max-width:none; margin-top:14px; }
+.dashboard-home.participation-surface .member-search form { border-radius:14px; }
+@media(min-width:1100px) {
+  .dashboard-home .pr-world-canvas { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,28%); column-gap:24px; align-items:start; }
+  .dashboard-home .pr-world-canvas > * { grid-column:1/-1; min-width:0; }
+  .dashboard-home .pr-world-canvas > .member-movement { grid-column:1; }
+  .dashboard-home .pr-world-canvas > .member-movement + .member-legacy-region { grid-column:2; border-radius:16px; margin-top:8px; }
+}
+@media(min-width:1100px) {
+  .member-cover img { object-position:85% 27%; }
+  .dashboard-home .participant-wants .dashboard-section-heading h2 { font-size:1.375rem; line-height:1.2; }
+  .dashboard-home .participant-wants .dashboard-section-heading { flex-wrap:wrap; }
+  .dashboard-home .participation-feed--unified .participation-feed-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.dashboard-home .member-cover a:focus-visible { outline:3px solid white; }

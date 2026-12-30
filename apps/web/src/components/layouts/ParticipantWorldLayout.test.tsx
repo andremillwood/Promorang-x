@@ -119,3 +119,17 @@ it.each(["/creators","/creators/example"])("keeps Discover active in participant
   expect(links.every(link=>link.getAttribute("aria-current")==="page")).toBe(true);
   expect(auth.setActiveRole).not.toHaveBeenCalled();
 });
+
+it("collapses the desktop rail without losing the current destination or its accessible name", () => {
+  mount("en", "/scenes");
+  const nav = document.getElementById("participant-primary")!;
+  const toggle = nav.querySelector("button")!;
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  expect(nav.querySelector('[aria-current="page"]')).toHaveAccessibleName("Scenes");
+  expect(nav.querySelector('a[href="/today"]')).toHaveAccessibleName("Home");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+});

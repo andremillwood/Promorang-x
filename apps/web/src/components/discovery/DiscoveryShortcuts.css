@@ -1,0 +1,19 @@
+.discovery-shortcuts {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1vw,14px);
+  margin-block:14px 20px;
+}
+.discovery-shortcuts a {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:56px; background:var(--pr-surface); color:var(--pr-ink);
+  border:1px solid var(--pr-line); border-radius:12px; padding:8px;
+  text-align:center; font-size:.9375rem; font-weight:600; overflow-wrap:anywhere;
+}
+.discovery-shortcuts svg { color:var(--pr-accent); flex-shrink:0; }
+.discovery-shortcuts a:hover { background:var(--pr-elevated); }
+@media(max-width:700px) {
+  .discovery-shortcuts a { flex-direction:column; gap:6px; font-size:.8125rem; padding:10px 2px; }
+}
+@media(max-width:359px) {
+  .discovery-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .discovery-shortcuts a { flex-direction:row; }
+}

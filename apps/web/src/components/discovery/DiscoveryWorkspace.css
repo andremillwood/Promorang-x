@@ -32,3 +32,8 @@
 .discovery-legacy-results :where(.border-white\/10,.border-white\/15,.border-white\/5) { border-color:var(--participation-rule); }
 .discovery-legacy-results :where(.bg-white\/5,.bg-white\/10,.bg-white\/\[0\.04\]) { background-color:var(--participation-panel); }
 .discovery-workspace-inner .discovery-workspace-head h1 { text-wrap:balance; }
+.discovery-workspace .discovery-workspace-tabs { padding-block:6px; gap:8px; }
+.discovery-workspace .discovery-workspace-tabs :is(a,button) { background:var(--pr-surface); border:1px solid var(--pr-line); }
+.discovery-workspace .discovery-workspace-tabs button:is([aria-pressed=true],[aria-current=page]) {
+  background:var(--pr-ink); color:var(--pr-canvas);
+}

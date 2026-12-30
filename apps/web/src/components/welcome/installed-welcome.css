@@ -101,3 +101,17 @@
 /* Slide gestures are limited to artwork; vertical scrolling and explicit Next/Back remain available. */
 .welcome-art {touch-action:pan-y pinch-zoom;}
 @media(prefers-reduced-motion:no-preference){.welcome-image-transition{animation:welcome-image-arrive 180ms ease-out both;}@keyframes welcome-image-arrive{from{opacity:.75}to{opacity:1}}}
+
+html:root .promorang-auth-entry {
+  --entry-bg:var(--pr-canvas); --entry-button:var(--pr-action);
+  --entry-button-ink:var(--pr-onAction); --entry-ink:var(--pr-ink);
+  --entry-muted:var(--pr-muted); --entry-input:var(--pr-surface);
+  --entry-line:var(--pr-line); --entry-accent:var(--pr-accent);
+}
+.promorang-auth-entry :is(input,.auth-entry-google,.auth-entry-submit) { border-radius:12px; }
+.promorang-auth-entry input:not([aria-invalid=true]) { border-color:var(--pr-muted); }
+.promorang-auth-entry input[aria-invalid=true] { border-color:var(--pr-error); }
+.promorang-auth-entry .auth-entry-visual img { object-position:78% center; }
+@media(min-width:900px) {
+  .promorang-auth-entry .auth-entry-visual { margin:18px 18px 18px 0; border-radius:20px; }
+}

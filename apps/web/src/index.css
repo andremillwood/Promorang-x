@@ -2550,3 +2550,32 @@ html[data-pwa] body {
 .moment-entry-layout h1.moment-entry-title { font-weight:800; }
 
 @media(max-width:767px){ .public-moment-entry--external .public-object-hero{ padding-inline:16px; } .public-moment-entry--external .moment-entry-action :focus-visible { scroll-margin-block:120px; } }
+
+.moment-entry-layout .public-object-hero__media.moment-entry-media {
+  border-radius:18px; border:1px solid var(--pr-line);
+}
+.moment-entry-layout .moment-entry-action {
+  background:#181819; color:white; border:1px solid #353539;
+  border-radius:16px; padding:clamp(16px,2vw,24px);
+}
+.moment-entry-layout .moment-entry-action :is(a,button) { min-height:44px; }
+@media(min-width:1024px) {
+  .moment-entry-layout { grid-template-rows:auto 1fr; }
+}
+
+.moment-entry-action .moment-save-link {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;
+  padding:10px 16px; border:1px solid #ff7a33; border-radius:12px; color:#ffac80; font-weight:600;
+}
+.moment-entry-action .moment-save-link:hover { background:#44220f; }
+.moment-entry-action .moment-save-link:focus-visible { outline:3px solid white; outline-offset:3px; }
+.public-moment-type .moment-entry-toolbar { margin-bottom:8px; }
+.public-moment-type .moment-entry-layout .moment-entry-media { background:#151516; }
+/* The access panel remains dark so nested ticket and source controls keep their contrast. */
+.light .public-moment-type .public-object-hero {
+  color:var(--pr-ink); background:var(--pr-canvas); border-color:var(--pr-line);
+}
+.light .public-moment-type .moment-entry-toolbar :is(a,button),
+.light .public-moment-type .moment-entry-facts .moment-entry-title { color:var(--pr-ink); }
+.light .public-moment-type .moment-entry-facts > .tabular-nums { color:var(--pr-secondary); }
+.light .public-moment-type .moment-entry-facts :is(.editorial-category,.tabular-nums svg) { color:var(--pr-accent); }

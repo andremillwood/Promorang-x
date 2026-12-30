@@ -124,3 +124,25 @@
   .participation-row { grid-template-columns:minmax(70px,86px) minmax(0,1fr) 16px; }
   .participation-row--lead { grid-template-columns:minmax(0,1fr) 18px; }
 }
+
+.public-discover-world .discover-guide-search {
+  padding-inline:16px; border-radius:14px; background:var(--pr-elevated);
+  border:1px solid var(--pr-line);
+}
+.public-discover-world .discover-guide-types { gap:8px; padding-block:5px; }
+.public-discover-world .discover-guide-types-wrap { border:0; }
+.public-discover-world .discover-guide-types button {
+  background:var(--pr-surface); color:var(--pr-ink); padding:8px 17px;
+  border:1px solid var(--pr-line); border-radius:999px; font-weight:600; min-height:44px;
+}
+.public-discover-world .discover-guide-types button[aria-pressed=true] {
+  color:var(--pr-canvas); background:var(--pr-ink); border-color:transparent;
+}
+.public-discover-world .discovery-shortcuts { margin-bottom:0; }
+@media(min-width:768px) {
+  .discover-guide-editorial .discovery-shortcuts {
+    grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; align-self:stretch;
+  }
+  .discover-guide-editorial .discovery-shortcuts a { flex-direction:column; font-size:1.125rem; }
+  .discover-guide-editorial .discovery-shortcuts svg { width:32px; height:32px; }
+}
