@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ImageBackground, Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Text, View } from '@/components/Themed';
+import { Text, View } from 'react-native';
 import { BorderRadius, Colors, Shadows, Spacing, Typography } from '@/constants/DesignTokens';
 import { DISCOVER_LENSES } from '@promorang/shared';
 import { useMoments, type Moment } from '@/hooks/useMoments';
@@ -37,19 +37,22 @@ export default function DiscoverScreen() {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.eyebrow}>YOUR PATH</Text>
-            <Text style={styles.title}>Find what’s for you</Text>
+            <Text style={styles.eyebrow}>PROMORANG</Text>
+            <Text style={styles.title}>Discover</Text>
           </View>
           <View style={styles.headerActions}>
-            <Pressable accessibilityLabel="Browse Scenes" style={styles.mapIcon} onPress={() => router.push('/scenes')}>
-              <Ionicons name="people-outline" size={21} color={Colors.primary} />
+            <Pressable accessibilityRole="button" accessibilityLabel="People" style={styles.mapIcon} onPress={() => router.push('/people')}>
+              <Ionicons name="people-outline" size={21} color={Colors.white} />
             </Pressable>
-            <Pressable accessibilityLabel="Open map" style={styles.mapIcon} onPress={() => router.push('/search' as any)}>
-              <Ionicons name="map-outline" size={21} color={Colors.white} />
+            <Pressable accessibilityLabel="Browse Scenes" style={styles.mapIcon} onPress={() => router.push('/scenes')}>
+              <Ionicons name="layers-outline" size={21} color={Colors.primary} />
+            </Pressable>
+            <Pressable accessibilityLabel="Search all" style={styles.mapIcon} onPress={() => router.push('/search' as any)}>
+              <Ionicons name="search-outline" size={21} color={Colors.white} />
             </Pressable>
           </View>
         </View>
-        <Text style={styles.copy}>Name what you want, then we show the matching Moment — not a pile of leftover polls.</Text>
+        <Text style={styles.copy}>Find a Moment by interest or explore a Scene.</Text>
         <View style={styles.search}>
           <Ionicons name="search" size={19} color={Colors.gray[400]} />
           <TextInput
@@ -59,12 +62,12 @@ export default function DiscoverScreen() {
               if (value.trim()) setLens(null);
             }}
             placeholder="Food tonight, a lyme, somewhere new…"
-            placeholderTextColor={Colors.gray[500]}
+            placeholderTextColor={Colors.gray[400]}
             style={styles.input}
           />
           {query.length > 0 && (
             <Pressable accessibilityLabel="Clear search" onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={18} color={Colors.gray[500]} />
+              <Ionicons name="close-circle" size={18} color={Colors.gray[400]} />
             </Pressable>
           )}
         </View>
@@ -90,7 +93,7 @@ export default function DiscoverScreen() {
           <Ionicons name="help-circle" size={20} color={Colors.primary} />
           <View style={{ flex: 1 }}>
             <Text style={styles.askTitle}>Ask your people</Text>
-            <Text style={styles.askCopy}>Don’t dump polls. Ask one live question.</Text>
+            <Text style={styles.askCopy}>Start a poll with one question.</Text>
           </View>
           <Ionicons name="arrow-forward" size={18} color={Colors.white} />
         </Pressable>
@@ -99,15 +102,15 @@ export default function DiscoverScreen() {
           <View style={styles.state}><ActivityIndicator color={Colors.primary} /><Text style={styles.stateText}>Finding what matches…</Text></View>
         ) : error && moments.length === 0 ? (
           <View style={styles.state}>
-            <Ionicons name="cloud-offline-outline" size={38} color={Colors.gray[500]} />
+            <Ionicons name="cloud-offline-outline" size={38} color={Colors.gray[400]} />
             <Text style={styles.stateTitle}>Discovery could not refresh</Text>
             <Text style={styles.stateText}>Check back in a moment or search for a specific scene.</Text>
           </View>
         ) : visibleMoments.length === 0 ? (
           <View style={styles.state}>
-            <Ionicons name="compass-outline" size={38} color={Colors.gray[500]} />
-            <Text style={styles.stateTitle}>{namedIntent || lens ? 'Nothing matches that yet' : 'Nothing in this lane yet'}</Text>
-            <Text style={styles.stateText}>Try another want, or create the next Moment worth showing up for.</Text>
+            <Ionicons name="compass-outline" size={38} color={Colors.gray[400]} />
+            <Text style={styles.stateTitle}>{namedIntent || lens ? 'Nothing matches that yet' : 'No Moments yet'}</Text>
+            <Text style={styles.stateText}>Try another search or create a Moment.</Text>
             <Pressable style={styles.stateAction} onPress={() => router.push('/post')}><Text style={styles.stateActionText}>Create something</Text></Pressable>
           </View>
         ) : (
@@ -189,7 +192,7 @@ const styles = StyleSheet.create({
   eyebrow: { color: Colors.primary, fontSize: 12, fontFamily: 'SpaceMono', letterSpacing: 1.1 },
   title: { color: Colors.white, fontSize: Typography.sizes['3xl'], fontWeight: '800', letterSpacing: -1, marginTop: 3 },
   copy: { color: Colors.gray[400], fontSize: 13, lineHeight: 19, marginTop: 10, paddingHorizontal: Spacing.container },
-  mapIcon: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.gray[900], alignItems: 'center', justifyContent: 'center' },
+  mapIcon: { width: 44, height: 44, borderRadius: 21, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.gray[900], alignItems: 'center', justifyContent: 'center' },
   search: { marginHorizontal: Spacing.container, marginTop: 16, height: 47, paddingHorizontal: 14, borderRadius: 15, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.gray[900], flexDirection: 'row', alignItems: 'center', gap: 10 },
   input: { color: Colors.white, fontSize: 14, flex: 1, height: '100%' },
   lenses: { paddingHorizontal: Spacing.container, paddingTop: 13, gap: 8 },
@@ -206,7 +209,7 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionKicker: { color: Colors.primary, fontSize: 11, fontFamily: 'SpaceMono', letterSpacing: 0.9, marginBottom: 4 },
   sectionTitle: { color: Colors.white, fontSize: 16, fontWeight: '700' },
-  resultCount: { color: Colors.gray[500], fontSize: 13, fontFamily: 'SpaceMono' },
+  resultCount: { color: Colors.gray[400], fontSize: 13, fontFamily: 'SpaceMono' },
   card: { height: 330, borderRadius: BorderRadius['2xl'], overflow: 'hidden', backgroundColor: Colors.gray[900], ...Shadows.soft },
   cardFeatured: { height: 390 },
   image: { flex: 1, justifyContent: 'space-between', padding: 15 },
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
   posterTitle: { color: Colors.white, fontSize: 23, lineHeight: 25, fontWeight: '900', marginTop: 6 },
   state: { minHeight: 260, justifyContent: 'center', alignItems: 'center', gap: 9 },
   stateTitle: { color: Colors.white, fontSize: 17, fontWeight: '700', marginTop: 5, textAlign: 'center' },
-  stateText: { color: Colors.gray[500], fontSize: 13, textAlign: 'center' },
+  stateText: { color: Colors.gray[400], fontSize: 13, textAlign: 'center' },
   stateAction: { marginTop: 7, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 18, backgroundColor: Colors.primary },
   stateActionText: { color: Colors.black, fontSize: 13, fontWeight: '800' },
 });

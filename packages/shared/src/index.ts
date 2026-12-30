@@ -32,6 +32,8 @@ export * from "./stakeholder-auth";
 export * from "./world-layer";
 export * from "./world-system-v2";
 export * from "./value-instruments";
+export type { MomentParticipationState } from "./moment-context";
+export type { MomentParticipationState as AftrHrsParticipationState } from "./aftrhrs";
 export * from "./aftrhrs";
 export * from "./aftrhrs-inventory";
 export * from "./encore";

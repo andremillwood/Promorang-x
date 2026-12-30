@@ -220,12 +220,12 @@ export function createAftrHrsInventory(initial?: {
     }
   }
 
-  function guestHeld(kind: AftrHrsGuestKind, email: string | null, phone: string | null) {
+  function guestHeld(kind: AftrHrsGuestKind, email: string | null, phone: string | null, claimMonth: string) {
     return [...guests.values()].some((guest) => {
       if (guest.kind !== kind) return false;
       if (guest.status !== "active" && guest.status !== "redeemed") return false;
       if (kind === "rsvp" && guest.weekFriday !== edition.weekFriday) return false;
-      if (kind === "digital-pass" && guest.monthKey !== digitalRelease.monthKey) return false;
+      if (kind === "digital-pass" && guest.monthKey !== claimMonth) return false;
       return (email && guest.email === email) || (phone && guest.phone === phone);
     });
   }
@@ -433,8 +433,10 @@ export function createAftrHrsInventory(initial?: {
     now?: Date | string | number;
   }) {
     return enqueue(() => {
-      applyWeeklyRollover(input.now);
-      expireStaleGuestPasses(input.now);
+      const claimTime = input.now ?? new Date();
+      applyWeeklyRollover(claimTime);
+      const monthKey = aftrHrsMonthKey(claimTime);
+      expireStaleGuestPasses(claimTime);
       const name = normalizeAftrHrsName(input.name);
       const email = normalizeAftrHrsIdentity(input.email);
       const phone = normalizeAftrHrsPhone(input.phone);
@@ -453,14 +455,13 @@ export function createAftrHrsInventory(initial?: {
         published: edition.published,
         laneOpen,
         remaining,
-        alreadyHeld: guestHeld(input.kind, email, phone),
+        alreadyHeld: guestHeld(input.kind, email, phone, monthKey),
       });
       if (!decision.ok) {
         return { ok: false as const, code: decision.code, message: decision.message, remaining };
       }
       const uniqueCode = code();
       const friday = edition.weekFriday || aftrHrsClaimFriday(input.now);
-      const monthKey = aftrHrsMonthKey(input.now);
       const entry: StoredGuestEntry = {
         id: id("guest"),
         kind: input.kind,

@@ -438,6 +438,24 @@ describe("AftrHrs digital pass inventory", () => {
 });
 
 describe("AftrHrs public guest RSVP", () => {
+  it("checks both guest identifiers within the claim month and allows a new release", async () => {
+    const store = createAftrHrsInventory();
+    const claim = {
+      kind: "digital-pass" as const, name: "Ben Cole", email: "ben@example.com",
+      phone: "8765550102", termsAccepted: true, now: "2030-05-08T12:00:00Z",
+    };
+    expect((await store.guestRsvp(claim)).ok).toBe(true);
+    for (const change of [{ phone: "8765550103" }, { email: "other@example.com" }]) {
+      expect(await store.guestRsvp({ ...claim, ...change })).toMatchObject({
+        ok: false, code: "already_claimed", remaining: AFTRHRS_DIGITAL_PASS_BATCH - 1,
+      });
+    }
+    const now = "2030-06-08T12:00:00Z";
+    await store.openDigitalRelease(now);
+    expect((await store.guestRsvp({ ...claim, now })).ok).toBe(true);
+  });
+
+
   it("captures a Friday RSVP without a Promorang account", async () => {
     const store = createAftrHrsInventory();
     const result = await store.guestRsvp({

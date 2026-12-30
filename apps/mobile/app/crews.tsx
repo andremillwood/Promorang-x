@@ -1,7 +1,7 @@
 import { KINGSTON_AFTER_DARK_SLICE, presentWorldRunTitle } from '@promorang/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TextInput, View } from 'react-native';
 
 import { ExperienceShell, PrimaryButton } from '@/components/people/ExperienceShell';
 import { Colors } from '@/constants/DesignTokens';
@@ -15,7 +15,7 @@ export default function CrewsScreen() {
   const crew = crewQuery.data;
 
   if (crewQuery.isLoading) {
-    return <ExperienceShell eyebrow="Crew" title="Who you move with" />;
+    return <ExperienceShell eyebrow="Crew" title="Who you move with"><ActivityIndicator accessibilityRole="progressbar" color={Colors.primary} /></ExperienceShell>;
   }
 
   if (crew) {
