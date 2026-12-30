@@ -4,6 +4,7 @@ import {MemoryRouter} from "react-router-dom";
 import {withI18n} from "@/test/withI18n";
 const {hook,refresh}=vi.hoisted(()=>({hook:vi.fn(),refresh:vi.fn()}));
 vi.mock("@/hooks/useFeed",()=>({useForYouFeed:hook}));
+vi.mock("@/music/library",()=>({useMusicLibrary:()=>({query:{data:{songs:[]}}})}));
 vi.mock("@/components/feed/FeedStream",()=>({FeedStream:({items}:any)=><div data-testid="feed-stream">{items.map((x:any)=><article key={x.id}>{x.title}</article>)}</div>}));
 vi.mock("@/components/feed/HomeFeedToggle",()=>({HomeFeedToggle:()=>null}));
 vi.mock("@/components/discovery/DiscoveriesFeedSection",()=>({DiscoveriesFeedSection:()=> <section data-testid="discoveries"/>}));
