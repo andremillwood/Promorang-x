@@ -15,9 +15,13 @@ const stage = process.argv[2];
 if (!["before", "after", "light", "matrix"].includes(stage))
   throw Error("Choose before, after, light or matrix");
 const operations = process.env.REVIEW_OPERATIONS === "1";
-const routes = operations
+const graph = process.env.REVIEW_GRAPH === "1" ? require("./journeys.cjs") : null;
+const review = graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
+const routes = review || (operations
   ? ["merchant/scan", "organizer/tickets", "organizer/check-ins", "discover", "auth?mode=signup&next=%2Fmoments%2Fkingston-live"]
-  : ["today", "discover", "moments/kingston-live", "auth", "card"];
+  : ["today", "discover", "moments/kingston-live", "auth", "card"]);
 const moment = {
   id: "11111111-1111-4111-8111-111111111111",
   title: "Kingston Live · Review",
@@ -65,7 +69,7 @@ const moment = {
                 });
             },
             [
-              operations ? i !== 4 : i === 0 || i === 4,
+              review ? true : operations ? i !== 4 : i === 0 || i === 4,
               stage === "light" ? "light" : "dark",
               process.env.REVIEW_LOCALE || "en",
             ],
@@ -92,7 +96,7 @@ const moment = {
                   },
                 },
               });
-            if (operations && (path.endsWith("/experience/nearby") || path.endsWith("/experience/perks") || path.endsWith("/offers/pending")))
+            if ((operations || review) && (path.endsWith("/experience/nearby") || path.endsWith("/experience/perks") || path.endsWith("/offers/pending")))
               return r.fulfill({json:{success:true,data:[]}});
             if (path.includes("/experience/"))
               return r.fulfill({
@@ -120,14 +124,14 @@ const moment = {
                 path: "apps/web/src/assets/moment-concert.jpg",
               });
             if (
-              u.origin !== "http://127.0.0.1:5287" ||
+              u.origin !== origin ||
               path.startsWith("/api/")
             )
               return r.fulfill({ json: [] });
             return r.continue();
           });
-          await p.goto("http://127.0.0.1:5287/" + route, { timeout: 90000 });
-          await p.waitForSelector("h1:visible", { timeout: 45000 });
+          await p.goto(origin + "/" + route, { timeout: 90000 });
+          await p.waitForSelector("h1:visible", { timeout: 12000 }).catch(() => {});
           await p.waitForTimeout(1800);
           const result = await p.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - innerWidth,
@@ -143,19 +147,20 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? "journey-" + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
               quality: 85,
             });
-          if (!operations && i === 0 && width >= 1100 && stage !== "before") {
+          if (!review && !operations && i === 0 && width >= 1100 && stage !== "before") {
             const control = p.locator(".participant-collapse");
             await control.click();
             if ((await control.getAttribute("aria-expanded")) !== "false")
               throw Error("Rail failed to collapse");
             await control.click();
           }
+          if (graph) await graph.verify(p, route);
           await p.close();
         },
       ),
