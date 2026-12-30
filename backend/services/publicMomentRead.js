@@ -52,7 +52,8 @@ async function listPublicMoments(db) {
   if(!Array.isArray(data))throw new Error('Public Moment directory unavailable');
   return supplement(db,data);
 }
-const UUID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Postgres UUID permits legacy imported identifiers without RFC version/variant bits.
+const UUID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function readPublicMoment(db, identifier) {
   if (typeof identifier!=='string'||!identifier.trim()||identifier.length>300)return null;
   const field=UUID_PATTERN.test(identifier)?'id':'slug';

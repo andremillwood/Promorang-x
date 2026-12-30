@@ -1,7 +1,7 @@
 const express=require('express');
 const request=require('supertest');
 const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const publicId=id(1),hiddenId=id(2),contentId=id(3),draftContentId=id(4),linkId=id(5),hiddenLinkId=id(6),draftLinkId=id(7),missionId=id(8),hiddenMissionId=id(9),controlledId=id(10);
+const publicId='10000000-0000-0000-0002-000000000001',hiddenId=id(2),contentId=id(3),draftContentId=id(4),linkId='10000000-0000-0000-0002-000000000005',hiddenLinkId=id(6),draftLinkId=id(7),missionId=id(8),hiddenMissionId=id(9),controlledId=id(10);
 let rows,queries,writes,failDirectory;
 const published=(id,status='scheduled')=>({id,status,visibility:'open',is_active:true,content_origin:'stakeholder_created',title:'Fixture'});
 function mockQuery(table){

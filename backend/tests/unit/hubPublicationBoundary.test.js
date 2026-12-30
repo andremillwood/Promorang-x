@@ -1,7 +1,7 @@
 jest.mock('../../lib/supabase',()=>({supabase:null}));
 jest.mock('../../services/worldSceneBoardService',()=>({getSceneBoard:jest.fn(async()=>({territories:[],contest:null,polarity:null}))}));
 const {createPeopleExperienceService}=require('../../services/peopleExperienceService');
-const pub='00000000-0000-4000-8000-000000000001';
+const pub='00000000-0000-0000-0002-000000000001';
 const draft='00000000-0000-4000-8000-000000000002';
 const changed='00000000-0000-4000-8000-000000000003';
 const scene={id:'scene-1',slug:'fixture',title:'Public scene',owner_user_id:'owner',visibility:'public',status:'active'};
