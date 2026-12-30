@@ -274,3 +274,12 @@
     width: min(420px, 42vw);
   }
 }
+
+/* Keep the page and its gutters on the same theme as the music text. */
+.mu {
+  background-color: hsl(var(--background));
+  min-height: 100dvh;
+}
+.participant-reference-shell > main:has(.mu) {
+  background-color: hsl(var(--background));
+}

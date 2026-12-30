@@ -1,3 +1,4 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useReleaseOwnerScope } from "@/hooks/useContentDistribution";
 import { MusicEmail } from "./MusicEmail";
 import { useState, useEffect } from "react";
@@ -108,11 +109,11 @@ export default function Music() {
   if (!query.data || query.error)
     return (
       <section className="mu">
-        <h1>{t.music}</h1>
+        <DirectoryHeader kind="music" title={t.music} />
         {query.error ? (
           <div role="alert">
             {t.unavailable}{" "}
-            <button onClick={() => query.refetch()}>{t.retry}</button>
+            <button disabled={query.isFetching} onClick={() => query.refetch()}>{t.retry}</button>
           </div>
         ) : (
           <p role="status">{t.loading}</p>
@@ -177,10 +178,9 @@ export default function Music() {
   );
   return (
     <section className={"mu" + (current ? " mu-active" : "")}>
-      <header>
-        <h1>{t.music}</h1>
-        {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <Link to="/content-drops?tab=create&kind=song">{t.create} ↗</Link>}
-      </header>
+      <DirectoryHeader title={t.music} kind="music">
+        {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <DirectoryAction to="/content-drops?tab=create&kind=song">{t.create}</DirectoryAction>}
+      </DirectoryHeader>
       <nav aria-label={t.music}>
         {detail ? (
           <button onClick={() => go({})}>← {t.back}</button>

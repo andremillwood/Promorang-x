@@ -43,3 +43,11 @@ it("distinguishes unavailable, loading and read error with retry; withholds stal
   expect(screen.getByRole("status",{name:/Loading/})).toBeTruthy();
   expect(screen.queryByText("This public content is not available.")).toBeNull();
 });
+
+it("restores a filtered directory and clears only the search parameter", () => {
+  view("/discover/content?from=home&q=absent");
+  expect(screen.queryByText("Other public story")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByTestId("route")).toHaveTextContent("/discover/content?from=home");
+  expect(screen.getByText("Other public story")).toBeTruthy();
+});

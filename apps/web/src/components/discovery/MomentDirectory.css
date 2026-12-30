@@ -29,3 +29,10 @@
 @media(min-width:680px){.moments-directory-inner{padding:30px 28px 56px}.moments-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}.moments-directory-tabs button{flex:0 1 180px;}}
 @media(min-width:1024px){.moments-directory-inner{padding:34px clamp(28px,3.6vw,58px) 64px}.moments-directory-toolbar{grid-template-columns:1fr minmax(280px,420px);align-items:center;gap:14px}.moments-directory-filters{grid-column:1/-1}.moments-directory-grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}.moment-directory-card .participation-row__media{aspect-ratio:1.6;}}
 @media(prefers-reduced-motion:reduce){.moments-directory-tabs button{transition:none}}
+.moments-directory .moment-directory-card .participation-row__media {
+  aspect-ratio: 1.75;
+  background: var(--participation-wash);
+}
+.moments-directory .moments-directory-search input {font-size:1rem;min-width:0}
+.moments-directory .moments-directory-search button {min-height:44px}
+.moments-directory .moments-directory-tabs button:focus-visible {outline:2px solid currentColor;outline-offset:-4px}

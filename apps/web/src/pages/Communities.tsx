@@ -1,3 +1,4 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search, Users } from "lucide-react";
 import { sceneLocation } from "@promorang/shared";
@@ -23,9 +24,12 @@ export default function Communities() {
     <main className="participation-surface discovery-workspace">
       <SEO title={t("scenes.seoTitle")} description={t("scenes.seoDescription")} url={getSiteUrl("/scenes")} schema={generateLocationCollectionSchema("Promorang Scenes",getSiteUrl("/scenes"),(scenes.data || []).map(scene=>({title:scene.title,url:getSiteUrl(`/scenes/${scene.slug}`)})))} />
       <div className="discovery-workspace-inner">
-        <header className="discovery-workspace-head"><h1>{copy.scenes}</h1><Link to="/start" className="discovery-workspace-primary">{copy.startScene}</Link></header>
+        <DirectoryHeader title={copy.scenes} kind="scenes">
+          <DirectoryAction to="/start">{copy.startScene}</DirectoryAction>
+          <DirectoryAction to="/crews">{t("guilds.crews")}</DirectoryAction>
+        </DirectoryHeader>
         <label className="discovery-workspace-search"><Search size={18} aria-hidden /><input type="search" value={search} onChange={event=>setSearch(event.target.value)} aria-label={copy.searchScenes} placeholder={copy.searchScenes}/></label>
-        <nav className="discovery-workspace-tabs" aria-label={copy.exploreMore}><Link to="/discover">{copy.discover}</Link><Link to="/discover?tab=moments">{copy.moments}</Link><Link to="/explore/venues">{copy.places}</Link><Link to="/creators">{copy.creators}</Link></nav>
+        <nav className="discovery-workspace-tabs" aria-label={copy.exploreMore}><Link to="/discover">{copy.discover}</Link><Link to="/discover/moments">{copy.moments}</Link><Link to="/discover/venues">{copy.places}</Link><Link to="/creators">{copy.creators}</Link></nav>
         {scenes.isError ? <div role="alert" className="discovery-workspace-section"><p>{t("launch.loadError")}</p><button type="button" className="discovery-workspace-link" onClick={()=>void scenes.refetch()}>{t("common.tryAgain")}</button></div> : scenes.isLoading ? <p role="status" className="discovery-workspace-note">{t("common.loading")}</p> : visible.length ? <div className="discovery-workspace-grid">{visible.map(scene=><ParticipationLinkRow key={scene.id} to={`/scenes/${encodeURIComponent(scene.slug)}`} title={scene.title} media={<div className="discovery-workspace-media">{scene.image_url ? <img src={scene.image_url} alt="" loading="lazy"/> : <Users size={26} aria-hidden/>}</div>} metadata={sceneLocation(scene)} context={scene.metadata?.tagline || undefined} dataKind="scene" />)}</div> : <div className="discovery-workspace-section"><p className="discovery-workspace-note">{search ? copy.noScenesSearch : copy.noScenes}</p>{search ? <button type="button" className="discovery-workspace-link" onClick={()=>setSearch("")}>{t("publicDiscover.clearSearch")}<ArrowRight size={16} aria-hidden/></button> : null}</div>}
       </div>
       <MobileBottomNav />
