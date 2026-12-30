@@ -10,8 +10,8 @@ export function CultureLinks() {
       {[
         { path: "/music", label: t("settings.catMusic"), Icon: Music2 },
         { path: "/discover/content", label: t("explorePage.secContentTitle"), Icon: PlaySquare },
-        { path: "/content-drops", label: "Drops", Icon: Gem },
-        { path: "/pulse", label: "Pulse", Icon: Activity },
+        { path: "/content-drops", label: t("culture.drops"), Icon: Gem },
+        { path: "/pulse", label: t("hostDash.pulse"), Icon: Activity },
       ].map(({ path, label, Icon }) => (
         <NavLink key={path} to={path} end>
           <Icon size={17} aria-hidden />{label}

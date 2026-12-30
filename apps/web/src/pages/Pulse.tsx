@@ -269,7 +269,7 @@ const Pulse = () => {
   return (
     <main className="min-h-screen bg-[#050505] px-4 pb-24 pt-5 text-white sm:px-6">
       <div className="mx-auto max-w-7xl space-y-5">
-      <DirectoryHeader kind="pulse" title="Pulse" area={city.name}>
+      <DirectoryHeader kind="pulse" title={t("hostDash.pulse")} area={city.name}>
         <DirectoryAction to={user ? "/discover/moments" : "/auth"}>
           {user ? t("pulsePage.findMoment") : t("pulsePage.signInToJoin")}
         </DirectoryAction>

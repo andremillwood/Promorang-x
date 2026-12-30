@@ -203,7 +203,7 @@ function ContentDropsWorkspace() {
   return (
     <div className="min-h-screen pb-24 bg-[#070707] text-white">
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        <DirectoryHeader kind="drops" title="Drops" area={t("contentExplore.badge")}>
+        <DirectoryHeader kind="drops" title={t("culture.drops")} area={t("contentExplore.badge")}>
           {session && <DirectoryAction to="/saved">{t("discoveryDetail.saved")}</DirectoryAction>}
           <DirectoryAction to="/discover/moments">{t("contentExplore.browseMoments")}</DirectoryAction>
         </DirectoryHeader>
