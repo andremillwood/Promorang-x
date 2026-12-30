@@ -2857,6 +2857,300 @@
       "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
       "checkedAt": "2026-12-30T17:13:00Z",
       "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/api/promopush.js\",\"column\",\"public\",\"promopush_campaigns\",\"geo_center_lat\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/api/promopush.js\",\"column\",\"public\",\"promopush_campaigns\",\"geo_center_lng\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/api/promopush.js\",\"column\",\"public\",\"promopush_events\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/api/promopush.js\",\"column\",\"public\",\"promopush_events\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/api/promopush.js\",\"column\",\"public\",\"promopush_events\",\"within_radius\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_channels\",\"campaign_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_channels\",\"channel_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_channels\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_channels\",\"owner_user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_campaigns\",\"end_time\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_campaigns\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_campaigns\",\"linked_moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_campaigns\",\"start_time\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_campaigns\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"operation\",\"public\",\"promopush_campaigns\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"relation\",\"public\",\"promopush_campaigns\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"moment_participants\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"moment_participants\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"moment_participants\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"moment_participants\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"operation\",\"public\",\"moment_participants\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"relation\",\"public\",\"moment_participants\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_events\",\"metadata\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_events\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"promopush_events\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"dynamic\",\"public\",\"promopush_events\",\"select projection\"]",
+      "method": "manual_contract",
+      "reference": "Dec30 14:11 Jamaica fixed FIELD_LIST projection manually compared with live information_schema/pg_attribute catalog; no arbitrary caller fields, six canonical relations and service read authority verified.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"moment_move_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"reviewed_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"reviewed_by\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"submission_state\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"proof_submissions\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"operation\",\"public\",\"proof_submissions\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"relation\",\"public\",\"proof_submissions\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"rewards\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"rewards\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"rewards\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"column\",\"public\",\"rewards\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"operation\",\"public\",\"rewards\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/promoPushTrackingService.js\",\"relation\",\"public\",\"rewards\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
+      "checkedAt": "2026-12-30T19:11:00Z",
+      "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

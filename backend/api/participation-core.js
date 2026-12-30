@@ -172,14 +172,13 @@ async function performCheckIn({
 
   try {
     await demandEventService.recordEvent({
-      campaignId: metadata?.campaign_id || null,
       momentId,
       actorUserId: userId,
       eventType: 'checked_in',
       sourceSystem: 'moment_participants',
       sourceReference: updatedParticipation.id || `${momentId}:${userId}`,
-      channel: metadata?.utm_medium || (metadata?.promopush_tracking_code ? 'promopush' : 'promorang'),
-      verified: true,
+      channel: 'promorang',
+      verified: finalizeRewards && verificationStatus==='verified',
       properties: { verification_status: verificationStatus },
     });
   } catch (demandError) {
@@ -210,17 +209,23 @@ async function performCheckIn({
   let memory = null;
 
   if (finalizeRewards) {
+    const promoVerified = await promoPushTrackingService.trackPromoPushEvent({
+      eventType: 'proof_verified', momentId, userId, proofSubmissionId: metadata?.proof_submission_id || null,
+    });
+    if (promoVerified?.move_id) await promoPushTrackingService.trackPromoPushEvent({
+      eventType:'move_completed', momentId, userId, proofSubmissionId: metadata?.proof_submission_id, moveId: promoVerified.move_id,
+    });
     try {
       const proofSourceId = metadata?.proof_submission_id || `${momentId}:${userId}:verified`;
       await demandEventService.recordEvent({
         idempotencyKey: `demand:proof-verified:${proofSourceId}`,
-        campaignId: metadata?.campaign_id || null,
+        promoPushCampaignId: promoVerified?.campaign_id || null,
         momentId,
         actorUserId: userId,
         eventType: 'proof_verified',
         sourceSystem: 'proof_submissions',
         sourceReference: String(proofSourceId),
-        channel: metadata?.utm_medium || (metadata?.promopush_tracking_code ? 'promopush' : 'promorang'),
+        channel: promoVerified ? 'promopush' : 'promorang',
         verified: true,
         properties: { verification_status: verificationStatus },
       });
@@ -240,25 +245,17 @@ async function performCheckIn({
     }
 
     reward = await ensureReward(moment, userId);
-    await promoPushTrackingService.trackPromoPushEvent({
-      eventType: 'proof_verified',
-      momentId,
-      userId,
-      proofSubmissionId: metadata?.proof_submission_id || null,
-      rewardId: reward?.id || null,
-      metadata,
-    });
     try {
       const proofSourceId = metadata?.proof_submission_id || `${momentId}:${userId}`;
       await growthOperatingService.recordEvent({
         eventName: 'verified_outcome', journey: 'participant', stage: 'outcome',
         userId, momentId, entityType: 'participation', entityId: proofSourceId,
-        source: metadata?.utm_source || (metadata?.promopush_tracking_code ? 'promopush' : 'product'),
-        medium: metadata?.utm_medium || (metadata?.promopush_tracking_code ? 'attributed_link' : 'organic'),
+        source: promoVerified ? 'promopush' : 'product',
+        medium: promoVerified ? 'attributed_link' : 'organic',
         campaign: metadata?.utm_campaign || null,
         referralCode: metadata?.referral_code || null,
-        promoPushCampaignId: metadata?.promopush_campaign_id || null,
-        promoPushChannelId: metadata?.promopush_channel_id || null,
+        promoPushCampaignId: promoVerified?.campaign_id || null,
+        promoPushChannelId: promoVerified?.channel_id || null,
         idempotencyKey: `growth:verified-proof:${proofSourceId}`,
       });
     } catch (growthError) {
@@ -595,16 +592,21 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
       .single();
 
     if (error) throw error;
+    const promoJoin = await promoPushTrackingService.trackPromoPushEvent({
+      eventType: 'join', momentId, userId,
+      metadata: { promopush_campaign_id, promopush_channel_id, promopush_tracking_code },
+      request: req,
+    });
     try {
       await demandEventService.recordEvent({
         idempotencyKey: `demand:joined:${momentId}:${userId}`,
         momentId,
-        promoPushCampaignId: promopush_campaign_id,
+        promoPushCampaignId: promoJoin?.campaign_id || null,
         actorUserId: userId,
         eventType: 'joined',
         sourceSystem: 'moment_participants',
         sourceReference: data.id,
-        channel: promopush_tracking_code ? 'promopush' : (source_content_id ? 'creator_content' : 'promorang'),
+        channel: promoJoin ? 'promopush' : (source_content_id ? 'creator_content' : 'promorang'),
         verified: true,
         properties: { source_content_id, source_mission_id, invited_by_user_id: invited_by_user_id || referrer_id || null },
       });
@@ -658,28 +660,14 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
       }
     }
     const pulse = await pulseService.recalculateMomentPulse(momentId);
-    const promoMetadata = {
-      promopush_campaign_id,
-      promopush_channel_id,
-      promopush_tracking_code,
-      source_content_id,
-      source_mission_id,
-    };
-    await promoPushTrackingService.trackPromoPushEvent({
-      eventType: 'join',
-      momentId,
-      userId,
-      metadata: promoMetadata,
-      request: req,
-    });
     try {
       await growthOperatingService.recordEvent({
         eventName: 'moment_joined', journey: 'participant', stage: 'activated',
         userId, momentId, entityType: 'moment_participation', entityId: data.id,
-        source: promopush_tracking_code ? 'promopush' : (source_content_id ? 'content' : 'product'),
-        medium: promopush_tracking_code ? 'attributed_link' : (source_content_id ? 'o2o_content' : 'organic'),
-        promoPushCampaignId: promopush_campaign_id,
-        promoPushChannelId: promopush_channel_id,
+        source: promoJoin ? 'promopush' : (source_content_id ? 'content' : 'product'),
+        medium: promoJoin ? 'attributed_link' : (source_content_id ? 'o2o_content' : 'organic'),
+        promoPushCampaignId: promoJoin?.campaign_id || null,
+        promoPushChannelId: promoJoin?.channel_id || null,
         idempotencyKey: `growth:moment-joined:${data.id}`,
         properties: { source_content_id, source_mission_id, invited_by_user_id: invited_by_user_id || referrer_id || null },
       });

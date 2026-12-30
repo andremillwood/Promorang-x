@@ -4,6 +4,8 @@ const router = express.Router();
 const { supabase } = require('../lib/supabase');
 const { requireAuth, requirePlatformAdmin } = require('../middleware/auth');
 const roleService = require('../services/roleService');
+const { safeReferrerOrigin, isLiveCampaign, PUBLIC_SIGNAL_TYPES, UUID_PATTERN } = require('../services/promoPushEventBoundary');
+const { readPublicMoment } = require('../services/publicMomentRead');
 const {
   normalizePromoPushCommercialInput,
   validatePromoPushCommercialInput,
@@ -37,78 +39,14 @@ function publicBaseUrl(req) {
 }
 
 function hashIp(req) {
-  const ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '';
-  return crypto.createHash('sha256').update(String(ip)).digest('hex');
+  const secret = process.env.PROMOPILOT_SIGNING_SECRET || process.env.JWT_SECRET;
+  const ip = req.ip || req.socket?.remoteAddress || '';
+  return secret && ip ? crypto.createHmac('sha256',secret)
+    .update(`promopush:${String(ip)}:${new Date().toISOString().slice(0,10)}`).digest('hex').slice(0,32) : null;
 }
 
 function codeFor(channelType) {
   return `${channelType.replace(/_/g, '-')}-${crypto.randomBytes(5).toString('hex')}`;
-}
-
-function normalizeEventType(value, fallback = 'click') {
-  const allowed = new Set([
-    'impression',
-    'click',
-    'scan',
-    'join',
-    'move_completed',
-    'proof_submitted',
-    'proof_verified',
-    'reward_issued',
-    'geo_interaction',
-  ]);
-  return allowed.has(value) ? value : fallback;
-}
-
-function isDuplicateError(error) {
-  return error?.code === '23505' || /duplicate key/i.test(error?.message || '');
-}
-
-function nullableEq(query, column, value) {
-  return value ? query.eq(column, value) : query.is(column, null);
-}
-
-async function findExistingEvent({ campaignId, channelId, eventType, userId, moveId, proofSubmissionId, rewardId }) {
-  let query = supabase
-    .from('promopush_events')
-    .select('*')
-    .eq('campaign_id', campaignId)
-    .eq('event_type', eventType)
-    .order('created_at', { ascending: false })
-    .limit(1);
-
-  query = nullableEq(query, 'channel_id', channelId || null);
-
-  if (eventType === 'move_completed' && userId && moveId) {
-    query = query.eq('user_id', userId).eq('move_id', moveId);
-  } else if (['proof_submitted', 'proof_verified'].includes(eventType) && proofSubmissionId) {
-    query = query.eq('proof_submission_id', proofSubmissionId);
-  } else if (eventType === 'reward_issued' && rewardId) {
-    query = query.eq('reward_id', rewardId);
-  } else {
-    return null;
-  }
-
-  const { data, error } = await query.maybeSingle();
-  if (error) throw error;
-  return data || null;
-}
-
-async function createCreatorEarning({ campaignId, channel, event }) {
-  if (event.event_type !== 'proof_verified' || !channel?.owner_user_id || Number(channel.reward_per_verified_action) <= 0) {
-    return;
-  }
-
-  const { error } = await supabase.from('promopush_creator_earnings').insert({
-    campaign_id: campaignId,
-    channel_id: channel.id,
-    creator_id: channel.owner_user_id,
-    event_id: event.id,
-    amount: channel.reward_per_verified_action,
-    currency: 'GEMS',
-  });
-
-  if (error && !isDuplicateError(error)) throw error;
 }
 
 function roleForApplicant(applicantRole) {
@@ -654,18 +592,18 @@ router.get('/entry/:code', async (req, res) => {
     if (!channel || !channel.campaign) {
       return res.status(404).json({ error: 'Tracking link not found' });
     }
-    if (!channel.is_active || channel.campaign.status !== 'active') {
+    if (!channel.is_active || channel.campaign.id !== channel.campaign_id || !isLiveCampaign(channel.campaign) || !await readPublicMoment(supabase, channel.campaign.linked_moment_id)) {
       return res.status(409).json({ error: 'This PromoPush is not live' });
     }
 
-    const eventType = normalizeEventType(req.query.event === 'scan' ? 'scan' : 'click');
+    const eventType = req.query.event === 'scan' ? 'scan' : 'click';
     const { error: entryEventError } = await supabase.from('promopush_events').insert({
       campaign_id: channel.campaign_id,
       channel_id: channel.id,
       event_type: eventType,
       moment_id: channel.campaign.linked_moment_id,
-      user_agent: req.headers['user-agent'] || null,
-      referrer: req.headers.referer || null,
+      user_agent: String(req.headers['user-agent'] || '').slice(0, 500) || null,
+      referrer: safeReferrerOrigin(req.headers.referer),
       ip_hash: hashIp(req),
       metadata: { source: 'entry_endpoint' },
     });
@@ -685,96 +623,84 @@ router.get('/entry/:code', async (req, res) => {
   }
 });
 
+// This public endpoint admits discovery signals only, never authoritative proof,
+// participation, reward or financial events. Those originate in server workflows.
 router.post('/events', async (req, res) => {
   try {
     if (!requireDb(res)) return;
-
-    const token = (req.headers.authorization || '').startsWith('Bearer ')
-      ? req.headers.authorization.slice(7)
-      : null;
+    const { tracking_code, channel_id, campaign_id, event_type, latitude, longitude } = req.body || {};
+    if (!PUBLIC_SIGNAL_TYPES.has(event_type)) {
+      return res.status(400).json({ error: 'Unsupported public PromoPush signal' });
+    }
+    if ((channel_id != null && (typeof channel_id !== 'string' || !UUID_PATTERN.test(channel_id))) ||
+        (campaign_id != null && (typeof campaign_id !== 'string' || !UUID_PATTERN.test(campaign_id))) ||
+        (tracking_code != null && (typeof tracking_code !== 'string' || !tracking_code || tracking_code.length > 128))) {
+      return res.status(400).json({ error: 'Invalid PromoPush attribution' });
+    }
+    const hasLocation = latitude != null || longitude != null;
+    if (hasLocation && (event_type !== 'geo_interaction' || typeof latitude !== 'number' ||
+        typeof longitude !== 'number' || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) {
+      return res.status(400).json({ error: 'Invalid location signal' });
+    }
     let userId = null;
-    if (token) {
-      const { data } = await supabase.auth.getUser(token);
-      userId = data?.user?.id || null;
+    if (req.headers.authorization) {
+      if (!req.headers.authorization.startsWith('Bearer ')) return res.sendStatus(401);
+      const { data, error } = await supabase.auth.getUser(req.headers.authorization.slice(7));
+      if (error || !data?.user?.id) return res.sendStatus(401);
+      userId = data.user.id;
     }
-
-    const { tracking_code, channel_id, campaign_id, event_type, latitude, longitude, metadata = {} } = req.body || {};
     let channel = null;
-    if (tracking_code) {
-      channel = await getChannelWithCampaign(tracking_code);
-    } else if (channel_id) {
-      const { data, error } = await supabase
-        .from('promopush_channels')
-        .select('*, campaign:promopush_campaigns(*)')
-        .eq('id', channel_id)
-        .maybeSingle();
-      if (error) throw error;
-      channel = data;
-    }
-
-    const resolvedCampaign = channel?.campaign;
-    const resolvedCampaignId = campaign_id || channel?.campaign_id;
-    if (!resolvedCampaignId) {
-      return res.status(400).json({ error: 'campaign_id or tracking_code is required' });
-    }
-
-    let distance = null;
-    let withinRadius = null;
-    if (resolvedCampaign && latitude !== undefined && longitude !== undefined) {
-      const { data: distanceData, error: distanceError } = await supabase.rpc('promopush_distance_meters', {
-        lat1: Number(latitude),
-        lng1: Number(longitude),
-        lat2: Number(resolvedCampaign.geo_center_lat),
-        lng2: Number(resolvedCampaign.geo_center_lng),
-      });
-      if (!distanceError && distanceData !== null) {
-        distance = Number(distanceData);
-        withinRadius = distance <= Number(resolvedCampaign.geo_radius_meters);
+    let campaign = null;
+    if (tracking_code || channel_id) {
+      if (tracking_code) channel = await getChannelWithCampaign(tracking_code);
+      else {
+        const { data, error } = await supabase.from('promopush_channels')
+          .select('*, campaign:promopush_campaigns(*)').eq('id', channel_id).maybeSingle();
+        if (error) throw error;
+        channel = data;
       }
-    }
+      if (!channel || !channel.campaign) return res.sendStatus(404);
+      campaign = channel.campaign;
+      if ((channel_id && channel_id !== channel.id) || (campaign_id && campaign_id !== channel.campaign_id) ||
+          (tracking_code && tracking_code !== channel.tracking_code) || channel.campaign_id !== campaign.id) {
+        return res.status(400).json({ error: 'Conflicting PromoPush attribution' });
+      }
+      if (!channel.is_active) return res.sendStatus(409);
+    } else if (campaign_id) {
+      const { data, error } = await supabase.from('promopush_campaigns')
+        .select('id, linked_moment_id, status, start_time, end_time, geo_center_lat, geo_center_lng, geo_radius_meters')
+        .eq('id', campaign_id).maybeSingle();
+      if (error) throw error;
+      campaign = data;
+    } else return res.status(400).json({ error: 'PromoPush attribution is required' });
+    if (!campaign) return res.sendStatus(404);
+    if (!isLiveCampaign(campaign) || !await readPublicMoment(supabase, campaign.linked_moment_id)) return res.sendStatus(409);
 
-    const eventType = normalizeEventType(event_type);
-    const eventPayload = {
-      campaign_id: resolvedCampaignId,
-      channel_id: channel?.id || channel_id || null,
-      user_id: userId,
-      event_type: eventType,
-      moment_id: resolvedCampaign?.linked_moment_id || metadata.moment_id || null,
-      move_id: metadata.move_id || null,
-      proof_submission_id: metadata.proof_submission_id || null,
-      reward_id: metadata.reward_id || null,
-      latitude,
-      longitude,
-      distance_meters: distance,
-      within_radius: withinRadius,
-      user_agent: req.headers['user-agent'] || null,
-      referrer: req.headers.referer || null,
-      ip_hash: hashIp(req),
-      metadata,
-    };
-
-    let { data: event, error } = await supabase
-      .from('promopush_events')
-      .insert(eventPayload)
-      .select()
-      .single();
-
-    if (error && isDuplicateError(error)) {
-      event = await findExistingEvent({
-        campaignId: resolvedCampaignId,
-        channelId: eventPayload.channel_id,
-        eventType,
-        userId,
-        moveId: eventPayload.move_id,
-        proofSubmissionId: eventPayload.proof_submission_id,
-        rewardId: eventPayload.reward_id,
+    let withinRadius = null;
+    if (hasLocation) {
+      const { data, error } = await supabase.rpc('promopush_distance_meters', {
+        lat1: latitude, lng1: longitude, lat2: Number(campaign.geo_center_lat), lng2: Number(campaign.geo_center_lng),
       });
+      if (error || data == null || !Number.isFinite(Number(data))) return res.sendStatus(503);
+      withinRadius = Number(data) <= Number(campaign.geo_radius_meters);
     }
-    if (error && !event) throw error;
-
-    await createCreatorEarning({ campaignId: resolvedCampaignId, channel, event });
-
-    res.status(error ? 200 : 201).json({ event });
+    // Never store caller-provided proof, actor, reward or unstructured metadata;
+    // coarse radius result is sufficient for a public discovery signal.
+    const { data: event, error } = await supabase.from('promopush_events').insert({
+      campaign_id: campaign.id,
+      channel_id: channel?.id || null,
+      user_id: userId,
+      event_type,
+      moment_id: campaign.linked_moment_id,
+      within_radius: withinRadius,
+      user_agent: String(req.headers['user-agent'] || '').slice(0, 500) || null,
+      referrer: safeReferrerOrigin(req.headers.referer),
+      ip_hash: hashIp(req),
+      metadata: { source: 'public_signal' },
+    }).select('id,campaign_id,channel_id,event_type,moment_id,within_radius,created_at').single();
+    if (error) throw error;
+    return res.status(201).json({ event });
   } catch (error) {
     console.error('PromoPush event error:', error);
     res.status(500).json({ error: 'Failed to log PromoPush event' });

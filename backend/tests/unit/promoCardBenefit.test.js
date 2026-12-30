@@ -8,7 +8,10 @@ const {
   loopProgress,
 } = require('../../services/peopleExperienceService');
 
+afterEach(() => jest.useRealTimers());
+
 test('every card benefit carries issuer, eligibility, quantity, expiry, fulfillment and redemption', () => {
+  jest.useFakeTimers().setSystemTime(new Date('2026-09-05T12:00:00Z'));
   const benefit = toPromoCardBenefit({
     id: 'iss-1',
     offer: {
@@ -57,6 +60,8 @@ test('every card benefit carries issuer, eligibility, quantity, expiry, fulfillm
     redeemedBy: null,
   });
   expect(canUseBenefit(benefit)).toBe(true);
+  jest.setSystemTime(new Date('2026-10-01T00:00:00Z'));
+  expect(canUseBenefit(benefit)).toBe(false);
 });
 
 test('issued journeys hide the door code; shipping is still an actionable card perk', () => {

@@ -28,6 +28,20 @@ describe.each(["en", "es-419", "pt-BR"] as const)("activation controls in %s", (
     fireEvent.click(screen.getByRole("button", { name: copy["activationSetup.saveRule"] }));
     expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ bucket: "participant_value", requiredEvidence: "repeat_purchase", percentage: 12 }), expect.any(Object));
   });
+  it("distinguishes planned rules from recorded funding", () => {
+    const operations = {
+      people: { data: [] },
+      operations: { data: { commercialRules: [
+        { id: "draft", bucket: "operator", amount: 12, currency: "JMD", required_evidence: "purchase", funded: false, active: true },
+        { id: "funded", bucket: "operator", amount: 20, currency: "JMD", required_evidence: "purchase", funded: true, active: true },
+      ] } },
+      addCommercialRule: { mutate: vi.fn(), isPending: false }, deactivateCommercialRule: { mutate: vi.fn() },
+      addValueCommitment: { mutate: vi.fn(), isPending: false }
+    } as unknown as ReturnTypeOfActivationOperations;
+    render(withI18n(<ActivationCommercialSetup operations={operations} />, locale));
+    expect(screen.getByText(new RegExp(translations[locale]["activationSetup.notFunded"]))).toBeVisible();
+    expect(screen.getByText(new RegExp(translations[locale]["activationSetup.verifiedFunding"]))).toBeVisible();
+  });
   it("translates known event labels and preserves unrecognized server values", () => {
     const t = (key: keyof typeof translations.en) => translations[locale][key];
     expect(activationValueLabel(t, "proof_verified")).toBe(translations[locale]["web.activationEnum.proof_verified"]);

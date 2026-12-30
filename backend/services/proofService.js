@@ -415,18 +415,20 @@ async function submitProofSubmission({ momentId, userId, proofBundle, momentMove
     .single();
 
   if (error) throw error;
+  const promoProof = await promoPushTrackingService.trackPromoPushEvent({
+    eventType: 'proof_submitted', momentId, userId, proofSubmissionId: data.id, moveId: momentMoveId,
+  });
   try {
     const demandEventService = require('./demandEventService');
     await demandEventService.recordEvent({
       idempotencyKey: `demand:proof-submitted:${data.id}`,
-      campaignId: normalizedBundle?.campaign_id || null,
-      promoPushCampaignId: normalizedBundle?.promopush_campaign_id || null,
+      promoPushCampaignId: promoProof?.campaign_id || null,
       momentId,
       actorUserId: userId,
       eventType: 'proof_submitted',
       sourceSystem: 'proof_submissions',
       sourceReference: data.id,
-      channel: normalizedBundle?.utm_medium || (normalizedBundle?.promopush_tracking_code ? 'promopush' : 'promorang'),
+      channel: promoProof ? 'promopush' : 'promorang',
       verified: false,
       properties: { moment_move_id: momentMoveId || null },
     });
@@ -437,12 +439,12 @@ async function submitProofSubmission({ momentId, userId, proofBundle, momentMove
     await growthOperatingService.recordEvent({
       eventName: 'proof_submitted', journey: 'participant', stage: 'outcome',
       userId, momentId, entityType: 'proof_submission', entityId: data.id,
-      source: normalizedBundle?.utm_source || (normalizedBundle?.promopush_tracking_code ? 'promopush' : 'product'),
-      medium: normalizedBundle?.utm_medium || (normalizedBundle?.promopush_tracking_code ? 'attributed_link' : 'organic'),
+      source: promoProof ? 'promopush' : 'product',
+      medium: promoProof ? 'attributed_link' : 'organic',
       campaign: normalizedBundle?.utm_campaign || null,
       referralCode: normalizedBundle?.referral_code || null,
-      promoPushCampaignId: normalizedBundle?.promopush_campaign_id || null,
-      promoPushChannelId: normalizedBundle?.promopush_channel_id || null,
+      promoPushCampaignId: promoProof?.campaign_id || null,
+      promoPushChannelId: promoProof?.channel_id || null,
       idempotencyKey: `growth:proof-submitted:${data.id}`,
       properties: { moment_move_id: momentMoveId || null },
     });
@@ -504,17 +506,23 @@ async function finalizeVerifiedAttendance({ momentId, userId, proofSubmissionId,
     .eq('moment_id', momentId)
     .eq('user_id', userId);
 
+  const promoVerified = await promoPushTrackingService.trackPromoPushEvent({
+    eventType: 'proof_verified', momentId, userId, proofSubmissionId,
+  });
+  if (promoVerified?.move_id) await promoPushTrackingService.trackPromoPushEvent({
+    eventType: 'move_completed', momentId, userId, proofSubmissionId, moveId: promoVerified.move_id,
+  });
   try {
     const demandEventService = require('./demandEventService');
     await demandEventService.recordEvent({
       idempotencyKey: `demand:proof-verified:${proofSubmissionId}`,
-      campaignId: proofBundle?.campaign_id || null,
+      promoPushCampaignId: promoVerified?.campaign_id || null,
       momentId,
       actorUserId: userId,
       eventType: 'proof_verified',
       sourceSystem: 'proof_submissions',
       sourceReference: proofSubmissionId,
-      channel: proofBundle?.utm_medium || (proofBundle?.promopush_tracking_code ? 'promopush' : 'promorang'),
+      channel: promoVerified ? 'promopush' : 'promorang',
       verified: true,
       properties: { reviewer_id: reviewerId },
     });
@@ -554,28 +562,16 @@ async function finalizeVerifiedAttendance({ momentId, userId, proofSubmissionId,
   }
 
   const reward = await ensureMomentReward(momentId, userId);
-  await promoPushTrackingService.trackPromoPushEvent({
-    eventType: 'proof_verified',
-    momentId,
-    userId,
-    proofSubmissionId,
-    rewardId: reward?.id || null,
-    metadata: {
-      ...proofBundle,
-      reviewer_id: reviewerId,
-    },
-  });
-
   try {
     await growthOperatingService.recordEvent({
       eventName: 'verified_outcome', journey: 'participant', stage: 'outcome',
       userId, momentId, entityType: 'proof_submission', entityId: proofSubmissionId,
-      source: proofBundle?.utm_source || (proofBundle?.promopush_tracking_code ? 'promopush' : 'product'),
-      medium: proofBundle?.utm_medium || (proofBundle?.promopush_tracking_code ? 'attributed_link' : 'organic'),
+      source: promoVerified ? 'promopush' : 'product',
+      medium: promoVerified ? 'attributed_link' : 'organic',
       campaign: proofBundle?.utm_campaign || null,
       referralCode: proofBundle?.referral_code || null,
-      promoPushCampaignId: proofBundle?.promopush_campaign_id || null,
-      promoPushChannelId: proofBundle?.promopush_channel_id || null,
+      promoPushCampaignId: promoVerified?.campaign_id || null,
+      promoPushChannelId: promoVerified?.channel_id || null,
       idempotencyKey: `growth:verified-proof:${proofSubmissionId}`,
       properties: { reviewer_id: reviewerId, reward_id: reward?.id || null },
     });
