@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { vi, afterEach, describe, expect, it } from "vitest";
 import {
   authPathForReturn,
   consumePostAuthNext,
@@ -83,4 +83,24 @@ describe("post-auth-next", () => {
 afterEach(() => {
   sessionStorage.removeItem(POST_AUTH_NEXT_KEY);
   localStorage.removeItem(POST_AUTH_NEXT_KEY);
+});
+
+describe("invitation continuity", () => {
+  it.each(["sessionStorage", "localStorage"] as const)("resumes with %s unavailable", (key) => {
+    const blocked = vi.spyOn(window, key, "get").mockImplementation(() => { throw new DOMException("Denied"); });
+    try {
+      persistPostAuthNext("/moments/kingston?invite=crew#tickets");
+      expect(consumePostAuthNext()).toBe("/moments/kingston?invite=crew#tickets");
+      expect(peekPostAuthNext()).toBeNull();
+    } finally {
+      blocked.mockRestore();
+    }
+  });
+
+  it("preserves a different tab's pending invitation", () => {
+    persistPostAuthNext("/moments/first");
+    localStorage.setItem(POST_AUTH_NEXT_KEY, "/moments/second");
+    expect(consumePostAuthNext()).toBe("/moments/first");
+    expect(localStorage.getItem(POST_AUTH_NEXT_KEY)).toBe("/moments/second");
+  });
 });
