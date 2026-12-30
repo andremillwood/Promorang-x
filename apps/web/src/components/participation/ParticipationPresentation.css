@@ -1,29 +1,19 @@
 /* Scoped token roles; the existing ThemeContext sets root .light/.dark including
    system preference. No new theme store or global color/typography overrides. */
 .participation-surface {
-  --participation-paper:#f8f5ef;
-  --participation-ink:#171715;
-  --participation-muted:#67635c;
-  --participation-rule:#ddd7cb;
-  --participation-accent:#a33707;
-  --participation-focus:#a33707;
-  --participation-wash:#ede7dd;
-  --participation-panel:#fffdf9;
+  --participation-paper:var(--pr-canvas);
+  --participation-ink:var(--pr-ink);
+  --participation-muted:var(--pr-muted);
+  --participation-rule:var(--pr-line);
+  --participation-accent:var(--pr-accent);
+  --participation-focus:var(--pr-focus);
+  --participation-wash:var(--pr-elevated);
+  --participation-panel:var(--pr-surface);
   --participation-type:var(--promorang-font-ui,system-ui,sans-serif);
   --participation-target:48px;
   background:var(--participation-paper);
   color:var(--participation-ink);
   font-family:var(--participation-type);
-}
-.dark .participation-surface {
-  --participation-paper:#151514;
-  --participation-ink:#f7f3eb;
-  --participation-muted:#b4afa6;
-  --participation-rule:#373630;
-  --participation-accent:#ff9b65;
-  --participation-focus:#ff9b65;
-  --participation-wash:#24231f;
-  --participation-panel:#1d1d1a;
 }
 .participation-surface :is(a,button,input,select):focus-visible {
   outline:2px solid var(--participation-focus);
@@ -97,3 +87,11 @@
 .participation-surface .participation-row--artwork:hover h3 { color:var(--participation-accent); }
 .participation-surface .participation-row--artwork .brand-image-label { font-size:.6875rem; padding:4px 6px; right:8px; left:auto; bottom:8px; }
 @media(max-width:359px){.participation-surface .participation-row--artwork .participation-row__body{padding:12px 0 12px 12px;}}
+
+.participation-surface .discover-guide-editorial .participation-row--lead {
+  overflow:hidden; border-radius:16px; background:var(--participation-panel);
+  border:1px solid var(--participation-rule); padding-bottom:16px;
+}
+.discover-guide-editorial .participation-row--lead .participation-row__media { border-radius:0; }
+.discover-guide-editorial .participation-row--lead .participation-row__body { padding-inline-start:16px; }
+.discover-guide-editorial .participation-row--lead .participation-row__arrow { transform:translateX(-12px); }
