@@ -35,6 +35,21 @@ const messages: Record<string, [string, string]> = {
     "Reservas, clientes potenciales y productos",
     "Reservas, leads e produtos",
   ],
+  "Open ticket inbox": ["Abrir bandeja de entradas", "Abrir caixa de ingressos"],
+  "Validate a PromoCard benefit": ["Validar un beneficio de PromoCard", "Validar benefício do PromoCard"],
+  "View recorded proof": ["Ver comprobantes registrados", "Ver comprovantes registrados"],
+  "Select the ticket offer in your inbox, then scan or enter the guest’s credential.": [
+    "Selecciona la oferta de entradas y escanea o ingresa la credencial del invitado.",
+    "Selecione a oferta de ingressos e escaneie ou digite a credencial do convidado."
+  ],
+  "Manage your events, tickets and guest access.": ["Gestiona tus eventos, entradas y accesos.", "Gerencie eventos, ingressos e acesso."],
+  "Moment Studio": ["Estudio de Momentos", "Estúdio de Momentos"],
+  "Your events could not be loaded.": ["No se pudieron cargar tus eventos.", "Não foi possível carregar seus eventos."],
+  "Participation records do not confirm attendance.": ["Los registros de participación no confirman asistencia.", "Os registros de participação não confirmam presença."],
+  "Live and upcoming events": ["Eventos en vivo y próximos", "Eventos ao vivo e próximos"],
+  "No live or upcoming events in your feed.": ["No hay eventos activos ni próximos en tu lista.", "Não há eventos ativos ou próximos na sua lista."],
+  "Quick actions": ["Acciones rápidas", "Ações rápidas"],
+  "A reservation or benefit redemption does not verify arrival.": ["Una reserva o un canje no confirma la llegada.", "Uma reserva ou um resgate não confirma a chegada."],
   "Sell tickets": ["Vender entradas", "Vender ingressos"],
   "Issue complimentary passes": ["Emitir cortesías", "Emitir cortesias"],
   "Manage tickets & payments": [

@@ -771,7 +771,7 @@ const SignedInMomentDetail = () => {
           <SEO title={seoText("eventNotFound")} description={seoText("browseCurrent")} noindex />
           <h1 className="text-3xl font-extrabold tracking-tight">Event Not Found</h1>
           <p className="text-white/60 text-sm">This event link may be expired or invalid.</p>
-          <Button asChild className="rounded-full bg-[#ff5500] text-white hover:bg-[#e04b00] px-6">
+          <Button asChild className="rounded-full bg-[#ff5500] text-black hover:bg-[#ff7833] px-6">
             <Link to="/explore/moments">Browse Events</Link>
           </Button>
         </div>
@@ -877,7 +877,7 @@ const SignedInMomentDetail = () => {
                   </Button>
                 )}
                 {!isPast && !user && (
-                  <Button asChild className="w-full rounded-2xl bg-[#ff5500] text-white hover:bg-[#e04b00] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]">
+                  <Button asChild className="w-full rounded-2xl bg-[#ff5500] text-black hover:bg-[#ff7833] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]">
                     <Link to="/auth"><LogIn className="mr-2 h-5 w-5" />{t("momentDetail.signInToReserve")}</Link>
                   </Button>
                 )}
@@ -898,7 +898,7 @@ const SignedInMomentDetail = () => {
                   <MomentActions id={moment.id} fallback={<Button
                     onClick={handleJoin}
                     disabled={isJoining || isFull}
-                    className="w-full rounded-2xl bg-[#ff5500] text-white hover:bg-[#e04b00] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]"
+                    className="w-full rounded-2xl bg-[#ff5500] text-black hover:bg-[#ff7833] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]"
                   >
                     {isJoining ? t("momentDetail.reserving") : isFull ? webT("momentEntry.checkDetails") : webT("momentEntry.reserveAccess")}
                   </Button>} />
@@ -1332,7 +1332,7 @@ const SignedInMomentDetail = () => {
 
                   {isJoined && !isPast && (
                     <div className="pt-2">
-                      <Button asChild className="rounded-full bg-[#ff5500] text-white hover:bg-[#e04b00] font-bold px-6">
+                      <Button asChild className="rounded-full bg-[#ff5500] text-black hover:bg-[#ff7833] font-bold px-6">
                         <Link to={`/moments/${moment.id}/checkin`}>{t("momentDetail.openCheckInInterface")}</Link>
                       </Button>
                     </div>

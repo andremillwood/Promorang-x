@@ -85,7 +85,7 @@ export function OfferQrScanner({ onCode, disabled }: { onCode: (code: string) =>
   return (
     <div className="space-y-3">
       {active ? <div className="overflow-hidden rounded-xl bg-black"><video ref={videoRef} className="aspect-[4/3] max-h-64 w-full object-cover" muted playsInline autoPlay /></div> : null}
-      <Button type="button" variant={active ? "outline" : "secondary"} disabled={disabled} onClick={() => { setOpening(false); setError(false); setActive(value => !value); }} className="min-h-11 w-full gap-2">
+      <Button data-camera-trigger="" aria-expanded={active} type="button" variant={active ? "outline" : "secondary"} disabled={disabled} onClick={() => { setOpening(false); setError(false); setActive(value => !value); }} className="min-h-11 w-full gap-2">
         {active ? <CameraOff className="h-4 w-4" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
         {active ? copy.close : copy.camera}
       </Button>

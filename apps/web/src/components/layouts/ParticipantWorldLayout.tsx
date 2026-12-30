@@ -1,9 +1,9 @@
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/PromoCardPresence";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Archive, Bell, BookOpen, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
+import { Music, CalendarDays, Radio, ShoppingBag, PanelLeft, Archive, Bell, BookOpen, Plus, MapPin, BriefcaseBusiness, Check, ChevronDown, Compass, CreditCard, Home, LogOut, Settings, Store, Ticket, UserRound, UserRoundPlus, Vault, Wallet, WandSparkles } from "lucide-react";
 import { PromorangMark } from "@/components/promorang/PromorangMark";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,12 +47,21 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { city } = useMarket();
+  const [collapsed, setCollapsed] = useState(false);
   const navItems = [
-    { label: webT("hostDash.today"), to: "/today", icon: Home },
+    { label: webT("publicHome.navHome"), to: "/today", icon: Home },
     { label: webT("drops.discover"), to: "/discover", icon: Compass },
     { label: localizedText("reliability.ask-post.095c997"), to: "/demand?ask=1", icon: Plus },
     { label: webT("publicHome.navCard"), to: "/card", icon: CreditCard },
     { label: webT("how.layer3Link3"), to: "/vault", icon: Vault },
+  ];
+  const desktopItems = [
+    ...navItems.slice(0, 2),
+    { label: webT("publicNav.moments"), to: "/discover/moments", icon: CalendarDays },
+    { label: webT("publicHome.category.music"), to: "/music", icon: Music },
+    { label: webT("publicHome.filterScenes"), to: "/scenes", icon: Radio },
+    { label: webT("publicNav.shop"), to: "/shop", icon: ShoppingBag },
+    ...navItems.slice(2),
   ];
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -83,7 +92,9 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
     navigate("/today");
   };
 
-  const isActive = (to: string) => {
+  const isActive = (to: string, desktop = false) => {
+    if (desktop && to === "/discover" && ["/discover/moments", "/scenes"].some(root =>
+      pathname === root || pathname.startsWith(root + "/"))) return false;
     if (to === "/today") return pathname === "/today" || pathname === "/dashboard" || pathname === "/home";
     if (to === "/demand?ask=1") return ["/demand", "/create", "/create/moment"].includes(pathname);
     if (to.includes("?")) return false;
@@ -95,35 +106,41 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
   };
 
   return (
-    <div className="participant-reference-shell min-h-[100dvh] overflow-x-clip bg-[#070706] text-stone-100">
+    <div data-collapsed={collapsed} className="participant-reference-shell min-h-[100dvh] overflow-x-clip bg-[#070706] text-stone-100">
       <header className="participant-chrome-top sticky top-0 z-50 border-b border-white/10">
         <div className="mx-auto flex h-16 max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <NavLink
             to="/today"
             className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-            aria-label="Promorang Today"
+            aria-label={webT("publicHome.brandHome")}
           >
             <PromorangMark size={30} />
             <span className="participant-wordmark text-lg font-bold tracking-tight">PROMORANG</span>
           </NavLink>
 
           <NavLink to="/discover" className="participant-city" aria-label={localizedText("reliability.explore-value0.ff0ec92", { value0: String(city.name) })}><MapPin size={16} aria-hidden="true" /><span title={city.name}>{city.name.split(" & ")[0]}</span></NavLink>
-          <nav className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
-            {navItems.map(({ label, to, icon: Icon }) => {
+          <nav id="participant-primary" className="hidden min-w-0 items-center gap-0.5 md:flex lg:gap-1" aria-label={webT("publicHome.mobileNavigation")}>
+            <button type="button" className="participant-collapse" aria-expanded={!collapsed}
+              aria-controls="participant-primary" aria-label={webT("publicHome.mobileNavigation")}
+              onClick={() => setCollapsed(value => !value)}>
+              <PanelLeft size={20} aria-hidden />
+            </button>
+            {desktopItems.map(({ label, to, icon: Icon }) => {
               const ItemLink = to === "/demand?ask=1" || to === "/discover" ? Link : NavLink;
               return <ItemLink
+                title={label}
                 key={to}
                 to={to}
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 lg:gap-2 lg:px-4",
-                  isActive(to)
+                  isActive(to, true)
                     ? "bg-white/10 text-white"
                     : "text-stone-400 hover:bg-white/5 hover:text-white",
                 )}
-                aria-current={isActive(to) ? "page" : undefined}
+                aria-current={isActive(to, true) ? "page" : undefined}
               >
                 {to === "/card" ? <PromoCardAccessMark className="!h-4 !w-4"/> : <Icon className="h-4 w-4" aria-hidden="true" />}
-                {label}{to === "/card" ? <PromoCardNavCount/> : null}
+                <span className="rail-label">{label}</span>{to === "/card" ? <PromoCardNavCount/> : null}
               </ItemLink>;
             })}
           </nav>

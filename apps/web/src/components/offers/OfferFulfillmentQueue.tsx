@@ -3,6 +3,7 @@ import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useRef, useState } from "react";
 import { Package, Truck, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { merchantCounterCopy } from "@/i18n/merchant-counter-copy";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PaperReceipt } from "@/components/promorang/SignatureObjects";
@@ -89,6 +90,7 @@ function FulfillmentRow({ issuance }: { issuance: OfferIssuance }) {
 }
 
 export function OfferFulfillmentQueue() {
+  const copy = merchantCounterCopy[useWebI18n().locale];
   const localizedText = useLocalizedText();
   const pending = usePendingFulfillments();
   const rows = pending.data || [];
@@ -99,10 +101,10 @@ export function OfferFulfillmentQueue() {
         <h3 className="font-sans text-xl font-semibold">{localizedText("reliability.confirmations-and-shipments.c5beae4")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{localizedText("reliability.complete-outstanding-manual-and-shipping.505457d")}</p>
       </div>
-      {pending.isLoading ? <p className="text-sm text-muted-foreground">Loading open fulfillments…</p> : null}
+      {pending.isLoading ? <p className="text-sm text-muted-foreground">{copy.queueLoading}</p> : null}
       {pending.isError ? <div role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm"><p>{localizedText("reliability.fulfillment-claims-could-not-be.2a5e3a1")}</p><Button variant="outline" className="mt-3" disabled={pending.isFetching} onClick={() => void pending.refetch()}>{localizedText("release.18")}</Button></div> : null}
       {!pending.isLoading && !pending.isError && !rows.length ? (
-        <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">Nothing is waiting. New manual and shipping claims will appear here.</p>
+        <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{copy.queueEmpty}</p>
       ) : null}
       {rows.map((issuance) => <FulfillmentRow key={issuance.id} issuance={issuance} />)}
     </section>

@@ -1,6 +1,8 @@
+import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
 import { OperatorToday } from "@/components/people/OperatorToday";
+import artwork from "@/assets/public-home-nightlife-hero.jpg";
 import { Archive, ArrowRight, Radio } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -83,10 +85,16 @@ export default function PeopleHome() {
         seoTitle={t("people.homeSeo")}
         description={description}
         hero={(
-          <h1 className="member-compact-greeting" title={greeting}>{greeting}</h1>
+          <div className="member-cover">
+            <img src={artwork} alt="" fetchPriority="high" />
+            <h1>{greeting}</h1>
+            <Link to="/discover/moments">{t("publicHome.browseMoments")} <ArrowRight size={18} aria-hidden /></Link>
+          </div>
         )}
       >
         <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
+
+        <DiscoveryShortcuts />
 
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">

@@ -1,3 +1,9 @@
+import plugin from "tailwindcss/plugin";
+import { experienceColors } from "../../packages/ui-tokens/src";
+
+const variables = (palette: Record<string, string>) =>
+  Object.fromEntries(Object.entries(palette).map(([role, value]) => [`--pr-${role}`, value]));
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -129,5 +135,11 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    plugin(({ addBase }) => addBase({
+      ":root": variables(experienceColors.dark),
+      ":root.light": variables(experienceColors.light),
+    })),
+  ],
 } satisfies Config;

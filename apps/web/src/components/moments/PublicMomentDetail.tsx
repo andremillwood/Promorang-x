@@ -108,8 +108,8 @@ export function PublicMomentDetail({ signedIn = false }: { signedIn?: boolean } 
             <h2 className="mt-3 text-2xl font-black">{primaryOffer?.title || webT("web.keepPlace")}</h2>
             {moment.reward ? <div className="mt-5 border border-orange-400/25 bg-orange-500/[.08] p-4"><p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-orange-300"><Gift className="h-3.5 w-3.5" />{webT("web.accessPerk")}</p><p className="mt-2 text-sm font-bold text-white/78">{moment.reward}</p></div> : null}
             <MomentActions id={moment.id} fallback={primaryOffer ? <Link to={`/offers/${primaryOffer.id}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-between bg-orange-500 px-5 text-xs font-black uppercase tracking-[.08em] text-black">{webT("web.openOffer")} <ArrowRight className="h-4 w-4" /></Link> : null} />
-            <Link to={authHref} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-300 underline">{webT("web.keepOnCard")} <ArrowRight className="h-4 w-4" /></Link>
-            <p className="mt-3 text-[10px] leading-5 text-white/35">{webT("web.keepExplanation")}</p>
+            <Link to={authHref} className="moment-save-link">{webT("web.keepOnCard")} <ArrowRight className="h-4 w-4" /></Link>
+            <p className="mt-3 text-sm leading-5 text-white/80">{webT("web.keepExplanation")}</p>
             </>}
             <ImportedMomentClaim moment={moment} />
           </aside>

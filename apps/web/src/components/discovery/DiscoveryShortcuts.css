@@ -1,0 +1,41 @@
+.discovery-shortcuts {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1vw,14px);
+  margin-block:14px 20px;
+}
+.discovery-shortcuts a {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:56px; background:var(--pr-surface); color:var(--pr-ink);
+  border:1px solid var(--pr-line); border-radius:12px; padding:8px;
+  text-align:center; font-size:.9375rem; font-weight:600; overflow-wrap:anywhere;
+}
+.discovery-shortcuts svg { color:var(--pr-accent); flex-shrink:0; }
+.discovery-shortcuts a:hover { background:var(--pr-elevated); }
+@media(max-width:700px) {
+  .discovery-shortcuts a { flex-direction:column; gap:6px; font-size:.8125rem; padding:10px 2px; }
+}
+@media(max-width:359px) {
+  .discovery-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .discovery-shortcuts a { flex-direction:row; }
+}
+
+/* Category photography, never used as event inventory or venue identification. */
+@media(min-width:1100px) {
+  .discovery-shortcuts a {
+    isolation:isolate; position:relative; overflow:hidden; color:white;
+    background:#181819; justify-content:flex-start; min-height:88px; padding:16px;
+  }
+  .discovery-shortcuts a::before {
+    position:absolute; content:""; inset:0; z-index:-1;
+    background:linear-gradient(90deg,#09090be0,#09090b40),var(--photo) center/cover;
+  }
+  .discovery-shortcuts a[href="/discover/moments"] { --photo:url("../../assets/placeholders/nightlife-small.webp"); }
+  .discovery-shortcuts a[href="/music"] { --photo:url("../../assets/placeholders/nightlife-06-small.webp"); }
+  .discovery-shortcuts a[href="/scenes"] { --photo:url("../../assets/placeholders/community-small.webp"); }
+  .discovery-shortcuts a[href="/discover/venues"] { --photo:url("../../assets/placeholders/dining-small.webp"); }
+  .discovery-shortcuts a:hover { border-color:#ff7a33; }
+  .discovery-shortcuts svg { color:white; }
+  .discover-guide-editorial .discovery-shortcuts a { align-items:flex-start; justify-content:flex-end; }
+  .discover-guide-editorial .discovery-shortcuts a::before {
+    background:linear-gradient(0deg,#09090bf0,transparent),var(--photo) center/cover;
+  }
+}

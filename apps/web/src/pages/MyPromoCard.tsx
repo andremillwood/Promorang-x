@@ -237,17 +237,6 @@ export default function MyPromoCard() {
             </div>
           </section>
 
-          <section aria-labelledby="card-v8-economy" className="card-v8-section">
-            <h2 id="card-v8-economy">{t("customer.card.v8.ledger")}</h2>
-            <div className="card-v8-economy-grid">
-              {economyUnits.map((unit) => <details key={unit.title} className="card-v8-economy-unit">
-                <summary><unit.icon size={22} aria-hidden="true" /><span><strong>{unit.title}</strong><small>{unit.copy}</small></span><span className="card-v8-state">{unit.status}</span></summary>
-                <p>{unit.policy || t("customer.card.v8.ledgerCopy")}</p>
-              </details>)}
-            </div>
-            <p className="card-v8-muted">{t("customer.card.v8.ledgerCopy")}</p>
-          </section>
-
           <section aria-labelledby="card-v8-access" className="card-v8-section">
             <h2 id="card-v8-access">{t("customer.card.v8.access")}</h2>
             <div className="card-v8-list">
@@ -258,6 +247,17 @@ export default function MyPromoCard() {
               </details>
               <Link to="/growth/referrals" className="card-v8-row"><Users size={22} aria-hidden="true" /><span><strong>{t("customer.card.v8.referrals")}</strong><small>{t("customer.card.v8.referralsCopy")}</small></span><ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
+          </section>
+
+          <section aria-labelledby="card-v8-economy" className="card-v8-section">
+            <h2 id="card-v8-economy">{t("customer.card.v8.ledger")}</h2>
+            <div className="card-v8-economy-grid">
+              {economyUnits.map((unit) => <details key={unit.title} className="card-v8-economy-unit">
+                <summary><unit.icon size={22} aria-hidden="true" /><span><strong>{unit.title}</strong><small>{unit.copy}</small></span><span className="card-v8-state">{unit.status}</span></summary>
+                <p>{unit.policy || t("customer.card.v8.ledgerCopy")}</p>
+              </details>)}
+            </div>
+            <p className="card-v8-muted">{t("customer.card.v8.ledgerCopy")}</p>
           </section>
 
           <section className="participant-owned-access">

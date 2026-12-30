@@ -206,3 +206,24 @@ export const promorangDesignLaws = [
 ] as const;
 
 export type PromorangDesignLaw = (typeof promorangDesignLaws)[number];
+
+// V3 palette. Keep legacy consumers stable during incremental migration.
+const { color } = promorangPrimitives;
+const common = {
+  action: color.signal500, onAction: color.ink950, reward: color.gold,
+  credential: color.clay, collectible: color.amber, overlay: 'rgba(0,0,0,.68)',
+};
+export const experienceColors = {
+  dark: {
+    ...common, canvas: color.ink950, surface: '#181819', elevated: color.ink700,
+    ink: color.white, secondary: '#E4E4E7', muted: '#B9B9C1', line: '#353539',
+    accent: color.signal400, focus: color.signal400, selected: '#44220F',
+    success: '#67C587', warning: color.amber, error: '#FF9494', info: color.cyan,
+  },
+  light: {
+    ...common, canvas: '#F7F5F2', surface: color.white, elevated: '#ECEAE8',
+    ink: color.ink950, secondary: '#363638', muted: '#5D5D65', line: '#D8D6D3',
+    accent: '#A13600', focus: '#A13600', selected: '#FFE5D7',
+    success: '#18663C', warning: '#804800', error: '#A82020', info: '#006485',
+  },
+} as const;

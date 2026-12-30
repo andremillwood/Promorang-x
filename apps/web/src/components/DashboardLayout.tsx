@@ -129,6 +129,9 @@ const getPageMeta = (pathname: string, search: string, role: UserRole, webT: Web
   if (pathname === "/merchant/scan" || pathname === "/staff/scanner") {
     return { label: webT("merchants.redemptions"), description: webT("reliability.scan-a-promocard-qr-or.41d79ad") };
   }
+  if (pathname === "/organizer/tickets") return { label: webT("market.v8.tickets"), description: "" };
+  if (pathname === "/organizer/check-ins") return { label: webT("momentsAppPage.checkIns"), description: "" };
+  if (pathname === "/organizer/events") return { label: webT("publicNav.moments"), description: "" };
   const adminMeta = adminChromePageMeta(pathname, search, webT);
   if (adminMeta) return adminMeta;
 
@@ -247,7 +250,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
   );
   const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home" || location.pathname === "/today";
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const hidePageHeader = isImmersiveProductRoute || isDashboardHome;
+  const hidePageHeader = isImmersiveProductRoute || isDashboardHome || ["/merchant/scan", "/staff/scanner"].includes(location.pathname);
   const showCompactDemoBanner = !isDashboardHome && !isImmersiveProductRoute;
   const pageMeta = getPageMeta(location.pathname, location.search, safeRole, t);
 

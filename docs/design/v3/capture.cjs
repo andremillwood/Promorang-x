@@ -1,0 +1,168 @@
+const { chromium } = require("playwright");
+// Local fixtures only. Use Vite without configured credentials.
+const heights = {
+  320: 720,
+  375: 812,
+  390: 844,
+  430: 932,
+  768: 1024,
+  1024: 768,
+  1366: 768,
+  1440: 900,
+  1920: 1080,
+};
+const stage = process.argv[2];
+if (!["before", "after", "light", "matrix"].includes(stage))
+  throw Error("Choose before, after, light or matrix");
+const operations = process.env.REVIEW_OPERATIONS === "1";
+const routes = operations
+  ? ["merchant/scan", "organizer/tickets", "organizer/check-ins", "discover", "auth?mode=signup&next=%2Fmoments%2Fkingston-live"]
+  : ["today", "discover", "moments/kingston-live", "auth", "card"];
+const moment = {
+  id: "11111111-1111-4111-8111-111111111111",
+  title: "Kingston Live · Review",
+  slug: "kingston-live",
+  starts_at: "2027-04-10T23:00:00Z",
+  venue_name: "Kingston",
+  category: "Music",
+  city: "Kingston",
+  country: "JM",
+  image_url: "/src/assets/moment-concert.jpg",
+  status: "published",
+  description: "An evening of live music.",
+};
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  for (const width of process.argv.slice(3).map(Number)) {
+    await Promise.all(
+      routes.map(
+        async (route, i) => {
+          const p = await browser.newPage({
+            viewport: { width, height: heights[width] },
+            serviceWorkers: "block",
+          });
+          let n = 0;
+          p.on("pageerror", (e) => {
+            process.exitCode = 1;
+            console.error(route, e.message.slice(0, 100));
+          });
+          await p.addInitScript(
+            ([member, processTheme, locale]) => {
+              localStorage.theme = processTheme;
+              localStorage["promorang:locale"] = locale;
+              if (member)
+                localStorage["sb-unavailable-auth-token"] = JSON.stringify({
+                  access_token: "local-review",
+                  refresh_token: "local",
+                  expires_at: 2000000000,
+                  token_type: "bearer",
+                  user: {
+                    id: "22222222-2222-4222-8222-222222222222",
+                    email: "review@example.test",
+                    user_metadata: { full_name: "Review Member" },
+                    app_metadata: {},
+                  },
+                });
+            },
+            [
+              operations ? i !== 4 : i === 0 || i === 4,
+              stage === "light" ? "light" : "dark",
+              process.env.REVIEW_LOCALE || "en",
+            ],
+          );
+          await p.route("**/*", (r) => {
+            const u = new URL(r.request().url()),
+              path = u.pathname;
+            n++;
+            if (path.includes("moments/feed"))
+              return r.fulfill({
+                json: {
+                  data: {
+                    moments: [
+                      {
+                        ...moment,
+                        host_id: operations ? "22222222-2222-4222-8222-222222222222" : undefined,
+                        lifecycle: "upcoming",
+                        effective_ends_at: "2027-04-11T02:00:00Z",
+                        participant_count: 0,
+                      },
+                    ],
+                    live: [],
+                    upcoming: [],
+                  },
+                },
+              });
+            if (operations && (path.endsWith("/experience/nearby") || path.endsWith("/experience/perks") || path.endsWith("/offers/pending")))
+              return r.fulfill({json:{success:true,data:[]}});
+            if (path.includes("/experience/"))
+              return r.fulfill({
+                json: {
+                  data: {
+                    name: "Review Member",
+                    role: "member",
+                    memberships: [],
+                    perks: [],
+                  },
+                },
+              });
+            if (operations && path === "/rest/v1/user_roles")
+              return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
+            if (path.startsWith("/rest/"))
+              return r.fulfill({
+                json: /\/(moments|view_public_moment_directory)$/.test(path)
+                  ? u.searchParams.has("slug") || u.searchParams.has("id")
+                    ? moment
+                    : [moment]
+                  : [],
+              });
+            if (path === "/src/assets/moment-concert.jpg")
+              return r.fulfill({
+                path: "apps/web/src/assets/moment-concert.jpg",
+              });
+            if (
+              u.origin !== "http://127.0.0.1:5287" ||
+              path.startsWith("/api/")
+            )
+              return r.fulfill({ json: [] });
+            return r.continue();
+          });
+          await p.goto("http://127.0.0.1:5287/" + route, { timeout: 90000 });
+          await p.waitForSelector("h1:visible", { timeout: 45000 });
+          await p.waitForTimeout(1800);
+          const result = await p.evaluate(() => ({
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            heading: Array.from(document.querySelectorAll("h1")).find(node => node.offsetWidth)?.textContent,
+            theme: document.documentElement.className,
+            lang: document.documentElement.lang,
+          }));
+          console.log(JSON.stringify({ route, width, n, ...result }));
+          if (result.overflow > 0 || !result.heading || result.heading === "Something went wrong") process.exitCode = 1;
+          if (stage !== "matrix")
+            await p.screenshot({
+              path:
+                "docs/design/v3/evidence/" +
+                process.argv[2] +
+                "-" +
+                (operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                "-" +
+                width +
+                ".jpg",
+              quality: 85,
+            });
+          if (!operations && i === 0 && width >= 1100 && stage !== "before") {
+            const control = p.locator(".participant-collapse");
+            await control.click();
+            if ((await control.getAttribute("aria-expanded")) !== "false")
+              throw Error("Rail failed to collapse");
+            await control.click();
+          }
+          await p.close();
+        },
+      ),
+    );
+  }
+  await browser.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

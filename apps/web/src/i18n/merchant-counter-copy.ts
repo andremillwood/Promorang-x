@@ -1,4 +1,5 @@
 const en = {
+  queueLoading: "Loading fulfillments…", queueEmpty: "No pending handovers or shipments.",
   title: "Validate a redemption", subtitle: "Scan the customer's PromoCard or enter its code.",
   camera: "Scan customer QR", close: "Close camera", cameraUnavailable: "Camera scanning isn't available here. Enter the code below.",
   cameraFailed: "Couldn't open the camera. Enter the code instead.", cameraBusy: "Opening camera…",
@@ -11,6 +12,7 @@ const en = {
   back: "Dashboard", scanner: "Redemptions",
 };
 const es: typeof en = {
+  queueLoading: "Cargando entregas…", queueEmpty: "No hay entregas ni envíos pendientes.",
   title:"Validar un canje", subtitle:"Escanea la PromoCard del cliente o escribe su código.",
   camera:"Escanear QR del cliente", close:"Cerrar cámara", cameraUnavailable:"El escaneo no está disponible aquí. Escribe el código abajo.",
   cameraFailed:"No se pudo abrir la cámara. Escribe el código.", cameraBusy:"Abriendo cámara…",
@@ -23,6 +25,7 @@ const es: typeof en = {
   back:"Panel", scanner:"Canjes",
 };
 const pt: typeof en = {
+  queueLoading: "Carregando entregas…", queueEmpty: "Não há entregas nem envios pendentes.",
   title:"Validar um resgate", subtitle:"Escaneie o PromoCard do cliente ou digite o código.",
   camera:"Escanear QR do cliente", close:"Fechar câmera", cameraUnavailable:"O scanner não está disponível aqui. Digite o código abaixo.",
   cameraFailed:"Não foi possível abrir a câmera. Digite o código.", cameraBusy:"Abrindo câmera…",
