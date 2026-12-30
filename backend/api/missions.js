@@ -3,19 +3,30 @@ const router = express.Router();
 const { supabase } = require('../lib/supabase');
 const { requireAuth } = require('../middleware/auth');
 const proofService = require('../services/proofService');
+const { listPublicMomentsByIds } = require('../services/publicMomentRead');
+
+const PUBLIC_MISSION_FIELDS = 'id,moment_id,title,action_text,publish_destination,qualification_text,proof_type,starts_at,due_at,reward_type,reward_value,reward_points,participant_limit,archetype,camera_consent,status';
+function publicMission(row) {
+  if (!row || row.status !== 'live' || row.metadata?.controlled === true) return null;
+  return Object.fromEntries(PUBLIC_MISSION_FIELDS.split(',').filter(key => Object.hasOwn(row,key)).map(key => [key,row[key]]));
+}
 
 router.get('/moments/:momentId', async (req, res) => {
+  res.set('Cache-Control','no-store');
   try {
+    if (!(await listPublicMomentsByIds(supabase, [req.params.momentId])).length) {
+      return res.json({ success: true, missions: [] });
+    }
     let query = supabase
       .from('content_missions')
-      .select('*')
+      .select('id,moment_id,title,action_text,publish_destination,qualification_text,proof_type,starts_at,due_at,reward_type,reward_value,reward_points,participant_limit,archetype,camera_consent,status,metadata')
       .eq('moment_id', req.params.momentId)
       .eq('status', 'live')
       .order('due_at', { ascending: true, nullsFirst: false });
 
     const { data, error } = await query;
     if (error) throw error;
-    const publicMissions = (data || []).filter((mission) => mission.metadata?.controlled !== true);
+    const publicMissions = (data || []).map(publicMission).filter(Boolean);
     res.json({ success: true, missions: publicMissions });
   } catch (error) {
     console.error('[Missions API] list error:', error);
@@ -42,7 +53,7 @@ router.post('/:id/join', requireAuth, async (req, res) => {
   try {
     const { data: mission, error: missionError } = await supabase
       .from('content_missions')
-      .select('id,status,starts_at,due_at,participant_limit,metadata')
+      .select('id,moment_id,status,starts_at,due_at,participant_limit,metadata')
       .eq('id', req.params.id)
       .maybeSingle();
     if (missionError) throw missionError;
@@ -65,6 +76,10 @@ router.post('/:id/join', requireAuth, async (req, res) => {
     if (existingError) throw existingError;
     if (existingParticipation) {
       return res.status(200).json({ success: true, participation: existingParticipation, already_joined: true });
+    }
+
+    if (!(await listPublicMomentsByIds(supabase, [mission.moment_id])).length) {
+      return res.status(404).json({ success: false, error: 'Mission is not available' });
     }
 
     if (mission.participant_limit) {

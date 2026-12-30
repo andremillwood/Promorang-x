@@ -10,6 +10,7 @@ const { inferPromoCardAimFromText, resolvePromoCardAim, sortBenefitsByAim } = re
 const { resolveOfferReach, selectOffersForPlace } = require('./offerAvailability');
 const worldSystemService = require('./worldSystemService');
 const masterKeyMomentumService = require('./masterKeyMomentumService');
+const { listPublicMomentsByIds } = require('./publicMomentRead');
 
 const OPERATOR_ROLES = new Set(['operator', 'steward']);
 const CONTRIBUTOR_ROLES = new Set(['contributor', 'operator', 'steward']);
@@ -794,7 +795,7 @@ function createPeopleExperienceService(db = defaultDb) {
         .limit(20),
     );
     const missions = await maybe(
-      db.from('content_missions').select('id, title, description, reward_type, reward_points, moment_id, owner_id').limit(20),
+      db.from('content_missions').select('id,title,action_text,reward_type,reward_points,moment_id,owner_id,status,metadata,starts_at,due_at').eq('status','live').limit(20),
     );
 
     const items = [];
@@ -852,13 +853,19 @@ function createPeopleExperienceService(db = defaultDb) {
         sceneId: sceneId || null,
       });
     }
-    for (const mission of missions.data || []) {
+    const now = Date.now();
+    const missionRows = (missions.data || []).filter(m => m.status === 'live' && m.metadata?.controlled !== true
+      && (!m.starts_at || (Number.isFinite(Date.parse(m.starts_at)) && Date.parse(m.starts_at) <= now))
+      && (!m.due_at || (Number.isFinite(Date.parse(m.due_at)) && Date.parse(m.due_at) > now)));
+    const visibleParents = new Set((await listPublicMomentsByIds(db, missionRows.map(m => m.moment_id))).map(m => m.id));
+    for (const mission of missionRows) {
+      if (!visibleParents.has(mission.moment_id)) continue;
       items.push({
         id: `mission:${mission.id}`,
         sourceKind: 'mission',
         sourceId: mission.id,
         title: mission.title,
-        description: mission.description,
+        description: mission.action_text,
         peopleGet: mission.reward_points ? `${mission.reward_points} PromoPoints` : 'A reward for completing it',
         youEarn: mission.reward_points ? `${mission.reward_points} PromoPoints after verified completion` : 'Value shown in the Challenge terms',
         participationKind: 'challenge',
@@ -1734,6 +1741,8 @@ function createPeopleExperienceService(db = defaultDb) {
     const scene = await db.from('scenes').select('*').eq('slug', slug).maybeSingle();
     if (scene.error) throw scene.error;
     if (!scene.data) return null;
+    if ((scene.data.status !== 'active' || scene.data.visibility !== 'public')
+      && (!userId || scene.data.owner_user_id !== userId)) return null;
 
     const members = await maybe(db.from('scene_memberships').select('*').eq('scene_id', scene.data.id).eq('membership_state', 'active'));
     const memberships = members.data || [];
@@ -1747,7 +1756,7 @@ function createPeopleExperienceService(db = defaultDb) {
     );
     const opportunities = await getOpportunities(userId, scene.data.id);
     const moments = await maybe(
-      db.from('moment_scene_links').select('relationship, moments(*)').eq('scene_id', scene.data.id).limit(8),
+      db.from('moment_scene_links').select('moment_id').eq('scene_id', scene.data.id).limit(8),
     );
 
     let membership = null;
@@ -1777,7 +1786,7 @@ function createPeopleExperienceService(db = defaultDb) {
         : null,
       perks: drops.data || [],
       opportunities: opportunities.slice(0, 6),
-      moments: (moments.data || []).map((link) => link.moments).filter(Boolean),
+      moments: await listPublicMomentsByIds(db, (moments.data || []).map(link => link.moment_id)),
       contributors,
       territories: board.territories || [],
       contest: board.contest || null,

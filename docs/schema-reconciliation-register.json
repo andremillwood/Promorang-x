@@ -2584,6 +2584,125 @@
       "reference": "Dec29 05:10 Jamaica live catalog confirmed content_distribution_campaigns 19 columns including owner_id, metadata, status, starts_at/ends_at, gem budget; content_distribution_assets 14 columns and exact campaign_id FK to campaigns. Private source selects bounded explicit projection, only owner draft/asset/activation strict allowlists and generated rights marker; raw ACL and music projection separate pending migration. No DML or policy changes.",
       "checkedAt": "2026-12-29T10:10:00Z",
       "test": "backend/tests/unit/publicReleaseDirectory.test.js; releasePublicationAuthority.test.js; releasePublicationService.test.js; publicReleaseRoutes.test.js. Mocked exact projection, verified actor, no client budget/foreign id, draft recovery, owner-only update."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"action_text\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"archetype\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"camera_consent\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"publish_destination\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"qualification_text\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"reward_points\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"reward_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/missions.js\",\"column\",\"public\",\"content_missions\",\"reward_value\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/o2o.js\",\"column\",\"public\",\"content_items\",\"content_origin\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/o2o.js\",\"column\",\"public\",\"content_items\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/api/o2o.js\",\"column\",\"public\",\"content_missions\",\"metadata\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"content_missions\",\"action_text\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"content_missions\",\"due_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"content_missions\",\"metadata\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"content_missions\",\"starts_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"content_missions\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"moment_scene_links\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
+      "checkedAt": "2026-12-30T16:45:00Z",
+      "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

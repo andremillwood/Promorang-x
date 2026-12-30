@@ -2,6 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
 const { supabase } = require('../lib/supabase');
+const { listPublicMomentsByIds } = require('../services/publicMomentRead');
+const publicContent = (row) => row?.status === 'published' && row.content_origin === 'stakeholder_created' && Number.isFinite(Date.parse(row.posted_at)) && Date.parse(row.posted_at) <= Date.now();
+const publicMission = (row) => row?.status === 'live' && row.metadata?.controlled !== true;
+const PUBLIC_MISSION_FIELDS = ['id','moment_id','archetype','camera_consent','action_text','qualification_text','proof_type','reward_value','participant_limit'];
+const safeMission = (row) => Object.fromEntries(PUBLIC_MISSION_FIELDS.filter(key => Object.hasOwn(row,key)).map(key => [key,row[key]]));
 
 const ALLOW_DEMO_O2O = process.env.NODE_ENV !== 'production' && process.env.USE_DEMO_CONTENT === 'true';
 
@@ -204,6 +209,7 @@ async function getActiveMomentRows() {
 }
 
 router.get('/feed', async (req, res) => {
+  res.set('Cache-Control','no-store');
   try {
     if (ALLOW_DEMO_O2O) {
       return res.json({ success: true, feed: DEMO_O2O_FEED });
@@ -223,29 +229,25 @@ router.get('/feed', async (req, res) => {
     const contentIds = [...new Set(links.map((link) => link.content_item_id))];
     const momentIds = [...new Set(links.map((link) => link.moment_id))];
 
-    const [{ data: contentItems, error: contentError }, { data: moments, error: momentsError }, missionResult] = await Promise.all([
+    const [{ data: contentItems, error: contentError }, moments, missionResult] = await Promise.all([
       supabase
         .from('content_items')
-        .select('id, title, description, platform, media_url')
-        .in('id', contentIds),
-      supabase
-        .from('moments')
-        .select('id, title, venue_name, location, pulse_state, reward, starts_at, gathering_threshold, is_active')
-        .in('id', momentIds)
-        .eq('is_active', true),
+        .select('id, title, description, platform, media_url, status, content_origin, posted_at')
+        .in('id', contentIds)
+        .eq('status','published').eq('content_origin','stakeholder_created').lte('posted_at',new Date().toISOString()),
+      listPublicMomentsByIds(supabase, momentIds),
       supabase
         .from('content_missions')
-        .select('id,moment_id,archetype,camera_consent,action_text,proof_type,reward_value,participant_limit')
+        .select('id,moment_id,archetype,camera_consent,action_text,proof_type,reward_value,participant_limit,status,metadata')
         .in('moment_id', momentIds)
         .eq('status', 'live')
         .order('created_at', { ascending: false }),
     ]);
 
     if (contentError) throw contentError;
-    if (momentsError) throw momentsError;
     if (missionResult.error && !isSchemaCompatibilityError(missionResult.error)) throw missionResult.error;
 
-    const normalizedContentItems = (contentItems || []).map((item) => ({
+    const normalizedContentItems = (contentItems || []).filter(publicContent).map((item) => ({
       ...item,
       creator_name: null,
       creator_avatar: null,
@@ -253,8 +255,8 @@ router.get('/feed', async (req, res) => {
     }));
 
     const feed = buildO2OFeedPayload(links, normalizedContentItems, moments || []).map((item) => {
-      const mission = (missionResult.data || []).find((row) => row.moment_id === item.moment.id);
-      return mission ? { ...item, ...mission, id: item.id, content_mission_id: mission.id } : item;
+      const mission = (missionResult.data || []).find((row) => row.moment_id === item.moment.id && publicMission(row));
+      return mission ? { ...item, ...safeMission(mission), id: item.id, content_mission_id: mission.id } : item;
     });
     res.json({ success: true, feed });
   } catch (error) {
@@ -264,6 +266,7 @@ router.get('/feed', async (req, res) => {
 });
 
 router.get('/missions/:id', async (req, res) => {
+  res.set('Cache-Control','no-store');
   try {
     const { id } = req.params;
 
@@ -273,6 +276,10 @@ router.get('/missions/:id', async (req, res) => {
         return res.status(404).json({ success: false, error: 'Mission not found' });
       }
       return res.json({ success: true, mission });
+    }
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      return res.status(404).json({ success: false, error: 'Mission not found' });
     }
 
     const { data: link, error: linkError } = await supabase
@@ -286,22 +293,19 @@ router.get('/missions/:id', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Mission not found' });
     }
 
-    const [{ data: content, error: contentError }, { data: moment, error: momentError }] = await Promise.all([
+    const [{ data: content, error: contentError }, moments] = await Promise.all([
       supabase
         .from('content_items')
-        .select('id, title, description, platform, media_url, thumbnail_url, banner_image_url, gallery_images, video_url, media_metadata')
+        .select('id, title, description, platform, media_url, status, content_origin, posted_at')
         .eq('id', link.content_item_id)
+        .eq('status','published').eq('content_origin','stakeholder_created').lte('posted_at',new Date().toISOString())
         .maybeSingle(),
-      supabase
-        .from('moments')
-        .select('id, title, venue_name, location, pulse_state, reward, starts_at, gathering_threshold, is_active, image_url, banner_image_url')
-        .eq('id', link.moment_id)
-        .maybeSingle(),
+      listPublicMomentsByIds(supabase, [link.moment_id]),
     ]);
 
     if (contentError) throw contentError;
-    if (momentError) throw momentError;
-    if (!content || !moment || !moment.is_active) {
+    const moment = moments[0];
+    if (!publicContent(content) || !moment) {
       return res.status(404).json({ success: false, error: 'Mission not found' });
     }
 
@@ -311,17 +315,17 @@ router.get('/missions/:id', async (req, res) => {
       creator_avatar: null,
       platform_url: content.media_url || null,
     }], [moment]);
-    const { data: contentMission, error: contentMissionError } = await supabase
+    const { data: contentMissions, error: contentMissionError } = await supabase
       .from('content_missions')
-      .select('id,archetype,camera_consent,action_text,qualification_text,proof_type,reward_value,participant_limit')
+      .select('id,archetype,camera_consent,action_text,qualification_text,proof_type,reward_value,participant_limit,status,metadata')
       .eq('moment_id', link.moment_id)
       .eq('status', 'live')
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(20);
     if (contentMissionError && !isSchemaCompatibilityError(contentMissionError)) throw contentMissionError;
+    const contentMission = (contentMissions || []).find(publicMission);
     const mission = contentMission
-      ? { ...missionBase, ...contentMission, id: missionBase.id, content_mission_id: contentMission.id }
+      ? { ...missionBase, ...safeMission(contentMission), id: missionBase.id, content_mission_id: contentMission.id }
       : missionBase;
     res.json({ success: true, mission });
   } catch (error) {

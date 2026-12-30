@@ -71,4 +71,13 @@ async function readPublicMoment(db, identifier) {
   const rows=await supplement(db,result.data);
   return rows[0]||null;
 }
-module.exports={listPublicMoments,readPublicMoment,eligible};
+async function listPublicMomentsByIds(db, identifiers) {
+  const ids = [...new Set(identifiers.filter(id => typeof id === 'string' && UUID_PATTERN.test(id)))].slice(0, 100);
+  if (!ids.length) return [];
+  const {data,error} = await directory(db).in('id', ids).limit(ids.length);
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Public Moment directory unavailable');
+  const byId = new Map((await supplement(db, data)).map(row => [row.id, row]));
+  return ids.flatMap(id => byId.has(id) ? [byId.get(id)] : []);
+}
+module.exports={listPublicMoments,readPublicMoment,listPublicMomentsByIds,eligible};
