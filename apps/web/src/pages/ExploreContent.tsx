@@ -1,3 +1,4 @@
+import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -84,6 +85,7 @@ const ExploreContent = () => {
             <DirectoryAction to="/for-you">{t("contentExplore.forYou")}</DirectoryAction>
             <DirectoryAction to="/discover/moments">{t("contentExplore.browseMoments")}</DirectoryAction>
           </DirectoryHeader>
+          <CultureLinks />
           <div>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

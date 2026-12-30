@@ -94,3 +94,37 @@ Run `REVIEW_ROUTES=saved node docs/design/v3/capture.cjs after 390 1440` against
 |---|---|---|---|
 | 390 | [Before](evidence/before-journey-saved-390.jpg) | [Dark](evidence/after-journey-saved-390.jpg) | [Light](evidence/light-journey-saved-390.jpg) |
 | 1440 | [Before](evidence/before-journey-saved-1440.jpg) | [Dark](evidence/after-journey-saved-1440.jpg) | [Light](evidence/light-journey-saved-1440.jpg) |
+
+## Culture navigation
+
+```mermaid
+flowchart LR
+    Music --> Content --> Drops --> Pulse --> Music
+    Content -->|Back restores query| Music
+    Drops -->|Back| Content
+    Pulse -->|Back| Drops
+    Music -->|Back| Pulse
+```
+
+Each browser page checks the active link, follows one edge and returns. The Pulse fixture has one live Moment and no forming Moments. Only the live anchor should resolve. The Music check searches for Kingston before navigating. Drops must expose the fixture's release detail link. Screenshots before the change use the original credential-free environment. After captures use a simulated library and campaign response. No real playback, publication, redemption or paid action is exercised.
+
+Run Vite in apps/web with dummy settings only, then use Chrome and Playwright from the repository root.
+
+```sh
+VITE_SUPABASE_URL=https://unavailable.invalid VITE_SUPABASE_ANON_KEY=review-only npx vite --host 127.0.0.1 --port 5289 --strictPort
+# In another shell at the repository root with Playwright available
+export REVIEW_PORT=5289 REVIEW_CULTURE=1
+for stage in after light; do node docs/design/v3/capture.cjs "$stage" 390 1440; done
+for locale in es-419 pt-BR; do REVIEW_LOCALE="$locale" node docs/design/v3/capture.cjs matrix 320 1440; done
+```
+
+| Route | Width | Before | Dark | Light |
+|---|---|---|---|---|
+| music | 390 | [Before](evidence/before-culture-music-390.jpg) | [Dark](evidence/after-culture-music-390.jpg) | [Light](evidence/light-culture-music-390.jpg) |
+| music | 1440 | [Before](evidence/before-culture-music-1440.jpg) | [Dark](evidence/after-culture-music-1440.jpg) | [Light](evidence/light-culture-music-1440.jpg) |
+| discover-content | 390 | [Before](evidence/before-culture-discover-content-390.jpg) | [Dark](evidence/after-culture-discover-content-390.jpg) | [Light](evidence/light-culture-discover-content-390.jpg) |
+| discover-content | 1440 | [Before](evidence/before-culture-discover-content-1440.jpg) | [Dark](evidence/after-culture-discover-content-1440.jpg) | [Light](evidence/light-culture-discover-content-1440.jpg) |
+| content-drops | 390 | [Before](evidence/before-culture-content-drops-390.jpg) | [Dark](evidence/after-culture-content-drops-390.jpg) | [Light](evidence/light-culture-content-drops-390.jpg) |
+| content-drops | 1440 | [Before](evidence/before-culture-content-drops-1440.jpg) | [Dark](evidence/after-culture-content-drops-1440.jpg) | [Light](evidence/light-culture-content-drops-1440.jpg) |
+| pulse | 390 | [Before](evidence/before-culture-pulse-390.jpg) | [Dark](evidence/after-culture-pulse-390.jpg) | [Light](evidence/light-culture-pulse-390.jpg) |
+| pulse | 1440 | [Before](evidence/before-culture-pulse-1440.jpg) | [Dark](evidence/after-culture-pulse-1440.jpg) | [Light](evidence/light-culture-pulse-1440.jpg) |

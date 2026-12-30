@@ -3,6 +3,9 @@ import { isParticipantWorldRoute } from "./participant-world-route";
 
 describe("isParticipantWorldRoute", () => {
   it("uses the participant shell for the participant journey", () => {
+    expect(isParticipantWorldRoute("/pulse", "", "participant")).toBe(true);
+    expect(isParticipantWorldRoute("/pulse", "", "creator")).toBe(false);
+    expect(isParticipantWorldRoute("/pulse-feed", "", "participant")).toBe(false);
     expect(isParticipantWorldRoute("/dashboard", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/discover", "", "participant")).toBe(true);
     expect(isParticipantWorldRoute("/scenes/kingston", "", "participant")).toBe(true);
