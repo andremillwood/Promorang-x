@@ -1,4 +1,4 @@
-# PROMORANG — Product Design & Interaction Contract v2
+# PROMORANG Design System V3
 
 **Owner:** FlashCreate Company Limited · **Standard date:** 28 December 2026  
 **Scope:** public web, installed PWA, React Native and all stakeholder workspaces.  
@@ -7,6 +7,10 @@
 Read this file first, then inspect the actual route, shared components, tokens, role permissions and canonical data. The [transition and reference register](docs/design/design-contract-transition-2026-12-28.md) records evidence, old doctrine mapping and unresolved parity. The [original doctrine](DESIGN-LEGACY-2026-12-28.md) is preserved byte-for-byte as historical product philosophy. Do not use its superseded UI or economic assumptions as implementation instructions.
 
 This contract governs **presentation and interaction**, not financial authorization, rewards, legal status, backend contracts, role grants or deployment. The [product completion contract](docs/design/product-completion-contract-v1.md), [execution plan](docs/design/a-plus-platform-execution-plan.md) and object/family contracts retain their domain and sequence where consistent with verified behavior and current founder decisions. Resolve conflicts explicitly; do not restart the product or introduce parallel systems.
+
+## V3 precedence
+
+[Reference register](docs/design/v3/reference-manifest.md) and [implementation evidence](docs/design/v3/implementation-tracker.md). Access to more. The signed-in Home label supersedes Today while preserving /today. Dark is the initial consumer appearance. Explicit light and system settings win. The shared V3 semantic palette supersedes the warm V2 presentation on migrated surfaces. Retain local Poppins and its space glyph fallback. Use the wide participant sidebar, compact tablet header and five mobile destinations. Keep public acquisition and operational chrome distinct. The V2 comparisons below are historical measurements. No visual reference grants a product capability.
 
 ## 1. Product promise and non-negotiables
 
@@ -34,7 +38,7 @@ Every screen quickly answers: **What is available? Why is it relevant? What can 
 
 ### Navigation and continuity
 
-- Guest mobile browser: Home · Discover · Shop · Offers · For business. Signed-in participant target: Today · Discover · Ask/Post · Card · Vault; profile/settings from avatar. Current signed-in PWA uses these destinations in ParticipantWorldLayout; native implementation differs today (see transition register), so reconcile navigation without losing routes/deep links. Center Ask/Post uses the accessible semantics of a composer action, not a fake selected destination.
+- Guest mobile browser: Home · Discover · Shop · Offers · For business. Signed-in participant target: Home · Discover · Ask/Post · Card · Vault; profile/settings from avatar. Current signed-in PWA uses these destinations in ParticipantWorldLayout; native implementation differs today (see transition register), so reconcile navigation without losing routes/deep links. Center Ask/Post uses the accessible semantics of a composer action, not a fake selected destination.
 - Desktop uses actual width (feature + shelves, multi-column cards, supporting rail if useful). Shared container governs alignment. Avoid a narrow mobile column floating in unused 14-inch space, but keep prose readable.
 - One owner of each navigation bar. Active selection follows actual route. Nested details retain parent context. Keep shareable filters and tabs in URL; no fake tab state or duplicate search/filter bars.
 - Preserve scroll by route and account scope; restore on return, never across sign-out/unrelated account. Deep links reach the intended object after sign-in; back returns to origin with filters/position. Role switching explicit and server-authorized; personal profile is not an admin dashboard.
