@@ -112,7 +112,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
           <NavLink
             to="/today"
             className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-            aria-label={`Promorang ${webT("publicHome.navHome")}`}
+            aria-label={webT("publicHome.brandHome")}
           >
             <PromorangMark size={30} />
             <span className="participant-wordmark text-lg font-bold tracking-tight">PROMORANG</span>
