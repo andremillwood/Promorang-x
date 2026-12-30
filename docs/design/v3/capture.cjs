@@ -14,6 +14,10 @@ const heights = {
 const stage = process.argv[2];
 if (!["before", "after", "light", "matrix"].includes(stage))
   throw Error("Choose before, after, light or matrix");
+const operations = process.env.REVIEW_OPERATIONS === "1";
+const routes = operations
+  ? ["merchant/scan", "organizer/tickets", "organizer/check-ins", "discover", "auth?mode=signup&next=%2Fmoments%2Fkingston-live"]
+  : ["today", "discover", "moments/kingston-live", "auth", "card"];
 const moment = {
   id: "11111111-1111-4111-8111-111111111111",
   title: "Kingston Live · Review",
@@ -31,7 +35,7 @@ const moment = {
   const browser = await chromium.launch({ channel: "chrome" });
   for (const width of process.argv.slice(3).map(Number)) {
     await Promise.all(
-      ["today", "discover", "moments/kingston-live", "auth", "card"].map(
+      routes.map(
         async (route, i) => {
           const p = await browser.newPage({
             viewport: { width, height: heights[width] },
@@ -61,7 +65,7 @@ const moment = {
                 });
             },
             [
-              i === 0 || i === 4,
+              operations ? i !== 4 : i === 0 || i === 4,
               stage === "light" ? "light" : "dark",
               process.env.REVIEW_LOCALE || "en",
             ],
@@ -77,6 +81,7 @@ const moment = {
                     moments: [
                       {
                         ...moment,
+                        host_id: operations ? "22222222-2222-4222-8222-222222222222" : undefined,
                         lifecycle: "upcoming",
                         effective_ends_at: "2027-04-11T02:00:00Z",
                         participant_count: 0,
@@ -87,6 +92,8 @@ const moment = {
                   },
                 },
               });
+            if (operations && (path.endsWith("/experience/nearby") || path.endsWith("/experience/perks") || path.endsWith("/offers/pending")))
+              return r.fulfill({json:{success:true,data:[]}});
             if (path.includes("/experience/"))
               return r.fulfill({
                 json: {
@@ -98,6 +105,8 @@ const moment = {
                   },
                 },
               });
+            if (operations && path === "/rest/v1/user_roles")
+              return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
             if (path.startsWith("/rest/"))
               return r.fulfill({
                 json: /\/(moments|view_public_moment_directory)$/.test(path)
@@ -118,29 +127,29 @@ const moment = {
             return r.continue();
           });
           await p.goto("http://127.0.0.1:5287/" + route, { timeout: 90000 });
-          await p.waitForSelector("h1", { timeout: 45000 });
+          await p.waitForSelector("h1:visible", { timeout: 45000 });
           await p.waitForTimeout(1800);
           const result = await p.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - innerWidth,
-            heading: document.querySelector("h1")?.textContent,
+            heading: Array.from(document.querySelectorAll("h1")).find(node => node.offsetWidth)?.textContent,
             theme: document.documentElement.className,
             lang: document.documentElement.lang,
           }));
           console.log(JSON.stringify({ route, width, n, ...result }));
-          if (result.overflow > 0 || !result.heading) process.exitCode = 1;
+          if (result.overflow > 0 || !result.heading || result.heading === "Something went wrong") process.exitCode = 1;
           if (stage !== "matrix")
             await p.screenshot({
               path:
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                route.split("/")[0] +
+                (operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
               quality: 85,
             });
-          if (i === 0 && width >= 1100 && stage !== "before") {
+          if (!operations && i === 0 && width >= 1100 && stage !== "before") {
             const control = p.locator(".participant-collapse");
             await control.click();
             if ((await control.getAttribute("aria-expanded")) !== "false")
