@@ -76,3 +76,21 @@ The first light run revealed low contrast in Content and Music. Explicit theme c
 The web build passed with chunk warnings. The translation audit reported 7,089 existing occurrences and zero increased groups. Of 1,218 Vitest cases, one admin case timed out under concurrent browser load. The retry passed all 29 cases in five files including the entire admin quality suite. Reproduce the broader layout matrix with a credential-free preview on port 5287 and Playwright in NODE_PATH by running `bash docs/design/v3/review-loop.sh` from the root. REVIEW_PORT selects another local port.
 
 Next, check populated catalogue, playlist and playback states with an authorized account. Verify venue pagination, creator attribution, invitation ownership, role transitions and claimed tickets on real devices. The cover is decorative and does not identify the event or imply access. Artwork keeps its full aspect ratio. The Vault retains its dark treatment. Native navigation still exposes People and Earn while Discover and Vault are hidden in the Expo tab layout. Preserve those destinations when migrating.
+
+## Saved Moments
+
+```mermaid
+flowchart LR
+  Saved --> Collection --> List --> Detail
+  Detail -->|Browser Back| List
+  List --> Grid --> Collection
+  Saved -->|No saved Moments| Discover
+  Saved -->|Read failed| Retry --> Saved
+```
+
+Run `REVIEW_ROUTES=saved node docs/design/v3/capture.cjs after 390 1440` against the credential-free review server with Playwright available. The fixture places one Moment in a named collection. The loop checks the unique count, opens that collection, switches to list view, opens the Moment and checks the collection and layout after browser Back. Empty, error and label removal paths require separate checks.
+
+| Width | Before | Dark | Light |
+|---|---|---|---|
+| 390 | [Before](evidence/before-journey-saved-390.jpg) | [Dark](evidence/after-journey-saved-390.jpg) | [Light](evidence/light-journey-saved-390.jpg) |
+| 1440 | [Before](evidence/before-journey-saved-1440.jpg) | [Dark](evidence/after-journey-saved-1440.jpg) | [Light](evidence/light-journey-saved-1440.jpg) |

@@ -1,237 +1,179 @@
+import { importedListingCopy } from "@/i18n/imported-listing-copy";
+import { ContentProvenanceBadge } from "@/components/content/ContentProvenance";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Plus, MoreHorizontal, Bookmark, Grid, List, Trash2 } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bookmark, Grid, List, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MasonryGrid } from "@/components/MasonryGrid";
-import { MomentCard } from "@/components/MomentCard";
-import { cn } from "@/lib/utils";
+import { buildMomentPath } from "@/lib/discovery";
 import type { Tables } from "@/integrations/supabase/types";
 import { useI18n } from "@/i18n/I18nContext";
 
-type Moment = Tables<"moments">;
-
 interface Collection {
-    id: string;
-    name: string;
-    moments: Moment[];
-    isDefault?: boolean;
-    coverImage?: string;
+  id: string;
+  name: string;
+  moments: (Tables<"moments"> & {
+    recurrence_timezone?: string | null;
+    timezone?: string | null;
+    isExample?: boolean;
+    content_origin?: string | null;
+  })[];
+  isDefault?: boolean;
 }
 
-interface SavedCollectionsProps {
-    collections: Collection[];
-    onCreateCollection?: (name: string) => void | Promise<void>;
-    onDeleteCollection?: (id: string) => void | Promise<void>;
-    onRemoveMoment?: (collectionId: string, momentId: string) => void;
-    className?: string;
-}
-
-/**
- * Pinterest-style saved collections grid
- * Shows user's saved moments organized in collections
- */
 export function SavedCollections({
-    collections,
-    onCreateCollection,
-    onDeleteCollection,
-    onRemoveMoment,
-    className,
-}: SavedCollectionsProps) {
-    const { t, formatNumber } = useI18n();
-    const [selectedCollection, setSelectedCollection] = useState<string | null>(null);
-    const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-    const [isCreating, setIsCreating] = useState(false);
-    const [newCollectionName, setNewCollectionName] = useState("");
-
-    const handleCreateCollection = async () => {
-        if (!newCollectionName.trim() || !onCreateCollection) return;
-        await onCreateCollection(newCollectionName.trim());
-        setNewCollectionName("");
-        setIsCreating(false);
-    };
-
-    const activeCollection = selectedCollection
-        ? collections.find(c => c.id === selectedCollection)
-        : null;
-
-    const totalSaved = collections.reduce((sum, c) => sum + c.moments.length, 0);
-
-    return (
-        <div className={cn("text-white", className)}>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-                <div>
-                    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-orange-400">{t("saved.collections")}</p>
-                    <h2 className="text-3xl font-black tracking-tight">{t("saved.returning")}</h2>
-                    <p className="mt-1 text-sm text-white/45">
-                        {t("saved.summary", { moments: formatNumber(totalSaved), collections: formatNumber(collections.length) })}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="border border-white/10 text-white hover:bg-white/10 hover:text-white"
-                        onClick={() => setViewMode(viewMode === "grid" ? "list" : "grid")}
-                    >
-                        {viewMode === "grid" ? <List className="h-4 w-4" /> : <Grid className="h-4 w-4" />}
-                    </Button>
-                    {onCreateCollection ? (
-                        <Button variant="outline" size="sm" className="border-white/15 bg-white/[0.04] text-white hover:bg-white/10 hover:text-white" onClick={() => setIsCreating(true)}>
-                            <Plus className="h-4 w-4 mr-2" />
-                            {t("saved.new")}
-                        </Button>
-                    ) : null}
-                </div>
-            </div>
-
-            {/* Create Collection Modal */}
-            {isCreating && onCreateCollection && (
-                <div className="mb-6 rounded-lg border border-orange-500/30 bg-white/[0.04] p-4">
-                    <input
-                        type="text"
-                        placeholder={t("saved.name")}
-                        value={newCollectionName}
-                        onChange={(e) => setNewCollectionName(e.target.value)}
-                        className="mb-3 w-full rounded-md border border-white/15 bg-black px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-                        autoFocus
-                    />
-                    <div className="flex gap-2">
-                        <Button size="sm" onClick={handleCreateCollection}>
-                            {t("saved.create")}
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setIsCreating(false)}>
-                            {t("saved.cancel")}
-                        </Button>
-                    </div>
-                </div>
-            )}
-
-            {/* Collection Tabs / Pills */}
-            <div className="flex gap-2 overflow-x-auto pb-4 mb-6">
-                <button
-                    onClick={() => setSelectedCollection(null)}
-                    className={cn(
-                        "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
-                        selectedCollection === null
-                            ? "bg-orange-500 text-black"
-                            : "border border-white/10 bg-white/[0.04] text-white/60 hover:bg-white/10"
-                    )}
-                >
-                    {t("saved.all")}
-                </button>
-                {collections.map(collection => (
-                    <button
-                        key={collection.id}
-                        onClick={() => setSelectedCollection(collection.id)}
-                        className={cn(
-                            "px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors flex items-center gap-2",
-                            selectedCollection === collection.id
-                                ? "bg-orange-500 text-black"
-                                : "border border-white/10 bg-white/[0.04] text-white/60 hover:bg-white/10"
-                        )}
-                    >
-                        {collection.name}
-                        <span className="text-xs opacity-70">({collection.moments.length})</span>
-                    </button>
-                ))}
-            </div>
-
-            {/* Collection Grid */}
-            {selectedCollection === null ? (
-                // Show all collections as cards
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {collections.map(collection => (
-                        <button
-                            key={collection.id}
-                            onClick={() => setSelectedCollection(collection.id)}
-                            className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-[#141414] text-left"
-                        >
-                            {/* Collection Cover */}
-                            {collection.moments[0]?.image_url ? (
-                                <img
-                                    src={collection.moments[0].image_url}
-                                    alt=""
-                                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center">
-                                    <Bookmark className="h-12 w-12 text-muted-foreground/50" />
-                                </div>
-                            )}
-
-                            {/* Overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-
-                            {/* Info */}
-                            <div className="absolute bottom-0 left-0 right-0 p-4">
-                                <h3 className="text-xl font-black text-white">{collection.isDefault ? t("saved.all") : collection.name}</h3>
-                                <p className="text-white/70 text-sm">
-                                    {formatNumber(collection.moments.length)} {t("venueProfile.moments")}
-                                </p>
-                            </div>
-
-                            {/* Delete button (not for default) */}
-                            {!collection.isDefault && (
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        void onDeleteCollection?.(collection.id);
-                                    }}
-                                    className="absolute top-2 right-2 p-2 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </button>
-                            )}
-                        </button>
-                    ))}
-                </div>
-            ) : (
-                // Show moments in selected collection
-                <div>
-                    <button
-                        onClick={() => setSelectedCollection(null)}
-                        className="mb-4 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                        {t("saved.back")}
-                    </button>
-
-                    {activeCollection && activeCollection.moments.length > 0 ? (
-                        <MasonryGrid>
-                            {activeCollection.moments.map(moment => (
-                                <MomentCard
-                                    key={moment.id}
-                                    moment={moment}
-                                />
-                            ))}
-                        </MasonryGrid>
-                    ) : (
-                        <div className="text-center py-12">
-                            <Bookmark className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-                            <p className="text-muted-foreground">{t("saved.emptyCollection")}</p>
-                            <Button variant="outline" asChild className="mt-4">
-                                <Link to="/discover">{t("saved.explore")}</Link>
-                            </Button>
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {/* Empty State */}
-            {collections.length === 0 && (
-                <div className="text-center py-12">
-                    <Bookmark className="h-16 w-16 text-muted-foreground/50 mx-auto mb-4" />
-                    <h3 className="font-medium text-lg mb-2">{t("saved.empty")}</h3>
-                    <p className="text-muted-foreground mb-4">
-                        {t("saved.emptyCopy")}
-                    </p>
-                    <Button asChild>
-                        <Link to="/discover">{t("saved.explore")}</Link>
-                    </Button>
-                </div>
-            )}
-        </div>
+  collections,
+  onDeleteCollection,
+}: {
+  collections: Collection[];
+  onDeleteCollection: (id: string) => Promise<void>;
+}) {
+  const { t, locale, formatNumber, formatDate } = useI18n();
+  const { pathname, search, hash, state } = useLocation();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const all = collections.find((c) => c.isDefault);
+  const active =
+    collections.find((c) => c.id === state?.savedCollection) ?? all;
+  const list = state?.savedList === true;
+  // Keep private collection labels out of shared URLs and restore the view on Back.
+  function select(id: string, savedList: boolean) {
+    navigate(
+      { pathname, search, hash },
+      {
+        replace: true,
+        preventScrollReset: true,
+        state: { ...state, savedCollection: id, savedList },
+      },
     );
-}
+  }
+  if (!all?.moments.length || !active) {
+    return (
+      <section className="py-12 text-center">
+        <Bookmark aria-hidden className="mx-auto mb-4 size-9" />
+        <h2 className="mb-5 text-xl font-bold">{t("saved.empty")}</h2>
+        <Button asChild>
+          <Link to="/discover">{t("saved.explore")}</Link>
+        </Button>
+      </section>
+    );
+  }
 
-export default SavedCollections;
+  return (
+    <section data-saved-view={list ? "list" : "grid"}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">{t("saved.collections")}</h2>
+        <Button
+          variant="outline"
+          className="size-11 p-0"
+          aria-label={list ? t("saved.grid") : t("saved.list")}
+          onClick={() => select(active.id, !list)}
+        >
+          {list ? <Grid aria-hidden /> : <List aria-hidden />}
+        </Button>
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {collections.map((c) => (
+          <button
+            type="button"
+            key={c.id}
+            aria-pressed={active === c}
+            onClick={() => select(c.id, list)}
+            className="min-h-11 max-w-full rounded-full border px-4 py-2 text-sm font-semibold [overflow-wrap:anywhere] aria-pressed:border-orange-500 aria-pressed:bg-orange-500 aria-pressed:text-black"
+          >
+            {c.isDefault ? t("saved.all") : c.name} ·{" "}
+            {formatNumber(c.moments.length)}
+          </button>
+        ))}
+      </div>
+      <ul
+        className={
+          list
+            ? "divide-y"
+            : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        }
+      >
+        {active.moments.map((moment) => (
+          <li key={moment.id} className="min-w-0">
+            <Link
+              to={buildMomentPath(moment)}
+              className={
+                list
+                  ? "flex items-center gap-4 rounded-lg py-3 hover:bg-muted"
+                  : "block h-full overflow-hidden rounded-2xl border bg-card text-card-foreground hover:border-orange-500"
+              }
+            >
+              <div
+                className={
+                  list
+                    ? "size-20 shrink-0 overflow-hidden rounded-xl bg-muted"
+                    : "aspect-[2/1] bg-muted"
+                }
+              >
+                {moment.image_url ? (
+                  <img
+                    src={moment.image_url}
+                    loading="lazy"
+                    alt=""
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <Bookmark aria-hidden className="mx-auto h-full w-7" />
+                )}
+              </div>
+              <div className={list ? "min-w-0" : "p-4"}>
+                {(moment.isExample ||
+                  moment.content_origin === "demo" ||
+                  moment.content_origin === "platform_seed") && (
+                  <ContentProvenanceBadge compact />
+                )}
+                <h3 className="font-bold [overflow-wrap:anywhere]">
+                  {moment.title}
+                </h3>
+                <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                  {[
+                    moment.venue_name || moment.city,
+                    moment.starts_at &&
+                      formatDate(moment.starts_at, {
+                        dateStyle: "medium",
+                        timeZone:
+                          moment.recurrence_timezone ||
+                          moment.timezone ||
+                          undefined,
+                      }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {(moment.content_origin === "scraped" ||
+                  moment.content_origin === "imported") && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {importedListingCopy[locale].eventSourceCopy}
+                  </p>
+                )}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {!active.isDefault && (
+        <Button
+          variant="ghost"
+          disabled={busy}
+          className="mt-5 min-h-11 gap-2"
+          onClick={async () => {
+            if (!window.confirm(t("saved.confirm"))) return;
+            setBusy(true);
+            try {
+              await onDeleteCollection(active.id);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Trash2 aria-hidden className="size-4" />
+          {t("saved.remove")}
+        </Button>
+      )}
+    </section>
+  );
+}
