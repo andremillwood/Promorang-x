@@ -11,6 +11,7 @@ const { resolveOfferReach, selectOffersForPlace } = require('./offerAvailability
 const worldSystemService = require('./worldSystemService');
 const masterKeyMomentumService = require('./masterKeyMomentumService');
 const { listPublicMomentsByIds } = require('./publicMomentRead');
+const { offerAvailability, requestedAudience, boundedRemaining, dropAvailability, canonicalPerkKind } = require('./dropAvailability');
 
 const OPERATOR_ROLES = new Set(['operator', 'steward']);
 const CONTRIBUTOR_ROLES = new Set(['contributor', 'operator', 'steward']);
@@ -746,7 +747,7 @@ function createPeopleExperienceService(db = defaultDb) {
 
   async function getGiveablePerks(userId) {
     const owned = await maybe(
-      db.from('offers').select('*').eq('owner_user_id', userId).in('status', ['active', 'draft']).order('created_at', { ascending: false }).limit(40),
+      db.from('offers').select('*').eq('owner_user_id', userId).eq('status','active').order('created_at', { ascending: false }).limit(40),
     );
     const publicOffers = await maybe(
       db.from('offers').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(40),
@@ -762,12 +763,14 @@ function createPeopleExperienceService(db = defaultDb) {
       if (!offerId) continue;
       claimedByOffer[offerId] = (claimedByOffer[offerId] || 0) + 1;
     }
-    for (const offer of [...(owned.data || []), ...(publicOffers.data || [])]) {
+    const combined=[...(owned.data || []), ...(publicOffers.data || [])];
+    const direct=await directDistributions([...new Set(combined.map(offer=>offer.id))]);
+    for (const offer of combined) {
       if (seen.has(offer.id)) continue;
       seen.add(offer.id);
-      const remaining = offer.quantity_total == null
-        ? null
-        : Math.max(0, Number(offer.quantity_total) - Number(offer.quantity_reserved || 0) - Number(offer.quantity_redeemed || 0));
+      const available=offerAvailability(offer,direct.get(offer.id));
+      if(!available.available)continue;
+      const remaining=available.remaining;
       inventory.push({
         id: offer.id,
         title: offer.title,
@@ -784,26 +787,44 @@ function createPeopleExperienceService(db = defaultDb) {
     return inventory;
   }
 
+  async function directDistributions(ids) {
+    if (!ids.length) return new Map();
+    const result = await db.from('offer_distributions')
+      .select('id,offer_id,channel,is_active,source_id,qualification_rules,allocation_limit,allocation_count,created_at')
+      .in('offer_id', ids).eq('channel','direct').eq('is_active', true)
+      .order('created_at',{ascending:true}).order('id',{ascending:true});
+    if(result.error || !Array.isArray(result.data))throw result.error || new Error('Offer availability could not be verified');
+    const map=new Map();
+    for(const row of result.data)if(!map.has(row.offer_id))map.set(row.offer_id,row);
+    return map;
+  }
+
+  async function linkedOffer(offerId) {
+    const {data,error}=await db.from('offers').select('id,owner_user_id,owner_type,title,description,terms,image_url,reward_type,status,starts_at,ends_at,quantity_total,quantity_reserved,quantity_redeemed,per_user_limit').eq('id',offerId).maybeSingle();
+    if(error)throw error;
+    if(!data)return {offer:null,availability:{available:false,remaining:0}};
+    const distributions=await directDistributions([offerId]);
+    return {offer:data,availability:offerAvailability(data,distributions.get(offerId))};
+  }
+
   async function getOpportunities(userId, sceneId) {
     const offers = await maybe(
       db.from('offers').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(30),
     );
-    const campaigns = await maybe(
-      db.from('campaigns')
-        .select('id, name, title, description, status, budget, metadata, compiler_metadata, brand_id, reward_value, creator_reward_per_verified_action_jmd, payout_per_scan_signup_jmd, payout_per_verified_post_jmd, payout_per_purchase_proof_jmd')
-        .in('status', ['active', 'live', 'published'])
-        .limit(20),
-    );
+    // Legacy campaigns do not have a verified public participation, allocation
+    // and funding contract on this surface. A campaign status or advertised
+    // rate alone cannot create a distributable perk or promise paid work.
     const missions = await maybe(
       db.from('content_missions').select('id,title,action_text,reward_type,reward_points,moment_id,owner_id,status,metadata,starts_at,due_at').eq('status','live').limit(20),
     );
 
     const items = [];
-    for (const offer of offers.data || []) {
-      if (offer.owner_user_id === userId) continue;
-      const remaining = offer.quantity_total == null
-        ? null
-        : Math.max(0, Number(offer.quantity_total) - Number(offer.quantity_reserved || 0) - Number(offer.quantity_redeemed || 0));
+    const candidateOffers=(offers.data||[]).filter(offer=>offer.owner_user_id!==userId);
+    const direct=await directDistributions(candidateOffers.map(offer=>offer.id));
+    for (const offer of candidateOffers) {
+      const available=offerAvailability(offer,direct.get(offer.id));
+      if(!available.available)continue;
+      const remaining=available.remaining;
       items.push({
         id: `offer:${offer.id}`,
         sourceKind: 'offer',
@@ -812,44 +833,11 @@ function createPeopleExperienceService(db = defaultDb) {
         description: offer.description,
         imageUrl: offer.image_url,
         peopleGet: offer.metadata?.people_get || offer.description || offer.title,
-        youEarn: offer.metadata?.you_earn || offer.metadata?.contributor_earn || (offer.value_amount
-          ? 'Earn when people use this'
-          : 'Earn from verified use'),
+        youEarn: 'No earning amount confirmed',
+        earningStatus: 'unconfirmed',
         participationKind: 'offer',
+        shareable: true,
         remaining,
-        sceneId: sceneId || null,
-      });
-    }
-    for (const campaign of campaigns.data || []) {
-      const explicitKind = campaign.compiler_metadata?.participation_kind
-        || campaign.metadata?.participation_kind
-        || null;
-      const payoutValues = [
-        campaign.creator_reward_per_verified_action_jmd,
-        campaign.payout_per_scan_signup_jmd,
-        campaign.payout_per_verified_post_jmd,
-        campaign.payout_per_purchase_proof_jmd,
-      ].map((value) => Number(value || 0)).filter((value) => Number.isFinite(value) && value > 0);
-      const maxPayout = payoutValues.length ? Math.max(...payoutValues) : 0;
-      const participationKind = explicitKind === 'challenge' || explicitKind === 'gig'
-        ? explicitKind
-        : maxPayout > 0
-          ? 'gig'
-          : 'campaign';
-      const compensation = participationKind === 'gig' && maxPayout > 0
-        ? `Up to J${Math.round(maxPayout).toLocaleString()} per verified deliverable`
-        : campaign.reward_value || campaign.metadata?.you_earn || 'Value shown in the opportunity terms';
-
-      items.push({
-        id: `campaign:${campaign.id}`,
-        sourceKind: 'campaign',
-        sourceId: campaign.id,
-        title: campaign.title || campaign.name,
-        description: campaign.description,
-        peopleGet: campaign.metadata?.people_get || (participationKind === 'gig' ? 'A defined piece of paid work' : 'A participation opportunity'),
-        youEarn: compensation,
-        participationKind,
-        compensation,
         sceneId: sceneId || null,
       });
     }
@@ -869,6 +857,8 @@ function createPeopleExperienceService(db = defaultDb) {
         peopleGet: mission.reward_points ? `${mission.reward_points} PromoPoints` : 'A reward for completing it',
         youEarn: mission.reward_points ? `${mission.reward_points} PromoPoints after verified completion` : 'Value shown in the Challenge terms',
         participationKind: 'challenge',
+        shareable: false,
+        momentId: mission.moment_id,
         sceneId: sceneId || null,
       });
     }
@@ -1524,25 +1514,47 @@ function createPeopleExperienceService(db = defaultDb) {
 
   async function createDrop(userId, payload) {
     if (!userId) throw new Error('Sign in to drop something');
+    // A campaign or mission is not an issuer-owned direct offer. Do not allow
+    // clients to bypass the participation contract by asserting source metadata.
+    const sourceKind = String(payload?.sourceKind || '').toLowerCase();
+    const sourceOpportunity = payload?.sourceOpportunityId;
+    if (['campaign','mission'].includes(sourceKind) || (sourceOpportunity != null &&
+        (sourceOpportunity !== `offer:${payload?.offerId}` || sourceKind !== 'offer' || payload?.sourceId !== payload?.offerId || !payload?.offerId))) {
+      throw new Error('Campaigns and challenges cannot be redistributed as offers');
+    }
+    if (sourceKind === 'offer' && (!payload?.offerId || payload?.sourceId !== payload.offerId)) {
+      throw new Error('Choose the matching offer to share');
+    }
     if (!payload?.title && !payload?.offerId && !payload?.kind) throw new Error('Choose what you want to give');
 
+    const {audience,requested}=requestedAudience(payload);
     let offerId = payload.offerId || null;
-    if (!offerId && payload.kind && payload.title) {
-      const rewardType = PERK_KIND_TO_REWARD[payload.kind] || 'other';
-      const offer = await offerService.createOffer(userId, {
-        title: payload.title,
+    const existingOffer = Boolean(offerId);
+    let offer = null, remaining = requested;
+    if (offerId) {
+      if (typeof offerId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(offerId))throw new Error('Choose a valid offer');
+      const linked=await linkedOffer(offerId);
+      remaining=boundedRemaining(requested,linked.availability);
+      offer=linked.offer;
+    } else {
+      if (!Object.hasOwn(PERK_KIND_TO_REWARD,payload.kind) || !String(payload.title||'').trim())throw new Error('Choose what you want to give and enter a title');
+      // Points and access keys require their own verified issuance mechanism.
+      if (['points','promokey'].includes(payload.kind))throw new Error('Points and Keys are earned through verified participation');
+      const rewardType = PERK_KIND_TO_REWARD[payload.kind];
+      offer = await offerService.createOffer(userId, {
+        title: String(payload.title).trim(),
         description: payload.description,
         image_url: payload.imageUrl,
         reward_type: rewardType,
         owner_type: payload.kind === 'merchant' ? 'merchant' : 'creator',
-        quantity_total: payload.audienceLimit || payload.quantity || null,
+        quantity_total: requested,
         status: 'active',
-        metadata: { presentation: 'drop', audience: payload.audience || 'everyone' },
+        metadata: { presentation: 'drop', audience },
         distributions: [{
           channel: 'direct',
           trigger_event: 'drop_claim',
           source_label: payload.title,
-          allocation_limit: payload.audienceLimit || payload.quantity || null,
+          allocation_limit: requested,
           qualification_rules: {},
         }],
       });
@@ -1550,22 +1562,22 @@ function createPeopleExperienceService(db = defaultDb) {
       await maybe(db.from('offer_distributions').update({ presentation_mode: 'drop' }).eq('offer_id', offerId));
     }
 
-    const remaining = payload.audienceLimit || payload.quantity || null;
-    const slug = uniqueSlug(payload.title || payload.kind || 'drop');
+    const title=offer.title || String(payload.title||'').trim();
+    const slug = uniqueSlug(title);
     const inserted = await db.from('community_drops').insert({
       slug,
       creator_id: userId,
       scene_id: payload.sceneId || null,
       offer_id: offerId,
-      perk_kind: payload.kind || 'custom',
-      title: payload.title || 'A drop for your people',
-      description: payload.description || null,
-      image_url: payload.imageUrl || null,
-      audience: payload.audience || 'everyone',
+      perk_kind: existingOffer ? canonicalPerkKind(offer) : payload.kind,
+      title,
+      description: offer.description || null,
+      image_url: offer.image_url || null,
+      audience,
       audience_limit: remaining,
       remaining,
       status: 'active',
-      claim_message: payload.claimMessage || null,
+      claim_message: null,
       attribution: {
         creator_id: userId,
         scene_id: payload.sceneId || null,
@@ -1595,11 +1607,17 @@ function createPeopleExperienceService(db = defaultDb) {
     if (!drop.data) return null;
     const creator = await profileFor(drop.data.creator_id);
     const claims = await maybe(db.from('community_drop_claims').select('id').eq('drop_id', drop.data.id));
+    const linked = drop.data.offer_id ? await linkedOffer(drop.data.offer_id) : {offer:null,availability:{available:false,remaining:0}};
+    const available=dropAvailability(drop.data,linked.availability);
+    const issuer=linked.offer?.owner_user_id?await profileFor(linked.offer.owner_user_id):null;
     return {
       ...drop.data,
+      ...(linked.offer?{title:linked.offer.title,description:linked.offer.description,image_url:linked.offer.image_url,terms:linked.offer.terms,perk_kind:PERK_KIND_TO_REWARD[drop.data.perk_kind]===linked.offer.reward_type?drop.data.perk_kind:canonicalPerkKind(linked.offer)}:{}),
       creatorName: displayName(creator),
+      issuerName: issuer?firstRealName(issuer.display_name,issuer.full_name,issuer.username,issuer.name)||null:null,
       claimedCount: (claims.data || []).length,
-      remaining: drop.data.remaining,
+      remaining: available.remaining,
+      available: available.available,
     };
   }
 
@@ -1651,22 +1669,25 @@ function createPeopleExperienceService(db = defaultDb) {
   }
 
   async function takeOpportunity(userId, opportunityId, sceneId) {
-    if (!opportunityId) throw new Error('Choose an opportunity');
-    const [kind, sourceId] = String(opportunityId).split(':');
+    if (!userId) throw new Error('Sign in to share an opportunity');
+    if (typeof opportunityId !== 'string' || !/^offer:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(opportunityId)) {
+      throw new Error('Only a direct offer can be shared here. Campaigns and challenges require their own participation flow.');
+    }
+    const sourceId = opportunityId.slice(6);
     const opportunities = await getOpportunities(userId, sceneId);
-    const match = opportunities.find((item) => item.id === opportunityId);
+    const match = opportunities.find((item) => item.id === opportunityId && item.sourceKind === 'offer' && item.shareable === true);
     if (!match) throw new Error('That opportunity is no longer available');
 
     const drop = await createDrop(userId, {
-      offerId: kind === 'offer' ? sourceId : null,
-      kind: kind === 'offer' ? 'merchant' : 'custom',
+      offerId: sourceId,
+      kind: 'merchant',
       title: match.title,
       description: match.description,
       audience: 'everyone',
       sceneId: sceneId || match.sceneId,
       claimMessage: `${match.title} is waiting on your PromoCard.`,
       sourceOpportunityId: opportunityId,
-      sourceKind: kind,
+      sourceKind: 'offer',
       sourceId,
     });
     return { opportunity: match, drop };

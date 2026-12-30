@@ -12,8 +12,8 @@ import { readLocalFoundListings } from "@/lib/discovery-found";
 import { useI18n } from "@/i18n/I18nContext";
 import { localizedAudience, localizedPerkKind } from "@/i18n/localize";
 
-const KINDS = Object.entries(PERK_KIND_LABELS) as Array<[PerkKind, string]>;
-const AUDIENCES = Object.entries(AUDIENCE_LABELS) as Array<[DropAudience, string]>;
+const KINDS = (Object.entries(PERK_KIND_LABELS) as Array<[PerkKind, string]>).filter(([id]) => id !== "points" && id !== "promokey");
+const AUDIENCES = (Object.entries(AUDIENCE_LABELS) as Array<[DropAudience, string]>).filter(([id]) => id === "everyone" || id === "first_x");
 
 export default function GiveSomething() {
   const { t: webT } = useI18n();
@@ -26,7 +26,7 @@ export default function GiveSomething() {
   const to = useExperiencePath();
   const { toast } = useToast();
   const giverName = profile?.full_name?.split(" ")[0] || user?.user_metadata?.full_name?.split(" ")[0] || "Someone";
-  const [kind, setKind] = useState<PerkKind>((params.get("kind") as PerkKind) || "complimentary");
+  const [kind, setKind] = useState<PerkKind>(() => KINDS.some(([id]) => id === params.get("kind")) ? params.get("kind") as PerkKind : "complimentary");
   const [audience, setAudience] = useState<DropAudience>("everyone");
   const [title, setTitle] = useState(params.get("title") || params.get("want") || "");
   const foundId = params.get("found");
@@ -53,6 +53,7 @@ export default function GiveSomething() {
   const releaseId = params.get("release") || undefined;
 
   const selectedPerk = useMemo(() => (perks.data || []).find((item) => item.id === offerId), [perks.data, offerId]);
+  const validLimit = audience !== "first_x" || (/^\d+$/.test(limit) && Number.isSafeInteger(Number(limit)) && Number(limit) >= 1 && Number(limit) <= 2147483647);
 
   useEffect(() => {
     const fromQuery = params.get("offer");
@@ -65,13 +66,14 @@ export default function GiveSomething() {
 
   const dropIt = async () => {
     try {
+      if (!validLimit) return;
       const drop = await createDrop.mutateAsync({
         kind,
         title: title || selectedPerk?.title || PERK_KIND_LABELS[kind],
         description: selectedPerk?.description,
         offerId,
         audience,
-        audienceLimit: audience === "first_x" ? Number(limit) || 50 : null,
+        audienceLimit: audience === "first_x" ? Number(limit) : null,
         sceneId: params.get("scene_id") || params.get("hub") || undefined,
         momentId,
         sourceKind: releaseId ? "release" : undefined,
@@ -81,7 +83,7 @@ export default function GiveSomething() {
       if (sceneId && drop.id) void trackGrowthEvent({ eventName: "cta_clicked", journey: "participant", stage: "outcome", entityType: "scene", entityId: sceneId, properties: { action: "scene_contribution_completed", kind: "offer", contributionId: drop.id } });
       const url = `${window.location.origin}/drop/${drop.slug}`;
       setShareUrl(url);
-      const message = dropShareCopy(giverName, title || selectedPerk?.title || PERK_KIND_LABELS[kind]);
+      const message = dropShareCopy(giverName, drop.title || selectedPerk?.title || title || PERK_KIND_LABELS[kind]);
       await navigator.clipboard?.writeText(`${message} ${url}`).catch(() => undefined);
       toast({ title: t("give.dropped"), description: message });
     } catch (error) {
@@ -130,7 +132,7 @@ export default function GiveSomething() {
             <button
               key={id}
               type="button"
-              onClick={() => setKind(id)}
+              onClick={() => { setKind(id); setOfferId(null); }}
               className={`min-h-14 rounded-[1.3rem] border px-3 text-sm font-bold ${kind === id ? "border-primary bg-primary text-black" : "border-white/10 bg-white/[0.04]"}`}
             >
               {localizedPerkKind(id, t)}
@@ -175,6 +177,7 @@ export default function GiveSomething() {
         <input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
+          readOnly={Boolean(offerId)}
           placeholder={t("give.whatDropPh")}
           className="mt-2 min-h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-white outline-none placeholder:text-white/30"
         />
@@ -211,7 +214,7 @@ export default function GiveSomething() {
 
       <button
         type="button"
-        disabled={createDrop.isPending}
+        disabled={createDrop.isPending || !validLimit}
         onClick={dropIt}
         className="min-h-14 w-full rounded-full bg-primary text-sm font-black text-black disabled:opacity-60"
       >

@@ -56,6 +56,7 @@ export default function EarnOpportunities() {
 
   const take = async (id: string, title: string) => {
     try {
+      if (!id.startsWith("offer:")) return;
       const result = await takeOpportunity.mutateAsync({ id, sceneId });
       const url = `${window.location.origin}/drop/${result.drop.slug}`;
       await navigator.clipboard.writeText(url).catch(() => undefined);
@@ -142,17 +143,17 @@ export default function EarnOpportunities() {
                   </div>
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/30">{kind === "gig" ? "Compensation" : webT("createProposal.step6Short")}</p>
-                    <p className="mt-1 text-sm font-bold text-white">{item.compensation || item.youEarn}</p>
+                    <p className="mt-1 text-sm font-bold text-white">{item.earningStatus === "unconfirmed" ? t("earn.noEarningConfirmed") : item.compensation || item.youEarn}</p>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  disabled={takeOpportunity.isPending || (fundedAccessDormant && kind === "gig")}
+                  disabled={takeOpportunity.isPending || item.sourceKind !== "offer" || item.shareable === false || (fundedAccessDormant && kind === "gig")}
                   onClick={() => take(item.id, item.title)}
                   className="mt-5 min-h-12 w-full rounded-full bg-primary text-sm font-black text-black disabled:opacity-60"
                 >
-                  {fundedAccessDormant && kind === "gig" ? "Rebuild Momentum to access" : kind === "gig" ? "Take this Gig" : kind === "challenge" ? "Join Challenge" : "Take this opportunity"}
+                  {item.sourceKind !== "offer" || item.shareable === false ? t("earn.notShareable") : t("earn.take")}
                 </button>
               </article>
             );

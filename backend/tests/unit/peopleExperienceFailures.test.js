@@ -128,16 +128,30 @@ test('nearby keeps Kingston locals and anywhere drops, not another city venue', 
   expect(nearby.find((row) => row.offerId === 'offer-dsp').availability).toBe('anywhere');
 });
 
-test('createDrop stores the host moment on drop attribution', async () => {
+test('createDrop stores the host moment on drop attribution with a canonical active offer', async () => {
+  const id='00000000-0000-0000-0002-000000000024';
+  const offer={id,title:'Canonical door perk',owner_user_id:'host-1',owner_type:'merchant',status:'active',starts_at:'2020-01-01',ends_at:null,quantity_total:5,quantity_reserved:0,quantity_redeemed:0,per_user_limit:1,reward_type:'experience'};
+  const distribution={id:'direct',offer_id:id,channel:'direct',is_active:true,source_id:null,qualification_rules:{},allocation_limit:3,allocation_count:0};
   const db = database({ id: 'drop-1', slug: 'door-perk', creator_id: 'host-1', title: 'Door perk' });
+  const originalFrom=db.from.bind(db);
+  db.from=(table)=>{
+   if(table==='offers'||table==='offer_distributions'){
+    const q={data:table==='offers'?offer:[distribution],error:null};
+    for(const m of ['select','eq','in','order','maybeSingle'])q[m]=()=>q;
+    return q;
+   }
+   return originalFrom(table);
+  };
   await createPeopleExperienceService(db).createDrop('host-1', {
-    title: 'Door perk',
-    offerId: 'offer-9',
+    title: 'Untrusted title',
+    offerId: id,
     momentId: 'moment-4',
   });
   const inserted = db.writes.find((row) => row.table === 'community_drops' && row.method === 'insert');
   expect(inserted.value.attribution.moment_id).toBe('moment-4');
-  expect(inserted.value.offer_id).toBe('offer-9');
+  expect(inserted.value.offer_id).toBe(id);
+  expect(inserted.value.title).toBe('Canonical door perk');
+  expect(inserted.value.remaining).toBe(3);
 });
 
 test('Scene creation keeps the Promise and audience in metadata and never assumes a country', async () => {

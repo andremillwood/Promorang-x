@@ -9,8 +9,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useExperienceActions, useGiveablePerks } from '@/hooks/usePeopleExperience';
 import { WEB_BASE } from '@/lib/api';
 
-const KINDS = Object.entries(PERK_KIND_LABELS) as Array<[PerkKind, string]>;
-const AUDIENCES = Object.entries(AUDIENCE_LABELS) as Array<[DropAudience, string]>;
+const KINDS = (Object.entries(PERK_KIND_LABELS) as Array<[PerkKind, string]>).filter(([id]) => id !== "points" && id !== "promokey");
+const AUDIENCES = (Object.entries(AUDIENCE_LABELS) as Array<[DropAudience, string]>).filter(([id]) => id === "everyone" || id === "first_x");
 
 export default function GiveScreen() {
   const params = useLocalSearchParams<{ kind?: PerkKind }>();
@@ -18,27 +18,29 @@ export default function GiveScreen() {
   const perks = useGiveablePerks();
   const { createDrop } = useExperienceActions();
   const giverName = user?.user_metadata?.full_name?.split(' ')[0] || 'Someone';
-  const [kind, setKind] = useState<PerkKind>(params.kind || 'complimentary');
+  const [kind, setKind] = useState<PerkKind>(() => KINDS.some(([id]) => id === params.kind) ? params.kind! : 'complimentary');
   const [audience, setAudience] = useState<DropAudience>('everyone');
   const [title, setTitle] = useState('');
   const [limit, setLimit] = useState('50');
   const [offerId, setOfferId] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState('');
   const selectedPerk = useMemo(() => (perks.data || []).find((item) => item.id === offerId), [perks.data, offerId]);
+  const validLimit = audience !== 'first_x' || (/^\d+$/.test(limit) && Number.isSafeInteger(Number(limit)) && Number(limit) >= 1 && Number(limit) <= 2147483647);
 
   const dropIt = async () => {
     try {
+      if (!validLimit) return;
       const drop = await createDrop.mutateAsync({
         kind,
         title: title || selectedPerk?.title || PERK_KIND_LABELS[kind],
         description: selectedPerk?.description,
         offerId,
         audience,
-        audienceLimit: audience === 'first_x' ? Number(limit) || 50 : null,
+        audienceLimit: audience === 'first_x' ? Number(limit) : null,
       });
       const url = `${WEB_BASE}/drop/${drop.slug}`;
       setShareUrl(url);
-      await Share.share({ message: `${dropShareCopy(giverName, title || selectedPerk?.title || PERK_KIND_LABELS[kind])} ${url}` });
+      await Share.share({ message: `${dropShareCopy(giverName, drop.title || selectedPerk?.title || title || PERK_KIND_LABELS[kind])} ${url}` });
     } catch (error) {
       Alert.alert('Could not drop it', error instanceof Error ? error.message : 'Try again.');
     }
@@ -53,7 +55,7 @@ export default function GiveScreen() {
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {KINDS.map(([id, label]) => (
-          <ChoiceChip key={id} label={label} active={kind === id} onPress={() => setKind(id)} />
+          <ChoiceChip key={id} label={label} active={kind === id} onPress={() => { setKind(id); setOfferId(null); }} />
         ))}
       </View>
       {perks.data?.length ? (
@@ -74,6 +76,7 @@ export default function GiveScreen() {
       <TextInput
         value={title}
         onChangeText={setTitle}
+        editable={!offerId}
         placeholder="2-for-1 at the restaurant"
         placeholderTextColor={Colors.gray[500]}
         style={{ minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.gray[900], color: Colors.white, paddingHorizontal: 16 }}
@@ -86,7 +89,7 @@ export default function GiveScreen() {
         <TextInput value={limit} onChangeText={setLimit} keyboardType="number-pad" placeholder="First 50 people" placeholderTextColor={Colors.gray[500]} style={{ minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, color: Colors.white, paddingHorizontal: 16 }} />
       ) : null}
       <PrimaryButton label="Putting this up for other networks? Put inventory up." onPress={() => router.push('/stock')} />
-      <PrimaryButton label={createDrop.isPending ? 'Dropping…' : 'Drop it'} loading={createDrop.isPending} onPress={dropIt} />
+      <PrimaryButton label={createDrop.isPending ? 'Dropping…' : 'Drop it'} disabled={!validLimit} loading={createDrop.isPending} onPress={dropIt} />
       {shareUrl ? (
         <QuietEmpty title={dropShareCopy(giverName, title || selectedPerk?.title || PERK_KIND_LABELS[kind])} copy={`${shareUrl}\nSend that. They claim it on their PromoCard.`} />
       ) : null}

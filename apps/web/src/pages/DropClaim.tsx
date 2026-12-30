@@ -45,6 +45,7 @@ export default function DropClaim() {
     );
   }
 
+  const unavailable = data.available === false || data.status !== "active" || (data.remaining != null && data.remaining <= 0);
   const remaining = data.remaining;
   const claimed = data.claimedCount || 0;
   const total = remaining == null ? null : remaining + claimed;
@@ -61,16 +62,18 @@ export default function DropClaim() {
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/40">{data.perk_kind?.replace("_", " ")}</p>
             <h2 className="mt-2 font-serif text-3xl font-bold">{data.title}</h2>
             {data.description ? <p className="mt-2 text-sm text-white/55">{data.description}</p> : null}
+            {data.issuerName ? <p className="mt-2 text-xs text-white/65">{t("dropClaim.issuedBy",{name:data.issuerName})}</p> : null}
+            {data.terms ? <p className="mt-2 text-xs text-white/60">{data.terms}</p> : null}
             {total != null ? <p className="mt-4 text-sm text-primary">{t("dropClaim.remaining", { remaining: formatNumber(remaining ?? 0), total: formatNumber(total) })}</p> : null}
           </div>
         </article>
         <button
           type="button"
-          disabled={claimDrop.isPending}
+          disabled={claimDrop.isPending || unavailable}
           onClick={claim}
           className="mt-6 min-h-14 rounded-full bg-primary text-sm font-black text-black disabled:opacity-60"
         >
-          {user ? t("dropClaim.claim") : t("dropClaim.joinToClaim")}
+          {unavailable ? t("dropClaim.gone") : user ? t("dropClaim.claim") : t("dropClaim.joinToClaim")}
         </button>
         <p className="mt-4 text-center text-xs text-white/35">{t("dropClaim.powered")}</p>
       </div>

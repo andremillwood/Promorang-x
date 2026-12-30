@@ -12,6 +12,7 @@ export default function EarnScreen() {
 
   const take = async (id: string) => {
     try {
+      if (!id.startsWith('offer:')) return;
       const result = await takeOpportunity.mutateAsync({ id });
       Alert.alert('You took it', `A drop is ready for your people.\n${WEB_BASE}/drop/${result.drop.slug}`);
     } catch (error) {
@@ -34,9 +35,9 @@ export default function EarnScreen() {
             <Text style={{ color: Colors.white, fontSize: 28, fontWeight: '800', marginTop: 8 }}>{item.title}</Text>
             {item.description ? <Text style={{ color: Colors.gray[400], marginTop: 8 }}>{item.description}</Text> : null}
             <Text style={{ color: Colors.gray[300], marginTop: 12 }}>Your people get · {item.peopleGet}</Text>
-            <Text style={{ color: Colors.gray[300], marginTop: 4 }}>You can earn · {item.youEarn}</Text>
+            <Text style={{ color: Colors.gray[300], marginTop: 4 }}>You can earn · {item.earningStatus === "unconfirmed" ? "No earning amount confirmed" : item.youEarn}</Text>
             <View style={{ marginTop: 16 }}>
-              <PrimaryButton label={takeOpportunity.isPending ? 'Taking…' : 'Take opportunity'} loading={takeOpportunity.isPending} onPress={() => take(item.id)} />
+              <PrimaryButton label={item.sourceKind !== 'offer' || item.shareable === false ? 'Not available to share here' : takeOpportunity.isPending ? 'Taking…' : 'Take opportunity'} disabled={item.sourceKind !== 'offer' || item.shareable === false} loading={takeOpportunity.isPending} onPress={() => take(item.id)} />
             </View>
           </View>
         ))

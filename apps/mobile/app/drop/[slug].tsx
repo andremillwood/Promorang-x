@@ -43,6 +43,7 @@ export default function DropClaimScreen() {
     );
   }
 
+  const unavailable = data.available === false || data.status !== "active" || (data.remaining != null && data.remaining <= 0);
   const remaining = data.remaining;
   const claimed = data.claimedCount || 0;
   const total = remaining == null ? null : remaining + claimed;
@@ -53,9 +54,12 @@ export default function DropClaimScreen() {
       <Text style={{ color: Colors.gray[500], fontFamily: 'SpaceMono', fontSize: 10, letterSpacing: 2 }}>{String(data.perk_kind || '').replace('_', ' ')}</Text>
       <Text style={{ color: Colors.white, fontSize: 32, fontWeight: '800' }}>{data.title}</Text>
       {data.description ? <Text style={{ color: Colors.gray[400] }}>{data.description}</Text> : null}
+      {data.issuerName ? <Text style={{ color: Colors.gray[300] }}>Issued by {data.issuerName}</Text> : null}
+      {data.terms ? <Text style={{ color: Colors.gray[400] }}>{data.terms}</Text> : null}
       {total != null ? <Text style={{ color: Colors.primary }}>{remaining} / {total} remaining</Text> : null}
       <PrimaryButton
-        label={claimDrop.isPending ? 'Claiming…' : user ? 'Claim' : 'Join the network to claim'}
+        label={unavailable ? 'No longer available' : claimDrop.isPending ? 'Claiming…' : user ? 'Claim' : 'Join the network to claim'}
+        disabled={unavailable}
         loading={claimDrop.isPending}
         onPress={claim}
       />

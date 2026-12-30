@@ -2703,6 +2703,160 @@
       "reference": "Dec30 11:45 Jamaica live information_schema catalog verified content_items status/content_origin/posted_at, content_missions explicit published action, qualification, proof, reward, consent, metadata, time and parent fields; moment_scene_links moment_id UUID. No raw metadata returned. Read-only service contract; no grant/schema or record change.",
       "checkedAt": "2026-12-30T16:45:00Z",
       "test": "backend/tests/unit/missionPublicationBoundary.test.js; hubPublicationBoundary.test.js; publicMomentRead.test.js; peopleExperienceFailures.test.js."
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"allocation_count\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"allocation_limit\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"channel\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"qualification_rules\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offer_distributions\",\"source_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"operation\",\"public\",\"offer_distributions\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"description\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"ends_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"image_url\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"owner_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"per_user_limit\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"quantity_redeemed\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"quantity_reserved\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"quantity_total\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"reward_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"starts_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"terms\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
+    },
+    {
+      "key": "[\"backend/services/peopleExperienceService.js\",\"column\",\"public\",\"offers\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 12:13 Jamaica information_schema verified offers and offer_distributions explicit columns including stock, active/date, owner, direct/allocation, source_id and qualification_rules; reads only, no row/grant/schema change. Atomic claim SQL first direct allocation order created_at,id; preflight not a reservation.",
+      "checkedAt": "2026-12-30T17:13:00Z",
+      "test": "backend/tests/unit/dropAvailability.test.js; opportunityDistributionBoundary.test.js; peopleExperienceFailures.test.js"
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"
