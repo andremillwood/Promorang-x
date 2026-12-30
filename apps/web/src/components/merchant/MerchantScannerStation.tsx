@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, KeyRound } from "lucide-react";
+import { AlertTriangle, CheckCircle2, KeyRound, ScanLine } from "lucide-react";
 import { decodeOfferRedeemPayload } from "@promorang/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,14 +62,17 @@ export function MerchantScannerStation({ venueName }: { venueName?: string }) {
   return (
     <div className="min-w-0 space-y-6 text-foreground" data-proof-family="merchant-validation-slip" data-merchant-counter="">
       <section className="space-y-4 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
-        <div className="space-y-1">
+        <div className="counter-heading">
+          <ScanLine size={32} aria-hidden />
+          <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-bold tracking-tight">{copy.title}</h1>
           {venueName ? <p className="text-sm text-muted-foreground">{venueName}</p> : null}
           <p className="text-sm text-muted-foreground">{copy.subtitle}</p>
+          </div>
         </div>
         {!online ? <p role="status" className="rounded-lg bg-muted p-3 text-sm text-foreground">{copy.offline}</p> : null}
         <OfferQrScanner disabled={pending || !online} onCode={(value) => void redeemCode(value)} />
-        <form onSubmit={submit} className="space-y-2">
+        <form aria-busy={pending} onSubmit={submit} className="space-y-2">
           <label htmlFor="merchant-redemption-code" className="block text-sm font-medium">{copy.manual}</label>
           <Input id="merchant-redemption-code" value={code} onChange={event => setCode(event.target.value.toUpperCase())}
             placeholder="PR-XXXXXXXX" autoCapitalize="characters" autoComplete="off" disabled={!online || pending} className="min-h-12 text-base" />
@@ -89,7 +92,7 @@ export function MerchantScannerStation({ venueName }: { venueName?: string }) {
         <p className="text-sm text-muted-foreground">{copy.purchase}</p>
         {/* A redemption receipt is not an authoritative contributor wallet credit. */}
       </section> : null}
-      <section aria-label={copy.fulfillment}><OfferFulfillmentQueue /></section>
+      <section className="counter-queue" aria-label={copy.fulfillment}><OfferFulfillmentQueue /></section>
     </div>
   );
 }

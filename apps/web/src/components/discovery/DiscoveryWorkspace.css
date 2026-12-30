@@ -37,3 +37,16 @@
 .discovery-workspace .discovery-workspace-tabs button:is([aria-pressed=true],[aria-current=page]) {
   background:var(--pr-ink); color:var(--pr-canvas);
 }
+.discovery-workspace #find-or-ask-form-discover {
+  min-height:52px; padding:3px; border-radius:14px;
+  background:var(--pr-surface); border:1px solid var(--pr-line);
+}
+.discovery-workspace #find-or-ask-form-discover input { color:var(--pr-ink); font-size:1rem; }
+.discovery-workspace #find-or-ask-form-discover input::placeholder { color:var(--pr-muted); }
+.discovery-workspace #find-or-ask-form-discover button {
+  background:var(--pr-action); color:var(--pr-onAction); min-height:44px; border-radius:10px;
+  font-size:.875rem; font-weight:600; text-transform:none; letter-spacing:0;
+}
+.discovery-workspace #find-or-ask-form-discover button:disabled {
+  background:var(--pr-elevated); color:var(--pr-muted); opacity:1;
+}
