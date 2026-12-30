@@ -2,25 +2,34 @@
 
 [Operations review, browser evidence and next steps](operations-review.md)
 
-[Draft PR #261](https://github.com/andremillwood/Promorang-x/pull/261) targets main. Branch feat/promorang-design-system-v3 from e5083c7dddc58876a2bd180779d4cc559f375a39. The original dirty checkout remains separate. Read [baseline](baseline.md), [reference index](reference-manifest.md), [screenshots](visual-acceptance.md), [component decisions](component-library.md) and [accessibility](accessibility.md). Numbers below refer to the index.
+[PR #261](https://github.com/andremillwood/Promorang-x/pull/261) merged into main as 43e51dbb3. Vercel served that revision on the web and API domains at release. Branch feat/promorang-design-system-v3 from e5083c7dddc58876a2bd180779d4cc559f375a39. The original dirty checkout remains separate. Read [baseline](baseline.md), [reference index](reference-manifest.md), [screenshots](visual-acceptance.md), [component decisions](component-library.md) and [accessibility](accessibility.md). Numbers below refer to the index.
 
 | Workstream | Phase | Surface | Route | Role | Reference image | Existing component | Target component | Implementation status | Visual verification | Functional verification | Accessibility verification | Dependencies | Outstanding issues | Commit SHA | Pull request | Release status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Baseline | 0 | Web | App.tsx | All | 1–26 | Route tree | Same | IMPLEMENTED | 10 captures | 104 tests | Inventory | Local fixtures | Server grant audit | 5962e50aa | #261 | Unreleased |
-| Foundation | 1 | Web/PWA | Participant routes | Member | 5,25 | ParticipantWorldLayout | Responsive rail and tabs | IN PROGRESS | Desktop and mobile | 12 shell tests | Collapse state and names | ThemeContext | Full library migration, tablet and device QA | ef1993588 | #261 | Unreleased |
-| Home | 2 | Web/PWA | /today | Member | 5,25 | PeopleHome | Cover, shortcuts and feed | IMPLEMENTED | Both themes | 30 Home tests | Width smoke | Canonical feed | Sparse and stale data review | c7ead40e9, 0e31336dc | #261 | Unreleased |
-| Discover | 2 | Web/PWA | /discover | Guest/member | 5,15 | PublicDiscoverExperience, Discover | Guide and signed-in filters | IN PROGRESS | Guest and member both themes | 10 guest tests | Search and reset | Directory | Signed-in search behavior | ae6ef58ea | #261 | Unreleased |
-| Detail | 2 | Web/PWA | /moments/:id | Guest/member | 14–16 | PublicMomentDetail, MomentDetail | Shared entry styles | IN PROGRESS | Guest both themes | External plans and Pieces | Corrected badge | Ticket inventory | Paid, host and signed-in visuals | c7ead40e9, 0e31336dc | #261 | Unreleased |
-| Authentication | 2 | Web/PWA | /auth | Guest | 5 by analogy | AuthPage | Entry controls | IMPLEMENTED | Sign-in and signup both themes | 21 auth tests | Localized form tests | Isolated auth | Real provider callbacks | c7ead40e9 | #261 | Unreleased |
-| Card | 2 | Web/PWA | /card | Member | 5,22 | MyPromoCard | Access before ledger | IMPLEMENTED | Empty benefits both themes | 17 card tests | Summary controls | Verified issuance | Valid, stale and expired device passes | c7ead40e9 | #261 | Unreleased |
-| Continuity | 2 | Web/PWA | /onboarding and invite links | Guests | 23 | Existing auth and sharing | Preserve intent | NOT STARTED | Pending | Pending | Pending | Isolated accounts | End-to-end return | — | — | Unreleased |
+| Baseline | 0 | Web | App.tsx | All | 1–26 | Route tree | Same | IMPLEMENTED | 10 captures | 104 tests | Inventory | Local fixtures | Server grant audit | 5962e50aa | #261 | Released scope only |
+| Foundation | 1 | Web/PWA | Participant routes | Member | 5,25 | ParticipantWorldLayout | Responsive rail and tabs | IN PROGRESS | Desktop and mobile | 12 shell tests | Collapse state and names | ThemeContext | Full library migration, tablet and device QA | ef1993588 | #261 | Released scope only |
+| Home | 2 | Web/PWA | /today | Member | 5,25 | PeopleHome | Cover, shortcuts and feed | IMPLEMENTED | Both themes | 30 Home tests | Width smoke | Canonical feed | Sparse and stale data review | c7ead40e9, 0e31336dc | #261 | Released scope only |
+| Discover | 2 | Web/PWA | /discover | Guest/member | 5,15 | PublicDiscoverExperience, Discover | Guide and signed-in filters | IN PROGRESS | Guest and member both themes | 10 guest tests | Search and reset | Directory | Signed-in search behavior | ae6ef58ea | #261 | Released scope only |
+| Detail | 2 | Web/PWA | /moments/:id | Guest/member | 14–16 | PublicMomentDetail, MomentDetail | Shared entry styles | IN PROGRESS | Guest both themes | External plans and Pieces | Corrected badge | Ticket inventory | Paid, host and signed-in visuals | c7ead40e9, 0e31336dc | #261 | Released scope only |
+| Authentication | 2 | Web/PWA | /auth | Guest | 5 by analogy | AuthPage | Entry controls | IMPLEMENTED | Sign-in and signup both themes | 21 auth tests | Localized form tests | Isolated auth | Real provider callbacks | c7ead40e9 | #261 | Released scope only |
+| Card | 2 | Web/PWA | /card | Member | 5,22 | MyPromoCard | Access before ledger | IMPLEMENTED | Empty benefits both themes | 17 card tests | Summary controls | Verified issuance | Valid, stale and expired device passes | c7ead40e9 | #261 | Released scope only |
+| Continuity | 2 | Web/PWA | /onboarding and invite links | Guests | 23 | Existing auth and sharing | Preserve intent | IN PROGRESS | No layout change | 14 storage and onboarding tests | Existing controls unchanged | Isolated accounts | Real provider and installed PWA return | 5dedf50fe | #262 | Unreleased |
 | Engagement | 3 | Web | See manifest | Member | 1–9,17–23,26 | Mapped routes | Shared objects | NOT STARTED | Pending | Pending | Pending | Rights and ownership | Full journeys | — | — | Unreleased |
-| Commerce | 4 | Workspace | /merchant/scan, /organizer/{events,tickets,check-ins} | Merchant/host | 10–13 | StaffScanner, OrganizerWorkspace | Counter and event workflows | IN PROGRESS | Both themes except events | 5 host and 16 scanner tests | Heading and width checks | Test issuances | Physical scans, admission and paid flow | ae6ef58ea | #261 | Unreleased |
+| Commerce | 4 | Workspace | /merchant/scan, /organizer/{events,tickets,check-ins} | Merchant/host | 10–13 | StaffScanner, OrganizerWorkspace | Counter and event workflows | IN PROGRESS | Both themes except events | 5 host and 16 scanner tests | Heading and width checks | Test issuances | Physical scans, admission and paid flow | ae6ef58ea | #261 | Released scope only |
 | Studios | 5 | Workspace | /dashboard, /admin | Authorized roles | 2,4,20,24 | DashboardLayout | Role tools | NOT STARTED | Pending | Pending | Pending | Role fixtures | Verify grants | — | — | Unreleased |
 | Native | 6 | iOS/Android | Expo tabs | Member | 5,14,18,23 | Native tabs | Shared contracts | NOT STARTED | Pending | Pending | Pending | Physical devices | Native fonts, navigation, offline | — | — | Unreleased |
-| QA | 7 | All | Five routes sampled | Guest/member | 5,14,25 | Vitest | Plus Chrome capture | IN PROGRESS | See evidence | 158 passed | Partial | Device lab | All release gates open | 0e31336dc | #261 | Unreleased |
+| QA | 7 | All | Five routes sampled | Guest/member | 5,14,25 | Vitest | Plus Chrome capture | IN PROGRESS | See evidence | 158 passed | Partial | Device lab | All release gates open | 0e31336dc | #261 | Released scope only |
 
-## Verification and cost
+## [Invitation continuity in draft PR #262](https://github.com/andremillwood/Promorang-x/pull/262)
+
+Before this change a repeated effect replaced the invited Moment with /home in StrictMode. A failed storage getter could interrupt sign-in. Tests now cover an invitation carrying both query and fragment, a setup retry, an existing setup receipt, each storage provider unavailable independently and concurrent invitations. The web test runner uses the same shared source as Vite. The feed test isolates the music query in 4be6596ad.
+
+Web Vitest 3.2.4 passed all 1,217 tests across 201 files with --pool=threads --maxWorkers=4 --minWorkers=1. The translation audit found zero new or increased groups.
+No visual markup changed. The previous signup images in [operations review](operations-review.md) document the layout only. The routing evidence comes from MemoryRouter with simulated user and preferences. If both storage providers are unavailable the destination cannot persist across a reload.
+
+Next, open an invitation using a dedicated test account in an isolated environment, complete provider sign-in, verify setup appears only when required and confirm the original query and fragment survive. Repeat with an installed PWA and a returning account. Check keyboard focus after navigation. Do not transact.
+
+## Verification and cost for #261
 
 Local Vite production builds succeeded for both revisions, with existing large chunk warnings. A baseline build process initially exited with a bus error. A clean retry succeeded. The shared token TypeScript check passed. The focused run passed 158 tests across 11 files before the final CSS polish. No full CI, SEO generation, security audit, field metrics or physical validation has run.
 
