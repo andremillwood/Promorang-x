@@ -42,40 +42,47 @@ export function sanitizePostAuthNext(next?: string | null): string | null {
   return trimmed;
 }
 
-function writePostAuthNext(value: string) {
-  sessionStorage.setItem(POST_AUTH_NEXT_KEY, value);
-  try {
-    localStorage.setItem(POST_AUTH_NEXT_KEY, value);
-  } catch {
-    // Private mode can block localStorage; sessionStorage still resumes same-tab auth.
-  }
-}
+// Accessing a storage getter can itself throw in restricted browsers.
+const stores = ["sessionStorage", "localStorage"] as const;
 
-function clearStoredPostAuthNext() {
-  sessionStorage.removeItem(POST_AUTH_NEXT_KEY);
+function readNext(key: typeof stores[number]) {
   try {
-    localStorage.removeItem(POST_AUTH_NEXT_KEY);
+    return sanitizePostAuthNext(window[key].getItem(POST_AUTH_NEXT_KEY));
   } catch {
-    // ignore
+    return null;
   }
 }
 
 export function persistPostAuthNext(next?: string | null) {
   if (typeof window === "undefined") return;
   const safe = sanitizePostAuthNext(next);
-  if (safe) writePostAuthNext(safe);
+  if (!safe) return;
+  for (const key of stores) {
+    try {
+      window[key].setItem(POST_AUTH_NEXT_KEY, safe);
+    } catch {
+      // Try the other store even if this one is disabled or full.
+    }
+  }
 }
 
 export function peekPostAuthNext(): string | null {
   if (typeof window === "undefined") return null;
-  return sanitizePostAuthNext(sessionStorage.getItem(POST_AUTH_NEXT_KEY))
-    || sanitizePostAuthNext(localStorage.getItem(POST_AUTH_NEXT_KEY));
+  return readNext("sessionStorage") || readNext("localStorage");
 }
 
-export function consumePostAuthNext(): string | null {
-  if (typeof window === "undefined") return null;
-  const stored = peekPostAuthNext();
-  clearStoredPostAuthNext();
+export function consumePostAuthNext(expected = peekPostAuthNext()): string | null {
+  const stored = sanitizePostAuthNext(expected);
+  if (!stored) return null;
+  for (const key of stores) {
+    // A different invitation may have been opened in another tab.
+    if (readNext(key) !== stored) continue;
+    try {
+      window[key].removeItem(POST_AUTH_NEXT_KEY);
+    } catch {
+      // A storage policy change should not interrupt navigation.
+    }
+  }
   return stored;
 }
 

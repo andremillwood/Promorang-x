@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getDemoLandingPath, readDemoSession } from "@/lib/demo-session";
 import { flushMarketingIntent } from "@/lib/marketing-attribution";
-import { consumePostAuthNext, peekPostAuthNext, persistPostAuthNext, resolvePostAuthPath, roleFromNext } from "@/lib/post-auth-next";
+import { consumePostAuthNext, peekPostAuthNext, resolvePostAuthPath, roleFromNext } from "@/lib/post-auth-next";
 import { promoCardAimFromNext, writePromoCardAim } from "@/lib/promocard-aim";
 import { resolveSavedLandingPreference } from "@/lib/landing-page-preference";
 import { queueWelcomeBack } from "@/lib/auth-journey";
@@ -34,14 +34,17 @@ export function PostLoginRouter() {
     if (roles.length === 0 || !activeRole || routingStarted.current) return;
     routingStarted.current = true;
 
-    let interruptedNext: string | null = null;
+    // Keep the invitation available across a refresh during the preferences request.
+    const requestedNext = peekPostAuthNext();
     const determineLandingPage = async () => {
       await flushMarketingIntent().catch(() => undefined);
-      const requestedNext = consumePostAuthNext();
-      interruptedNext = requestedNext;
-      const intendedRole =
-        readIntendedStakeholderRole(sessionStorage) ||
-        roleFromNext(requestedNext);
+      let intendedRole;
+      try {
+        intendedRole = readIntendedStakeholderRole(sessionStorage);
+      } catch {
+        // The validated return path can still provide context in restricted browsers.
+      }
+      intendedRole ||= roleFromNext(requestedNext);
       const appliedRole = intendedRole ? await applyIntendedRole(user.id, intendedRole) : activeRole;
       const effectiveRole = appliedRole || activeRole;
 
@@ -56,7 +59,6 @@ export function PostLoginRouter() {
           .maybeSingle();
         onboardingCompleted = !error && hasSetupReceipt(data);
         if (!onboardingCompleted) {
-          if (requestedNext) persistPostAuthNext(requestedNext);
           navigate("/onboarding", { replace: true });
           return;
         }
@@ -72,6 +74,7 @@ export function PostLoginRouter() {
           setActiveRole(appliedRole);
         }
         navigate(requestedNext, { replace: true });
+        consumePostAuthNext(requestedNext);
         return;
       }
 
@@ -109,7 +112,6 @@ export function PostLoginRouter() {
 
     determineLandingPage().catch((error) => {
       console.error("[PostLoginRouter] Failed to determine landing page:", error);
-      if(interruptedNext) persistPostAuthNext(interruptedNext);
       navigate(activeRole === "admin" ? "/admin?tab=command" : "/onboarding", { replace: true });
     });
   }, [user, activeRole, loading, navigate, roles, setActiveRole, applyIntendedRole]);

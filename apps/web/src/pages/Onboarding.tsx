@@ -22,7 +22,12 @@ export default function Onboarding() {
   const [error,setError]=useState<"setup"|"tracking"|null>(null),[busy,setBusy]=useState(false);
   const submitted=useRef(false);
   useEffect(()=>{if(!loading&&!user)navigate("/auth",{replace:true});},[user,loading,navigate]);
-  useEffect(()=>{if(user&&!submitted.current&&hasSetupReceipt(prefs.data))navigate(consumePostAuthNext()||defaultPostAuthPath(activeRole),{replace:true});},[user,prefs.data,navigate,activeRole]);
+  useEffect(() => {
+    if (loading || !user || submitted.current || !hasSetupReceipt(prefs.data)) return;
+    // Replayed effects must not replace a consumed invitation with the role default.
+    submitted.current = true;
+    navigate(consumePostAuthNext(next) || defaultPostAuthPath(activeRole), { replace: true });
+  }, [loading, user, prefs.data, navigate, activeRole, next]);
   async function finish(track=true) {
     if(!user||busy)return;
     submitted.current=true;setBusy(true);setError(null);
@@ -33,7 +38,7 @@ export default function Onboarding() {
         await create.mutateAsync({preferred_categories:aim?.categories||[],lifestyle_tags:aim?.lifestyleTags||[],preferred_times:aim?.preferredTimes||[],city:aim?.cityLabel||undefined,notification_enabled:false,location_sharing_enabled:false});
       }
       void trackActivationSetup(user.id,role,goal.id);
-      const target=consumePostAuthNext()||goal.href;
+      const target=consumePostAuthNext(next)||goal.href;
       const workspaceType=role==="host"?"merchant":role;
       const needsWorkspace=role==="brand"||role==="agency"||(["host","merchant"].includes(role)&&target.startsWith("/merchant/acquisition"));
       if(needsWorkspace&&!organizations?.some(org=>org.type===workspaceType)){
