@@ -117,6 +117,10 @@ const moment = {
               return r.fulfill({json:{moment, summary:{reservations:0, places_held:0, checked_in:0, checked_in_passes:0, cancelled:0, capacity:null, delivery_failures:0}, guests:[], deliveries:[]}});
             if (operations && path === "/rest/v1/user_roles")
               return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
+            if (route === "saved" && path === "/rest/v1/saved_moments")
+              return r.fulfill({json: [{moment_id: moment.id, collection_name: "Kingston nights"}]});
+            if (route === "saved" && path === "/rest/v1/moments")
+              return r.fulfill({json: [moment]});
             if (path.startsWith("/rest/"))
               return r.fulfill({
                 json: /\/(moments|view_public_moment_directory)$/.test(path)
@@ -165,6 +169,24 @@ const moment = {
             if ((await control.getAttribute("aria-expanded")) !== "false")
               throw Error("Rail failed to collapse");
             await control.click();
+          }
+          if (route === "saved" && stage !== "before") {
+            const view = p.locator("[data-saved-view]");
+            const folder = view.getByRole("button", {name:/Kingston nights/});
+            const card = view.locator('a[href="/moments/kingston-live"]');
+            await card.waitFor({timeout:8000});
+            if (await card.count() !== 1 || !(await view.locator('[aria-pressed=true]').innerText()).endsWith("1"))
+              throw Error("Incorrect saved count");
+            await folder.click();
+            await view.locator("button[aria-label]").first().click();
+            await p.locator('[data-saved-view=list]').waitFor({timeout:3000});
+            await card.click();
+            await p.waitForURL("**/moments/kingston-live",{timeout:5000});
+            await p.goBack();
+            await folder.waitFor({timeout:8000});
+            if (await folder.getAttribute("aria-pressed") !== "true" || await view.getAttribute("data-saved-view") !== "list")
+              throw Error("Lost saved view on Back");
+            console.log("Saved return passed", width);
           }
           if (graph) await graph.verify(p, route);
           if (host && stage !== "before" && route !== guestRoute) {
