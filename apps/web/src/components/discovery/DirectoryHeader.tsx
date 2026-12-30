@@ -6,7 +6,7 @@ import "./DirectoryHeader.css";
 export function DirectoryHeader({ title, area, kind, children }: {
   title: string;
   area?: string;
-  kind: "moments" | "content" | "places" | "music" | "scenes" | "vault";
+  kind: "moments" | "content" | "places" | "music" | "scenes" | "vault" | "drops" | "pulse";
   children?: ReactNode;
 }) {
   return <header className="directory-cover" data-directory={kind}>

@@ -1,3 +1,5 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
+import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -8,14 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Activity,
   ArrowRight,
   Clock3,
   Flame,
   MapPin,
   Radio,
   Sparkles,
-  Zap,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nContext";
 import { useMarket } from "@/contexts/MarketContext";
@@ -122,7 +122,7 @@ const PulseCard = ({ moment, featured = false }: { moment: PulseMoment; featured
             ) : null}
           </div>
 
-          <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.055] p-4">
+          {moment.threshold_progress != null && target > 0 && <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.055] p-4">
             <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[0.2em] text-white/45">
               <span>{t("pulsePage.roomSignal")}</span>
               <span className={isLive ? "text-emerald-600 dark:text-emerald-400" : "text-primary"}>
@@ -143,7 +143,7 @@ const PulseCard = ({ moment, featured = false }: { moment: PulseMoment; featured
               <span className="text-white/55">{t("pulsePage.joinedCount", { count: formatNumber(joined) })}</span>
               <span className="font-semibold text-white">{t("pulsePage.targetCount", { count: formatNumber(target) })}</span>
             </div>
-          </div>
+          </div>}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <span
@@ -168,10 +168,12 @@ const PulseCard = ({ moment, featured = false }: { moment: PulseMoment; featured
 };
 
 const PulseSection = ({
+  id,
   title,
   description,
   moments,
 }: {
+  id: "live" | "forming" | "cooling";
   title: string;
   description: string;
   moments: PulseMoment[];
@@ -180,7 +182,7 @@ const PulseSection = ({
   if (moments.length === 0) return null;
 
   return (
-    <section id={title.toLowerCase().startsWith("live") ? "live" : title.toLowerCase().startsWith("forming") ? "forming" : "cooling"} className="scroll-mt-24 space-y-4">
+    <section id={id} className="scroll-mt-24 space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-sans text-2xl font-black text-white">{title}</h2>
@@ -206,7 +208,7 @@ const Pulse = () => {
   const { user } = useAuth();
   const { city, setCity } = useMarket();
 
-  const { data, isLoading, error } = useQuery<PulseMoment[]>({
+  const { data, isLoading, error, refetch, isFetching } = useQuery<PulseMoment[]>({
     queryKey: ["pulse-live", user?.id, city.id],
     queryFn: async () => {
       const [momentResult, publicationResult] = await Promise.all([
@@ -236,7 +238,6 @@ const Pulse = () => {
         city: item.location,
         starts_at: item.starts_at,
         gathering_threshold: item.participant_limit,
-        threshold_progress: 0,
         pulse_state: "forming",
         public_path: item.public_path,
         content_origin: "promopilot",
@@ -264,61 +265,19 @@ const Pulse = () => {
     () => pulseMoments.filter((moment) => moment.pulse_state === "cooling"),
     [pulseMoments],
   );
-  const thresholdCount = pulseMoments.reduce(
-    (sum, moment) => sum + Math.max(moment.gathering_threshold || 0, 0),
-    0,
-  );
-  const joinedCount = pulseMoments.reduce(
-    (sum, moment) => sum + Math.max(moment.threshold_progress || 0, 0),
-    0,
-  );
 
   return (
-    <main className="min-h-screen bg-[#050505] px-4 py-5 text-white sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-7xl space-y-8 sm:space-y-10">
-      <section className="relative overflow-hidden rounded-[1.5rem] border border-white/15 bg-black sm:rounded-[2rem]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(255,105,0,.24),transparent_30%),linear-gradient(135deg,#24150e,#050505_62%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(255,105,0,.22),transparent_28%),linear-gradient(90deg,#050505_8%,rgba(5,5,5,.88)_48%,rgba(5,5,5,.36))]" />
-        <div className="relative grid min-h-[390px] gap-8 p-5 sm:min-h-[440px] sm:p-10 lg:grid-cols-[1fr_390px] lg:items-end lg:p-12">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-red-400">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-              </span>
-              {user ? t("pulsePage.liveMovement") : t("pulsePage.publicPulsePreview")}
-            </div>
-            <h1 className="mt-5 max-w-3xl font-sans text-[clamp(3.15rem,14vw,7rem)] font-black uppercase leading-[0.9] tracking-[-0.06em]">{t("pulsePage.heroTitle")}</h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
-              {t("pulsePage.heroSubtitle")} Now showing {city.name}.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to={user ? "/discover/moments" : "/auth"}>
-                  {user ? t("pulsePage.findMoment") : t("pulsePage.signInToJoin")}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="border-white/20 bg-black/35 text-white hover:bg-white/10 hover:text-white">
-                <Link to={user ? "/create/moment" : "/discover/moments"}>{user ? t("pulsePage.startMoment") : t("pulsePage.exploreAllMoments")}</Link>
-              </Button>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 shadow-2xl backdrop-blur-xl">
-            {[
-              { label: t("pulsePage.statLiveNow"), value: liveMoments.length, icon: Zap },
-              { label: t("pulsePage.statForming"), value: formingMoments.length, icon: Flame },
-              { label: t("pulsePage.statJoined"), value: joinedCount, icon: Activity },
-            ].map((item) => (
-              <div key={item.label} className="bg-black/70 p-4 sm:p-5">
-                <item.icon className="h-4 w-4 text-primary" />
-                <p className="mt-8 text-3xl font-black">{user && isLoading ? "..." : formatNumber(item.value)}</p>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/40">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+    <main className="min-h-screen bg-[#050505] px-4 pb-24 pt-5 text-white sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-5">
+      <DirectoryHeader kind="pulse" title={t("hostDash.pulse")} area={city.name}>
+        <DirectoryAction to={user ? "/discover/moments" : "/auth"}>
+          {user ? t("pulsePage.findMoment") : t("pulsePage.signInToJoin")}
+        </DirectoryAction>
+        <DirectoryAction to={user ? "/create/moment" : "/discover/moments"}>
+          {user ? t("pulsePage.startMoment") : t("pulsePage.exploreAllMoments")}
+        </DirectoryAction>
+      </DirectoryHeader>
+      <CultureLinks />
 
       {!user ? (
         <div className="flex flex-col gap-4 border-y border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -332,25 +291,12 @@ const Pulse = () => {
         </div>
       ) : null}
 
-      <div className="flex gap-3 overflow-x-auto pb-1">
-        {[
-          { label: t("pulsePage.statLiveNow"), value: liveMoments.length, href: "#live" },
-          { label: t("pulsePage.statForming"), value: formingMoments.length, href: "#forming" },
-          { label: t("pulsePage.peopleJoined"), value: joinedCount, href: "#live" },
-          { label: t("pulsePage.combinedTarget"), value: thresholdCount, href: "#forming" },
-        ].map((item) => (
-          <a key={item.label} href={item.href} className="min-w-44 rounded-xl border border-white/10 bg-white/[0.045] p-4 transition hover:border-primary/50">
-            <p className="text-2xl font-black">{user && isLoading ? "..." : formatNumber(item.value)}</p>
-            <p className="mt-1 text-xs text-white/45">{item.label}</p>
-          </a>
-        ))}
-      </div>
-
-      {user && error ? (
-        <div className="rounded-3xl border border-destructive/20 bg-destructive/5 p-5 text-sm text-destructive">
-          {(error as Error).message}
+      {error ? (
+        <div role="alert" className="flex flex-wrap items-center gap-4 py-5">
+          {t("culture.error")}
+          <Button disabled={isFetching} onClick={() => void refetch()}>{t("saved.retry")}</Button>
         </div>
-      ) : user && isLoading ? (
+      ) : isLoading ? (
         <div className="grid gap-4 xl:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="rounded-[1.75rem] border border-border bg-card p-6">
@@ -366,7 +312,7 @@ const Pulse = () => {
           <Sparkles className="mx-auto h-10 w-10 text-primary" />
           <h2 className="mt-4 font-sans text-3xl font-black text-white">{t("pulsePage.noActivePulseTitle")}</h2>
           <p className="mx-auto mt-3 max-w-xl leading-7 text-white/65">
-            Nothing is live in {city.name} right now. {city.id === "kingston" ? t("pulsePage.noActivePulseDesc") : "Kingston is the live pulse — switch hubs to see forming and live Moments."}
+            {t("pulsePage.noActivePulseDesc")}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             {city.id !== "kingston" ? (
@@ -385,17 +331,33 @@ const Pulse = () => {
         </div>
       ) : (
         <div className="space-y-8">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { id: "live", label: t("pulsePage.statLiveNow"), count: liveMoments.length },
+              { id: "forming", label: t("pulsePage.statForming"), count: formingMoments.length },
+              { id: "cooling", label: t("pulsePage.secCoolingTitle"), count: coolingMoments.length },
+            ].map(({ id, label, count }) => (
+              <a key={id} href={count ? "#" + id : undefined}
+                className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm [overflow-wrap:anywhere] sm:p-5">
+                <strong className="block text-2xl text-orange-400">{formatNumber(count)}</strong>
+                {label}
+              </a>
+            ))}
+          </div>
           <PulseSection
+            id="live"
             title={t("pulsePage.secLiveTitle")}
             description={t("pulsePage.secLiveDesc")}
             moments={liveMoments}
           />
           <PulseSection
+            id="forming"
             title={t("pulsePage.secFormingTitle")}
             description={t("pulsePage.secFormingDesc")}
             moments={formingMoments}
           />
           <PulseSection
+            id="cooling"
             title={t("pulsePage.secCoolingTitle")}
             description={t("pulsePage.secCoolingDesc")}
             moments={coolingMoments}

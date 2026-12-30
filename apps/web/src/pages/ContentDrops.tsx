@@ -1,9 +1,11 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
+import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { ReleaseDraftRecovery } from "@/components/content/ReleaseDraftRecovery";
 import { releaseReadCopy } from "../i18n/release-read-copy";
 import { AUDIOMACK, musicCopy } from "../i18n/music-copy";
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Link2, Play, Plus, RadioTower, RefreshCcw } from "lucide-react";
+import { ArrowRight, Link2, Plus, RadioTower, RefreshCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,17 +75,16 @@ function DropCard({ drop }: { drop: ContentDistributionCampaign }) {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/20" />
             <div className="absolute left-3 top-3 flex gap-2">
-              <Badge className="bg-black/65 text-white">{drop.objective_type.replace("_", " ")}</Badge>
+              {drop.objective_type && <Badge className="bg-black/65 text-white">{drop.objective_type.replace("_", " ")}</Badge>}
               {drop.linked_moment_id && <Badge className="bg-primary text-primary-foreground">{t("drops.linked")}</Badge>}
               {drop.status !== "active" && <Badge variant="outline" className="border-white/25 bg-black/55 text-white">{drop.status}</Badge>}
             </div>
-            <span className="absolute bottom-4 left-4 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-black/45"><Play className="h-4 w-4 fill-white" /></span>
           </div>
           <div className="flex min-w-0 flex-col justify-between p-5">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{webT("dashboard.contentDrop")}</p>
               <h2 className="mt-2 line-clamp-2 text-2xl font-black tracking-tight">{drop.title}</h2>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/50">{drop.description || ""}</p>
+              <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/70">{drop.description || ""}</p>
             </div>
             <p className="mt-4 text-sm text-white/55">{formatNumber(assets.length)} {t("drops.assets")}</p>
             {drop.status === "active" && <Button asChild className="mt-5 w-full justify-between">
@@ -106,7 +107,7 @@ function ContentDropsWorkspace() {
   const { t, formatNumber } = useI18n();
   const { session, activeRole, roles } = useAuth();
   const { toast } = useToast();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const {locale}=useI18n();
   const music = musicCopy(locale);
   const publicationCopy=releaseReadCopy(locale);
@@ -200,42 +201,44 @@ function ContentDropsWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070707] text-white">
+    <div className="min-h-screen pb-24 bg-[#070707] text-white">
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        <section className="rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/10 via-black to-black p-6 sm:p-8">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Distribution · Content Drops</p>
-          <Link className="inline-flex min-h-11 items-center font-bold" to="/music">♪ {music.music}</Link>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">{canOwnDrop ? "Put content into motion." : "Find something worth helping move."}</h1>
+        <DirectoryHeader kind="drops" title={t("culture.drops")} area={t("contentExplore.badge")}>
+          {session && <DirectoryAction to="/saved">{t("discoveryDetail.saved")}</DirectoryAction>}
+          <DirectoryAction to="/discover/moments">{t("contentExplore.browseMoments")}</DirectoryAction>
+        </DirectoryHeader>
+        <CultureLinks />
+        <section>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-white/60">
             {publicationCopy.publication}
           </p>
           {ownerScope.managed?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.managed}</p>:null}
           {ownerScope.ready&&canOwnDrop?<p className="mt-3 text-xs text-white/65">{publicationCopy.personal}</p>:null}
           {hasOrigin?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.ask}</p>:null}
-          <div className="mt-5 max-w-2xl"><StakeholderHowLead role={lensRole} surface="drops" /></div>
-          <div className="mt-6 grid max-w-2xl grid-cols-2 gap-2">
+          {canOwnDrop && <div className="mt-5 max-w-2xl"><StakeholderHowLead role={lensRole} surface="drops" /></div>}
+          {liveTotalsAvailable && <div className="mt-6 grid max-w-2xl grid-cols-2 gap-2">
             {[
-              { label: "Live releases", value: liveTotalsAvailable ? totals.active : null, icon: RadioTower },
-              { label: webT("drops.assets"), value: liveTotalsAvailable ? totals.assets : null, icon: Link2 },
+              { label: t("culture.live"), value: totals.active, icon: RadioTower },
+              { label: webT("drops.assets"), value: totals.assets, icon: Link2 },
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
                 <item.icon className="h-4 w-4 text-primary" />
-                <p className="mt-3 text-2xl font-black">{item.value == null ? "—" : formatNumber(item.value)}</p>
-                <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-white/40">{item.label}</p>
+                <p className="mt-3 text-2xl font-black">{formatNumber(item.value)}</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-white/70">{item.label}</p>
               </div>
             ))}
-          </div>
+          </div>}
         </section>
 
-        <Tabs key={ownerScope.key} defaultValue={defaultTab} className="mt-6">
+        <Tabs key={ownerScope.key} value={defaultTab} onValueChange={(tab) => {
+          const next = new URLSearchParams(params);
+          next.set("tab", tab);
+          setParams(next, { preventScrollReset: true });
+        }} className="mt-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Content distribution</p>
-              <h2 className="mt-1 text-3xl font-black">{canOwnDrop ? "Find movement—or publish the next Drop." : "Choose a live Drop to help distribute."}</h2>
-            </div>
-            <TabsList className={`grid w-full bg-white/[0.06] ${canOwnDrop ? "grid-cols-3 sm:w-[420px]" : canManageOwn ? "grid-cols-2 sm:w-[320px]" : "grid-cols-1 sm:w-[180px]"}`}>
-              <TabsTrigger value="discover">Find Drops</TabsTrigger>
-              {canOwnDrop ? <TabsTrigger value="create">Publish Drop</TabsTrigger> : null}
+            <TabsList className={`grid h-auto w-full bg-white/[0.06] [&>button]:min-h-11 [&>button]:whitespace-normal ${canOwnDrop ? "grid-cols-3 sm:w-[420px]" : canManageOwn ? "grid-cols-2 sm:w-[320px]" : "grid-cols-1 sm:w-[180px]"}`}>
+              <TabsTrigger value="discover">{t("culture.find")}</TabsTrigger>
+              {canOwnDrop ? <TabsTrigger value="create">{t("culture.publish")}</TabsTrigger> : null}
               {canManageOwn ? <TabsTrigger value="mine">{publicationCopy.mine}</TabsTrigger> : null}
             </TabsList>
           </div>
@@ -244,12 +247,11 @@ function ContentDropsWorkspace() {
             {dropsQuery.isLoading ? (
               <div className="h-40 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" />
             ) : dropsQuery.error ? (
-              <Card className="border-red-500/20 bg-red-500/5 text-white">
+              <Card role="alert" className="border-red-500/20 bg-red-500/5 text-white">
                 <CardContent className="p-8 text-center">
-                  <p className="text-xl font-black">Live opportunities are unavailable.</p>
-                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/50">PROMORANG could not read the release source, so this is not being shown as an empty market.</p>
+                  <p className="text-xl font-black">{t("culture.dropsError")}</p>
                   <Button type="button" variant="outline" className="mt-5 border-white/15 bg-black/20 text-white hover:bg-white/10" onClick={() => dropsQuery.refetch()}>
-                    <RefreshCcw className="mr-2 h-4 w-4" />Retry live source
+                    <RefreshCcw className="mr-2 h-4 w-4" />{t("saved.retry")}
                   </Button>
                 </CardContent>
               </Card>
@@ -258,8 +260,7 @@ function ContentDropsWorkspace() {
             ) : (
               <Card className="border-dashed border-white/15 bg-white/[0.025] text-white">
                 <CardContent className="p-8 text-center">
-                  <p className="text-xl font-black">No live release opportunities right now.</p>
-                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/50">That means there is nothing currently published for creators to act on. We do not substitute seeded examples or demo activity into the live feed.</p>
+                  <p className="text-xl font-black">{t("culture.empty")}</p>
                 </CardContent>
               </Card>
             )}
@@ -299,10 +300,10 @@ function ContentDropsWorkspace() {
             ) : myDropsQuery.isLoading ? (
               <div className="h-40 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" />
             ) : myDropsQuery.error ? (
-              <Card className="border-red-500/20 bg-red-500/5 text-white">
+              <Card role="alert" className="border-red-500/20 bg-red-500/5 text-white">
                 <CardContent className="p-8 text-center">
                   <p className="text-xl font-black">Your release records are unavailable.</p>
-                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/50">The account source failed. PROMORANG will not describe that as having no releases.</p>
+                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/70">The account source failed. PROMORANG will not describe that as having no releases.</p>
                   <Button type="button" variant="outline" className="mt-5 border-white/15 bg-black/20 text-white hover:bg-white/10" onClick={() => myDropsQuery.refetch()}>
                     <RefreshCcw className="mr-2 h-4 w-4" />Retry account source
                   </Button>

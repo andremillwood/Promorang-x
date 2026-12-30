@@ -1,3 +1,4 @@
+import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useReleaseOwnerScope } from "@/hooks/useContentDistribution";
 import { MusicEmail } from "./MusicEmail";
@@ -54,7 +55,7 @@ export default function Music() {
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "latest",
     genre = params.get("genre") || "";
-  const [search, find] = useState(""),
+  const search = params.get("q") || "",
     [selection, select] = useState<string[]>([]),
     [name, rename] = useState("");
   const { current, start } = usePlayer();
@@ -67,7 +68,6 @@ export default function Music() {
     notify("");
   }, [user]);
   function go(next: Record<string, string>) {
-    find("");
     notify("");
     setParams(next);
   }
@@ -110,6 +110,7 @@ export default function Music() {
     return (
       <section className="mu">
         <DirectoryHeader kind="music" title={t.music} />
+        <CultureLinks />
         {query.error ? (
           <div role="alert">
             {t.unavailable}{" "}
@@ -181,6 +182,7 @@ export default function Music() {
       <DirectoryHeader title={t.music} kind="music">
         {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <DirectoryAction to="/content-drops?tab=create&kind=song">{t.create}</DirectoryAction>}
       </DirectoryHeader>
+      <CultureLinks />
       <nav aria-label={t.music}>
         {detail ? (
           <button onClick={() => go({})}>← {t.back}</button>
@@ -202,7 +204,12 @@ export default function Music() {
           aria-label={t.search}
           placeholder={t.search}
           value={search}
-          onChange={(e) => find(e.target.value)}
+          onChange={(e) => {
+            const next = new URLSearchParams(params);
+            if (e.target.value) next.set("q", e.target.value);
+            else next.delete("q");
+            setParams(next, { replace: true, preventScrollReset: true });
+          }}
         />
       )}
       {!user && (

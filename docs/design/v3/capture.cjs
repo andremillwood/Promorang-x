@@ -18,7 +18,9 @@ const operations = process.env.REVIEW_OPERATIONS === "1";
 const graph = process.env.REVIEW_GRAPH === "1" ? require("./journeys.cjs") : null;
 const host = process.env.REVIEW_HOST === "1";
 const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
-const review = host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const culture = process.env.REVIEW_CULTURE === "1";
+const cycle = ["music", "discover/content", "content-drops", "pulse"];
+const review = culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -80,6 +82,17 @@ const moment = {
             const u = new URL(r.request().url()),
               path = u.pathname;
             n++;
+            if (culture && path.endsWith("/rpc/music_library"))
+              return r.fulfill({json:{week:"2027-04-05", lists:[], songs:[{
+                id:moment.id, publisher:"22222222-2222-4222-8222-222222222222",
+                title:"Kingston session",artist:"Review artist",url:"https://review.invalid/song",
+                votes:0,voted:false,following:false,
+              }]}});
+            if (culture && path.endsWith("/content-distribution/campaigns"))
+              return r.fulfill({json:{success:true,data:[{
+                id:moment.id,title:moment.title,status:"active",objective_type:"content_launch",description:moment.description,
+                content_distribution_assets:[{media_url:"https://review.invalid/src/assets/moment-concert.jpg"}],
+              }]}});
             if (path.includes("moments/feed"))
               return r.fulfill({
                 json: {
@@ -117,6 +130,8 @@ const moment = {
               return r.fulfill({json:{moment, summary:{reservations:0, places_held:0, checked_in:0, checked_in_passes:0, cancelled:0, capacity:null, delivery_failures:0}, guests:[], deliveries:[]}});
             if (operations && path === "/rest/v1/user_roles")
               return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
+            if (culture && route === "pulse" && path === "/rest/v1/moments")
+              return r.fulfill({json:[{...moment,pulse_state:"live",content_origin:"stakeholder_created"}]});
             if (route === "saved" && path === "/rest/v1/saved_moments")
               return r.fulfill({json: [{moment_id: moment.id, collection_name: "Kingston nights"}]});
             if (route === "saved" && path === "/rest/v1/moments")
@@ -157,7 +172,7 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? "journey-" + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -187,6 +202,33 @@ const moment = {
             if (await folder.getAttribute("aria-pressed") !== "true" || await view.getAttribute("data-saved-view") !== "list")
               throw Error("Lost saved view on Back");
             console.log("Saved return passed", width);
+          }
+          if (culture && stage !== "before") {
+            const nav = p.locator("nav.culture-links");
+            const active = nav.locator('a[aria-current="page"]');
+            await active.waitFor({timeout:8000});
+            if (await active.getAttribute("href") !== "/" + route || await nav.locator("a").count() !== 4)
+              throw Error("Incorrect navigation on " + route);
+            if (route === "pulse") {
+              await p.locator('a[href="#live"]').waitFor({timeout:5000});
+              if (await p.locator("section#live").count() !== 1 || await p.locator('a[href="#forming"]').count())
+                throw Error("Pulse anchor mismatch");
+            }
+            if (route === "content-drops")
+              await p.locator('a[href="/content-drops/' + moment.id + '"]').first().waitFor({timeout:5000});
+            if (route === "music") {
+              const input = p.getByRole("searchbox");
+              await input.fill("Kingston", {timeout:5000});
+              await p.getByText("Kingston session",{exact:true}).first().waitFor({timeout:5000});
+            }
+            const next = cycle[(i + 1) % cycle.length];
+            await nav.locator('a[href="/' + next + '"]').click({timeout:5000});
+            await p.waitForURL(origin + "/" + next, {timeout:8000});
+            await p.goBack();
+            await nav.locator('a[aria-current="page"][href="/' + route + '"]').waitFor({timeout:8000});
+            if (route === "music" && await p.getByRole("searchbox").inputValue() !== "Kingston")
+              throw Error("Music search was lost");
+            console.log(route, "→", next, "→ Back", width);
           }
           if (graph) await graph.verify(p, route);
           if (host && stage !== "before" && route !== guestRoute) {

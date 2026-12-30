@@ -1,4 +1,4 @@
-import {render,screen,cleanup} from "@testing-library/react";
+import {fireEvent,render,screen,cleanup} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import {afterEach,it,expect,vi} from "vitest";
 import {withI18n} from "@/test/withI18n";
@@ -27,4 +27,13 @@ it("curated artist needs no matching credit query and never links unconsented ma
  expect(screen.queryByRole("link",{name:/Verified representative/})).toBeNull();
  expect(screen.queryByRole("link",{name:/Release/})).toBeNull();
  expect(screen.queryByText(/Unclaimed artist page/)).toBeNull();
+});
+
+it("restores search from the music URL and clears it without leaving the active tab", () => {
+  mount("/music?tab=latest&q=Missing");
+  const search = screen.getByRole("searchbox");
+  expect(search).toHaveValue("Missing");
+  expect(screen.queryByText("Fixture song")).toBeNull();
+  fireEvent.change(search, {target:{value:""}});
+  expect(screen.getByText("Fixture song")).toBeVisible();
 });
