@@ -3,6 +3,7 @@ import { BrandImage } from "@/components/media/BrandImage";
 import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { matchesCityHub } from "@/lib/city-hubs";
+import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
 import { HomeOpportunities } from "./HomeOpportunities";
 import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
 import type { TranslationKey } from "@/i18n/translations";
@@ -140,6 +141,8 @@ export default function PublicMarketHome() {
             <p>{t("publicHome.noLiveListings")}</p><h2 id="public-home-empty-title">{t("publicHome.sparseTitle",{market:marketName})}</h2><p>{t("publicHome.sparseCopy")}</p><Link to="/live" className="public-home-link">{t("publicHome.browseMoments")}<ArrowRight size={16} aria-hidden="true" /></Link>
           </section> : null}
 
+          <DiscoveryShortcuts label={t("publicNav.discover")} />
+
           <section className="public-home-section public-home-opportunities" aria-labelledby="public-home-opportunities-title">
             <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{desktop ? desktopLead.opportunities : t("homeIntro.boardTitle")}</h2>{desktop ? null : <p>{t("homeOpportunity.intro")}</p>}</div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
             <HomeOpportunities compact prioritizeNonMoments={desktop} market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
@@ -157,8 +160,9 @@ export default function PublicMarketHome() {
             <div className="public-home-row-grid">{publicScenes.slice(0,6).map(scene => <ParticipationLinkRow key={scene.id} to={`/scenes/${encodeURIComponent(scene.slug)}`} title={scene.title} media={scene.image_url ? <BrandImage selectionKey={scene.id} src={scene.image_url} title={scene.title} description={scene.description} kind="scene" sizes="112px" /> : <span className="public-home-media-mark"><Compass size={28} aria-hidden="true" /></span>} metadata={t("publicHome.scene")} context={scene.metadata?.tagline || scene.description} actionLabel={t("publicHome.enterScene")} />)}</div>
           </section> : null}
 
+          <div className="public-home-utility-grid">
           <section aria-labelledby="public-shop-title" className="public-home-section public-home-utility">
-            <div><ShoppingBag size={24} aria-hidden="true" /><h2 id="public-shop-title">{t("shopEntry.title")}</h2><p>{t("shopEntry.copy")}</p><p>{t("shopEntry.account")}</p></div>
+            <div><ShoppingBag size={24} aria-hidden="true" /><h2 id="public-shop-title">{t("shopEntry.title")}</h2><p>{t("shopEntry.copy")}</p><details><summary>{t("compression.details")}</summary><p>{t("shopEntry.account")}</p></details></div>
             <nav aria-label={t("shopEntry.title")}>{[["/shop","shopEntry.browse"],["/shop/category/products","shopEntry.products"],["/shop/category/services","shopEntry.services"]].map(([href,label]) => <Link key={href} to={href} className="public-home-link">{t(label as TranslationKey)}<ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
           </section>
 
@@ -167,9 +171,11 @@ export default function PublicMarketHome() {
             <div className="public-home-utility-actions"><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="public-home-link">{user ? t("homeValue.open") : t("homeValue.join")}<ArrowRight size={16} aria-hidden="true" /></Link><nav aria-label={growthT("growth.quick-actions")}><Link to="/my-requests" className="public-home-link">{growthT("growth.my-requests")}<ArrowRight size={16} aria-hidden="true" /></Link><Link to="/my-distribution" className="public-home-link">{growthT("growth.promote")}<ArrowRight size={16} aria-hidden="true" /></Link></nav></div>
           </section>
 
+          </div>
+
           <section className="public-home-section" aria-labelledby="home-paths-title">
-            <header className="public-home-section-head"><div><h2 id="home-paths-title">{t("homeIntro.paths")}</h2><p>{t("homeIntro.pathsCopy")}</p></div></header>
-            <div className="public-home-path-grid">{paths.map(({key,href,icon:Icon}) => <Link key={key} to={href} className="public-home-path"><Icon size={22} aria-hidden="true" /><div><p>{t(`homeIntro.${key}` as TranslationKey)}</p><h3>{t(`homeIntro.${key}Title` as TranslationKey)}</h3><span>{t(`homeIntro.${key}Copy` as TranslationKey)}</span></div><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>
+            <header className="public-home-section-head"><div><h2 id="home-paths-title">{t("homeIntro.paths")}</h2></div></header>
+            <div className="public-home-path-grid">{paths.map(({key,href,icon:Icon}) => <Link key={key} to={href} className="public-home-path"><Icon size={22} aria-hidden="true" /><div><p>{t(`homeIntro.${key}` as TranslationKey)}</p><h3>{t(`homeIntro.${key}Title` as TranslationKey)}</h3></div><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>
             <nav className="public-home-partner-links" aria-label={t("homeIntro.business")}><Link to="/solutions" className="public-home-link">{t("homeIntro.business")}<ArrowRight size={16} aria-hidden="true" /></Link>{[["/hosting","hosts"],["/for-communities","communities"],["/for-agencies","agencies"]].map(([href,key]) => <Link key={href} to={href} className="public-home-link">{t(`homeIntro.${key}` as TranslationKey)}<ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
           </section>
         </div>

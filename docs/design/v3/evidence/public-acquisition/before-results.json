@@ -1,0 +1,614 @@
+[
+  {
+    "title": "Find something worth doing.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Nightlife",
+        "href": "/discover?category=nightlife"
+      },
+      {
+        "label": "Food & Drink",
+        "href": "/discover?category=food"
+      },
+      {
+        "label": "Wellness",
+        "href": "/discover?category=wellness"
+      },
+      {
+        "label": "Culture",
+        "href": "/discover?category=culture"
+      },
+      {
+        "label": "See all",
+        "href": "/live"
+      },
+      {
+        "label": "Apr 11, 6:00 PM EST\nLive music review\nKingston review fixture\n\nView details",
+        "href": "/moments/review-1"
+      }
+    ],
+    "route": "/",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Create and manage events",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Create an event",
+        "href": "/auth?mode=signup&role=host&next=%2Fpropose%2Fnew%3Ffrom%3Dhosting%26role%3Dhost"
+      },
+      {
+        "label": "See what people want",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/hosting",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Tools for merchants",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Plan an offer",
+        "href": "/business/start?outcome=bring-people-in"
+      },
+      {
+        "label": "Table bookings",
+        "href": "/merchant/acquisition?kind=table"
+      },
+      {
+        "label": "Add product",
+        "href": "/dashboard/products/add"
+      },
+      {
+        "label": "Coupons",
+        "href": "/merchant/acquisition?kind=coupon"
+      },
+      {
+        "label": "See all business goals",
+        "href": "/business/start"
+      },
+      {
+        "label": "See what people want",
+        "href": "/discover?tab=wants"
+      }
+    ],
+    "route": "/for-merchants",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Share content and track responses",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Open creator workspace",
+        "href": "/auth?mode=signup&role=creator&next=%2Fdashboard%3Fview%3Dstudio"
+      },
+      {
+        "label": "Browse opportunities",
+        "href": "/discover"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/for-creators",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Coordinate campaigns for clients",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get started for clients",
+        "href": "/auth?mode=signup&role=brand&next=/dashboard"
+      },
+      {
+        "label": "For brands",
+        "href": "/for-brands"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/for-agencies",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "For business",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Choose a business goal",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Table bookings",
+        "href": "/merchant/acquisition?kind=table"
+      },
+      {
+        "label": "Draft campaign",
+        "href": "/create/campaign"
+      },
+      {
+        "label": "View pricing",
+        "href": "/pricing"
+      },
+      {
+        "label": "View public requests",
+        "href": "/discover?tab=wants"
+      }
+    ],
+    "route": "/solutions",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "PROMORANG is the network.\nPromoCard is yours.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "See how the network moves",
+        "href": "/how-it-works"
+      },
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "I run a business",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "I represent a brand",
+        "href": "/for-brands"
+      }
+    ],
+    "route": "/what-is-promorang",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Find it. Take part. Keep the good.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "Tell PROMORANG what I want",
+        "href": "/#ask"
+      },
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "I run a business",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "See every path",
+        "href": "/join"
+      }
+    ],
+    "route": "/how-it-works",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "What brings you here?",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "buttons": [
+      {
+        "label": "I WANT TO FIND, ASK OR JOIN\n\nFind something to do.\n\nDiscover what is happening, tell PROMORANG what you want, add your voice and keep useful things on PromoCard.\n\nBROWSE OFFERS AND TICKETS",
+        "href": "/opportunities"
+      },
+      {
+        "label": "I NEED TO ACCOMPLISH SOMETHING FOR A BUSINESS\n\nStart from the outcome.\n\nMore visits. Product trial. A launch. Repeat customers. Demand learning. Tell PROMORANG what needs to change and get a recommended route.\n\nBring people in\nLaunch something\nMove this\nBring them back\nCHOOSE MY OUTCOME",
+        "href": "/business/start"
+      },
+      {
+        "label": "EXPLORE CREATOR TOOLS",
+        "href": "/for-creators"
+      },
+      {
+        "label": "EXPLORE PROMORANG",
+        "href": "/discover"
+      },
+      {
+        "label": "OPEN CAMPAIGN PLANNER",
+        "href": "/create/campaign"
+      }
+    ],
+    "route": "/join",
+    "theme": "dark",
+    "width": 390,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Make more of life.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Nightlife",
+        "href": "/discover?category=nightlife"
+      },
+      {
+        "label": "Food & Drink",
+        "href": "/discover?category=food"
+      },
+      {
+        "label": "Wellness",
+        "href": "/discover?category=wellness"
+      },
+      {
+        "label": "Culture",
+        "href": "/discover?category=culture"
+      },
+      {
+        "label": "See all",
+        "href": "/live"
+      },
+      {
+        "label": "Apr 11, 6:00 PM EST\nLive music review\nKingston review fixture\n\nView details",
+        "href": "/moments/review-1"
+      }
+    ],
+    "route": "/",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Create and manage events",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Create an event",
+        "href": "/auth?mode=signup&role=host&next=%2Fpropose%2Fnew%3Ffrom%3Dhosting%26role%3Dhost"
+      },
+      {
+        "label": "See what people want",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/hosting",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Tools for merchants",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Plan an offer",
+        "href": "/business/start?outcome=bring-people-in"
+      },
+      {
+        "label": "Table bookings",
+        "href": "/merchant/acquisition?kind=table"
+      },
+      {
+        "label": "Add product",
+        "href": "/dashboard/products/add"
+      },
+      {
+        "label": "Coupons",
+        "href": "/merchant/acquisition?kind=coupon"
+      },
+      {
+        "label": "See all business goals",
+        "href": "/business/start"
+      },
+      {
+        "label": "See what people want",
+        "href": "/discover?tab=wants"
+      }
+    ],
+    "route": "/for-merchants",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Share content and track responses",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Open creator workspace",
+        "href": "/auth?mode=signup&role=creator&next=%2Fdashboard%3Fview%3Dstudio"
+      },
+      {
+        "label": "Browse opportunities",
+        "href": "/discover"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/for-creators",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Coordinate campaigns for clients",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get started for clients",
+        "href": "/auth?mode=signup&role=brand&next=/dashboard"
+      },
+      {
+        "label": "For brands",
+        "href": "/for-brands"
+      },
+      {
+        "label": "View all requests",
+        "href": "/discover?tab=wants"
+      },
+      {
+        "label": "See how PromoCard works",
+        "href": "/what-is-promorang"
+      }
+    ],
+    "route": "/for-agencies",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "For business",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Choose a business goal",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Table bookings",
+        "href": "/merchant/acquisition?kind=table"
+      },
+      {
+        "label": "Draft campaign",
+        "href": "/create/campaign"
+      },
+      {
+        "label": "View pricing",
+        "href": "/pricing"
+      },
+      {
+        "label": "View public requests",
+        "href": "/discover?tab=wants"
+      }
+    ],
+    "route": "/solutions",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "PROMORANG is the network.\nPromoCard is yours.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "See how the network moves",
+        "href": "/how-it-works"
+      },
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "I run a business",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "I represent a brand",
+        "href": "/for-brands"
+      }
+    ],
+    "route": "/what-is-promorang",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "Find it. Take part. Keep the good.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "Tell PROMORANG what I want",
+        "href": "/#ask"
+      },
+      {
+        "label": "Get my PromoCard",
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      },
+      {
+        "label": "I run a business",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "See every path",
+        "href": "/join"
+      }
+    ],
+    "route": "/how-it-works",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  },
+  {
+    "title": "What brings you here?",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "buttons": [
+      {
+        "label": "I WANT TO FIND, ASK OR JOIN\n\nFind something to do.\n\nDiscover what is happening, tell PROMORANG what you want, add your voice and keep useful things on PromoCard.\n\nBROWSE OFFERS AND TICKETS",
+        "href": "/opportunities"
+      },
+      {
+        "label": "I NEED TO ACCOMPLISH SOMETHING FOR A BUSINESS\n\nStart from the outcome.\n\nMore visits. Product trial. A launch. Repeat customers. Demand learning. Tell PROMORANG what needs to change and get a recommended route.\n\nBring people in\nLaunch something\nMove this\nBring them back\nCHOOSE MY OUTCOME",
+        "href": "/business/start"
+      },
+      {
+        "label": "EXPLORE CREATOR TOOLS",
+        "href": "/for-creators"
+      },
+      {
+        "label": "EXPLORE PROMORANG",
+        "href": "/discover"
+      },
+      {
+        "label": "OPEN CAMPAIGN PLANNER",
+        "href": "/create/campaign"
+      }
+    ],
+    "route": "/join",
+    "theme": "dark",
+    "width": 1440,
+    "pageErrors": [
+      "Unexpected token ':'"
+    ]
+  }
+]

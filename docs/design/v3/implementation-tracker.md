@@ -80,3 +80,7 @@ node docs/design/v3/capture.cjs matrix 320 375 430 768 1024 1366 1920
 REVIEW_LOCALE=es-419 node docs/design/v3/capture.cjs matrix 320 390 1440
 REVIEW_LOCALE=pt-BR node docs/design/v3/capture.cjs matrix 320 390 1440
 ```
+
+## Follow-up: public acquisition continuity (private candidate)
+
+See [review](public-acquisition-review.md) for reconciliation against V3 and existing role-specific product capabilities. This is independent of concurrent main changes. No release or production actions.

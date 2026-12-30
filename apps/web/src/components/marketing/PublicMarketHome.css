@@ -380,3 +380,14 @@
  .public-home-first .public-home-desktop-feature .public-home-categories { gap:5px; }
  .public-home-first .public-home-desktop-feature .public-home-categories a { font-size:.79rem; padding-inline:8px; }
 }
+
+/* V3 public entry: actual destinations and compact acquisition cards. */
+.public-home-first .public-home-utility-grid{display:grid;gap:16px;min-width:0}
+.public-home-first .public-home-utility-grid .public-home-utility{display:grid;align-content:start;gap:16px;padding:20px;background:var(--pr-surface);border:1px solid var(--pr-line);border-radius:16px;margin:0;min-width:0}
+.public-home-first .public-home-utility-grid .public-home-utility h2{margin-top:7px;font-size:clamp(1.15rem,2vw,1.6rem)}
+.public-home-first .public-home-utility-grid .public-home-utility p{font-size:.9rem;line-height:1.5}
+.public-home-first .public-home-path{min-height:86px;align-items:center}
+.public-home-first .public-home-path h3{line-height:1.25}
+.public-home-first .discovery-shortcuts{margin-block:8px 20px}
+@media(min-width:768px){.public-home-first .public-home-utility-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.public-home-first .public-home-utility details summary{min-height:44px;display:list-item;cursor:pointer;padding-block:11px;color:var(--pr-accent)}
