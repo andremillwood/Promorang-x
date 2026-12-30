@@ -2579,3 +2579,7 @@ html[data-pwa] body {
 .light .public-moment-type .moment-entry-facts .moment-entry-title { color:var(--pr-ink); }
 .light .public-moment-type .moment-entry-facts > .tabular-nums { color:var(--pr-secondary); }
 .light .public-moment-type .moment-entry-facts :is(.editorial-category,.tabular-nums svg) { color:var(--pr-accent); }
+.public-moment-type .public-object-hero__state {
+  color:white; background:#0b0b0ce6; border-radius:999px; font-size:.75rem;
+  font-weight:600; letter-spacing:.02em; text-transform:none; padding:6px 12px;
+}
