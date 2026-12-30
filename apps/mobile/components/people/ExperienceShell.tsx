@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import type { ViewProps } from 'react-native';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ type ExperienceShellProps = {
   backTo?: string;
   backLabel?: string;
   showHeader?: boolean;
-  children: ReactNode;
+  children: ViewProps['children'];
 };
 
 export function ExperienceShell({
@@ -127,7 +127,7 @@ export function ChoiceChip({
   );
 }
 
-export function SafeScreen({ children }: { children: ReactNode }) {
+export function SafeScreen({ children }: { children: ViewProps['children'] }) {
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       {children}

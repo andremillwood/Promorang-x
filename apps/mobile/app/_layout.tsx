@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import {
   DarkTheme,
@@ -114,6 +115,9 @@ function InitialLayout() {
       router.replace('/auth/login');
     }
   }, [session, isLoading, onboardingCompleted, onboardingLoading, segments, isMounted]);
+
+  // Signed-in tabs depend on browser storage and viewport dimensions.
+  if (Platform.OS === 'web' && !isMounted && segments[0] === '(tabs)') return null;
 
   return <><NotificationNavigationObserver /><RootLayoutNav /></>;
 }

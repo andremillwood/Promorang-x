@@ -1,7 +1,7 @@
 import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Text, View } from '@/components/Themed';
+import { Text, View } from 'react-native';
 import { BorderRadius, Colors, Spacing, Typography } from '@/constants/DesignTokens';
 import { useVaultAssets, useVaultMemories, useVaultSummary, useVaultTransactions } from '@/hooks/useVault';
 import { useState } from 'react';
@@ -72,6 +72,9 @@ export default function VaultScreen() {
           <Text style={styles.eyebrow}>WHAT YOU KEEP</Text>
           <Text style={styles.title}>Vault</Text>
         </View>
+        <Pressable accessibilityRole="button" style={styles.earn} onPress={() => router.push('/earn')}>
+          <Text style={styles.earnLabel}>Earn</Text>
+        </Pressable>
         <Pressable accessibilityLabel="Vault settings" style={styles.settings} onPress={() => router.push('/modal')}>
           <Ionicons name="settings-outline" size={20} color={Colors.white} />
         </Pressable>
@@ -86,16 +89,16 @@ export default function VaultScreen() {
           </View>
           <Text style={styles.heroLabel}>RETAINED OBJECTS & VERIFIED HISTORY</Text>
           <Text style={styles.heroValue}>{objectCount}</Text>
-          <Text style={styles.heroUnit}>Pieces, memories, access and utility that were actually retained.</Text>
+          <Text style={styles.heroUnit}>Pieces, memories and access you’ve collected.</Text>
           <View style={styles.heroDivider} />
           <View style={styles.heroFoot}>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.footValue}>{historyScore.toLocaleString()} history score</Text>
-              <Text style={styles.footLabel}>provenance signal · not USD, Gems, or cash value</Text>
+              <Text style={styles.footLabel}>Activity only · no cash value</Text>
             </View>
             <Pressable style={styles.scanButton} onPress={() => router.push('/check-in')}>
               <Ionicons name="qr-code" size={17} color={Colors.black} />
-              <Text style={styles.scanText}>Prove action</Text>
+              <Text style={styles.scanText}>Check in</Text>
             </Pressable>
           </View>
         </View>
@@ -176,7 +179,7 @@ export default function VaultScreen() {
                       <Text style={styles.assetName}>{memory.title}</Text>
                       <Text style={styles.assetDetail}>{memory.moments?.location ? `${memory.moments.location} · ` : ''}Verified history kept from taking part</Text>
                     </View>
-                    <View style={styles.assetValue}><Ionicons name="arrow-forward" size={17} color={Colors.gray[500]} /><Text style={styles.assetSymbol}>OPEN</Text></View>
+                    <View style={styles.assetValue}><Ionicons name="arrow-forward" size={17} color={Colors.gray[400]} /><Text style={styles.assetSymbol}>OPEN</Text></View>
                   </Pressable>
                 ))}
 
@@ -251,20 +254,22 @@ const styles = StyleSheet.create({
   header: { paddingTop: 18, paddingHorizontal: Spacing.container, paddingBottom: 15, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: Colors.black },
   eyebrow: { color: Colors.primary, fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: 1.1 },
   title: { color: Colors.white, fontSize: Typography.sizes['3xl'], fontWeight: '800', letterSpacing: -1, marginTop: 3 },
-  settings: { width: 41, height: 41, borderRadius: 21, backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
+  earn: { marginLeft: 'auto', marginRight: 12, minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
+  earnLabel: { color: Colors.primary, fontWeight: '700' },
+  settings: { width: 44, height: 44, borderRadius: 21, backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: Spacing.container },
   hero: { overflow: 'hidden', padding: 20, borderRadius: BorderRadius['2xl'], backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border },
   heroGlow: { position: 'absolute', width: 180, height: 180, borderRadius: 90, right: -70, top: -90, backgroundColor: 'rgba(255,106,26,.13)' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'transparent' },
   lock: { width: 36, height: 36, borderRadius: 13, backgroundColor: Colors.ambientWash, alignItems: 'center', justifyContent: 'center' },
-  heroMeta: { color: Colors.gray[500], fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: .7 },
+  heroMeta: { color: Colors.gray[400], fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: .7 },
   heroLabel: { color: Colors.gray[400], fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: .8, marginTop: 25 },
   heroValue: { color: Colors.white, fontSize: 43, lineHeight: 48, fontWeight: '800', letterSpacing: -1.5, marginTop: 3 },
   heroUnit: { color: Colors.gray[400], fontSize: 12, lineHeight: 18 },
   heroDivider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginVertical: 17 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: 'transparent' },
   footValue: { color: Colors.white, fontSize: 15, fontWeight: '800' },
-  footLabel: { color: Colors.gray[500], fontSize: 11, marginTop: 2, maxWidth: 210 },
+  footLabel: { color: Colors.gray[400], fontSize: 11, marginTop: 2, maxWidth: 210 },
   scanButton: { flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: 13, paddingVertical: 10, borderRadius: 18, backgroundColor: Colors.primary },
   scanText: { color: Colors.black, fontSize: 13, fontWeight: '800' },
   cardLink: { marginTop: 12, marginBottom: 8 },
@@ -273,9 +278,9 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', marginVertical: 18, padding: 4, borderRadius: 16, backgroundColor: Colors.gray[900] },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 13, backgroundColor: 'transparent' },
   tabActive: { backgroundColor: Colors.gray[700] },
-  tabText: { color: Colors.gray[500], fontSize: 12, fontWeight: '700' },
+  tabText: { color: Colors.gray[400], fontSize: 12, fontWeight: '700' },
   tabTextActive: { color: Colors.white },
-  sectionEyebrow: { color: Colors.gray[500], fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: 1, marginBottom: 10 },
+  sectionEyebrow: { color: Colors.gray[400], fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: 1, marginBottom: 10 },
   featuredMemory: { height: 300, overflow: 'hidden', borderRadius: BorderRadius['2xl'], marginBottom: 24, backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border },
   featuredMemoryImage: { flex: 1, justifyContent: 'space-between', padding: 15 },
   featuredMemoryRadius: { borderRadius: BorderRadius['2xl'] },
@@ -290,10 +295,10 @@ const styles = StyleSheet.create({
   collection: { width: 118, padding: 13, borderRadius: BorderRadius.xl, backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border },
   collectionIcon: { width: 37, height: 37, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   collectionCount: { color: Colors.white, fontSize: 19, fontWeight: '800', marginTop: 14 },
-  collectionLabel: { color: Colors.gray[500], fontSize: 11, marginTop: 2 },
+  collectionLabel: { color: Colors.gray[400], fontSize: 11, marginTop: 2 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11, backgroundColor: 'transparent' },
   sectionTitle: { color: Colors.white, fontSize: 17, fontWeight: '800' },
-  sectionCount: { color: Colors.gray[500], fontFamily: 'SpaceMono', fontSize: 12 },
+  sectionCount: { color: Colors.gray[400], fontFamily: 'SpaceMono', fontSize: 12 },
   empty: { padding: 25, borderRadius: BorderRadius.xl, alignItems: 'center', backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border },
   emptyIcon: { width: 56, height: 56, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.ambientWash },
   emptyTitle: { color: Colors.white, fontSize: 17, fontWeight: '800', textAlign: 'center', marginTop: 14 },
@@ -305,17 +310,17 @@ const styles = StyleSheet.create({
   assetCopy: { flex: 1, backgroundColor: 'transparent' },
   assetType: { color: Colors.primary, fontFamily: 'SpaceMono', fontSize: 12, letterSpacing: .6 },
   assetName: { color: Colors.white, fontSize: 13, fontWeight: '700', marginTop: 3 },
-  assetDetail: { color: Colors.gray[500], fontSize: 12, marginTop: 3 },
+  assetDetail: { color: Colors.gray[400], fontSize: 12, marginTop: 3 },
   assetValue: { alignItems: 'flex-end', backgroundColor: 'transparent' },
   assetAmount: { color: Colors.white, fontSize: 15, fontWeight: '800' },
-  assetSymbol: { color: Colors.gray[500], fontSize: 12, marginTop: 2 },
+  assetSymbol: { color: Colors.gray[400], fontSize: 12, marginTop: 2 },
   activity: { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 9, borderRadius: BorderRadius.xl, backgroundColor: Colors.gray[900], borderWidth: 1, borderColor: Colors.border },
   activityIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginRight: 11 },
   activityCopy: { flex: 1, backgroundColor: 'transparent' },
   activityEyebrow: { color: Colors.primary, fontFamily: 'SpaceMono', fontSize: 9, letterSpacing: .6, marginBottom: 3 },
   activityTitle: { color: Colors.white, fontSize: 13, fontWeight: '700', textTransform: 'capitalize' },
-  activityDate: { color: Colors.gray[500], fontSize: 12, marginTop: 3, textTransform: 'capitalize' },
+  activityDate: { color: Colors.gray[400], fontSize: 12, marginTop: 3, textTransform: 'capitalize' },
   activityAmount: { color: Colors.white, fontSize: 12, fontWeight: '800', maxWidth: 86 },
   state: { minHeight: 260, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: 'transparent' },
-  stateText: { color: Colors.gray[500], fontSize: 12 },
+  stateText: { color: Colors.gray[400], fontSize: 12 },
 });

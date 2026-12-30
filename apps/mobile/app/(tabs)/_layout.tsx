@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
@@ -17,17 +18,19 @@ function TabBarIcon(props: {
 }
 
 export default function TabLayout() {
+  const bottom = Math.max(10, useSafeAreaInsets().bottom);
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const reduceTransparency = useReduceTransparency();
 
   return (
-    <Tabs
+    <Tabs backBehavior="history"
       screenOptions={{
         tabBarActiveTintColor: DesignColors.primary,
-        tabBarInactiveTintColor: DesignColors.gray[500],
+        tabBarInactiveTintColor: DesignColors.gray[300],
+        tabBarHideOnKeyboard: true,
         headerShown: true,
-        header: () => <AppHeader />,
+        header: ({ options }) => <AppHeader title={options.title} />,
         headerStyle: {
           backgroundColor: isDark ? DesignColors.black : DesignColors.white,
           borderBottomWidth: 0,
@@ -41,11 +44,11 @@ export default function TabLayout() {
           color: isDark ? DesignColors.white : DesignColors.black,
         },
         tabBarStyle: {
-          backgroundColor: DesignColors.darkGlass,
+          backgroundColor: reduceTransparency ? DesignColors.black : DesignColors.darkGlass,
           position: 'absolute',
           elevation: 0,
-          height: 78,
-          paddingBottom: 18,
+          height: 60 + bottom,
+          paddingBottom: bottom,
           paddingTop: 8,
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: DesignColors.border,
@@ -54,35 +57,22 @@ export default function TabLayout() {
           <View style={[StyleSheet.absoluteFill, { backgroundColor: DesignColors.darkGlass }]} />
         ),
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: PEOPLE_EXPERIENCE_CHROME.today.label,
-          headerTitle: PEOPLE_EXPERIENCE_CHROME.today.label,
-          headerShown: false,
-          tabBarAccessibilityLabel: `${PEOPLE_EXPERIENCE_CHROME.today.label}: ${PEOPLE_EXPERIENCE_CHROME.today.humanQuestion}`,
-          tabBarIcon: ({ color }) => <TabBarIcon name="today" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="people"
-        options={{
-          title: PEOPLE_EXPERIENCE_CHROME.people.label,
-          headerTitle: PEOPLE_EXPERIENCE_CHROME.people.label,
-          headerShown: false,
-          tabBarAccessibilityLabel: `${PEOPLE_EXPERIENCE_CHROME.people.label}: ${PEOPLE_EXPERIENCE_CHROME.people.humanQuestion}`,
-          tabBarIcon: ({ color }) => <TabBarIcon name="people" color={color} />,
-        }}
-      />
-      <Tabs.Screen name="discover" options={{ href: null }} />
+      <Tabs.Screen name="index" options={{
+        title: 'Home', headerShown: false,
+        tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
+      }} />
+      <Tabs.Screen name="people" options={{ href: null, headerShown: false }} />
+      <Tabs.Screen name="discover" options={{
+        title: 'Discover',
+        tabBarIcon: ({ color }) => <TabBarIcon name="search" color={color} />,
+      }} />
       <Tabs.Screen name="shop" options={{ href: null }} />
       <Tabs.Screen name="propose" options={{ href: null }} />
       <Tabs.Screen
         name="post"
         options={{
-          title: PEOPLE_EXPERIENCE_CHROME.create.label,
-          headerTitle: PEOPLE_EXPERIENCE_CHROME.create.label,
-          tabBarAccessibilityLabel: `${PEOPLE_EXPERIENCE_CHROME.create.label}: ${PEOPLE_EXPERIENCE_CHROME.create.humanQuestion}`,
+          title: 'Ask / Post',
+          tabBarAccessibilityLabel: 'Ask or post',
           tabBarIcon: () => (
             <Ionicons name="add-circle" size={34} color={DesignColors.primary} />
           ),
@@ -90,16 +80,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen name="rewards" options={{ href: null }} />
       <Tabs.Screen name="dashboard" options={{ href: null }} />
-      <Tabs.Screen
-        name="earn"
-        options={{
-          title: PEOPLE_EXPERIENCE_CHROME.earn.label,
-          headerTitle: PEOPLE_EXPERIENCE_CHROME.earn.label,
-          headerShown: false,
-          tabBarAccessibilityLabel: `${PEOPLE_EXPERIENCE_CHROME.earn.label}: ${PEOPLE_EXPERIENCE_CHROME.earn.humanQuestion}`,
-          tabBarIcon: ({ color }) => <TabBarIcon name="sparkles" color={color} />,
-        }}
-      />
+      <Tabs.Screen name="earn" options={{ href: null, headerShown: false }} />
       <Tabs.Screen name="promoshare" options={{ href: null }} />
       <Tabs.Screen
         name="card"
@@ -111,7 +92,10 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <TabBarIcon name="card" color={color} />,
         }}
       />
-      <Tabs.Screen name="vault" options={{ href: null }} />
+      <Tabs.Screen name="vault" options={{
+        title: 'Vault',
+        tabBarIcon: ({ color }) => <TabBarIcon name="grid" color={color} />,
+      }} />
     </Tabs>
   );
 }

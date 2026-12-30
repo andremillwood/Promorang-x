@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ViewProps } from 'react-native';
 import { View, type ViewStyle } from 'react-native';
 
 type MapViewProps = {
-  children?: ReactNode;
+  children?: ViewProps['children'];
   style?: ViewStyle;
 };
 

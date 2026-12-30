@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TextInput, View } from 'react-native';
 
 import { ExperienceShell, PrimaryButton } from '@/components/people/ExperienceShell';
 import { Colors } from '@/constants/DesignTokens';
@@ -15,7 +15,7 @@ export default function GuildsScreen() {
   const guild = guildQuery.data;
 
   if (guildQuery.isLoading || crewQuery.isLoading) {
-    return <ExperienceShell eyebrow="Guild" title="Who coordinates the Scene" />;
+    return <ExperienceShell eyebrow="Guild" title="Who coordinates the Scene"><ActivityIndicator accessibilityRole="progressbar" color={Colors.primary} /></ExperienceShell>;
   }
 
   if (!crew) {

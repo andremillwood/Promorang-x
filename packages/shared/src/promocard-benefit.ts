@@ -168,7 +168,7 @@ export function isCompleteBenefit(benefit: Partial<PromoCardBenefit> | null | un
 }
 
 export function canUseBenefit(benefit: Pick<PromoCardBenefit, "fulfillmentState" | "fulfillmentType" | "redemption" | "expiresAt"> & {
-  fulfillmentData?: { shipping_stage?: string | null } | null;
+  fulfillmentData?: Parameters<typeof canActOnBenefit>[0]["fulfillmentData"];
 }) {
   return canActOnBenefit(benefit);
 }
