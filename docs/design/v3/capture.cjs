@@ -16,7 +16,9 @@ if (!["before", "after", "light", "matrix"].includes(stage))
   throw Error("Choose before, after, light or matrix");
 const operations = process.env.REVIEW_OPERATIONS === "1";
 const graph = process.env.REVIEW_GRAPH === "1" ? require("./journeys.cjs") : null;
-const review = graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const host = process.env.REVIEW_HOST === "1";
+const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
+const review = host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -85,7 +87,7 @@ const moment = {
                     moments: [
                       {
                         ...moment,
-                        host_id: operations ? "22222222-2222-4222-8222-222222222222" : undefined,
+                        host_id: host || operations ? "22222222-2222-4222-8222-222222222222" : undefined,
                         lifecycle: "upcoming",
                         effective_ends_at: "2027-04-11T02:00:00Z",
                         participant_count: 0,
@@ -109,6 +111,10 @@ const moment = {
                   },
                 },
               });
+            if (host && path === "/rest/v1/user_roles")
+              return r.fulfill({ json: [{ role: "host" }] });
+            if (host && path.endsWith("/guest-rsvp/moments/" + moment.id + "/operations"))
+              return r.fulfill({json:{moment, summary:{reservations:0, places_held:0, checked_in:0, checked_in_passes:0, cancelled:0, capacity:null, delivery_failures:0}, guests:[], deliveries:[]}});
             if (operations && path === "/rest/v1/user_roles")
               return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
             if (path.startsWith("/rest/"))
@@ -161,6 +167,13 @@ const moment = {
             await control.click();
           }
           if (graph) await graph.verify(p, route);
+          if (host && stage !== "before" && route !== guestRoute) {
+            const guestLink = p.locator('a[href="/' + guestRoute + '"]');
+            await guestLink.click({timeout:5000});
+            await p.getByRole("heading", { name: moment.title, exact:true }).waitFor({timeout:8000});
+            await p.goBack();
+            await guestLink.waitFor({timeout:5000});
+          }
           await p.close();
         },
       ),

@@ -57,3 +57,11 @@ it("supports retry without showing stale metrics", () => {
   fireEvent.click(screen.getByRole("button"));
   expect(feed.refetch).toHaveBeenCalledOnce();
 });
+
+it("links only active owned events to the corresponding guest list", () => {
+  openStudio("check-ins");
+  const links = screen.getAllByRole("link", { name: /Guest list and check-in/ });
+  expect(links.map(link => link.getAttribute("href"))).toEqual([
+    "/host/moments/one/guests", "/host/moments/two/guests",
+  ]);
+});

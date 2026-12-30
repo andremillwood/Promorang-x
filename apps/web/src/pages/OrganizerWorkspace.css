@@ -48,3 +48,9 @@
   .studio-summary > div { padding:12px; }
   .moment-studio nav a { font-size:.875rem; }
 }
+.studio-event-group {margin-bottom:16px;border-radius:16px;background:var(--pr-surface);border:1px solid var(--pr-line)}
+.moment-studio .studio-event-group .studio-event {margin:0;border:0}
+.moment-studio .studio-guests {padding:10px 16px;color:var(--pr-accent);border-top:1px solid var(--pr-line)}
+.moment-studio .studio-guests svg:last-child {margin-left:auto}
+.moment-studio .studio-guests:hover {text-decoration:underline}
+.studio-event-group + .studio-summary {margin-top:24px}
