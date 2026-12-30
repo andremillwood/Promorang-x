@@ -90,7 +90,7 @@ export default function OrganizerWorkspace() {
       { to: "/card", label: webT("web.yourPromoCard"), icon: CreditCard },
     ];
     const subtitle = door
-      ? copy("Select the ticket offer in your inbox, then scan or enter the guest’s credential.")
+      ? copy("Choose an event for guest passes. For ticket offers, open the ticket inbox.")
       : copy("Manage your events, tickets and guest access.");
     return (
       <section className="moment-studio" aria-labelledby="studio-title">
@@ -116,16 +116,10 @@ export default function OrganizerWorkspace() {
               <button type="button" disabled={momentFeed.isFetching} onClick={() => void momentFeed.refetch()}>{webT("release.18")}</button>
             </div>
             : <>
-              <dl className="studio-summary">
-                {operationalMetrics.map(metric => <div key={metric.label}>
-                  <dt><metric.icon aria-hidden size={18}/>{metric.label}</dt>
-                  <dd>{metric.value === "—" ? metric.value : formatNumber(Number(metric.value))}</dd>
-                </div>)}
-              </dl>
-              <p>{copy("Participation records do not confirm attendance.")}</p>
               <h2>{copy("Live and upcoming events")}</h2>
               {activeMoments.length ? activeMoments.map(moment => (
-                <Link className="studio-event" key={moment.id} to={`/moments/${encodeURIComponent(moment.slug || moment.id)}`}>
+                <div className="studio-event-group" key={moment.id}>
+                <Link className="studio-event" to={`/moments/${encodeURIComponent(moment.slug || moment.id)}`}>
                   {moment.image_url ? <img loading="lazy" src={moment.image_url} alt=""/> : <CalendarDays aria-hidden size={36}/>}
                   <div>
                     <span>{momentLifecycleLabel(moment.lifecycle)}</span>
@@ -134,7 +128,19 @@ export default function OrganizerWorkspace() {
                   </div>
                   <ArrowRight size={20} aria-hidden/>
                 </Link>
+                <Link className="studio-guests" to={`/host/moments/${encodeURIComponent(moment.id)}/guests`}
+                  aria-label={copy("Guest list and check-in") + " · " + moment.title}>
+                  <Users aria-hidden size={18}/>{copy("Guest list and check-in")}<ArrowRight aria-hidden size={16}/>
+                </Link>
+                </div>
               )) : <p>{copy("No live or upcoming events in your feed.")}</p>}
+              <dl className="studio-summary">
+                {operationalMetrics.map(metric => <div key={metric.label}>
+                  <dt><metric.icon aria-hidden size={18}/>{metric.label}</dt>
+                  <dd>{metric.value === "—" ? metric.value : formatNumber(Number(metric.value))}</dd>
+                </div>)}
+              </dl>
+              <p>{copy("Participation records do not confirm attendance.")}</p>
             </>}
           </div>
           <aside>
