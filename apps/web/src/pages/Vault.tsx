@@ -1,9 +1,10 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardActivity } from "@/components/promocard/PromoCardPresence";
 import { API_BASE_URL } from "@/lib/api";
 import type { PromoCardPerk } from "@promorang/shared";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Gift, Ticket, Trophy, Sparkles, ReceiptText, ArrowRight } from "lucide-react";
@@ -42,7 +43,16 @@ const Vault = () => {
   const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
   const { user, session } = useAuth();
-  const [activeTab, setActiveTab] = useState<VaultTab>("memories");
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab");
+  const activeTab: VaultTab = tab === "tickets" || tab === "perks" || tab === "liquidity" ? tab : "memories";
+  function setActiveTab(next: VaultTab) {
+    if (next === activeTab) return;
+    const updated = new URLSearchParams(params);
+    if (next === "memories") updated.delete("tab");
+    else updated.set("tab", next);
+    setParams(updated, { preventScrollReset: true });
+  }
   const card = useMyPromoCard();
   const { balances, refreshBalances } = usePromoShareRail();
   const claimedPerks = card.data?.benefits || [];
@@ -75,23 +85,15 @@ const Vault = () => {
     <div className="participant-world participant-vault pb-20 text-white" data-proof-family="participant-kept-proof">
       <SEO title="Your Vault — Promorang" description="The things PROMORANG kept for you: access you can use, chances you hold, and Pieces from things you were part of." />
 
-      <header className="pr-world-wrap pr-world-header">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div>
-
-            <h1 className="pr-world-display mt-4 max-w-4xl">{localizedText("reliability.my-vault.0576b8c")}</h1>
-            <a className="inline-block py-2 font-semibold text-orange-500 underline" href="/my-requests">{localizedText("reliability.my-tickets-bookings-and-requests.b9d3eee")}</a>
-            <p className="pr-world-copy mt-5 max-w-2xl">
-              Access for your next visit. Entries in the draw. Pieces and memories from the things you took part in.
-            </p>
-          </div>
-          <Link to="/dashboard" className="pr-world-link">Back to Today →</Link>
-        </div>
-
-      </header>
+      <div className="pr-world-wrap pt-5">
+        <DirectoryHeader kind="vault" title={localizedText("reliability.my-vault.0576b8c")}>
+          <DirectoryAction to="/my-requests">{localizedText("reliability.my-tickets-bookings-and-requests.b9d3eee")}</DirectoryAction>
+          <DirectoryAction to="/card">{webT("web.yourPromoCard")}</DirectoryAction>
+        </DirectoryHeader>
+      </div>
 
       <main className="pr-world-canvas">
-        <nav className="pr-world-strip" aria-label="Vault sections">
+        <nav className="pr-world-strip" aria-label={localizedText("reliability.my-vault.0576b8c")}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -105,7 +107,7 @@ const Vault = () => {
                 className="pr-world-chip justify-between gap-2 px-4 py-3"
               >
                 <span className="inline-flex items-center gap-2"><Icon className="h-4 w-4" />{tab.label}</span>
-                <span className="font-mono text-[10px] text-white/40">{typeof tab.count === "number" ? tab.count : "↗"}</span>
+                <span className="font-mono text-[10px] opacity-80">{typeof tab.count === "number" ? tab.count : null}</span>
               </button>
             );
           })}

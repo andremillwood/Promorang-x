@@ -1,3 +1,4 @@
+import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useMemo,useState } from "react";
 import { Link,useSearchParams } from "react-router-dom";
 import { CalendarDays,Search } from "lucide-react";
@@ -36,10 +37,9 @@ export function PublicMomentsExperience({signedIn=false}:{signedIn?:boolean}){
  return <main className="participation-surface moments-directory min-h-screen">
   <SEO title={t("web.momentsSeoTitle")} description={t("web.momentsSeoDescription")} url={getSiteUrl("/discover/moments")}/>
   <div className="moments-directory-inner">
-   <header className="moments-directory-header">
-    <div><h1>{copy.heading}</h1><p>{city.name}</p></div>
-    {brandAudience?<Link className="moments-context-link" to="/for-brands">{copy.brand}</Link>:null}
-   </header>
+   <DirectoryHeader title={copy.heading} area={city.name} kind="moments">
+    {brandAudience ? <DirectoryAction to="/for-brands">{copy.brand}</DirectoryAction> : null}
+   </DirectoryHeader>
    <div className="moments-directory-toolbar">
     <nav className="moments-directory-tabs" aria-label={copy.heading}>
       {tabItems.map(([id,label])=><button key={id} type="button" aria-pressed={!examples&&view===id} onClick={()=>update({view:id==="current"?null:id,category:null})}>{label}</button>)}
