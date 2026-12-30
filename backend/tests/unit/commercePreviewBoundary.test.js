@@ -72,3 +72,15 @@ test('active stock permits an explicitly unpaid reservation with canonical owner
   expect(writes[0].value).toMatchObject({product_id:ID,user_id:BUYER,merchant_id:MERCHANT,sale_type:'reservation',amount_paid:0,points_paid:0,status:'pending'});
   expect(writes[1].value).toMatchObject({amount:0,receipt_type:'reservation',merchant_id:MERCHANT,user_id:BUYER});
 });
+
+test('buyer metadata cannot choose receipt authority, outcome flags, or a different Moment',async()=>{
+  const linked='10000000-0000-4000-8000-000000000055';
+  const {app,writes}=fixtures({id:ID,merchant_id:MERCHANT,is_active:true,inventory_count:8,currency:'USD',linked_moment_id:linked});
+  const res=await request(app).post('/api/merchant/sales').send({product_id:ID,sale_type:'reservation',
+    metadata:{source:'mobile_product',proposal_id:ID,promopush_channel_id:ID,campaign_id:ID,source_receipt_id:ID,
+      moment_id:ID,outcomes_processed_at:'forged',proof_verified:true,commerce_outcomes:{earned:true}}});
+  expect(res.status).toBe(201);
+  expect(writes[0].value.metadata).toEqual({source:'mobile_product'});
+  expect(writes[1].value).toMatchObject({moment_id:linked,attribution:{source:'mobile_product'}});
+  expect(writes[1].value.attribution).toEqual({source:'mobile_product'});
+});

@@ -3151,6 +3151,545 @@
       "reference": "Dec30 14:11 Jamaica verified exact live columns, service SELECT grants and campaign/channel/Moment foreign keys; source telemetry only, no new financial issuance, no record or grant change.",
       "checkedAt": "2026-12-30T19:11:00Z",
       "test": "backend/tests/unit/promoPushPublicSignal.test.js; promoPushServerAttribution.test.js; promoPushActivationApi.test.js; momentParticipationAuthority.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"amount\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"currency\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"listing_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"occurred_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"promopush_campaign_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"promopush_channel_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"proposal_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"receipt_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"sale_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_receipts\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"commerce_receipts\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"commerce_receipts\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"merchant_products\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"merchant_products\",\"linked_moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"merchant_products\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"merchant_products\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"merchant_products\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"amount_paid\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"points_paid\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"product_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"sale_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"product_sales\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"product_sales\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"product_sales\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"buyer_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"currency\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"merchant_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"payment_status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_orders\",\"total_amount\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"commerce_orders\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"commerce_orders\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_order_items\",\"order_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"commerce_order_items\",\"product_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"commerce_order_items\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"commerce_order_items\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"moment_participants\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"moment_participants\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"moment_participants\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"moment_participants\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"moment_participants\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"moment_participants\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"campaign_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"channel_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"event_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"metadata\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_events\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"promopush_events\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"promopush_events\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"end_time\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"host_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"linked_moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"proposal_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_campaigns\",\"start_time\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"promopush_campaigns\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"promopush_campaigns\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_channels\",\"campaign_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_channels\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"promopush_channels\",\"owner_user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"promopush_channels\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"promopush_channels\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"proposals\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"proposals\",\"planner_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"column\",\"public\",\"proposals\",\"target_moment_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"operation\",\"public\",\"proposals\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"backend/services/commerceReceiptBoundary.js\",\"relation\",\"public\",\"proposals\",null]",
+      "method": "live_catalog",
+      "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
+      "checkedAt": "2026-12-30T23:12:00Z",
+      "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

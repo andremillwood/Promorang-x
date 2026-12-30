@@ -19,12 +19,11 @@ type Props = {
 export function ActivationCommercialEvidence({ evidence, rules = [], allocations = [], distributionEvents = [] }: Props) {
   const { t, locale, formatNumber } = useI18n();
   const currency = evidence?.currency || null;
-  const money = (value: number) => currency
-    ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(value)
+  const money = (value: number | null) => value != null && Number.isFinite(Number(value)) && currency && /^[A-Z]{3}$/.test(currency)
+    ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(Number(value))
     : t("activationCommerce.notRecorded");
   const fundedRules = rules.filter((rule) => rule.active && rule.funded);
   const earned = allocations.filter((allocation) => allocation.status === "earned");
-  const pendingAmount = earned.reduce((sum, allocation) => sum + Number(allocation.amount || 0), 0);
   const eventCounts = distributionEvents.reduce<Record<string, number>>((counts, event) => {
     counts[event.event_type] = (counts[event.event_type] || 0) + 1;
     return counts;
@@ -35,7 +34,7 @@ export function ActivationCommercialEvidence({ evidence, rules = [], allocations
     [t("activationCommerce.purchases"), evidence?.purchases],
     [t("activationCommerce.fulfilled"), evidence?.fulfilled],
     [t("activationCommerce.refunds"), evidence?.refunds],
-    [t("activationCommerce.gross"), evidence ? money(Number(evidence.gross_amount || 0)) : undefined],
+    [t("activationCommerce.gross"), evidence ? money(evidence.gross_amount) : undefined],
     [t("activationCommerce.attributedChannels"), evidence?.attributed_channels],
   ] as const;
 
@@ -75,7 +74,7 @@ export function ActivationCommercialEvidence({ evidence, rules = [], allocations
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               <EvidenceCount icon={ShieldCheck} value={formatNumber(fundedRules.length)} label={t("activationCommerce.rules")} />
               <EvidenceCount icon={ReceiptText} value={formatNumber(allocations.length)} label={t("activationCommerce.allocations")} />
-              <EvidenceCount icon={CircleDollarSign} value={pendingAmount > 0 && currency ? money(pendingAmount) : formatNumber(earned.length)} label={t("activationCommerce.pending")} />
+              <EvidenceCount icon={CircleDollarSign} value={formatNumber(earned.length)} label={t("activationCommerce.pending")} />
             </div>
           ) : <p className="mt-4 text-sm leading-6 text-white/40">{t("activationCommerce.economicsEmpty")}</p>}
         </div>

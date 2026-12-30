@@ -1,4 +1,5 @@
 const { supabase } = require('../lib/supabase');
+const { reservationMetadata } = require('./commerceReceiptBoundary');
 const { generateUniqueCode } = require('../utils/codeGenerator');
 
 /**
@@ -420,7 +421,8 @@ async function getLowStockProducts(merchantId) {
  */
 async function createSale(productId, userId, saleData) {
     try {
-        const { sale_type, amount_paid, points_paid, metadata = {} } = saleData;
+        const { sale_type, amount_paid, points_paid } = saleData;
+        const metadata = reservationMetadata(saleData.metadata);
 
         // Reservations have no verified payment and cannot include paid amounts.
         if (sale_type === 'reservation' && (amount_paid !== 0 || points_paid !== 0)) {
@@ -485,7 +487,7 @@ async function createSale(productId, userId, saleData) {
             currency: product.currency || 'USD',
             redemption_code: redemptionCode,
             attribution: metadata,
-            moment_id: metadata.moment_id || product.linked_moment_id || null,
+            moment_id: product.linked_moment_id || null,
         }).select().maybeSingle().catch(() => ({ data: null }));
         if (receipt) {
             const commerceOutcomeService = require('./commerceOutcomeService');
@@ -550,7 +552,7 @@ async function validateRedemption(redemptionCode, merchantId) {
             .update({
                 status: 'fulfilled',
                 attribution: {
-                    ...(sale.metadata || {}),
+                    ...reservationMetadata(sale.metadata),
                     source: 'merchant_sale_validation',
                     product_sale_id: sale.id,
                     validated_by: merchantId,
