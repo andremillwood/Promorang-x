@@ -1,0 +1,79 @@
+/* Only public acquisition routes; never override the installed app shell. */
+.public-conversion-v3 .public-product-wrap {gap:clamp(24px,3.3vw,44px)}
+.public-conversion-v3 :is(h1,h2,h3,p,dd,a) {overflow-wrap:anywhere}
+.public-conversion-v3 .conversion-kicker {color:var(--pr-accent);font-size:.82rem;font-weight:700;margin-bottom:12px}
+.conversion-role-grid,.conversion-money-grid {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.conversion-role-grid>a {display:grid;gap:12px;grid-template-columns:1fr auto;align-items:center;padding:18px;border:1px solid var(--pr-line);border-radius:14px;background:var(--pr-surface);font-weight:700;min-height:110px}
+.conversion-role-grid>a>svg:first-child {grid-column:1/-1;color:var(--pr-accent)}
+.conversion-role-grid>a>svg:last-child,.conversion-money-grid svg,.conversion-contact-aside svg {color:var(--pr-accent);flex-shrink:0}
+.conversion-role-grid>a:hover {border-color:var(--pr-accent)}
+.conversion-story {display:grid;gap:16px;align-items:center;border-top:1px solid var(--pr-line);padding-top:22px}
+.conversion-links a,.conversion-contact-aside a {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;color:var(--pr-accent);font-weight:600;border-bottom:1px solid var(--pr-line)}
+.conversion-social {display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.conversion-social h2 {margin:0}
+.conversion-social a {display:inline-flex;gap:8px;align-items:center;min-height:44px;color:var(--pr-accent)}
+.conversion-disclosures {display:grid;gap:12px}
+.public-conversion-v3 details {padding:0 16px}
+.public-conversion-v3 details[open] {padding-bottom:16px}
+.conversion-facts>div {display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--pr-line)}
+.conversion-facts dt {color:var(--pr-muted)}
+.conversion-pricing-header h1 {max-width:24ch}
+.public-conversion-v3 #business-tools,.conversion-business-v3 #business-tools {background:transparent;color:var(--pr-ink);padding:0}
+.public-conversion-v3 #business-tools>div,.conversion-business-v3 #business-tools>div {max-width:none}
+.public-conversion-v3 #business-tools>div>div,.conversion-business-v3 #business-tools>div>div {border-color:var(--pr-line)}
+.public-conversion-v3 #business-tools :is(h2,h3),.conversion-business-v3 #business-tools :is(h2,h3) {color:var(--pr-ink);font-family:var(--promorang-font-display);font-weight:800}
+.public-conversion-v3 #business-tools :is(p,a),.conversion-business-v3 #business-tools :is(p,a) {color:var(--pr-muted)}
+.public-conversion-v3 #business-tools a,.conversion-business-v3 #business-tools a {color:var(--pr-accent);border-color:var(--pr-line);text-underline-offset:4px}
+.public-conversion-v3 #business-tools a:hover,.conversion-business-v3 #business-tools a:hover {text-decoration:underline}
+.public-conversion-v3 #business-tools h2 {margin-bottom:0}
+.conversion-money-grid {grid-template-columns:1fr}
+.conversion-money-grid>article {border:1px solid var(--pr-line);border-radius:14px;padding:18px;background:var(--pr-surface);display:grid;gap:10px}
+.conversion-money-grid>article h2 {font-size:1.15rem;margin:0}
+.conversion-contact-header h1 {margin-bottom:8px}
+.conversion-contact-grid {display:grid;gap:24px;align-items:start}
+.conversion-contact-card {background:var(--pr-surface);border:1px solid var(--pr-line);border-radius:16px;padding:clamp(16px,3vw,30px);scroll-margin-top:100px;min-width:0}
+.conversion-contact-card form {display:grid;gap:16px}
+.conversion-contact-card form>* {margin:0!important}
+.conversion-contact-card label {color:var(--pr-ink)}
+.conversion-contact-card :is(input,select,textarea) {min-height:48px;background:var(--pr-canvas);color:var(--pr-ink);border:1px solid var(--pr-line);border-radius:10px;font-size:16px}
+.conversion-contact-card .conversion-submit {background:var(--pr-action);color:var(--pr-onAction);border:0;border-radius:10px;font-weight:700}
+.conversion-contact-aside {display:grid;gap:18px}
+.conversion-contact-aside>div {display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--pr-line)}
+.conversion-contact-aside h2 {font-size:1.15rem;margin:0}
+.public-conversion-v3 :is(a,summary,button,input,select,textarea):focus-visible,.conversion-business-v3 :is(a,summary,button,input,select,textarea):focus-visible {outline:2px solid var(--pr-focus);outline-offset:3px}
+.conversion-business-v3.public-participation {--pp-bg:var(--pr-canvas);--pp-surface:var(--pr-surface);--pp-ink:var(--pr-ink);--pp-muted:var(--pr-muted);--pp-line:var(--pr-line);--pp-orange:var(--pr-action);--pp-on-orange:var(--pr-onAction);--pp-accent:var(--pr-accent)}
+.conversion-business-v3 .pp-business-header {padding-block:clamp(22px,4vw,40px) 8px}
+.conversion-business-v3 .pp-planning-note {font-size:13px;margin-top:8px}
+.conversion-business-v3 .clarity-nav-intake {padding-block:12px 30px}
+.conversion-business-v3 .marketing-outcome-navigator .marketing-outcome-list {margin-top:14px;gap:8px}
+.conversion-business-v3.business-clarity .marketing-outcome-navigator .marketing-outcome-row {border:1px solid var(--pr-line);border-radius:12px;background:var(--pr-surface);padding:16px;min-height:72px}
+.conversion-business-v3 .marketing-outcome-navigator .marketing-outcome-row>svg {color:var(--pr-accent)}
+.conversion-business-v3 .marketing-outcome-navigator .clarity-intake-progress {margin-bottom:18px}
+.conversion-business-v3 .conversion-business-links {padding-block:8px 40px}
+@media(min-width:800px){
+  .conversion-role-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .conversion-story {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px}
+  .conversion-disclosures {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .conversion-money-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .conversion-contact-grid {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:48px}
+}
+@media(max-width:420px){
+  .public-conversion-v3 .public-product-primary {margin-right:8px}
+  .conversion-role-grid>a {padding:14px;font-size:.9rem}
+}
+/* Pricing presents existing offers as readable groups, rather than a long ledger. */
+.public-conversion-v3 .conversion-pricing-header h1,.public-conversion-v3 .conversion-contact-header h1 {font-size:clamp(2.2rem,4vw,3.5rem);margin-bottom:10px}
+.public-conversion-v3 #business-tools>div {display:grid;gap:12px}
+.public-conversion-v3 #business-tools>div>div {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--pr-surface);border:1px solid var(--pr-line);border-radius:14px;padding:18px;align-content:start}
+.public-conversion-v3 #business-tools>div>div h3 {font-size:1.15rem}
+.public-conversion-v3 #business-tools>div>div ul {gap:2px 14px}
+.public-conversion-v3 #business-tools>div>div li {min-width:0}
+.public-conversion-v3 #business-tools>div>div a {min-height:44px}
+.public-conversion-v3 .conversion-contact-card form {gap:12px}
+.public-conversion-v3 .conversion-contact-card form .space-y-2>:not([hidden])~:not([hidden]) {margin-top:4px}
+.public-conversion-v3 .conversion-contact-card textarea {min-height:120px}
+.public-conversion-v3 .conversion-contact-header .public-product-secondary {margin-top:4px}
+html.dark .conversion-business-v3.public-participation {--pp-bg:var(--pr-canvas);--pp-surface:var(--pr-surface);--pp-ink:var(--pr-ink);--pp-muted:var(--pr-muted);--pp-line:var(--pr-line);--pp-orange:var(--pr-action);--pp-on-orange:var(--pr-onAction);--pp-accent:var(--pr-accent)}
+.conversion-business-v3.business-clarity .marketing-content-section--paper .marketing-outcome-navigator button.marketing-outcome-row {color:var(--pr-ink)}
+@media(min-width:360px){.conversion-contact-card .conversion-name-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(min-width:800px){.public-conversion-v3 #business-tools>div {grid-template-columns:repeat(2,minmax(0,1fr))}.public-conversion-v3 #business-tools h2 {grid-column:1/-1}}

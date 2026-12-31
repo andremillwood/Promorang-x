@@ -1,0 +1,2114 @@
+[
+  {
+    "title": "Las cosas buenas pasan cuando participamos.",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 424.875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabaja con nosotros",
+        "href": "/contact"
+      },
+      {
+        "label": "Encuentra actividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Llega a tus clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fane a la gente",
+        "href": "/hosting"
+      },
+      {
+        "label": "Impulsa la cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Precios y tarifas",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Ver tarifas y herramientas",
+        "top": 251.03125,
+        "height": 72,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver tarifas y herramientas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar un plan comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender entradas",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir pases gratis",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Recibir confirmaciones",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pago en puerta",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Ponte en contacto",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Enviar mensaje",
+        "top": 982.40625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicitudes de soporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Planifica tu pr\u00f3ximo paso.",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Atrae clientes\n\nDale al p\u00fablico adecuado un motivo para visitar, reservar, registrarse o asistir.",
+        "top": 438.234375,
+        "height": 125.0625,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Good things happen when people take part.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explore PROMORANG",
+        "top": 371.15625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explore PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Work with us",
+        "href": "/contact"
+      },
+      {
+        "label": "Find things to do",
+        "href": "/discover"
+      },
+      {
+        "label": "Reach customers",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Bring people together",
+        "href": "/hosting"
+      },
+      {
+        "label": "Move culture forward",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Pricing & fees",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "See fees and tools",
+        "top": 217.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "See fees and tools",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Start a business brief",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Issue free passes",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Take RSVPs",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pay at the gate",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Get in touch",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Send Message",
+        "top": 816.375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Open support tickets",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Plan your next move.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Bring people in\n\nCreate a reason for the right people to visit, reserve, check in or show up.",
+        "top": 372.375,
+        "height": 103.375,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Coisas boas acontecem quando participamos.",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 410.09375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabalhe conosco",
+        "href": "/contact"
+      },
+      {
+        "label": "Encontre atividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Alcance clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fana pessoas",
+        "href": "/hosting"
+      },
+      {
+        "label": "Movimente a cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Pre\u00e7os e taxas",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Ver taxas e ferramentas",
+        "top": 267.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver taxas e ferramentas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar um plano comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender ingressos",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir cortesias",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Receber confirma\u00e7\u00f5es",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pagamento na entrada",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Entre em contato",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Enviar mensagem",
+        "top": 874.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicita\u00e7\u00f5es de suporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Planeje seu pr\u00f3ximo passo.",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Atraia clientes\n\nD\u00ea ao p\u00fablico certo um motivo para visitar, reservar, fazer check-in ou comparecer.",
+        "top": 429.109375,
+        "height": 77.375,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Good things happen when people take part.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explore PROMORANG",
+        "top": 582.5625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explore PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Work with us",
+        "href": "/contact"
+      },
+      {
+        "label": "Find things to do",
+        "href": "/discover"
+      },
+      {
+        "label": "Reach customers",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Bring people together",
+        "href": "/hosting"
+      },
+      {
+        "label": "Move culture forward",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Pricing & fees",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "See fees and tools",
+        "top": 263.390625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "See fees and tools",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Start a business brief",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Issue free passes",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Take RSVPs",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pay at the gate",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Get in touch",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Send Message",
+        "top": 909.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Open support tickets",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Plan your next move.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Bring people in\n\nCreate a reason for the right people to visit, reserve, check in or show up.",
+        "top": 411.890625,
+        "height": 72,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Las cosas buenas pasan cuando participamos.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 582.5625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabaja con nosotros",
+        "href": "/contact"
+      },
+      {
+        "label": "Encuentra actividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Llega a tus clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fane a la gente",
+        "href": "/hosting"
+      },
+      {
+        "label": "Impulsa la cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Precios y tarifas",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Ver tarifas y herramientas",
+        "top": 263.390625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver tarifas y herramientas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar un plan comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender entradas",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir pases gratis",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Recibir confirmaciones",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pago en puerta",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Ponte en contacto",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Enviar mensaje",
+        "top": 909.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicitudes de soporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Planifica tu pr\u00f3ximo paso.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Atrae clientes\n\nDale al p\u00fablico adecuado un motivo para visitar, reservar, registrarse o asistir.",
+        "top": 411.890625,
+        "height": 72,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Coisas boas acontecem quando participamos.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 415.3125,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabalhe conosco",
+        "href": "/contact"
+      },
+      {
+        "label": "Encontre atividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Alcance clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fana pessoas",
+        "href": "/hosting"
+      },
+      {
+        "label": "Movimente a cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "dark",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Pre\u00e7os e taxas",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Ver taxas e ferramentas",
+        "top": 217.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver taxas e ferramentas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar um plano comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender ingressos",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir cortesias",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Receber confirma\u00e7\u00f5es",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pagamento na entrada",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "dark",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Entre em contato",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Enviar mensagem",
+        "top": 816.375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicita\u00e7\u00f5es de suporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "dark",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Planeje seu pr\u00f3ximo passo.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(255, 255, 255)",
+    "mainBackground": "rgb(11, 11, 12)",
+    "primary": [
+      {
+        "text": "Atraia clientes\n\nD\u00ea ao p\u00fablico certo um motivo para visitar, reservar, fazer check-in ou comparecer.",
+        "top": 408.53125,
+        "height": 125.0625,
+        "fg": "rgb(255, 255, 255)",
+        "bg": "rgb(24, 24, 25)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "dark",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Las cosas buenas pasan cuando participamos.",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 424.875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabaja con nosotros",
+        "href": "/contact"
+      },
+      {
+        "label": "Encuentra actividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Llega a tus clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fane a la gente",
+        "href": "/hosting"
+      },
+      {
+        "label": "Impulsa la cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Precios y tarifas",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Ver tarifas y herramientas",
+        "top": 251.03125,
+        "height": 72,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver tarifas y herramientas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar un plan comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender entradas",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir pases gratis",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Recibir confirmaciones",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pago en puerta",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Ponte en contacto",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Enviar mensaje",
+        "top": 982.40625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicitudes de soporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Planifica tu pr\u00f3ximo paso.",
+    "scrollWidth": 320,
+    "viewport": 320,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Atrae clientes\n\nDale al p\u00fablico adecuado un motivo para visitar, reservar, registrarse o asistir.",
+        "top": 438.234375,
+        "height": 125.0625,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 320,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Good things happen when people take part.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explore PROMORANG",
+        "top": 371.15625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explore PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Work with us",
+        "href": "/contact"
+      },
+      {
+        "label": "Find things to do",
+        "href": "/discover"
+      },
+      {
+        "label": "Reach customers",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Bring people together",
+        "href": "/hosting"
+      },
+      {
+        "label": "Move culture forward",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Pricing & fees",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "See fees and tools",
+        "top": 217.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "See fees and tools",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Start a business brief",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Issue free passes",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Take RSVPs",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pay at the gate",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Get in touch",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Send Message",
+        "top": 816.375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Open support tickets",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Plan your next move.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Bring people in\n\nCreate a reason for the right people to visit, reserve, check in or show up.",
+        "top": 372.375,
+        "height": 103.375,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 390,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Coisas boas acontecem quando participamos.",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 410.09375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabalhe conosco",
+        "href": "/contact"
+      },
+      {
+        "label": "Encontre atividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Alcance clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fana pessoas",
+        "href": "/hosting"
+      },
+      {
+        "label": "Movimente a cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Pre\u00e7os e taxas",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Ver taxas e ferramentas",
+        "top": 267.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver taxas e ferramentas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar um plano comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender ingressos",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir cortesias",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Receber confirma\u00e7\u00f5es",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pagamento na entrada",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Entre em contato",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Enviar mensagem",
+        "top": 874.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicita\u00e7\u00f5es de suporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Planeje seu pr\u00f3ximo passo.",
+    "scrollWidth": 768,
+    "viewport": 768,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Atraia clientes\n\nD\u00ea ao p\u00fablico certo um motivo para visitar, reservar, fazer check-in ou comparecer.",
+        "top": 429.109375,
+        "height": 77.375,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 768,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Good things happen when people take part.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explore PROMORANG",
+        "top": 582.5625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explore PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Work with us",
+        "href": "/contact"
+      },
+      {
+        "label": "Find things to do",
+        "href": "/discover"
+      },
+      {
+        "label": "Reach customers",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Bring people together",
+        "href": "/hosting"
+      },
+      {
+        "label": "Move culture forward",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Pricing & fees",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "See fees and tools",
+        "top": 263.390625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "See fees and tools",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Start a business brief",
+        "href": "/business/start"
+      },
+      {
+        "label": "Sell tickets",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Issue free passes",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Take RSVPs",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pay at the gate",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Get in touch",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Send Message",
+        "top": 909.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Open support tickets",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Plan your next move.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Bring people in\n\nCreate a reason for the right people to visit, reserve, check in or show up.",
+        "top": 411.890625,
+        "height": 72,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 1440,
+    "locale": "en",
+    "pageErrors": []
+  },
+  {
+    "title": "Las cosas buenas pasan cuando participamos.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 582.5625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabaja con nosotros",
+        "href": "/contact"
+      },
+      {
+        "label": "Encuentra actividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Llega a tus clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fane a la gente",
+        "href": "/hosting"
+      },
+      {
+        "label": "Impulsa la cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Precios y tarifas",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Ver tarifas y herramientas",
+        "top": 263.390625,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver tarifas y herramientas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar un plan comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender entradas",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir pases gratis",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Recibir confirmaciones",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pago en puerta",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Ponte en contacto",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Enviar mensaje",
+        "top": 909.1875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicitudes de soporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Planifica tu pr\u00f3ximo paso.",
+    "scrollWidth": 1440,
+    "viewport": 1440,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Atrae clientes\n\nDale al p\u00fablico adecuado un motivo para visitar, reservar, registrarse o asistir.",
+        "top": 411.890625,
+        "height": 72,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 1440,
+    "locale": "es-419",
+    "pageErrors": []
+  },
+  {
+    "title": "Coisas boas acontecem quando participamos.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Explorar PROMORANG",
+        "top": 415.3125,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Explorar PROMORANG",
+        "href": "/what-is-promorang"
+      },
+      {
+        "label": "Trabalhe conosco",
+        "href": "/contact"
+      },
+      {
+        "label": "Encontre atividades",
+        "href": "/discover"
+      },
+      {
+        "label": "Alcance clientes",
+        "href": "/for-merchants"
+      },
+      {
+        "label": "Re\u00fana pessoas",
+        "href": "/hosting"
+      },
+      {
+        "label": "Movimente a cultura",
+        "href": "/for-creators"
+      }
+    ],
+    "route": "/about",
+    "theme": "light",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Pre\u00e7os e taxas",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Ver taxas e ferramentas",
+        "top": 217.46875,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Ver taxas e ferramentas",
+        "href": "#business-tools"
+      },
+      {
+        "label": "Iniciar um plano comercial",
+        "href": "/business/start"
+      },
+      {
+        "label": "Vender ingressos",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "Emitir cortesias",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "Receber confirma\u00e7\u00f5es",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "Pagamento na entrada",
+        "href": "/merchant/acquisition?kind=gate"
+      }
+    ],
+    "route": "/pricing",
+    "theme": "light",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Entre em contato",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Enviar mensagem",
+        "top": 816.375,
+        "height": 48,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 85, 0)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "Abrir solicita\u00e7\u00f5es de suporte",
+        "href": "/support/tickets"
+      },
+      {
+        "label": "support@promorang.co",
+        "href": "mailto:support@promorang.co"
+      }
+    ],
+    "route": "/contact",
+    "theme": "light",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  },
+  {
+    "title": "Planeje seu pr\u00f3ximo passo.",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "main": true,
+    "mainColor": "rgb(11, 11, 12)",
+    "mainBackground": "rgb(247, 245, 242)",
+    "primary": [
+      {
+        "text": "Atraia clientes\n\nD\u00ea ao p\u00fablico certo um motivo para visitar, reservar, fazer check-in ou comparecer.",
+        "top": 408.53125,
+        "height": 125.0625,
+        "fg": "rgb(11, 11, 12)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    ],
+    "buttons": [
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=paid"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=ticket"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=rsvp"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=gate"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition"
+      },
+      {
+        "label": "",
+        "href": "/merchant/acquisition?kind=table"
+      }
+    ],
+    "route": "/business/start",
+    "theme": "light",
+    "width": 390,
+    "locale": "pt-BR",
+    "pageErrors": []
+  }
+]

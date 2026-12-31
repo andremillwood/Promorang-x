@@ -1,0 +1,16 @@
+[
+  {
+    "theme": "dark",
+    "width": 390,
+    "contact": "prefill, pointer submit, keyboard retry, exact stubbed retry/success, no real send",
+    "brief": "keyboard selection, focus, return and existing fee tools",
+    "errors": []
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "contact": "prefill, pointer submit, keyboard retry, exact stubbed retry/success, no real send",
+    "brief": "keyboard selection, focus, return and existing fee tools",
+    "errors": []
+  }
+]

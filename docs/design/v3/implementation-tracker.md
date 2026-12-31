@@ -85,3 +85,7 @@ REVIEW_LOCALE=pt-BR node docs/design/v3/capture.cjs matrix 320 390 1440
 ## Follow-up: public acquisition continuity (private candidate)
 
 See [review](public-acquisition-review.md) for reconciliation against V3 and existing role-specific product capabilities. This is independent of concurrent main changes. No release or production actions.
+
+## Public conversion continuity (private, pending approval)
+
+[About, Pricing, Contact and business entry review](public-conversion-review.md) continues the V3 acquisition work. The exact existing fee groups, contact submission contract, business brief/resume and public chrome remain intact. Before/after captures and 48 isolated browser scenarios document visual improvements; actual physical-device and provider work remain open. No production or paid preview deployed by this tranche.

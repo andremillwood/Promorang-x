@@ -29,7 +29,7 @@ it("public PromoPush explains native and physical routes without launch/funding"
  expect(fixture.seo).toHaveBeenCalledWith(expect.objectContaining({title:"PromoPush — local campaigns and trade marketing"}));
 });
 it("business deep-link still exposes existing navigator and contextual links",()=>{show("/business/start?outcome=launch");
- expect(screen.getByRole("heading",{level:1,name:"Turn local interest into customer action."})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{level:1,name:"Plan your next move."})).toBeInTheDocument();
  expect(screen.getByRole("region",{name:"Existing navigator"})).toBeInTheDocument();
  expect(screen.queryByRole("region",{name:"Existing tools"})).not.toBeInTheDocument();
  expect(screen.getByRole("link",{name:"How PromoPush works"})).toHaveAttribute("href","/promopush/info");

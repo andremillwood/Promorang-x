@@ -3,14 +3,18 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, MessageSquare, MapPin, Send, CheckCircle2 } from "lucide-react";
+import { Mail, ArrowRight, Send, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { trackMetaEvent } from "@/components/MetaPixel";
 import { useI18n } from "@/i18n/I18nContext";
+import { publicConversionCopy } from "@/i18n/public-conversion-copy";
+import "@/components/marketing/PublicProductIntro.css";
+import "@/components/marketing/PublicConversion.css";
 
 const ContactPage = () => {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
+    const c = publicConversionCopy[locale] || publicConversionCopy.en;
     const [submitted, setSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -66,82 +70,18 @@ const ContactPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-background">
-            <SEO
-                title={t("contact.title")}
-                description={t("contact.copy")}
-            />
-
-            <main className="pt-24 pb-20 px-6">
-                <div className="container max-w-6xl mx-auto">
-                    <div className="text-center max-w-2xl mx-auto mb-16">
-                        <h1 className="font-serif text-4xl md:text-5xl font-bold mb-4">{t("contact.title")}</h1>
-                        <p className="text-lg text-muted-foreground">
-                            {t("contact.copy")}
-                        </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-12 items-start">
-                        {/* Contact Info */}
-                        <div className="space-y-8">
-                            <div className="grid gap-6">
-                                <div className="flex gap-4 p-6 bg-card border border-border rounded-2xl">
-                                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                        <Mail className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">{t("contact.emailUs")}</h3>
-                                        <p className="text-muted-foreground mb-2">For general inquiries and support.</p>
-                                        <a href="mailto:support@promorang.co" className="text-primary font-semibold hover:underline">
-                                            support@promorang.co
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex gap-4 p-6 bg-card border border-border rounded-2xl">
-                                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                        <MessageSquare className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">{t("contact.chat")}</h3>
-                                        <p className="text-muted-foreground mb-2">Use a structured support ticket if you need account-specific follow-up.</p>
-                                        <Link to="/support/tickets" className="text-primary font-semibold hover:underline">
-                                            Open support tickets
-                                        </Link>
-                                    </div>
-                                </div>
-
-                                <div className="flex gap-4 p-6 bg-card border border-border rounded-2xl">
-                                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                                        <MapPin className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">{t("contact.partnerships")}</h3>
-                                        <p className="text-muted-foreground">
-                                            Brands, venues, communities, and agencies can use the same form for partnership requests.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="p-8 bg-gradient-primary rounded-3xl text-white">
-                                <h3 className="text-2xl font-bold mb-4">{t("contact.community")}</h3>
-                                <p className="opacity-90 mb-6">
-                                    Follow us on social media for the latest updates and featured moments.
-                                </p>
-                                <div className="flex gap-4">
-                                    {/* Social links placeholder */}
-                                    <div className="h-10 w-10 rounded-lg bg-white/20 flex items-center justify-center">T</div>
-                                    <div className="h-10 w-10 rounded-lg bg-white/20 flex items-center justify-center">I</div>
-                                    <div className="h-10 w-10 rounded-lg bg-white/20 flex items-center justify-center">L</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Contact Form */}
-                        <div id="contact-form" className="bg-card border border-border rounded-3xl p-8 md:p-10 scroll-mt-24">
+        <main className="public-product-v3 public-conversion-v3 participation-surface">
+            <SEO title={t("contact.title")} description={t("contact.copy")} />
+            <div className="public-product-wrap">
+                <header className="conversion-contact-header">
+                    <h1>{t("contact.title")}</h1><p>{t("contact.copy")}</p>
+                    <Link className="public-product-secondary" to="/support/tickets">{c.supportLink}<ArrowRight size={16} aria-hidden/></Link>
+                </header>
+                <div className="conversion-contact-grid">
+                    <section id="contact-form" aria-labelledby="contact-form-title" className="conversion-contact-card">
+                        <h2 id="contact-form-title">{c.messageTitle}</h2>
                             {submitted ? (
-                                <div className="text-center py-12">
+                                <div className="text-center py-8" role="status">
                                     <div className="h-16 w-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
                                         <CheckCircle2 className="w-10 h-10" />
                                     </div>
@@ -156,39 +96,39 @@ const ContactPage = () => {
                             ) : (
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     {error && (
-                                        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                                        <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                                             {error}
                                         </div>
                                     )}
-                                    <div className="grid sm:grid-cols-2 gap-4">
+                                    <div className="conversion-name-grid grid sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <label htmlFor="first-name" className="text-sm font-semibold">{t("contact.firstName")}</label>
                                             <Input
-                                                id="first-name"
+                                                id="first-name" autoComplete="given-name"
                                                 value={formData.firstName}
                                                 onChange={(event) => handleChange("firstName", event.target.value)}
-                                                placeholder="Jane"
+
                                                 required
                                             />
                                         </div>
                                         <div className="space-y-2">
                                             <label htmlFor="last-name" className="text-sm font-semibold">{t("contact.lastName")}</label>
                                             <Input
-                                                id="last-name"
+                                                id="last-name" autoComplete="family-name"
                                                 value={formData.lastName}
                                                 onChange={(event) => handleChange("lastName", event.target.value)}
-                                                placeholder="Doe"
+
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <label htmlFor="contact-email" className="text-sm font-semibold">{t("contact.email")}</label>
                                         <Input
-                                            id="contact-email"
+                                            id="contact-email" autoComplete="email"
                                             type="email"
                                             value={formData.email}
                                             onChange={(event) => handleChange("email", event.target.value)}
-                                            placeholder="jane@example.com"
+
                                             required
                                         />
                                     </div>
@@ -200,11 +140,11 @@ const ContactPage = () => {
                                             onChange={(event) => handleChange("topic", event.target.value)}
                                             className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                                         >
-                                            <option value="general">General question</option>
-                                            <option value="support">Account support</option>
-                                            <option value="partnership">Partnership</option>
-                                            <option value="billing">Billing or payouts</option>
-                                            <option value="safety">Trust and safety</option>
+                                            <option value="general">{c.general}</option>
+                                            <option value="support">{c.support}</option>
+                                            <option value="partnership">{c.partnership}</option>
+                                            <option value="billing">{c.billing}</option>
+                                            <option value="safety">{c.safety}</option>
                                         </select>
                                     </div>
                                     <div className="space-y-2">
@@ -213,7 +153,7 @@ const ContactPage = () => {
                                             id="subject"
                                             value={formData.subject}
                                             onChange={(event) => handleChange("subject", event.target.value)}
-                                            placeholder="How can we help?"
+
                                             required
                                         />
                                     </div>
@@ -223,24 +163,27 @@ const ContactPage = () => {
                                             id="message"
                                             value={formData.message}
                                             onChange={(event) => handleChange("message", event.target.value)}
-                                            placeholder="Tell us more about what you're looking for..."
-                                            className="min-h-[150px]"
+
+                                            className="min-h-[120px]"
                                             required
                                         />
                                     </div>
-                                    <Button type="submit" variant="hero" className="w-full h-12" disabled={isSubmitting}>
+                                    <Button type="submit" className="conversion-submit w-full h-12" disabled={isSubmitting}>
                                         <Send className="w-4 h-4 mr-2" />
                                         {isSubmitting ? t("contact.sending") : t("contact.send")}
                                     </Button>
                                 </form>
                             )}
-                        </div>
-                    </div>
+                    </section>
+                    <aside className="conversion-contact-aside">
+                        <div><h2>{t("contact.chat")}</h2><p>{c.supportText}</p></div>
+                        <div><Mail size={23} aria-hidden/><h2>{t("contact.emailUs")}</h2><p>{c.emailText}</p><a href="mailto:support@promorang.co">support@promorang.co</a></div>
+                        <div><h2>{t("contact.partnerships")}</h2><p>{c.partnerText}</p></div>
+                    </aside>
                 </div>
-            </main>
-        </div>
+            </div>
+        </main>
     );
 };
 
 export default ContactPage;
-
