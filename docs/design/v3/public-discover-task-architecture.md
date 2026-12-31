@@ -1,0 +1,18 @@
+# Public Discover — inventory first
+
+Candidate baseline: bdbaed198b60333ecb2b51026c22c1800c181de3, tree 5fd7deae2b1c65e8084808b797176607756e02b6 (Browse/Scenes release, following PR270). Private iteration, no deployment.
+
+## The actual task
+Guest or returning visitor: discover what is relevant locally → narrow by object type, interest or query → open a real listing → use the canonical detail/entry flow or return to the same search. If no match: pivot to a distinct catalogue (venues, music, Scenes, eligible offers), or explicitly ask/request. Preferences are an independent optional personal task, not a compulsory browsing step.
+
+The prior live desktop and 390px mobile route exposed a cropped I Luv Hip Hop logo, the event list in a narrow column, empty Places/Offers/Questions/Wants bands, a vertically stacked preference quiz, generic category art linked repeatedly to the same Discover destination, a card CTA and marketing footer CTA. The full Events catalogue already has temporal navigation (Now & next, Recurring, Recently happened); that separate route, its date filters and its actual inventory are preserved.
+
+## Design decisions
+- One aligned fluid grid and one canvas; semantic light/dark tokens, search and category together, six actual result-type controls with selected state and visible scroll affordance. Existing URL aliases, explicit search commit, deep link and unrelated parameters remain.
+- Actual first event leads with uncropped uploaded source artwork. Every event displays actual supplied artwork first, otherwise the existing owner-created PROMORANG branded category image library, visibly marked “Illustrative image”. Explicit genre, family, aquatic and performance contexts can restrict the pre-existing variants to more relevant scenes. The default shared artwork selector is unchanged for Home and all other callers; this opt-in pool is Discover-only. No new stock photos. Source date precision, origin note and authorized nonimported reward copy are retained. No fabricated reward, price, reservation or attendance. The Selected Events view and filtered searches expose all matching loaded current event records, not silently just four.
+- All renders actual matching inventory, pending reads and errors; successful empty types remain reachable through direct tabs rather than empty full-width bands. Explicit no-match, clear/reset and retry on existing queries; separate Want composer stays available by direct tab. Existing questions and demands now apply the same query/category predicate in this route; other consumers of those rails are unchanged.
+- Real list/venue/music/Scene/offer destinations instead of decorative same-route tiles. Optional preferences behind disclosure and omitted duplicate footer CTA on exact /discover only. Existing public sitemap, navigation, venue detail, music, Scene, offer and entry routes remain. No Home redesign.
+- No new API, query, authority, data, auth, DB, payment, reward or native behavior. No existing image files changed; the shared optional variant pool only changes a caller that supplies it. Mobile shell remains existing shared public navigation and PWA geometry. Physical-device validation remains separate.
+
+## Acceptance
+Baseline and candidate app rendered from the same sanitized, read-only public Moment snapshot captured 2026-12-31 18:51 UTC, with the public source image already displayed by the listing. Non-Moment supplementary inventory represented as no-result fixtures matching observed live empty sections; all post/write requests denied or existing read-only list-RPC responses locally fulfilled. This is visual and workflow regression evidence, not a live signed-in or financial test.

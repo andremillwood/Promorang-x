@@ -27,12 +27,25 @@ export const subjects = {
   access: "Request organization access for publishing offers",
   campaign: "Request managed campaign pricing",
   leads: "Request pricing for qualified leads",
+  enterprise: "Discuss an enterprise pilot",
+  cause: "Discuss a community cause response",
+  "venue-claim": "Request venue ownership review",
 };
-export function contactSubject(search: string) {
+export function contactSubject(search: string, locale?: string) {
   const key = new URLSearchParams(search).get("service");
-  return key && Object.prototype.hasOwnProperty.call(subjects, key)
-    ? subjects[key as keyof typeof subjects]
-    : "";
+  const localized = locale==="es-419" ? { enterprise:"Consultar un piloto empresarial", cause:"Consultar una iniciativa comunitaria", "venue-claim":"Solicitar revisión de titularidad del local" } : locale==="pt-BR" ? { enterprise:"Consultar um piloto empresarial", cause:"Consultar uma iniciativa comunitária", "venue-claim":"Solicitar revisão de titularidade do local" } : null;
+  if(key&&localized&&Object.prototype.hasOwnProperty.call(localized,key))return localized[key as keyof typeof localized];
+  return key && Object.prototype.hasOwnProperty.call(subjects, key) ? subjects[key as keyof typeof subjects] : "";
+}
+
+export function contactInquiryMessage(search:string, locale?:string, venueReviewName?:unknown){
+  const params=new URLSearchParams(search);
+  if(params.get("service")!=="venue-claim")return "";
+  // This is merely editable form context, never an identity/ownership assertion.
+  const venue=(typeof venueReviewName==="string"?venueReviewName:"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,120);
+  if(!venue)return "";
+  const prefix=locale==="es-419"?"Local":locale==="pt-BR"?"Local":"Venue";
+  return `${prefix}: ${venue}\n\n`;
 }
 
 type RecordLine = {

@@ -11,8 +11,8 @@ export default function ForCauses() {
       seoTitle="PROMORANG for Causes — Mobilize around real needs"
       seoDescription="See what communities care about, give people a meaningful way to respond, and understand what participation followed."
       intro={webT("marketing.causeIntro")}
-      primaryCta={{ label: copy.primary, href: "/contact" }}
-      secondaryCta={{ label: webT("compression.seeDemand"), href: "/demand" }}
+      primaryCta={{ label: copy.primary, href: "/contact?service=cause" }}
+      secondaryCta={{ label: webT("compression.seeDemand"), href: "/discover?tab=wants" }}
       responseDetail={copy.responseDetail}
       proofDetail={copy.proofDetail}
       promoCardDetail={webT("marketing.cardCopy")}

@@ -13,8 +13,9 @@ function harness() {
   const fakeDb = {from(table){effects.push(['table',table]);return query}};
   const module = {exports:{}};
   const source = process.env.WELCOME_TEST_SOURCE || path.resolve(__dirname,'../api/email.js');
-  vm.runInNewContext(fs.readFileSync(source,'utf8'), {module,exports:module.exports,console,process:{env:{SUPPORT_EMAIL:'support@example.invalid'}},require(id){
+  vm.runInNewContext(fs.readFileSync(source,'utf8'), {module,exports:module.exports,console,process:{env:{SUPPORT_EMAIL:'support@example.invalid',RESEND_API_KEY:'synthetic-provider-key'}},require(id){
     if(id==='express') return express;
+    if(id==='node:url') return require('node:url');
     if(id==='../lib/supabase') return {supabase:fakeDb};
     if(id==='../services/demoEmailRouting') return {normalizeEmail};
     if(id==='../services/emailI18n') return {localeFromRequest:()=> 'en'};
@@ -22,7 +23,7 @@ function harness() {
     if(id==='../services/resendService') return {
       sendWelcomeEmail:async(...args)=>{effects.push(['welcome',...args]);return {success:true}},
       getBaseTemplate:()=>'<html></html>',
-      sendEmail:async(input)=>{effects.push(['contact',input.to]);return {success:true}}
+      sendEmail:async(input)=>{effects.push(['contact',input.to]);return {success:true,messageId:'synthetic-provider-receipt'}}
     };
     throw Error('Unexpected dependency '+id);
   }}, {filename:source});
@@ -57,5 +58,6 @@ test('unrelated valid contact route remains available in mocked transport',async
   await withServer(async(post,effects)=>{
     const r=await post('/contact',{first_name:'Test',email:'person@example.invalid',subject:'Contact',message:'Fixture only'});
     assert.equal(r.status,200);assert.deepEqual(effects,[['contact','support@example.invalid']]);
+    assert.deepEqual(r.body,{success:true,result:{success:true,messageId:'synthetic-provider-receipt'}});
   });
 });

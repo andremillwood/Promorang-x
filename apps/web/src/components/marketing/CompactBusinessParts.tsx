@@ -5,14 +5,14 @@ import { CommercialRoutes } from "@/components/business/CommercialRoutes";
 import "./CommercialRoleLanding.css";
 
 export type QuickTool = { href:string; label:string; icon:LucideIcon };
-type FeatureProps = { title:string; description:string; actionLabel:string; actionHref:string; image?:string; imageLabel:string; children?:ReactNode; };
-export function BusinessFeature({title,description,actionLabel,actionHref,image,imageLabel,children}:FeatureProps){
+type FeatureProps = { title:string; description:string; actionLabel:string; actionHref:string; actionState?:{venueReviewName?:string}; image?:string; imageLabel:string; children?:ReactNode; };
+export function BusinessFeature({title,description,actionLabel,actionHref,actionState,image,imageLabel,children}:FeatureProps){
   return <section className={`compact-business-feature${image ? "" : " compact-business-feature--no-image"}`}>
     <div className="compact-business-feature-body">
       <h2>{title}</h2>
       <p>{description}</p>
       {children}
-      <Link className="compact-business-primary" to={actionHref}>{actionLabel}<ArrowRight size={17} aria-hidden="true"/></Link>
+      <Link className="compact-business-primary" to={actionHref} state={actionState}>{actionLabel}<ArrowRight size={17} aria-hidden="true"/></Link>
     </div>
     {image && <figure><img src={image} alt="" width="480" height="480" /><figcaption>{imageLabel}</figcaption></figure>}
   </section>;

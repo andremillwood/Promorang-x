@@ -1,10 +1,10 @@
-import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
+import { pickBrandImageCategory, usableArtwork, type BrandImageContext } from "@/lib/brand-imagery";
 import { BrandImage } from "@/components/media/BrandImage";
 import { useAuth } from "@/contexts/AuthContext";
 import { FindOrAskEntry } from "@/components/discovery/FindOrAskEntry";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Compass, Gift, Search, Users, WalletCards, X, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, CalendarDays, Compass, Gift, Search, Users, WalletCards, X, ChevronDown, ChevronLeft, ChevronRight, MapPin, Music, Radio, SlidersHorizontal } from "lucide-react";
 import SEO from "@/components/SEO";
 import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveries } from "@/hooks/useDiscoveries";
@@ -20,7 +20,7 @@ import { FindOrAskDemandRail } from "@/components/discovery/FindOrAskDemandRail"
 import { useFindOrAskDiscoveries } from "@/hooks/useFindOrAsk";
 import { useI18n } from "@/i18n/I18nContext";
 import { TasteCalibration } from "@/components/promorang/TasteCalibration";
-import { EditorialWorldRail } from "@/components/marketing/EditorialWorldRail";
+
 import { momentLifecycleLabel, type CanonicalMoment } from "@/services/moment-feed";
 import { getSiteUrl } from "@/lib/discovery";
 import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
@@ -73,6 +73,21 @@ function matchesDiscoverySearch(values: unknown[], query: string, interest: Inte
   return matchesQuery && matchesInterest;
 }
 
+/** Approved PROMORANG category artwork only. A narrow, explicit semantic match
+ * can select a relevant subset of the existing scenes without changing the
+ * shared default or claiming the pictured scene is this actual event. */
+export function discoverMomentArtwork(moment: Pick<CanonicalMoment, "category" | "title" | "description">): Pick<BrandImageContext, "category" | "preferredVariants"> {
+  const category = moment.category || "";
+  const text = `${moment.title} ${moment.description || ""}`.toLowerCase();
+  if (/\bfamily\b/i.test(category)) return { category: "community", preferredVariants: [3, 8] };
+  if (/\b(gospel|worship|choir|praise fest)\b/.test(text)) return { category: "nightlife", preferredVariants: [6] };
+  if (/\b(open[- ]water|swim|swimming|aquatic)\b/.test(text)) return { category: "outdoors", preferredVariants: [2, 8, 10] };
+  if (/\b(talent hunt|performing arts|visual arts|dance showcase)\b/.test(text)) return { category: "arts", preferredVariants: [3, 5, 7, 8] };
+  const resolved = pickBrandImageCategory({category, title: moment.title, description: moment.description, kind:"moment"});
+  if ((resolved === "nightlife" || resolved === "community" || /^entertainment$/i.test(category)) && /\b(dancehall|soca|dj|party|fete|fête|all-inclusive celebration|concert|music festival)\b/.test(text)) return { category: "nightlife", preferredVariants: [1, 2, 3, 5, 6, 7, 9] };
+  return resolved === "nightlife" ? { category: resolved, preferredVariants: [1, 2, 3, 5, 6, 7, 9] } : { category: resolved };
+}
+
 export function PublicDiscoverExperience() {
   const { t: webT } = useI18n();
   const { user } = useAuth();
@@ -83,6 +98,7 @@ export function PublicDiscoverExperience() {
   // typed search keystroke into URLs/history. Enter explicitly commits a query.
   const urlQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(urlQuery);
+  const [tasteOpened, setTasteOpened] = useState(false);
   useEffect(() => setQuery(urlQuery), [urlQuery]);
   const tab = searchParams.get("tab");
   const resultType: ResultType = tab === "perks" ? "offers" : ["discoveries", "moments", "offers", "questions", "wants"].includes(tab || "") ? tab as ResultType : "all";
@@ -145,9 +161,8 @@ export function PublicDiscoverExperience() {
     [demand.inbox.questions, normalizedQuery, interest],
   );
 
-  const explicitDemands = (findOrAskQuery.data || []).filter((row) =>
-    row.semantic_kind === "demand" && matchesDiscoverySearch([row.question, row.city], normalizedQuery, interest),
-  );
+  const matchRequest = (row: { question: string; city?: string | null }) => matchesDiscoverySearch([row.question, row.city], normalizedQuery, interest);
+  const explicitDemands = (findOrAskQuery.data || []).filter((row) => row.semantic_kind === "demand" && matchRequest(row));
   const hasFilters = Boolean(normalizedQuery) || interest !== "all" || resultType !== "all";
   const clearFilters = () => {
     setQuery(""); const next = new URLSearchParams(searchParams);
@@ -203,38 +218,64 @@ export function PublicDiscoverExperience() {
     const date = moment.starts_at ? formatDate(moment.starts_at, { month: "short", day: "numeric", ...(exactTime ? { hour: "numeric", minute: "2-digit", timeZoneName: "short" } : {}), timeZone: moment.timezone || "UTC" }) : "";
     const externalListing = isUnclaimedImportedMoment(moment);
     const lifecycle = moment.lifecycle === "upcoming" && date ? null : momentLifecycleLabel(moment.lifecycle);
-    return <ParticipationLinkRow key={moment.id}
-      to={`/moments/${moment.slug || moment.id}`} title={moment.title} lead={lead}
-      media={<BrandImage selectionKey={moment.id} src={moment.image_url} category={moment.category} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 52vw" : "140px"} />}
-      metadata={<>{lifecycle}{lifecycle && date ? <> · </> : null}{date}</>}
-      context={<><p>{moment.venue_name || moment.location || webT("web.locationOnMoment")}{externalListing ? <> · {t("publicDiscover.guideExternalListing")}</> : null}</p>{!imported && moment.reward ? <p className="participation-row__meta">{moment.reward}</p> : null}</>}
-    />;
+    const artwork = usableArtwork(moment.image_url) || usableArtwork(moment.banner_image_url);
+    const illustration = discoverMomentArtwork(moment);
+    return <Link to={`/moments/${moment.slug || moment.id}`} key={moment.id}
+      className={`discover-event ${lead ? "discover-event--lead" : ""}`}>
+      <div className="discover-event-art"><BrandImage selectionKey={moment.id} src={artwork} {...illustration} title={moment.title} description={moment.description} kind="moment" sizes={lead ? "(max-width: 767px) 100vw, 48vw" : "144px"} /></div>
+      <div className="discover-event-body">
+        <p className="discover-event-date">{lifecycle}{lifecycle && date ? " · " : null}{date}</p>
+        <h3>{moment.title}</h3>
+        <p className="discover-event-context">{moment.venue_name || moment.location || webT("web.locationOnMoment")}</p>
+        {externalListing ? <p className="discover-event-source">{t("publicDiscover.guideExternalListing")}</p> : null}
+        {!imported && moment.reward ? <p className="discover-event-source">{moment.reward}</p> : null}
+      </div>
+      <ArrowRight aria-hidden="true" className="discover-event-arrow" size={19} />
+    </Link>;
   };
   const liveSignals = filteredSignals.slice(0, 4);
+  const explicitQuestions = (findOrAskQuery.data || []).filter(row =>
+    row.semantic_kind === "question" && matchRequest(row),
+  );
+  const showSection = (type: ResultType, hasContent: boolean, pending: boolean) =>
+    resultType === type || (resultType === "all" && (hasContent || pending));
+  const showMoments = showSection("moments", filteredMoments.length > 0, momentsQuery.isLoading || momentsQuery.isError);
+  const showPlaces = showSection("discoveries", filteredDiscoveries.length > 0, discoveriesQuery.isLoading || discoveriesQuery.isError);
+  const showOffers = showSection("offers", filteredOffers.length > 0, offersQuery.isLoading || offersQuery.isError);
+  const showQuestions = showSection("questions", explicitQuestions.length > 0, findOrAskQuery.isLoading || findOrAskQuery.isError);
+  const showWants = showSection("wants", liveSignals.length > 0 || explicitDemands.length > 0, demand.isLoading || demand.isError || findOrAskQuery.isLoading || findOrAskQuery.isError);
+  const browseLinks = [
+    { to: "/discover/moments", icon: CalendarDays, label: t("publicHome.browseMoments"), alreadyShown: showMoments },
+    { to: "/discover/venues", icon: MapPin, label: t("search.places"), alreadyShown: showPlaces },
+    { to: "/music", icon: Music, label: t("publicHome.category.music") },
+    { to: "/scenes", icon: Radio, label: t("publicHome.filterScenes") },
+    { to: "/discover/rewards#offers", icon: Gift, label: webT("web.explorePerks"), alreadyShown: showOffers },
+  ].filter(item => !item.alreadyShown);
 
   return (
-    <main className="marketing-cinematic public-discover-world min-h-screen bg-[#050505] text-white">
+    <main className="public-discover-world min-h-screen">
       <SEO
         title={webT("web.discoverSeoTitle")}
         description={t("compression.interestsCopy")}
         url={getSiteUrl("/discover")}
       />
 
-      <section className="participation-surface discover-guide-controls px-4 pt-4 sm:px-6 md:pt-8" aria-label={t("publicDiscover.filtersLabel")}>
+      <section className="discover-guide-controls" aria-label={t("publicDiscover.filtersLabel")}>
         <div className="discover-guide-inner">
-          <div className="discover-guide-masthead"><h1 className="discover-guide-title">{t("publicNav.discover")}</h1>
+          <div className="discover-guide-masthead"><h1 className="discover-guide-title">{t("publicNav.discover")}</h1></div>
+          <div className="discover-guide-filterbar">
+            <div className="discover-guide-search-row">
+            <label htmlFor="public-discover-search" className="sr-only">{webT("web.searchPromorang")}</label>
+            <form className="discover-guide-search" role="search" onSubmit={(event) => { event.preventDefault(); updateParam("q", query.trim(), true); }}>
+              <Search aria-hidden="true" className="h-5 w-5 shrink-0 discover-guide-muted" />
+              <input id="public-discover-search" type="search" enterKeyHint="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("search.button")} />
+              {query ? <button type="button" onClick={clearSearch} aria-label={t("publicDiscover.clearSearch")} className="grid h-12 w-12 shrink-0 place-items-center discover-guide-muted"><X aria-hidden="true" className="h-4 w-4" /></button> : null}
+            </form>
+            </div>
             <div className="discover-guide-category">
               <label htmlFor="public-discover-category">{t("publicDiscover.guideCategory")}</label>
               <div className="discover-guide-select"><span aria-hidden="true">{t((interestFilters.find(item => item.id === interest) || interestFilters[0]).labelKey as any)}</span><ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" /><select id="public-discover-category" value={interest} onChange={(event) => setInterest(event.target.value as InterestFilter)}>{interestFilters.map((item) => <option key={item.id} value={item.id}>{t(item.labelKey as any)}</option>)}</select></div>
             </div>
-          </div>
-          <div className="discover-guide-search-row mt-3">
-            <label htmlFor="public-discover-search" className="sr-only">{webT("web.searchPromorang")}</label>
-            <form className="discover-guide-search" role="search" onSubmit={(event) => { event.preventDefault(); updateParam("q", query.trim(), true); }}>
-              <Search aria-hidden="true" className="h-5 w-5 shrink-0 discover-guide-muted" />
-              <input id="public-discover-search" type="search" enterKeyHint="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("publicDiscover.guideSearch")} />
-              {query ? <button type="button" onClick={clearSearch} aria-label={t("publicDiscover.clearSearch")} className="grid h-12 w-12 shrink-0 place-items-center discover-guide-muted"><X aria-hidden="true" className="h-4 w-4" /></button> : null}
-            </form>
           </div>
           <div className="discover-guide-types-wrap">
             <div ref={typesRail} onScroll={measureRail} className="discover-guide-types" role="group" aria-label={t("publicDiscover.show")}>
@@ -246,8 +287,8 @@ export function PublicDiscoverExperience() {
         </div>
       </section>
 
-      {(resultType === "all" || resultType === "moments") && <section className="participation-surface discover-guide-section discover-guide-events px-4 pt-5 pb-6 sm:px-6 md:py-8">
-        <div className="mx-auto max-w-[1440px]">
+      {showMoments && <section className="participation-surface discover-guide-section discover-guide-events">
+        <div className="discover-guide-inner">
           <div className="discover-guide-section-head"><h2>{t("publicDiscover.guideEvents")}</h2><Link to="/discover/moments">{t("publicHome.browseMoments")} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link></div>
 
           {momentsQuery.isLoading ? (
@@ -255,10 +296,11 @@ export function PublicDiscoverExperience() {
           ) : momentsQuery.isError ? (
             <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => momentsQuery.refetch()} className="min-h-12 discover-guide-action underline">{t("release.18")}</button></div>
           ) : filteredMoments.length ? (
-            <div className="discover-guide-editorial">
-              {eventCard(filteredMoments[0], true)}
-              {!hasFilters && filteredMoments.length === 1 && <DiscoveryShortcuts />}
-              {filteredMoments.length > 1 ? <div className="discover-guide-followups">{filteredMoments.slice(1,4).map(moment => eventCard(moment))}</div> : null}
+            <div className={`discover-guide-editorial ${resultType === "moments" || normalizedQuery || interest !== "all" ? "discover-guide-editorial--results" : ""}`}>
+              {resultType === "moments" || normalizedQuery || interest !== "all"
+                ? filteredMoments.map(moment => eventCard(moment))
+                : <>{eventCard(filteredMoments[0], true)}
+                  {filteredMoments.length > 1 ? <div className="discover-guide-followups">{filteredMoments.slice(1,5).map(moment => eventCard(moment))}</div> : null}</>}
             </div>
           ) : (
             <div className="discover-guide-state" role="status"><p>{webT("web.noMomentsInView")}</p><p className="text-sm discover-guide-muted">{webT("web.tryMomentFilter")}</p></div>
@@ -266,9 +308,9 @@ export function PublicDiscoverExperience() {
         </div>
       </section>}
 
-      {(resultType === "all" || resultType === "discoveries") && <section className="participation-surface discover-guide-section px-4 py-5 sm:px-6 md:py-8">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="discover-guide-section-head"><h2>{t("findOrAsk.resultDiscoveries")}</h2></div>
+      {showPlaces && <section className="participation-surface discover-guide-section">
+        <div className="discover-guide-inner">
+          <div className="discover-guide-section-head"><h2>{t("findOrAsk.resultDiscoveries")}</h2><Link to="/discover/venues">{t("search.places")} <ArrowRight aria-hidden="true" size={16} /></Link></div>
 
           {discoveriesQuery.isLoading ? (
             <div className="discover-guide-grid" aria-busy="true" aria-label={t("common.loading")}>{[0,1,2,3].map((item) => <div key={item} className="discover-guide-row discover-guide-skeleton"><span /><span /></div>)}</div>
@@ -276,7 +318,7 @@ export function PublicDiscoverExperience() {
             <div role="status" className="discover-guide-state"><p>{t("release.58")}</p><button type="button" onClick={() => discoveriesQuery.refetch()} className="min-h-12 discover-guide-action underline">{t("release.18")}</button></div>
           ) : filteredDiscoveries.length ? (
             <div className="discover-guide-grid">
-              {filteredDiscoveries.slice(0, 6).map((item) => (
+              {(resultType === "discoveries" || normalizedQuery || interest !== "all" ? filteredDiscoveries : filteredDiscoveries.slice(0, 6)).map((item) => (
                 <ParticipationLinkRow key={item.id} to={`/discoveries/${item.slug}`} title={item.title}
                   media={item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <div className="grid h-full place-items-center"><Compass aria-hidden="true" className="h-7 w-7 discover-guide-muted" /></div>}
                   metadata={formatDiscoveryCategory(item.category)} context={discoveryLocation(item)}
@@ -289,22 +331,22 @@ export function PublicDiscoverExperience() {
         </div>
       </section>}
 
-      {(resultType === "all" || resultType === "offers") && <section className="border-b border-white/10 px-4 py-8 sm:px-6 md:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="marketing-section-head">
+      {showOffers && <section className="discover-guide-section discover-guide-offers">
+        <div className="discover-guide-inner">
+          <div className="discover-guide-section-head">
             <div>
-              <h2 className="discover-guide-subtitle">{t("findOrAsk.resultOffers")}</h2>
+              <h2 >{t("findOrAsk.resultOffers")}</h2>
             </div>
-            <Link to="/discover/rewards#offers" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.1em] text-orange-300">{webT("web.explorePerks")} <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/discover/rewards#offers" >{webT("web.explorePerks")} <ArrowRight className="h-4 w-4" /></Link>
           </div>
 
           {offersQuery.isLoading ? (
             <div className="marketing-offer-rail">{[0,1,2,3].map((item) => <div key={item} className="marketing-offer-card animate-pulse bg-white/[0.04]" />)}</div>
           ) : offersQuery.isError ? (
-            <div role="status" className="marketing-compact-empty"><Gift className="h-5 w-5 text-orange-400" /><div><p className="text-sm font-black">{webT("web.loadPerksError")}</p><p className="mt-1 text-xs leading-5 text-white/70">{webT("release.58")}</p><button type="button" onClick={() => offersQuery.refetch()} className="min-h-11 text-orange-300 underline">{t("release.18")}</button></div></div>
+            <div role="status" className="discover-guide-state"><Gift className="h-5 w-5 text-orange-400" /><div><p className="text-sm font-black">{webT("web.loadPerksError")}</p><p className="mt-1 text-xs leading-5 discover-guide-muted">{webT("release.58")}</p><button type="button" onClick={() => offersQuery.refetch()} className="min-h-11 text-orange-300 underline">{t("release.18")}</button></div></div>
           ) : filteredOffers.length ? (
             <div className="marketing-offer-rail">
-              {filteredOffers.slice(0,4).map((offer) => (
+              {(resultType === "offers" || normalizedQuery || interest !== "all" ? filteredOffers : filteredOffers.slice(0,4)).map((offer) => (
                 <article key={offer.id} className="marketing-offer-card">
                   <div className="marketing-offer-card__mark"><Gift className="h-5 w-5" /></div>
                   <p className="mt-4 text-[9px] font-black uppercase tracking-[0.14em] text-orange-300">{offer.reward_type.replace(/_/g, " ")}</p>
@@ -315,9 +357,9 @@ export function PublicDiscoverExperience() {
               ))}
             </div>
           ) : (
-            <div className="marketing-compact-empty">
+            <div className="discover-guide-state" role="status">
               <Gift className="h-5 w-5 text-orange-400" />
-              <div><p className="text-sm font-black">{webT("web.noDirectOffers")}</p><p className="mt-1 text-xs leading-5 text-white/45">{t("compression.interestsCopy")}</p></div>
+              <div><p className="text-sm font-black">{webT("web.noDirectOffers")}</p><p className="mt-1 text-xs leading-5 discover-guide-muted">{t("compression.interestsCopy")}</p></div>
             </div>
           )}
         </div>
@@ -325,30 +367,31 @@ export function PublicDiscoverExperience() {
 
       
 
-      {(resultType === "all" || resultType === "questions") && <section className="border-b border-white/10 bg-black px-4 py-8 sm:px-6 md:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="marketing-section-head">
+      {showQuestions && <section className="discover-guide-section discover-guide-community">
+        <div className="discover-guide-inner">
+          <div className="discover-guide-section-head">
             <div>
-              <h2 className="discover-guide-subtitle">{t("common.questions")}</h2>
-              <p className="editorial-reading mt-2 text-white/75">{t("findOrAsk.questionsCopy")}</p>
+              <h2 >{t("common.questions")}</h2>
+              <p className="discover-guide-muted text-sm mt-1">{t("findOrAsk.questionsCopy")}</p>
             </div>
           </div>
-          <FindOrAskQuestionRail city={city.name} query={normalizedQuery} />
+          <FindOrAskQuestionRail city={city.name} query={normalizedQuery} matches={matchRequest} />
+          {!findOrAskQuery.isLoading && !findOrAskQuery.isError && !explicitQuestions.length ? <p role="status" className="discover-guide-state">{t("compression.noMatches")}</p> : null}
         </div>
       </section>}
 
-      {(resultType === "all" || resultType === "wants") && <section className="border-b border-white/10 bg-[#080808] px-4 py-8 sm:px-6 md:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="marketing-section-head">
+      {showWants && <section className="discover-guide-section discover-guide-community">
+        <div className="discover-guide-inner">
+          <div className="discover-guide-section-head">
             <div>
-              <h2 className="discover-guide-subtitle">{t("publicDiscover.wantsTitle", { city: city.name })}</h2>
-              <p className="editorial-reading mt-2 text-white/75">{t("publicDiscover.wantsCopy")}</p>
+              <h2 >{t("publicDiscover.wantsTitle", { city: city.name })}</h2>
+              <p className="discover-guide-muted text-sm mt-1">{t("publicDiscover.wantsCopy")}</p>
             </div>
-            <div className="w-full max-w-xl"><p className="mb-2 text-sm font-bold">{t("compression.newRequest")}</p><FindOrAskEntry source="discover" city={city.name} compact /><p className="mt-2 text-xs text-white/55">{t("compression.newRequestCopy")}</p></div>
+            <div className="w-full max-w-xl"><p className="mb-2 text-sm font-bold">{t("compression.newRequest")}</p><FindOrAskEntry source="discover" city={city.name} compact /><p className="mt-2 text-xs discover-guide-muted">{t("compression.newRequestCopy")}</p></div>
           </div>
 
-          {(demand.isLoading || findOrAskQuery.isLoading) && !liveSignals.length && !explicitDemands.length ? <p className="text-sm text-white/45">{t("publicDiscover.loadingWants")}</p> : null}
-          <FindOrAskDemandRail city={city.name} query={normalizedQuery} />
+          {(demand.isLoading || findOrAskQuery.isLoading) && !liveSignals.length && !explicitDemands.length ? <p className="text-sm discover-guide-muted">{t("publicDiscover.loadingWants")}</p> : null}
+          <FindOrAskDemandRail city={city.name} query={normalizedQuery} matches={matchRequest} />
           {liveSignals.length ? (
             <div className="marketing-demand-rail">
               {liveSignals.map((signal) => {
@@ -371,26 +414,38 @@ export function PublicDiscoverExperience() {
                 );
               })}
             </div>
+          ) : demand.isError || findOrAskQuery.isError ? (
+            <div role="status" className="discover-guide-state"><p>{t("release.58")}</p>{findOrAskQuery.isError ? <button type="button" onClick={() => findOrAskQuery.refetch()}>{t("release.18")}</button> : null}</div>
           ) : !demand.isLoading && !findOrAskQuery.isLoading && !explicitDemands.length ? (
-            <div className="marketing-compact-empty">
+            <div className="discover-guide-state" role="status">
               <Users className="h-5 w-5 text-orange-400" />
-              <div><p className="text-sm font-black">{t("publicDiscover.noWantsTitle")}</p><p className="mt-1 text-xs leading-5 text-white/45">{t("publicDiscover.noWantsCopy")}</p></div>
+              <div><p className="text-sm font-black">{t("publicDiscover.noWantsTitle")}</p><p className="mt-1 text-xs leading-5 discover-guide-muted">{t("publicDiscover.noWantsCopy")}</p></div>
             </div>
           ) : null}
         </div>
       </section>}
 
-      {!hasFilters && <TasteCalibration marketLabel={city.name} />}
+      {resultType === "all" && !showMoments && !showPlaces && !showOffers && !showQuestions && !showWants ? (
+        <section className="discover-guide-section"><div className="discover-guide-inner discover-guide-state" role="status">
+          <p>{t("compression.noMatches")}</p>
+          {hasFilters ? <button type="button" onClick={clearFilters} className="discover-guide-action">{t("publicDiscover.reset")}</button> : null}
+        </div></section>
+      ) : null}
 
-      {!hasFilters && <section className="px-4 py-8 sm:px-6 md:py-16">
-        <div className="mx-auto max-w-[1440px]">
-          <EditorialWorldRail />
+      {!hasFilters && <section className="discover-guide-section discover-guide-browse">
+        <div className="discover-guide-inner">
+          <h2 className="discover-browse-title">{t("publicHome.categoryNavigation")}</h2>
+          <nav className="discover-browse-links" aria-label={t("publicHome.categoryNavigation")}>
+            {browseLinks.map(({to, icon: Icon, label}) => <Link key={to} to={to}><Icon aria-hidden="true" size={23} /><span>{label}</span><ArrowRight aria-hidden="true" size={15} /></Link>)}
+          </nav>
+          <div className="discover-guide-actions">
+            <button type="button" onClick={() => setResultType("wants")}><Users aria-hidden="true" size={20} /><span>{t("compression.newRequest")}</span><ArrowRight aria-hidden="true" size={16} /></button>
+            <Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"}><WalletCards aria-hidden="true" size={20} /><span>{t("clarity.getMyCard")}</span><ArrowRight aria-hidden="true" size={16} /></Link>
+          </div>
+          <details className="discover-taste" onToggle={event => { if (event.currentTarget.open) setTasteOpened(true); }}><summary><SlidersHorizontal size={18} aria-hidden="true" /><span>{t("publicDiscover.adjustTaste")}</span><ChevronDown size={17} aria-hidden="true" /></summary>{tasteOpened ? <TasteCalibration marketLabel={city.name} compact /> : null}</details>
         </div>
       </section>}
 
-      <section className="participation-surface discover-guide-section px-4 py-6 sm:px-6 md:py-8">
-        <div className="discover-guide-inner"><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="discover-guide-secondary-link"><WalletCards aria-hidden="true" className="h-5 w-5 shrink-0" /><span>{t("clarity.getMyCard")}</span><ArrowRight aria-hidden="true" className="ml-auto h-4 w-4 shrink-0" /></Link></div>
-      </section>
     </main>
   );
 }

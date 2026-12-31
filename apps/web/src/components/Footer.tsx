@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import logo from "@/assets/promorang-logo-full.png";
 import { seoText } from "@/i18n/seo-copy";
 import { useI18n } from "@/i18n/I18nContext";
+import "./CompactAcquisitionFooter.css";
 
 const footerLinks = {
   discover: [
@@ -58,8 +59,34 @@ const footerLinks = {
   ],
 };
 
+const COMPACT_ACQUISITION_PATHS=new Set([
+  "/what-is-promorang","/how-it-works","/join","/solutions","/business/start","/about","/pricing","/contact","/help","/learn","/faq","/guides","/academy","/playbooks","/hosting","/for-creators","/for-merchants","/for-brands","/for-agencies","/for-communities","/for-enterprise","/for-causes","/developers","/for-developers","/promopush/info","/careers",
+]);
+export function usesCompactAcquisitionFooter(path:string){
+  return COMPACT_ACQUISITION_PATHS.has(path)||/^\/(solutions|guides|careers)\/[^/]+$/.test(path);
+}
+function CompactAcquisitionFooter(){
+  const {t}=useI18n();
+  const groups=[
+    [t("footer.explore"),[{label:t("publicNav.shop"),href:"/shop"},{label:t("shopEntry.products"),href:"/shop/category/products"},{label:t("shopEntry.services"),href:"/shop/category/services"},...footerLinks.discover]],
+    [t("footer.how"),footerLinks.how],
+    [t("footer.partners"),footerLinks.partners],
+    [t("footer.tools"),footerLinks.tools],
+  ] as const;
+  return <footer className="compact-acquisition-footer">
+    <div className="compact-acquisition-footer-wrap">
+      <Link to="/" className="compact-acquisition-footer-brand"><img src={logo} alt="Promorang" width="140" height="32"/></Link>
+      <div className="compact-acquisition-footer-groups">{groups.map(([title,links])=><details key={title}><summary>{title}<ChevronDown size={16} aria-hidden="true"/></summary><ul>{links.map(link=><li key={link.href}><Link to={link.href}>{link.label}</Link></li>)}</ul></details>)}</div>
+      <nav className="compact-acquisition-footer-support" aria-label={t("footer.support")}>{footerLinks.support.map(link=><Link key={link.href} to={link.href}>{link.label}</Link>)}</nav>
+      <div className="compact-acquisition-footer-end"><p>{t("footer.rights")}</p><div>{[{name:"Twitter",url:"https://twitter.com"},{name:"Instagram",url:"https://instagram.com"},{name:"LinkedIn",url:"https://linkedin.com"}].map(social=><a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer">{social.name}</a>)}</div></div>
+    </div>
+  </footer>;
+}
+
 const Footer = ({ showCta = true }: { showCta?: boolean }) => {
   const { t } = useI18n();
+  const {pathname} = useLocation();
+  if(usesCompactAcquisitionFooter(pathname))return <CompactAcquisitionFooter/>;
   return (
     <footer className="bg-background border-t border-border">
       {/* CTA Section */}

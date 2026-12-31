@@ -12,11 +12,12 @@ import SEO from "@/components/SEO";
 import { useAuth } from "@/contexts/AuthContext";
 import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
 import { BusinessFeature, BusinessQuickTools, BusinessToolsDisclosure } from "./CompactBusinessParts";
-import merchantImage from "@/assets/moment-food-festival.jpg";
-import brandImage from "@/assets/moment-coffee-meetup.jpg";
+import { stakeholderEditorialCopy } from "@/i18n/stakeholder-editorial-copy";
+import merchantImage from "@/assets/placeholders/shopping-09.webp";
+import brandImage from "@/assets/placeholders/shopping-06.webp";
 
 type Role = "merchant" | "brand";
-type Action = { href:string; label:string };
+type Action = { href:string; label:string; state?:{venueReviewName?:string} };
 const outcomes = {
   merchant: ["bring-people-in", "quiet-period", "move-this", "bring-back", "launch", "learn-demand"],
   brand: ["launch", "try-it", "move-this", "learn-demand", "word-of-mouth", "bring-back"],
@@ -51,12 +52,13 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
     {href:"/earn",label:t("economy.navMasterKey")},
   ];
   const copy=commercialRoleCopy(locale);
+  const editorialCopy=stakeholderEditorialCopy(locale);
   const {city,country}=useMarket();
   const {inbox,isLoading,isError}=useDiscoveryDemand(city.name,country.slug||"jamaica",city.id==="all-jamaica"?undefined:city.id);
   const requests=!isLoading&&!isError?inbox.questions.slice(0,2):[];
   const merchant=role==="merchant";
   const featureId=merchant?"bring-people-in":"try-it";
-  const feature=primary??{href:`/business/start?outcome=${featureId}`,label:merchant?copy.merchantFeatureAction:copy.brandFeatureAction,title:merchant?copy.merchantFeature:copy.brandFeature,description:merchant?copy.merchantFeatureText:copy.brandFeatureText};
+  const feature:NonNullable<Props["primary"]>=primary??{href:`/business/start?outcome=${featureId}`,label:merchant?copy.merchantFeatureAction:copy.brandFeatureAction,title:merchant?copy.merchantFeature:copy.brandFeature,description:merchant?copy.merchantFeatureText:copy.brandFeatureText};
   const tools=merchant?[
     {href:"/merchant/acquisition?kind=table",label:copy.quickBookings,icon:CalendarDays},
     {href:"/dashboard/products/add",label:copy.quickProducts,icon:ShoppingBag},
@@ -68,15 +70,19 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
   ];
   const steps=merchant?copy.merchantSteps:copy.brandSteps;
   const details=merchant?copy.merchantDetails:copy.brandDetails;
-  return <main className="compact-business" data-commercial-role={role}>
+  const editorial = !primary && showExperience;
+  return <main className={`compact-business${editorial?" commercial-role-editorial commercial-role-minimal":""}`} data-commercial-role={role}>
     <SEO title={seoTitle} description={seoDescription}/>
     <div className="compact-business-wrap">
+      <div className={editorial?"commercial-role-hero":"commercial-role-contextual"}>
       <header className="compact-business-header">
         <h1>{merchant?copy.merchantTitle:copy.brandTitle}</h1>
-        <p>{merchant?copy.merchantIntro:copy.brandIntro}</p>
+        {editorial && <p className="commercial-role-headline">{editorialCopy.roles[role][0]}</p>}
+        <p>{editorial?editorialCopy.roles[role][1]:merchant?copy.merchantIntro:copy.brandIntro}</p>
         {context}
       </header>
-      <BusinessFeature title={feature.title} description={feature.description} actionLabel={feature.label} actionHref={feature.href} image={primary?undefined:merchant?merchantImage:brandImage} imageLabel={copy.photoLabel}/>
+      {editorial ? <section className="compact-business-feature"><div className="compact-business-feature-body"><Link className="compact-business-primary" to={feature.href} state={feature.state}>{feature.label}<ArrowRight size={17} aria-hidden="true"/></Link></div><figure><img src={merchant?merchantImage:brandImage} width="1024" height="683" alt=""/><figcaption>{copy.photoLabel}</figcaption></figure></section> : <BusinessFeature title={feature.title} description={feature.description} actionLabel={feature.label} actionHref={feature.href} actionState={feature.state} image={primary?undefined:merchant?merchantImage:brandImage} imageLabel={copy.photoLabel}/>}
+      </div>
       <BusinessQuickTools heading={copy.quickHeading} tools={tools} moreLabel={copy.quickMore} moreHref="/business/start"/>
       <section className="compact-business-demand" aria-labelledby="commercial-role-demand">
         <h2 id="commercial-role-demand">{copy.demandTitle}</h2>
@@ -94,6 +100,7 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
         <p>{copy.toolsNote}</p>
         <div className="compact-business-links">{secondary.filter(action=>action.href!=="/business/start").map(action=><Link key={action.href} to={action.href}>{action.label}<ArrowRight size={16} aria-hidden="true"/></Link>)}</div>
       </BusinessToolsDisclosure>
+      <ResourceGroup editorial={editorial} label={editorialCopy.more}>
       <details className="compact-business-disclosure">
         <summary>{copy.otherGoals}</summary>
         <ul className="compact-business-list">{BUSINESS_OUTCOMES.filter(item=>outcomes[role].includes(item.id)&&(primary||item.id!==featureId)).map(item=><li key={item.id}><Link to={`/business/start?outcome=${item.id}`}><div><h3>{copy.labels[item.id]}</h3><p>{commercialText(item.description,t)}</p></div><ArrowRight size={18} aria-hidden="true"/></Link></li>)}</ul>
@@ -114,6 +121,11 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
         <summary>{copy.participation}</summary><p>{copy.participationNote}</p>
         <div className="compact-business-links">{participationRoutes.map(action=><Link key={action.label} to={action.href}>{action.label}</Link>)}</div>
       </details>
+      </ResourceGroup>
     </div>
   </main>;
+}
+
+function ResourceGroup({editorial,label,children}:{editorial:boolean;label:string;children:ReactNode}){
+  return editorial?<details className="compact-business-disclosure commercial-role-resources"><summary>{label}</summary>{children}</details>:<>{children}</>;
 }

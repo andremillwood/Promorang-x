@@ -1,7 +1,7 @@
 /** Promorang's own illustrative category library. Uploaded artwork always wins. */
 export const BRAND_IMAGE_CATEGORIES = ["nightlife","dining","coffee","wellness","outdoors","automotive","arts","shopping","community","creator"] as const;
 export type BrandImageCategory = typeof BRAND_IMAGE_CATEGORIES[number];
-export type BrandImageContext = {category?: string | null; title?: string | null; description?: string | null; kind?: string | null; selectionKey?: string | null};
+export type BrandImageContext = {category?: string | null; title?: string | null; description?: string | null; kind?: string | null; selectionKey?: string | null; preferredVariants?: readonly number[]};
 const assets = import.meta.glob("../assets/placeholders/*.webp", {eager:true,query:"?url",import:"default"}) as Record<string,string>;
 const rules: Array<[BrandImageCategory,RegExp]> = [
  ["coffee",/\b(coffee|cafe|café|espresso|latte|cappuccino|brunch|cafeteria)\b/],
@@ -46,7 +46,10 @@ export function brandImageIndex(key: string, count=10) {
 export function brandPlaceholder(context: BrandImageContext = {}) {
  const category=pickBrandImageCategory(context);
  const key=context.selectionKey?.trim() || `${context.title || ""}|${context.description || ""}|${context.kind || ""}`;
- return brandImageVariants(category)[brandImageIndex(key)];
+ const variants=brandImageVariants(category);
+ const preferred=context.preferredVariants?.length ? variants.filter(variant=>context.preferredVariants!.includes(variant.variation)) : [];
+ const pool=preferred.length ? preferred : variants;
+ return pool[brandImageIndex(key,pool.length)];
 }
 export function usableArtwork(src?: string | null): string | null {
  const value=src?.trim();

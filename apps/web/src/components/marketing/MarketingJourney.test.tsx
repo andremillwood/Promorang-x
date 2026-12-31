@@ -26,6 +26,8 @@ describe("role-specific marketing journeys", () => {
   it.each([
     ["creator", ForCreators, "/dashboard?view=studio"],
     ["host", Hosting, "/propose/new?from=hosting&role=host"],
+    ["host",ForCommunities,"/propose/new?from=community&role=host"],
+    ["agency",ForAgencies,"/dashboard?view=studio&tab=clients&role=agency"],
   ] as const)("preserves the %s signup role and exact destination", (role, Page, next) => {
     const { container } = mount(<Page />);
     const link = container.querySelector<HTMLAnchorElement>(".marketing-story-primary")!;
@@ -36,10 +38,8 @@ describe("role-specific marketing journeys", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
   it.each([
-    [ForCommunities, "/propose"],
-    [ForAgencies, "/auth?mode=signup&role=brand&next=/dashboard"],
-    [ForEnterprise, "/contact"],
-    [ForCauses, "/contact"],
+    [ForEnterprise, "/contact?service=enterprise"],
+    [ForCauses, "/contact?service=cause"],
   ] as const)("keeps the configured operating route", (Page, href) => {
     const { container } = mount(<Page />);
     const primary = container.querySelectorAll(".marketing-story-primary");
@@ -64,6 +64,7 @@ describe("role-specific marketing journeys", () => {
     mount(<ForAgencies />);
     expect(screen.getByRole("link", {name: "For brands"})).toHaveAttribute("href", "/for-brands");
   });
+  it("allows a cause visitor to browse actual public requests before signing in",()=>{ const {container}=mount(<ForCauses/>); expect(container.querySelector(".role-landing-actions a.role-landing-secondary")).toHaveAttribute("href","/discover?tab=wants"); });
   it("shows a verified market request without inventing a vote count", () => {
     demand.questions = [{ poll: { question: "A community craft market" } }];
     mount(<ForCreators />);
@@ -93,6 +94,10 @@ describe("role-specific marketing journeys", () => {
     mount(<Page />);
     expect(document.querySelectorAll(".role-landing-path li")).toHaveLength(3);
     expect(document.querySelectorAll(".role-landing-proof li").length).toBeGreaterThan(2);
+    const proof=document.querySelector(".role-landing-proof details") as HTMLDetailsElement;
+    expect(proof.open).toBe(false);
+    proof.open=true;
+    expect(proof.querySelector("li")).toBeVisible();
     expect(screen.getByRole("heading", {name: "Access and benefits with PromoCard"})).toBeInTheDocument();
     expect(document.querySelectorAll(".role-landing-primary")).toHaveLength(1);
   });
@@ -115,6 +120,8 @@ describe("role-specific marketing journeys", () => {
 describe("specialist entry tabs", () => {
   it("supports arrow, home and end keys with a linked panel and one keyboard stop", () => {
     mount(<Join />);
+    expect(document.querySelector(".join-editorial-primary")).toHaveAttribute("href","/opportunities");
+    expect(document.querySelector(".join-editorial-secondary")).toHaveAttribute("href","/business/start");
     const tabs = screen.getAllByRole("tab");
     expect(tabs.filter(tab => tab.tabIndex === 0)).toHaveLength(1);
     tabs[0].focus();
@@ -178,8 +185,11 @@ describe("V3 product acquisition continuity", () => {
       expect(container.querySelector(`a[href="${href}"]`)).toBeInTheDocument();
     }
     expect(container.querySelector("[data-experience-preview]")).toBeInTheDocument();
-    expect(screen.getByText("Illustrative photo")).toBeInTheDocument();
-    expect(container.querySelector("details")).not.toHaveAttribute("open");
+    expect(screen.getAllByText("Illustrative photo")).toHaveLength(1);
+    expect(screen.getByText(/Interest is not a reservation/)).toBeVisible();
+    const preview=container.querySelector("[data-experience-preview]")!;
+    if(Page===WhatIsPromorang){const details=preview.closest("details")!;expect(details).not.toHaveAttribute("open");fireEvent.click(details.querySelector("summary")!);expect(details).toHaveAttribute("open");}
+    else expect(preview.closest("details")).toBeNull();
   });
   it("links returning users directly to their card without a guest demonstration",()=>{
     account.user={id:"owner"};

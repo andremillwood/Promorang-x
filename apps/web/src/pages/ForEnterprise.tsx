@@ -11,7 +11,7 @@ export default function ForEnterprise() {
       seoTitle="PROMORANG for enterprise — Coordinate market action across teams and locations"
       seoDescription="Give teams and locations one way to see market demand, coordinate responses, and understand what happened across the program."
       intro={t("marketing.enterpriseIntro")}
-      primaryCta={{ label: copy.primary, href: "/contact" }}
+      primaryCta={{ label: copy.primary, href: "/contact?service=enterprise" }}
       secondaryCta={{ label: copy.secondary, href: "/how-it-works" }}
       responseDetail={copy.responseDetail}
       proofDetail={copy.proofDetail}

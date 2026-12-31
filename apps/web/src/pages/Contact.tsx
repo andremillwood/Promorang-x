@@ -1,16 +1,17 @@
-import { contactSubject } from "../lib/commercial";
+import { contactInquiryMessage, contactSubject } from "../lib/commercial";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, ArrowRight, Send, CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { trackMetaEvent } from "@/components/MetaPixel";
 import { useI18n } from "@/i18n/I18nContext";
 import { publicConversionCopy } from "@/i18n/public-conversion-copy";
 import "@/components/marketing/PublicProductIntro.css";
 import "@/components/marketing/PublicConversion.css";
+import "./PublicServiceEditorial.css";
 
 const ContactPage = () => {
     const { t, locale } = useI18n();
@@ -18,14 +19,15 @@ const ContactPage = () => {
     const [submitted, setSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
-    const inquiry = contactSubject(window.location.search);
+    const {search,state:routeState} = useLocation();
+    const inquiry = contactSubject(search, locale);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
         email: "",
         topic: inquiry ? "partnership" : "general",
         subject: inquiry,
-        message: "",
+        message: contactInquiryMessage(search, locale, routeState?.venueReviewName),
     });
 
     const handleChange = (field: keyof typeof formData, value: string) => {
@@ -53,7 +55,8 @@ const ContactPage = () => {
             });
 
             const payload = await response.json().catch(() => ({}));
-            if (!response.ok || payload.success === false) {
+            const acceptedId = payload?.result?.messageId;
+            if (!response.ok || payload.success !== true || payload?.result?.success !== true || typeof acceptedId !== "string" || !acceptedId.trim() || /^mock-email-id-/i.test(acceptedId)) {
                 throw new Error(payload.error || t("contact.failed"));
             }
 
@@ -70,16 +73,16 @@ const ContactPage = () => {
     };
 
     return (
-        <main className="public-product-v3 public-conversion-v3 participation-surface">
+        <main className="public-product-v3 public-conversion-v3 participation-surface editorial-contact">
             <SEO title={t("contact.title")} description={t("contact.copy")} />
             <div className="public-product-wrap">
                 <header className="conversion-contact-header">
-                    <h1>{t("contact.title")}</h1><p>{t("contact.copy")}</p>
+                    <h1>{t("contact.title")}</h1>
                     <Link className="public-product-secondary" to="/support/tickets">{c.supportLink}<ArrowRight size={16} aria-hidden/></Link>
                 </header>
                 <div className="conversion-contact-grid">
                     <section id="contact-form" aria-labelledby="contact-form-title" className="conversion-contact-card">
-                        <h2 id="contact-form-title">{c.messageTitle}</h2>
+                        <h2 id="contact-form-title" className="sr-only">{c.messageTitle}</h2>
                             {submitted ? (
                                 <div className="text-center py-8" role="status">
                                     <div className="h-16 w-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -164,7 +167,7 @@ const ContactPage = () => {
                                             value={formData.message}
                                             onChange={(event) => handleChange("message", event.target.value)}
 
-                                            className="min-h-[120px]"
+                                            className="contact-message-input"
                                             required
                                         />
                                     </div>
@@ -176,9 +179,7 @@ const ContactPage = () => {
                             )}
                     </section>
                     <aside className="conversion-contact-aside">
-                        <div><h2>{t("contact.chat")}</h2><p>{c.supportText}</p></div>
-                        <div><Mail size={23} aria-hidden/><h2>{t("contact.emailUs")}</h2><p>{c.emailText}</p><a href="mailto:support@promorang.co">support@promorang.co</a></div>
-                        <div><h2>{t("contact.partnerships")}</h2><p>{c.partnerText}</p></div>
+                        <div><Mail size={23} aria-hidden/><h2>{t("contact.emailUs")}</h2><a href="mailto:support@promorang.co">support@promorang.co</a></div>
                     </aside>
                 </div>
             </div>

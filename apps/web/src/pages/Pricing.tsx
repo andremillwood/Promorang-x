@@ -6,12 +6,13 @@ import { publicConversionCopy } from "@/i18n/public-conversion-copy";
 import SEO from "@/components/SEO";
 import "@/components/marketing/PublicProductIntro.css";
 import "@/components/marketing/PublicConversion.css";
+import "./PublicServiceEditorial.css";
 
 export default function PricingPage() {
   const {t,locale}=useI18n();
   const c=publicConversionCopy[locale] || publicConversionCopy.en;
   const amounts=[{icon:CreditCard,title:c.cost,text:c.costText},{icon:Gift,title:c.pool,text:c.poolText},{icon:WalletCards,title:c.proceeds,text:c.proceedsText}];
-  return <main className="public-product-v3 public-conversion-v3 participation-surface">
+  return <main className="public-product-v3 public-conversion-v3 participation-surface editorial-pricing">
     <SEO title={c.pricing} description={t("marketing.pricingIntro")}/>
     <div className="public-product-wrap">
       <header className="conversion-pricing-header">

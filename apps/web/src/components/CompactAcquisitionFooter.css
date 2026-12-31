@@ -1,0 +1,18 @@
+/* Strictly route-selected public acquisition footer; never applies to Home. */
+.compact-acquisition-footer{border-top:1px solid hsl(var(--border));background:hsl(var(--background));color:hsl(var(--foreground));font-family:var(--promorang-font-ui)}
+.compact-acquisition-footer-wrap{max-width:1440px;margin:auto;padding:clamp(18px,3vw,36px);display:grid;gap:12px}
+.compact-acquisition-footer-brand{width:fit-content;min-height:44px;display:flex;align-items:center}
+.compact-acquisition-footer-brand img{height:26px;width:auto}
+.compact-acquisition-footer-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.compact-acquisition-footer details{border-top:1px solid hsl(var(--border));min-width:0}
+.compact-acquisition-footer summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-weight:650;font-size:.85rem}
+.compact-acquisition-footer summary::-webkit-details-marker{display:none}
+.compact-acquisition-footer details[open] summary svg{transform:rotate(180deg)}
+.compact-acquisition-footer ul{list-style:none;padding:0;margin:0 0 10px}
+.compact-acquisition-footer a:not(.compact-acquisition-footer-brand){display:inline-flex;align-items:center;min-height:40px;font-size:.8rem;color:hsl(var(--muted-foreground));text-decoration:none}
+.compact-acquisition-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+.compact-acquisition-footer :is(a,summary):focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+.compact-acquisition-footer-support{display:flex;flex-wrap:wrap;gap:0 18px;border-block:1px solid hsl(var(--border));padding-block:3px}
+.compact-acquisition-footer-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;color:hsl(var(--muted-foreground));font-size:.73rem}
+.compact-acquisition-footer-end>div{display:flex;flex-wrap:wrap;gap:0 14px}
+@media(max-width:767px){.compact-acquisition-footer-groups{grid-template-columns:1fr;gap:0}.compact-acquisition-footer a:not(.compact-acquisition-footer-brand){min-height:44px}.compact-acquisition-footer-support{gap:0 13px}.compact-acquisition-footer-wrap{gap:8px}}

@@ -49,3 +49,27 @@ test('same mounted auth resets commercial mode on generic navigation and restore
  fireEvent.click(screen.getByText('Go generic'));expect(screen.getByText(translations.en['auth.welcomeBack'])).toBeInTheDocument();expect(screen.queryByText(translations.en['auth.previewWorkspace'])).not.toBeInTheDocument();
  fireEvent.click(screen.getByText('Back'));expect(screen.getByText(translations.en['auth.previewWorkspace'])).toBeInTheDocument();
 });
+test('intended creator signup keeps every role and real inputs with a single compact selected cue',()=>{
+ language.locale='en';
+ mount('/auth?mode=signup&role=creator&next=%2Fpromopush%2Fcreator');
+ expect(document.querySelector('.auth-intended-compact')).toBeInTheDocument();
+ const group=screen.getByRole('group',{name:translations.en['auth.chooseRole']});
+ expect(group.querySelectorAll('button')).toHaveLength(7);
+ const creator=screen.getByRole('button',{name:/Creator/});
+ expect(creator).toHaveAttribute('aria-pressed','true');
+ expect(screen.getByText('Create and share culture.')).toBeVisible();
+ fireEvent.click(screen.getByRole('button',{name:/Merchant/}));
+ expect(screen.getByText('Connect offers with customers.')).toBeVisible();
+ expect(screen.getByRole('button',{name:/Merchant/})).toHaveAttribute('aria-pressed','true');
+ expect(screen.getByLabelText(translations.en['auth.name'])).toBeInTheDocument();
+ expect(screen.getByLabelText(translations.en['auth.email'])).toBeInTheDocument();
+ expect(screen.getByRole('link',{name:translations.en['installedWelcome.terms']})).toHaveAttribute('href','/terms');
+ expect(screen.getByRole('link',{name:translations.en['installedWelcome.privacy']})).toHaveAttribute('href','/privacy');
+ fireEvent.click(screen.getByRole('button',{name:translations.en['auth.usePersonal']}));
+ expect(document.querySelector('.auth-intended-compact')).toBeNull();
+});
+test('explicit business login does not compact its handoff',()=>{
+ language.locale='en';
+ mount('/auth?mode=login&role=host');
+ expect(document.querySelector('.auth-intended-compact')).toBeNull();
+});

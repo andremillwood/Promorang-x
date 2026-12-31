@@ -576,7 +576,7 @@ function getBaseTemplate({ title, preheader, content, ctaUrl, ctaText, footerNot
 /**
  * Send an email using Resend (supports html or React component)
  */
-async function sendEmail({ to, subject, html, react, text, replyTo, tags, userId, emailType, metadata }) {
+async function sendEmail({ to, subject, html, react, text, replyTo, tags, userId, emailType, metadata, redactFailureDetails = false, requireProviderAcceptance = false }) {
   try {
     const recipients = Array.isArray(to) ? to : [to];
     const supabase = getBackendSupabase();
@@ -605,8 +605,19 @@ async function sendEmail({ to, subject, html, react, text, replyTo, tags, userId
     });
 
     if (error) {
+      if (redactFailureDetails) {
+        console.error('Resend email request rejected.');
+        return { success: false, error: 'Email request rejected.' };
+      }
       console.error('Resend email error:', error);
       return { success: false, error: error.message };
+    }
+
+    // Opt-in for public contact: an empty or synthetic receipt must not create
+    // a misleading "sent" activity or successful HTTP response.
+    if (requireProviderAcceptance && (typeof data?.id !== 'string' ||
+        !data.id.trim() || data.id.startsWith('mock-email-id-'))) {
+      return { success: false, error: 'Email provider acceptance was not confirmed.' };
     }
 
     console.log('Email sent successfully:', data?.id, 'to:', resolvedRecipients.join(', '));
@@ -623,6 +634,10 @@ async function sendEmail({ to, subject, html, react, text, replyTo, tags, userId
     });
     return { success: true, messageId: data?.id };
   } catch (err) {
+    if (redactFailureDetails) {
+      console.error('Email request failed.');
+      return { success: false, error: 'Email request failed.' };
+    }
     console.error('Failed to send email:', err);
     return { success: false, error: err.message };
   }

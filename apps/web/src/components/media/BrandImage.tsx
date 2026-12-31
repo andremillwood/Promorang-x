@@ -5,10 +5,10 @@ import "./BrandImage.css";
 
 type Props=Omit<ImgHTMLAttributes<HTMLImageElement>,"src"|"srcSet"|"onError"> & BrandImageContext & {src?:string|null;labelClassName?:string};
 /** The parent provides the media frame. A small label distinguishes illustrative art. */
-export function BrandImage({src,category,title,description,kind,selectionKey,alt="",loading="lazy",decoding="async",sizes="(max-width: 640px) 100vw, 50vw",style,labelClassName="",...props}:Props) {
+export function BrandImage({src,category,title,description,kind,selectionKey,preferredVariants,alt="",loading="lazy",decoding="async",sizes="(max-width: 640px) 100vw, 50vw",style,labelClassName="",...props}:Props) {
   const localizedText = useLocalizedText();
  const [failed,setFailed]=useState<string[]>([]);
- const placeholder=brandPlaceholder({category,title,description,kind,selectionKey});
+ const placeholder=brandPlaceholder({category,title,description,kind,selectionKey,preferredVariants});
  const uploaded=usableArtwork(src);
  const illustrative=!uploaded || failed.includes(uploaded);
  const current=illustrative ? placeholder.src : uploaded;

@@ -1,4 +1,5 @@
 import { trackBusinessStep } from "@/lib/business-growth";
+import { businessIntakeCopy } from "@/i18n/business-intake-copy";
 import { interfaceClarityCopy, outcomeLabel } from "@/i18n/interface-clarity-copy";
 import { commercialText } from "@/i18n/commercial-presentation";
 import { useI18n } from "@/i18n/I18nContext";
@@ -34,6 +35,7 @@ type Step = "outcome" | "business" | "success" | "context" | "recommendation";
 export function BusinessOutcomeNavigator() {
   const { t, locale } = useI18n();
   const clarity = interfaceClarityCopy(locale);
+  const concise = businessIntakeCopy[locale] || businessIntakeCopy.en;
   const { user } = useAuth();
   const { city } = useMarket();
   const [params, setParams] = useSearchParams();
@@ -136,7 +138,7 @@ export function BusinessOutcomeNavigator() {
             {BUSINESS_OUTCOMES.map((item) => (
               <button key={item.id} type="button" onClick={() => { setOutcomeId(item.id); setStep("business"); }} className="marketing-outcome-row group text-left">
                 <h3 className="font-bold">{outcomeLabel(clarity, item.id, commercialText(item.title, t))}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/45">{commercialText(item.description, t)}</p>
+                <p className="mt-3 text-sm leading-6 text-white/45">{concise.outcomes[item.id]}</p>
                 <ArrowRight aria-hidden="true" className="h-5 w-5" />
               </button>
             ))}
@@ -153,7 +155,7 @@ export function BusinessOutcomeNavigator() {
             {BUSINESS_TYPES.map((item) => (
               <button key={item.id} type="button" onClick={() => { setBusinessType(item.id); setStep("success"); }} className="clarity-choice p-4 text-left">
                 <h3 className="font-serif text-xl font-bold">{commercialText(item.title, t)}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/45">{commercialText(item.description, t)}</p>
+                <p className="mt-2 text-sm leading-6 text-white/45">{concise.types[item.id]}</p>
               </button>
             ))}
           </div>
@@ -164,7 +166,7 @@ export function BusinessOutcomeNavigator() {
         <section>
           <button onClick={() => setStep("business")} className="clarity-back inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeft className="h-4 w-4" /> {t("commercial.change.business.context.199")}</button>
           <h2 data-step-heading tabIndex={-1} className="max-w-3xl font-serif text-4xl font-bold">{t("commercial.what.would.actually.prove.this.worked.200")}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">{t("commercial.choose.the.closest.measurable.customer.action.this.keeps.201")}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">{concise.success}</p>
           <div className="clarity-step-choices mt-5 sm:grid-cols-2">
             {actions.map((item) => (
               <button key={item.id} type="button" onClick={() => { setSuccessAction(item.id); setStep("context"); }} className="clarity-choice flex items-center justify-between gap-3 p-4 text-left">
@@ -178,8 +180,8 @@ export function BusinessOutcomeNavigator() {
       {step === "context" && outcome && successAction && (
         <section>
           <button onClick={() => setStep("success")} className="clarity-back inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeft className="h-4 w-4" /> {t("commercial.change.success.action.202")}</button>
-          <h2 data-step-heading tabIndex={-1} className="max-w-3xl font-serif text-4xl font-bold">{t("commercial.give.promorang.enough.context.to.shape.the.route.203")}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">{t("commercial.these.are.planning.inputs.not.promises.you.can.204")}</p>
+          <h2 data-step-heading tabIndex={-1} className="max-w-3xl font-serif text-4xl font-bold">{concise.context}</h2>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">{concise.contextNote}</p>
           <div className="marketing-business-fields mt-8 grid gap-5 md:grid-cols-2">
             <label className="text-xs font-black uppercase tracking-[0.12em] text-white/45">{t("commercial.target.205")} {" "}<span className="font-normal normal-case tracking-normal text-white/30">{t("commercial.optional.206")}</span><input type="number" min="1" value={target} onChange={(e) => setTarget(e.target.value)} placeholder={selectedSuccess ? t("commercial.exampleTarget", { unit: commercialText(selectedSuccess.unit, t) }) : t("commercial.exampleNumber")} className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-black/35 px-4 text-sm font-medium normal-case tracking-normal text-white outline-none focus:border-orange-400/50" /></label>
             <label className="text-xs font-black uppercase tracking-[0.12em] text-white/45">{t("commercial.timeframe.207")}<input value={timeframe} onChange={(e) => setTimeframe(e.target.value)} placeholder={t("commercial.e.g.next.30.days.208")} className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-black/35 px-4 text-sm font-medium normal-case tracking-normal text-white outline-none focus:border-orange-400/50" /></label>
@@ -202,7 +204,7 @@ export function BusinessOutcomeNavigator() {
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {programme.path.map((item, index) => <div key={item} className="clarity-plan-step py-3"><span className="text-[10px] font-black text-orange-300">0{index + 1}</span><p className="mt-2 text-sm font-bold">{commercialText(item, t)}</p></div>)}
               </div>
-              <p className="mt-6 max-w-2xl text-xs leading-6 text-white/35">{t("commercial.this.is.a.recommended.route.not.a.promised.217")}</p>
+              <p className="mt-6 max-w-2xl text-xs leading-6 text-white/35">{concise.recommendationNote}</p>
             </div>
             <aside className="rounded-[1.8rem] border border-orange-300/20 bg-orange-300/[0.06] p-6">
               <Compass className="h-6 w-6 text-orange-300" />

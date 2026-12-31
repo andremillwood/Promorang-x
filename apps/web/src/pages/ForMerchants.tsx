@@ -1,6 +1,7 @@
 import { useLocalizedText as useGrowthText, useI18n } from "@/i18n/I18nContext";
 import { studioCopy } from "@/i18n/studio-copy";
 import { commercialText } from "@/i18n/commercial-presentation";
+import { stakeholderCaptureCopy } from "@/i18n/stakeholder-capture-copy";
 import { commercialRoleCopy } from "@/i18n/commercial-role-copy";
 import { seoText } from "@/i18n/seo-copy";
 import { Link, useSearchParams } from "react-router-dom";
@@ -19,10 +20,12 @@ export default function ForMerchants() {
   const answers = readMerchantDemand(searchParams);
   const demand = answers ? buildMerchantDemandOpening(answers) : null;
   const registerHref = merchantAuthHref(user, "/dashboard/venues/add");
+  const claimCopy=stakeholderCaptureCopy[locale]||stakeholderCaptureCopy.en;
   const claim = claimVenue ? {
-    href: `${registerHref}${registerHref.includes("?") ? "&" : "?"}name=${encodeURIComponent(claimVenue)}`,
-    label: t("commercial.claim.this.place.97"),
-    title:claimVenue,description:t("commercial.claim.the.place.to.manage.how.it.appears.96")
+    href: "/contact?service=venue-claim",
+    state:{venueReviewName:claimVenue.trim().slice(0,120)},
+    label: claimCopy.label,
+    title:claimVenue,description:claimCopy.description
   } : undefined;
   return <CommercialRoleLanding role="merchant"
     seoTitle={claimVenue ? t("commercial.placeSeo",{place:claimVenue}) : seoText("merchantsTitle")}
@@ -34,7 +37,7 @@ export default function ForMerchants() {
       {href:"/merchant/acquisition",label:growthT("growth.open-acquisition-desk")},
     ]}
     context={<>
-
+      {claimVenue&&<Link className="compact-business-more" to="/discover/venues">{claimCopy.browse}</Link>}
       {demand && <div className="compact-business-context"><h2>{t("commercial.your.saved.demand.brief.98")}</h2><p>{commercialText(demand.window,t)}</p><p>{commercialText(demand.when,t)===demand.when ? t("commercial.merchantPreview.capacity",{window:commercialText(demand.window,t)}) : commercialText(demand.when,t)}</p><p>{commercialText(demand.who,t)}</p></div>}
     </>}
     cardLinks={<>

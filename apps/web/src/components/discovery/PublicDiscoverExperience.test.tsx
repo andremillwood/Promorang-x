@@ -4,13 +4,13 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { PublicMobileNavigation } from "@/components/navigation/PublicMobileNavigation";
 import { I18nProvider } from "@/i18n/I18nContext";
-import { PublicDiscoverExperience } from "./PublicDiscoverExperience";
+import { PublicDiscoverExperience, discoverMomentArtwork } from "./PublicDiscoverExperience";
 
 const data = vi.hoisted(() => ({
   state: "success", retry: vi.fn(),
   moments: [
-    { id: "event-1", slug: "music-night", title: "Jazz night", category: "music", location: "Kingston", venue_name: "Sample Venue", starts_at: "2030-01-02T20:00:00Z", timezone: "America/Jamaica", schedule_precision: "date", lifecycle: "upcoming", content_origin: "imported", reward: "Unverified reward" },
-    { id: "event-2", slug: "food-market", title: "Food market", category: "food", location: "Kingston", venue_name: "Sample Hall", starts_at: "2030-01-03T20:00:00Z", timezone: "America/Jamaica", schedule_precision: "exact", lifecycle: "upcoming", content_origin: "stakeholder_created" },
+    { id: "event-1", slug: "music-night", title: "Jazz night", image_url: null, banner_image_url: null, category: "music", location: "Kingston", venue_name: "Sample Venue", starts_at: "2030-01-02T20:00:00Z", timezone: "America/Jamaica", schedule_precision: "date", lifecycle: "upcoming", content_origin: "imported", reward: "Unverified reward" },
+    { id: "event-2", slug: "food-market", title: "Food market", image_url: "/official-flyer.webp", banner_image_url: null, category: "food", location: "Kingston", venue_name: "Sample Hall", starts_at: "2030-01-03T20:00:00Z", timezone: "America/Jamaica", schedule_precision: "exact", lifecycle: "upcoming", content_origin: "stakeholder_created" },
   ],
   discoveries: [{ id: "place-1", slug: "food-place", title: "Lunch spot", category: "food", city: "Kingston", country: "Jamaica" }],
 }));
@@ -29,7 +29,6 @@ vi.mock("@/components/discovery/FindOrAskDemandRail", () => ({ FindOrAskDemandRa
 vi.mock("@/components/promorang/DemandSignalObject", () => ({ DemandSignalObject: () => null }));
 vi.mock("@/components/promorang/TasteCalibration", () => ({ TasteCalibration: () => null }));
 vi.mock("@/components/marketing/EditorialWorldRail", () => ({ EditorialWorldRail: () => null }));
-vi.mock("@/components/media/BrandImage", () => ({ BrandImage: () => <span>Illustrative image</span> }));
 vi.mock("@/components/SEO", () => ({ default: () => null }));
 function NavigationProbe() { const location=useLocation(), navigate=useNavigate(); return <><span data-testid="current-url">{location.pathname+location.search}</span><button type="button" onClick={() => navigate(-1)}>Test back</button><PublicMobileNavigation /></>; }
 function view(path = "/discover", locale = "en") {
@@ -128,4 +127,55 @@ it.each(["perks", "offers"])("preserves offer deep-link alias %s and bottom nav 
   expect(screen.getByTestId("current-url").textContent).toBe("/discover");
   expect(screen.getByText("Jazz night")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Discover" }).getAttribute("aria-current")).toBe("page");
+});
+
+it("omits passive empty result sections and keeps real collection links and direct tabs", () => {
+  view();
+  expect(screen.queryByRole("heading", {name:"Offers"})).toBeNull();
+  expect(screen.queryByRole("heading", {name:"Questions"})).toBeNull();
+  expect(screen.getByRole("navigation", {name:"Browse by category"}).querySelector('a[href="/discover/venues"]')).toBeNull();
+  expect(screen.getByRole("navigation", {name:"Browse by category"}).querySelector('a[href="/music"]')).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name:"Offers"}));
+  expect(screen.getByRole("status")).toBeTruthy();
+  expect(screen.queryByText("Jazz night")).toBeNull();
+});
+it("shows an approved category illustration for missing artwork, prioritizes the actual supplied flyer and labels fallback truthfully", () => {
+  view();
+  const jazz = screen.getByText("Jazz night").closest("a")!;
+  const official = screen.getByText("Food market").closest("a")!;
+  expect(jazz.querySelector(".discover-event-art img")).toHaveAttribute("data-image-source","illustrative");
+  expect(jazz.querySelector("img")).toHaveAttribute("data-image-category","nightlife");
+  expect(jazz.querySelector("img")).toHaveAttribute("srcset");
+  expect(within(jazz).getByText("Illustrative image")).toBeTruthy();
+  expect(official.querySelector(".discover-event-art img")).toHaveAttribute("data-image-source","uploaded");
+  expect(official.querySelector("img")).toHaveAttribute("src","/official-flyer.webp");
+  expect(within(official).queryByText("Illustrative image")).toBeNull();
+  fireEvent.error(official.querySelector("img")!);
+  expect(official.querySelector("img")).toHaveAttribute("data-image-source","illustrative");
+  expect(within(official).getByText("Illustrative image")).toBeTruthy();
+});
+it("uses a supplied banner if a regular event image is absent", () => {
+  const original = data.moments;
+  try {
+    data.moments = original.map(moment => ({...moment, image_url: null, banner_image_url: "/source-banner.webp"}));
+    view("/discover?tab=moments");
+    const event = screen.getByText("Jazz night").closest("a")!;
+    expect(event.querySelector("img")).toHaveAttribute("src","/source-banner.webp");
+    expect(within(event).queryByText("Illustrative image")).toBeNull();
+  } finally { data.moments=original; }
+});
+it("uses relevant existing art pools for aquatic, gospel, dance and family contexts without affecting other surfaces",()=>{
+  expect(discoverMomentArtwork({title:"Open Water Swim",category:"Sport",description:"Aquatic competition"})).toEqual({category:"outdoors",preferredVariants:[2,8,10]});
+  expect(discoverMomentArtwork({title:"Genesis Praise Fest",category:"music",description:"Gospel worship"})).toEqual({category:"nightlife",preferredVariants:[6]});
+  expect(discoverMomentArtwork({title:"Talent Hunt",category:"Arts & Culture",description:"Youth Performing and visual arts"})).toEqual({category:"arts",preferredVariants:[3,5,7,8]});
+  expect(discoverMomentArtwork({title:"Kiddies Village Concert",category:"Family & Culture",description:"Family event"})).toEqual({category:"community",preferredVariants:[3,8]});
+  expect(discoverMomentArtwork({title:"Food market",category:"food",description:"Food and party snacks"})).toEqual({category:"dining"});
+});
+it("lists all matching actual event records rather than silently restricting a selected result type", () => {
+  const original = data.moments;
+  try {
+    data.moments = Array.from({length: 7}, (_,i) => ({...original[0],id:`evt-${i}`,slug:`event-${i}`,title:`Jazz event ${i}`}));
+    view("/discover?tab=moments");
+    expect(screen.getByText("Jazz event 6").closest("a")?.getAttribute("href")).toBe("/moments/event-6");
+  } finally { data.moments=original; }
 });

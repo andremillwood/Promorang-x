@@ -1,0 +1,146 @@
+/* Public marketing and service pages only. Campaign storytelling is distinct
+   from application/intake UI; truthful content, usable fields and direct actions
+   take precedence over decorative containers. */
+.editorial-about .public-product-wrap{gap:clamp(32px,5vw,76px)}
+.editorial-about .public-product-hero{align-items:stretch}
+.editorial-about .public-product-hero>div{align-self:center}
+.editorial-about .public-product-hero h1{max-width:12ch;font-size:clamp(2.65rem,6.1vw,6rem);line-height:1.02}
+.editorial-about .public-product-hero figure{border-radius:2px;aspect-ratio:1.2}
+.editorial-about .conversion-story{background:transparent;border-block:1px solid var(--pr-line);padding-block:clamp(22px,4vw,54px)}
+.editorial-about .conversion-story h2{max-width:17ch;font-size:clamp(1.9rem,4vw,3.7rem);line-height:1.06}
+.editorial-about .conversion-role-grid{gap:0;border-top:1px solid var(--pr-line)}
+.editorial-about .conversion-role-grid>a{display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--pr-line);border-radius:0;min-height:68px;background:transparent;padding:16px 0}
+.editorial-about .conversion-role-grid>a>span{flex:1}
+.editorial-about .conversion-role-grid>a>svg:last-child{color:var(--pr-muted)}
+.editorial-about .conversion-role-grid>a:hover{color:var(--pr-accent)}
+.editorial-about .conversion-disclosures{gap:16px}
+.editorial-about .conversion-disclosures details{border:0;border-block:1px solid var(--pr-line);border-radius:0;background:transparent;padding-inline:0}
+.editorial-about .conversion-social{padding-block:10px}
+.editorial-about .conversion-social h2{font-size:1.1rem}
+.editorial-pricing .conversion-pricing-header{display:grid;justify-items:start;gap:6px;padding-bottom:clamp(6px,2vw,20px)}
+.editorial-pricing .conversion-pricing-header h1{font-size:clamp(2.7rem,5.8vw,5rem);line-height:1.03;margin-bottom:6px}
+.editorial-pricing .conversion-pricing-header .public-product-primary{margin:10px 0 0}
+.editorial-pricing .conversion-pricing-header .public-product-secondary{min-height:44px}
+.editorial-pricing #business-tools>div{display:block}
+.editorial-pricing #business-tools>div>div{background:transparent;border:0;border-bottom:1px solid var(--pr-line);border-radius:0;padding:21px 0;gap:10px}
+.editorial-pricing #business-tools h2{border-bottom:1px solid var(--pr-line);padding-bottom:14px}
+.editorial-pricing #business-tools>div>div h3{font-size:clamp(1.2rem,2.5vw,1.75rem)}
+.editorial-pricing #business-tools>div>div ul{display:flex;gap:2px 16px}
+.editorial-pricing #business-tools>div>div li{min-width:0}
+.editorial-pricing #business-tools>div>div a{font-weight:650}
+.editorial-pricing .conversion-money-grid{grid-template-columns:1fr;gap:0;border-top:1px solid var(--pr-line)}
+.editorial-pricing .conversion-money-grid>article{display:grid;grid-template-columns:28px minmax(0,1fr);border:0;border-bottom:1px solid var(--pr-line);border-radius:0;background:transparent;align-items:center;padding:16px 0}
+.editorial-pricing .conversion-money-grid>article p{grid-column:2}
+.editorial-contact .public-product-wrap{gap:clamp(20px,3vw,36px)}
+.editorial-contact .conversion-contact-header h1{font-size:clamp(2.5rem,5.5vw,4.6rem);line-height:1.04}
+.editorial-contact .conversion-contact-card{background:transparent;border:0;border-top:2px solid var(--pr-ink);border-radius:0;padding:22px 0}
+.editorial-contact .conversion-contact-card :is(input,select,textarea){border-radius:6px;border-color:color-mix(in srgb,var(--pr-muted) 72%,var(--pr-canvas));background:var(--pr-surface)}
+.editorial-contact .conversion-contact-aside{border-top:2px solid var(--pr-line);gap:0}
+.editorial-contact .conversion-contact-aside a{color:var(--pr-accent);min-height:44px}
+.editorial-contact .conversion-contact-aside>div:last-child{border-bottom:none}
+.editorial-business .marketing-outcome-navigator .marketing-outcome-list{gap:0;border-top:1px solid var(--pr-line)}
+.editorial-business.business-clarity .marketing-outcome-navigator button.marketing-outcome-row{border:0;border-bottom:1px solid var(--pr-line);border-radius:0;background:transparent;padding:14px 2px}
+.editorial-business.business-clarity .marketing-outcome-navigator button.marketing-outcome-row:hover{background:var(--pr-surface);color:var(--pr-accent)}
+.editorial-help .service-detail,.editorial-career .service-detail{border:0;border-bottom:1px solid var(--pp-line);border-radius:0;background:transparent}
+.editorial-help .service-list{gap:0;border-top:2px solid var(--pp-line)}
+.editorial-help .service-detail summary,.editorial-help .service-faq-toggle,.editorial-career .service-detail summary{padding-inline:0}
+.editorial-help .service-detail-body,.editorial-career .service-detail-body{padding-inline:0}
+.editorial-help .service-heading h1{font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.06}
+.editorial-help .service-help-grid{gap:clamp(32px,5vw,70px)}
+.editorial-career .service-role{border-top:2px solid var(--pp-line);padding-top:22px}
+.editorial-career .service-role-note{margin-bottom:0}
+.editorial-career .service-form{background:transparent;border:0;border-top:2px solid var(--pp-ink);border-radius:0;padding:22px 0 0}
+.editorial-career .service-form :is(input,textarea){border-radius:6px;background:var(--pp-surface)}
+.editorial-career .service-role h1{font-size:clamp(2.5rem,5vw,4.6rem);line-height:1.04}
+.editorial-career .service-role-links{border-bottom:1px solid var(--pp-line)}
+.editorial-push .pp-hero h1{font-size:clamp(2.65rem,6.1vw,5.8rem);line-height:1.04;max-width:13ch}
+.editorial-push .pp-promotion-photo{border-radius:2px;aspect-ratio:1.25}
+.editorial-push .pp-context-strip{background:transparent;border:0;border-block:1px solid var(--pp-line);border-radius:0;padding:18px 0}
+.editorial-push .pp-routes,.editorial-push .pp-steps{gap:0}
+.editorial-push .pp-routes li,.editorial-push .pp-steps li{background:transparent;border:0;border-bottom:1px solid var(--pp-line);border-radius:0;padding:20px 0}
+.editorial-push .pp-steps li::before{border:0;border-radius:0;height:auto;width:auto;display:block;color:var(--pp-accent);font-size:1.5rem}
+.editorial-push .pp-note{border-top:1px solid var(--pp-line)}
+.editorial-push .pp-section>h2{font-size:clamp(1.65rem,3.5vw,2.7rem)}
+.editorial-developer .developer-intro h1{font-size:clamp(2.65rem,5.5vw,5.1rem);line-height:1.04;max-width:13ch}
+.editorial-developer .developer-terminal{border-radius:4px;background:#151a20;color:#fff;border-color:#4e5963;gap:10px}
+.editorial-developer .developer-terminal p{color:#cfdae5}
+.editorial-developer .developer-terminal code{background:#0c1116;border:0;border-radius:4px;color:#f4e7d9}
+.editorial-developer .developer-tools{gap:0;border-top:1px solid var(--pr-line)}
+.editorial-developer .developer-tools>article{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px 14px;background:transparent;border:0;border-bottom:1px solid var(--pr-line);border-radius:0;padding:18px 0}
+.editorial-developer .developer-tools>article>svg{grid-row:1/3}
+.editorial-developer .developer-tools>article :is(h3,p,code,a){grid-column:2}
+.editorial-developer .developer-tools>article code{border:0;background:var(--pr-surface);padding:7px 10px;border-radius:4px}
+.editorial-knowledge .pp-guide-header h1{font-size:clamp(2.3rem,5vw,4.35rem);line-height:1.07}
+.editorial-knowledge .pp-guide-intro{background:transparent;border:0;border-block:1px solid var(--pp-line);border-radius:0;padding-inline:0}
+.editorial-knowledge .pp-guide-list{gap:0;border-top:1px solid var(--pp-line)}
+.editorial-knowledge .pp-guide-list>a{border:0;border-bottom:1px solid var(--pp-line);background:transparent;border-radius:0;padding:16px 0}
+.editorial-knowledge .pp-guide-list>a:hover h2{color:var(--pp-accent)}
+.editorial-knowledge .pp-guide-steps{gap:0;border-top:1px solid var(--pp-line)}
+.editorial-knowledge .pp-guide-steps li{border:0;border-bottom:1px solid var(--pp-line);background:transparent;border-radius:0;padding:16px 0}
+.editorial-knowledge .pp-guide-article{max-width:76ch}
+@media(min-width:800px){
+ .editorial-about .public-product-hero{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(36px,5vw,72px)}
+ .editorial-about .conversion-role-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,60px)}
+ .editorial-pricing .conversion-pricing-header{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .editorial-pricing .conversion-pricing-header h1,.editorial-pricing .conversion-pricing-header p{grid-column:1}
+ .editorial-pricing .conversion-pricing-header .public-product-primary{grid-column:2;grid-row:1;align-self:end}
+ .editorial-pricing .conversion-pricing-header .public-product-secondary{grid-column:2;grid-row:2}
+ .editorial-pricing #business-tools>div>div{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,4vw,54px);align-items:center}
+ .editorial-pricing .conversion-money-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+ .editorial-pricing .conversion-money-grid>article{align-content:start}
+ .editorial-contact .conversion-contact-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(40px,7vw,100px)}
+ .editorial-career .service-career-grid{gap:clamp(40px,8vw,110px)}
+ .editorial-push .pp-routes{column-gap:40px}
+ .editorial-push .pp-steps{gap:30px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .editorial-developer .developer-tools{grid-template-columns:1fr}
+ .editorial-developer .developer-tools>article{grid-template-columns:40px minmax(0,.7fr) minmax(0,1.3fr);align-items:center;gap:8px 18px}
+ .editorial-developer .developer-tools>article>svg{grid-row:1/3}
+ .editorial-developer .developer-tools>article>p:not(.developer-status){grid-column:3;grid-row:1}
+ .editorial-developer .developer-tools>article>code{grid-column:3;grid-row:2}
+ .editorial-developer .developer-tools>article>a{grid-column:3;grid-row:3;justify-self:start}
+ .editorial-knowledge .pp-guide-list{column-gap:48px}
+}
+@media(max-width:799px){
+ .editorial-about .public-product-hero figure{aspect-ratio:1.36}
+ .editorial-about .conversion-role-grid{grid-template-columns:1fr}
+ .editorial-push .pp-promotion-photo{aspect-ratio:1.5}
+ .editorial-career .service-role{padding-top:12px}
+ .editorial-career .service-form{padding-top:18px}
+ .editorial-career .service-role h1{font-size:clamp(2rem,8vw,3rem)}
+}
+.editorial-career .service-role-photo{margin:24px 0 0;position:relative;overflow:hidden;max-width:560px;aspect-ratio:1.65}
+.editorial-career .service-role-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.editorial-career .service-role-photo figcaption{position:absolute;bottom:8px;right:8px;background:#121212e0;color:#fff;padding:5px 8px;border-radius:3px;font-size:.68rem}
+@media(max-width:799px){.editorial-career .service-role-photo{display:none}}
+/* Concise destinations: input-ready, rather than a second landing page. */
+.editorial-contact .public-product-wrap{gap:14px}
+.editorial-contact .conversion-contact-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.editorial-contact .conversion-contact-header h1{margin:0;font-size:clamp(2.1rem,4.8vw,4rem)}
+.editorial-contact .conversion-contact-header .public-product-secondary{margin:0;min-height:44px}
+.editorial-contact .conversion-contact-card{padding-block:12px}
+.editorial-contact .conversion-contact-card form{gap:10px}
+.editorial-contact .conversion-contact-card textarea.contact-message-input{min-height:92px}
+.editorial-contact .conversion-contact-aside>div{padding-block:10px}
+.editorial-business.conversion-business-v3 .pp-business-header{padding-block:16px 0}
+.editorial-business .pp-business-header h1{font-size:clamp(1.65rem,3.3vw,2.6rem);line-height:1.1}
+.editorial-business .pp-business-header .pp-planning-note{margin-top:5px}
+.editorial-business.conversion-business-v3 .clarity-nav-intake{padding-block:6px 20px}
+.editorial-business .clarity-intake-progress{margin-bottom:12px!important}
+.editorial-business .marketing-outcome-navigator .marketing-outcome-list{margin-top:8px}
+.editorial-business.business-clarity .marketing-outcome-navigator button.marketing-outcome-row{padding-block:10px;min-height:54px}
+.editorial-business .marketing-outcome-row p,.editorial-business .clarity-choice p{margin-top:3px;font-size:.82rem;line-height:1.45}
+.editorial-business .clarity-step-choices{margin-top:10px}
+.editorial-business .clarity-step-choices .clarity-choice{padding:10px 0;min-height:54px}
+.editorial-career .service-form p{font-size:.83rem;line-height:1.45}
+.editorial-career .service-form-fields{margin-block:10px;gap:10px}
+.editorial-career .service-form-fields textarea{min-height:64px}
+.editorial-knowledge .pp-guide-list>a{min-height:51px;padding-block:10px}
+.editorial-knowledge .pp-guide-list h2{font-size:clamp(1rem,1.6vw,1.25rem);line-height:1.3}
+.editorial-help .service-search{margin-top:10px}
+@media(max-width:799px){
+ .editorial-contact .conversion-contact-card :is(input,select){min-height:44px}
+ .editorial-contact .conversion-contact-card textarea.contact-message-input{min-height:82px}
+ .editorial-contact .conversion-contact-card label{font-size:.82rem}
+ .editorial-contact .conversion-contact-card form .space-y-2>:not([hidden])~:not([hidden]){margin-top:3px}
+ .editorial-career .service-role h1{font-size:clamp(1.8rem,7vw,2.5rem)}
+}

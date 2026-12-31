@@ -76,3 +76,69 @@ html.dark .compact-business{--cr-bg:#11100e;--cr-surface:#24201c;--cr-ink:#f7f2e
 .compact-business[data-commercial-role] .compact-business-feature .compact-business-primary{background:var(--pr-action);color:var(--pr-onAction);font-size:.95rem;min-height:48px;max-width:100%;margin-top:8px;border-radius:10px}
 .compact-business[data-commercial-role] .compact-business-feature figure{aspect-ratio:1.65;min-height:0;border-radius:12px}
 @media(max-width:640px){.compact-business[data-commercial-role] .compact-business-feature{grid-template-columns:minmax(0,1fr);padding:14px;gap:12px}}
+
+/* Public commercial acquisition, not the venue claim/demand workflow or tools. */
+.compact-business[data-commercial-role] .commercial-role-contextual{display:grid;gap:24px;grid-column:1/-1;min-width:0}
+.commercial-role-editorial.compact-business[data-commercial-role] .compact-business-wrap{gap:clamp(28px,4.5vw,58px);padding-top:clamp(24px,4vw,52px)}
+.commercial-role-editorial .commercial-role-hero{display:grid;gap:12px;grid-column:1/-1;min-width:0;align-items:center}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero h1{font-family:var(--promorang-font-ui);font-size:clamp(.8rem,1.2vw,1rem);line-height:1.4;color:var(--cr-accent);letter-spacing:normal;font-weight:750;margin:0 0 12px}
+.commercial-role-editorial .commercial-role-hero p.commercial-role-headline{font-family:var(--promorang-font-display);font-weight:800;font-size:clamp(2.5rem,5.2vw,5.15rem);letter-spacing:-.045em;line-height:.99;color:var(--cr-ink);max-width:14ch;margin-bottom:18px;overflow-wrap:break-word}
+.commercial-role-editorial .commercial-role-hero .compact-business-header p:not(.commercial-role-headline){font-size:1rem;line-height:1.5;max-width:45ch}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero .compact-business-feature{display:contents}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero .compact-business-feature-body{padding:0;gap:6px;align-items:flex-start}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero .compact-business-feature h2{font-size:1.12rem}
+.commercial-role-editorial .commercial-role-hero .compact-business-feature-body p{max-width:46ch}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero .compact-business-primary{width:fit-content;min-width:0;border-radius:4px;padding-inline:18px}
+.commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero figure{aspect-ratio:1.33;border-radius:3px;align-items:flex-end;justify-content:flex-end}
+.commercial-role-editorial .commercial-role-hero figcaption{margin:8px;border-radius:2px;font-size:.68rem}
+.commercial-role-editorial .compact-business-quick{border-top:1px solid var(--cr-line);padding-top:22px}
+.commercial-role-editorial .compact-business-quick h2,.commercial-role-editorial .compact-business-demand h2{font-size:clamp(1.6rem,2.4vw,2.3rem)}
+.commercial-role-editorial .compact-business-quick ul{display:flex;flex-direction:column;gap:0}
+.commercial-role-editorial .compact-business-quick li a{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:48px;padding:12px 0;border:0;background:transparent;border-radius:0;border-bottom:1px solid var(--cr-line);font-size:1rem}
+.commercial-role-editorial .compact-business-quick li a svg{width:21px}
+.commercial-role-editorial .compact-business-demand{border-top:1px solid var(--cr-line);padding-top:22px!important}
+.commercial-role-editorial .compact-business-demand-state article{border-bottom:1px solid var(--cr-line)}
+.commercial-role-editorial .compact-business-disclosure{padding-top:4px!important}
+.commercial-role-editorial .compact-business-disclosure summary{font-size:1rem}
+@media(min-width:850px){
+  .commercial-role-editorial .commercial-role-hero{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:clamp(24px,4vw,60px);row-gap:18px}
+  .commercial-role-editorial .commercial-role-hero .compact-business-header{grid-column:1;grid-row:1;align-self:end}
+  .commercial-role-editorial .commercial-role-hero .compact-business-feature-body{grid-column:1;grid-row:2;align-self:start}
+  .commercial-role-editorial .commercial-role-hero figure{grid-column:2;grid-row:1/span 2}
+}
+@media(max-width:849px){
+  .commercial-role-editorial .commercial-role-hero .compact-business-header{grid-column:1}
+  .commercial-role-editorial.compact-business[data-commercial-role] .commercial-role-hero figure{aspect-ratio:1.5;margin-top:8px}
+}
+@media(max-width:520px){
+  .commercial-role-editorial .commercial-role-hero .compact-business-primary{width:100%!important}
+  .commercial-role-editorial .compact-business-quick,.commercial-role-editorial .compact-business-demand{padding-top:18px!important}
+}
+.commercial-role-editorial .experience-preview--fixed{border:0;background:transparent;padding:0}
+
+/* Public role entry only. Venue-review/demand context remains unchanged. */
+.commercial-role-minimal.compact-business[data-commercial-role] .compact-business-wrap{gap:clamp(22px,3.2vw,42px)}
+.commercial-role-minimal .commercial-role-hero{gap:12px}
+.commercial-role-minimal.compact-business[data-commercial-role] .commercial-role-hero h1{margin-bottom:8px}
+.commercial-role-minimal .commercial-role-hero p.commercial-role-headline{margin-bottom:12px}
+.commercial-role-minimal.compact-business[data-commercial-role] .commercial-role-hero figure{aspect-ratio:1.46}
+.commercial-role-minimal.compact-business[data-commercial-role] .commercial-role-hero .compact-business-primary{margin-top:0}
+.commercial-role-minimal .compact-business-quick,.commercial-role-minimal .compact-business-demand{padding-top:12px!important}
+.commercial-role-minimal .compact-business-quick h2,.commercial-role-minimal .compact-business-demand h2{font-size:clamp(1.15rem,2.1vw,1.5rem)}
+.commercial-role-minimal .compact-business-quick ul{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 15px;margin-top:4px}
+.commercial-role-minimal .compact-business-quick li{flex:0 1 auto;min-width:0}
+.commercial-role-minimal .compact-business-quick li a{gap:6px;border:0;padding:6px 0;font-size:.87rem;min-height:44px}
+.commercial-role-minimal .compact-business-quick li a svg{width:17px}
+.commercial-role-minimal .compact-business-more{min-height:44px}
+.commercial-role-minimal .compact-business-demand .compact-business-location{margin:0 0 6px}
+.commercial-role-minimal .compact-business-demand a{min-height:44px}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-header{margin-bottom:8px}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-header h2{font-size:clamp(1.3rem,2.2vw,2rem)}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-copy h3{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-visual{min-height:0;padding-block:32px 12px}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-device{min-height:0;max-width:240px}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-cover,.commercial-role-minimal .experience-preview--fixed .experience-preview-object,.commercial-role-minimal .experience-preview--fixed .experience-preview-card{min-height:100px;height:100px}
+.commercial-role-minimal .experience-preview--fixed .experience-preview-summary{min-height:0;margin:8px 0}
+.commercial-role-minimal .commercial-role-resources>details{border-top:1px solid var(--cr-line);padding-top:4px;min-width:0}
+.commercial-role-minimal .commercial-role-resources>details>summary{font-size:.92rem}
+@media(max-width:520px){.commercial-role-minimal.compact-business[data-commercial-role] .commercial-role-hero figure{aspect-ratio:1.62}.commercial-role-minimal .compact-business-quick ul{gap:4px 12px}}

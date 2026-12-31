@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Loader2, MapPin, Radio, Users } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import type { FindOrAskDiscoveryRow } from "@/hooks/useFindOrAsk";
 import { useFindOrAskDiscoveries, useSupportFindOrAskDemand, useFindOrAskOutcomes } from "@/hooks/useFindOrAsk";
 import { useI18n } from "@/i18n/I18nContext";
 import { FindOrAskStakeholderResponse } from "@/components/discovery/FindOrAskStakeholderResponse";
@@ -13,7 +14,7 @@ function normalize(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
 }
 
-export function FindOrAskDemandRail({ city, query, showEmpty = false }: { city?: string; query?: string; showEmpty?: boolean }) {
+export function FindOrAskDemandRail({ city, query, showEmpty = false, matches }: { city?: string; query?: string; showEmpty?: boolean; matches?: (row: FindOrAskDiscoveryRow) => boolean }) {
   const localizedText = useLocalizedText();
   const { user } = useAuth();
   const { t, formatNumber, formatDate } = useI18n();
@@ -24,9 +25,9 @@ export function FindOrAskDemandRail({ city, query, showEmpty = false }: { city?:
     const needle = normalize(query || "").trim();
     return (demand.data || [])
       .filter((row) => row.semantic_kind === "demand")
-      .filter((row) => !needle || normalize(`${row.question} ${row.city || ""}`).includes(needle))
+      .filter((row) => matches ? matches(row) : !needle || normalize(`${row.question} ${row.city || ""}`).includes(needle))
       .slice(0, 6);
-  }, [demand.data, query]);
+  }, [demand.data, query, matches]);
 
   if (!rows.length) {
     if (!showEmpty) return null;

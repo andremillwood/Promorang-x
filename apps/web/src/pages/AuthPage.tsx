@@ -13,6 +13,8 @@ import { DEMO_EMAIL_STORAGE_KEY, DemoRole } from "@/lib/demo-session";
 import { captureGrowthAttribution, markPendingSignup, trackGrowthEvent } from "@/lib/marketing-attribution";
 import { trackMetaEvent } from "@/components/MetaPixel";
 import { useI18n } from "@/i18n/I18nContext";
+import { authIntendedCue } from "@/i18n/auth-intended-cue";
+import "./AuthIntendedSignup.css";
 import { localizeLens } from "@/i18n/localize";
 import { isCommercialNext, persistPostAuthNext, roleFromNext, sanitizePostAuthNext } from "@/lib/post-auth-next";
 import { promoCardAimFromNext, writePromoCardAim } from "@/lib/promocard-aim";
@@ -35,7 +37,7 @@ const roleInfo: Record<UserRole, { icon: typeof Users }> = {
 
 const AuthPage = () => {
   const { t: webT } = useI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [selectedRole, setSelectedRole] = useState<UserRole>("participant");
   const [email, setEmail] = useState("");
@@ -79,6 +81,10 @@ const AuthPage = () => {
   });
   const aftrHrsAuth = isAftrHrsAuthIntent(commercialIntent, nextPath);
   const unlockAim = aftrHrsAuth ? null : promoCardAimFromNext(nextPath);
+  // Presentation only, restricted to a stakeholder-intended signup with the
+  // existing role picker. Do not compact offer/unlock, AFTRHRS or login paths.
+  const compactIntendedSignup = mode === "signup" && showRolePicker && !aftrHrsAuth && !returnOffer && !unlockAim && !!intendedLens && !!intendedRole && intendedRole !== "participant";
+  const compactCue = (authIntendedCue[locale] || authIntendedCue.en)[selectedRole];
   const localizedRoleInfo: Record<UserRole, { title: string; description: string }> = {
  promoter:{title:t("activation.promoter"),description:t("activation.promoterDesc")},
     participant: { title: t("auth.participant"), description: t("persona.explorerDesc") },
@@ -309,7 +315,7 @@ const AuthPage = () => {
   const submitting = isLoading || authLoading;
 
   return (
-    <main className="promorang-auth-entry">
+    <main className={`promorang-auth-entry${compactIntendedSignup ? " auth-intended-compact" : ""}`}>
       <div className="auth-entry-form">
         <div className="auth-entry-panel">
           <Link
@@ -321,13 +327,13 @@ const AuthPage = () => {
           </Link>
 
           <div className="auth-entry-brand"><img src="/pwa-192-v2.png" alt="" width={42} height={42} /><span>PROMORANG</span></div>
-          <p className="auth-entry-eyebrow">{t("installedWelcome.authEyebrow")}</p>
+          {!compactIntendedSignup && <p className="auth-entry-eyebrow">{t("installedWelcome.authEyebrow")}</p>}
 
           {/* Header */}
           <h1 ref={authHeading} tabIndex={-1}>
             {returnOffer ? t("growth.confirm-your-identity") : aftrHrsAuth ? AFTRHRS_COPY.authHeadline : mode === "login" ? t("auth.welcomeBack") : t("auth.join")}
           </h1>
-          <p className="auth-entry-description">
+          {!compactIntendedSignup && <p className="auth-entry-description">
             {returnOffer ? t("growth.return-to-your-selected-offer-after-signing-in-review-y") : aftrHrsAuth
               ? AFTRHRS_COPY.authBody
               : mode === "login"
@@ -341,8 +347,8 @@ const AuthPage = () => {
                   : hostReturn
                     ? t("auth.hostReturnSignup")
                     : t("auth.signupCopy")}
-          </p>
-          {intendedLens && intendedRole && intendedRole !== "participant" ? (
+          </p>}
+          {!compactIntendedSignup && intendedLens && intendedRole && intendedRole !== "participant" ? (
             <div className="auth-entry-note mb-5 p-4">
               <p className="text-xs font-black uppercase tracking-[0.18em] text-primary">
                 {t("auth.intendedWorkspace", { role: intendedLens.workspaceLabel })}
@@ -389,9 +395,10 @@ const AuthPage = () => {
             </div>
           )}
           {mode === "signup" && showRolePicker && (
-            <div className="mb-6">
+            <div className={compactIntendedSignup ? "auth-compact-roles" : "mb-6"}>
+              {compactIntendedSignup && <div className="auth-compact-current"><span className="auth-compact-workspace">{t("auth.intendedWorkspace", { role: localizedRoleInfo[selectedRole].title })}</span><p>{compactCue}</p></div>}
               <div className="mb-3 flex items-center justify-between"><Label className="text-sm font-medium">{t("auth.chooseRole")}</Label><button type="button" onClick={() => { setSelectedRole("participant"); setShowRolePicker(false); }} className="min-h-11 text-xs font-black text-primary">{t("auth.usePersonal")}</button></div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className={compactIntendedSignup ? "auth-compact-role-grid" : "grid grid-cols-2 gap-3"} role="group" aria-label={t("auth.chooseRole")}>
                 {(Object.entries(roleInfo) as [UserRole, typeof roleInfo[UserRole]][]).map(
                   ([role, info]) => (
                     <button
@@ -399,12 +406,12 @@ const AuthPage = () => {
                       type="button"
                       onClick={() => setSelectedRole(role)}
                       aria-pressed={selectedRole === role}
-                      className="auth-entry-role-option min-h-[5.5rem] p-3 text-left"
+                      className={compactIntendedSignup?"auth-entry-role-option auth-compact-role-button":"auth-entry-role-option min-h-[5.5rem] p-3 text-left"}
                     >
-                      <info.icon className={`w-5 h-5 mb-2 ${selectedRole === role ? "text-primary" : "text-muted-foreground"
+                      <info.icon aria-hidden="true" className={`w-5 h-5 mb-2 ${selectedRole === role ? "text-primary" : "text-muted-foreground"
                         }`} />
                       <p className="font-medium text-sm">{localizedRoleInfo[role].title}</p>
-                      <p className="text-xs text-muted-foreground">{localizedRoleInfo[role].description}</p>
+                      <p className={compactIntendedSignup?"sr-only":"text-xs text-muted-foreground"}>{localizedRoleInfo[role].description}</p>
                     </button>
                   )
                 )}

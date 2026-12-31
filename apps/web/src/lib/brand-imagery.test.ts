@@ -46,3 +46,13 @@ describe("Promorang illustrative artwork",()=>{
   expect(usableArtwork("javascript:alert(1)")).toBeNull();expect(usableArtwork("undefined")).toBeNull();expect(usableArtwork(" ")).toBeNull();
  });
 });
+
+it("opts into relevant existing variations without changing shared default artwork", () => {
+  const context={category:"nightlife",selectionKey:"music-event"};
+  const all=brandImageVariants("nightlife");
+  const defaultArt=brandPlaceholder(context);
+  expect(defaultArt).toEqual(all[brandImageIndex(context.selectionKey)]);
+  expect(brandPlaceholder({...context,preferredVariants:[6]})).toEqual(all[5]);
+  expect(brandPlaceholder({...context,preferredVariants:[99]})).toEqual(defaultArt);
+  expect(brandPlaceholder(context)).toEqual(defaultArt);
+});

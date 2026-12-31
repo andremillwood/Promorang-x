@@ -5,6 +5,7 @@ import SEO from "@/components/SEO";
 import { developerLandingCopy } from "@/i18n/developer-landing-copy";
 import "@/components/marketing/PublicProductIntro.css";
 import "./PublicSpecialized.css";
+import "./PublicServiceEditorial.css";
 
 const workspaceCommands = ["npm run build --workspace packages/sdk", "npm run build --workspace packages/mcp-server"];
 
@@ -16,7 +17,7 @@ export default function ForDevelopers() {
     {icon:Network,title:copy.mcp,status:copy.repo,path:"packages/mcp-server",description:copy.mcpCopy},
     {icon:KeyRound,title:copy.key,status:copy.account,path:"/developers/keys",description:copy.keyCopy},
   ];
-  return <main className="public-product-v3 specialized-v3 developer-v3">
+  return <main className="public-product-v3 specialized-v3 developer-v3 editorial-developer">
     <SEO title={copy.seoTitle} description={copy.intro} />
     <div className="public-product-wrap">
       <header className="developer-intro">

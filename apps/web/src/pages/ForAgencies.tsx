@@ -1,5 +1,6 @@
 import { useI18n } from "@/i18n/I18nContext";
 import { roleMarketingCopy } from "@/i18n/role-marketing-copy";
+import { authPathForReturn } from "@/lib/post-auth-next";
 import MarketRoleLanding from "@/components/marketing/MarketRoleLanding";
 
 export default function ForAgencies() {
@@ -11,7 +12,7 @@ export default function ForAgencies() {
       seoTitle={t("commercial.promorang.for.agencies.turn.market.signals.into.clearer.25")}
       seoDescription={t("commercial.see.what.people.want.coordinate.the.right.client.26")}
       intro={t("marketing.agencyIntro")}
-      primaryCta={{ label: t("compression.agencyCta"), href: "/auth?mode=signup&role=brand&next=/dashboard" }}
+      primaryCta={{ label: t("compression.agencyCta"), href: authPathForReturn("/dashboard?view=studio&tab=clients&role=agency",{mode:"signup",role:"agency"}) }}
       secondaryCta={{ label: copy.forBrands, href: "/for-brands" }}
       responseDetail={t("commercial.turn.the.signal.into.a.campaign.offer.moment.31")}
       proofDetail={t("commercial.separate.reach.attributed.actions.and.confirmed.outcomes.so.33")}

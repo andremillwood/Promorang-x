@@ -29,14 +29,15 @@ it("public PromoPush explains native and physical routes without launch/funding"
  expect(fixture.seo).toHaveBeenCalledWith(expect.objectContaining({title:"PromoPush — local campaigns and trade marketing"}));
 });
 it("business deep-link still exposes existing navigator and contextual links",()=>{show("/business/start?outcome=launch");
- expect(screen.getByRole("heading",{level:1,name:"Plan your next move."})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{level:1,name:"Build your business brief."})).toBeInTheDocument();
  expect(screen.getByRole("region",{name:"Existing navigator"})).toBeInTheDocument();
+ expect(screen.getByText("Planning only. No purchase, funding or launch.")).toBeVisible();
  expect(screen.queryByRole("region",{name:"Existing tools"})).not.toBeInTheDocument();
  expect(screen.getByRole("link",{name:"How PromoPush works"})).toHaveAttribute("href","/promopush/info");
 });
 it("public guide list includes existing IDs, filters and no auth gate",()=>{show("/guides");
  expect(screen.getByRole("heading",{level:1,name:"Make PROMORANG work for you."})).toBeInTheDocument();
- expect(screen.getByRole("heading",{name:"Start with useful participation"})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"Good places to start"})).toBeInTheDocument();
  expect(screen.getAllByRole("link",{name:/Share and track referrals/})[0]).toHaveAttribute("href","/guides/earn-through-referrals");
  const search=screen.getByRole("searchbox");
  fireEvent.change(search,{target:{value:"xyz-unfindable"}});

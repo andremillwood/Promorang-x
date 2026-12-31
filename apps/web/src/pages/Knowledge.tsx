@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link, NavLink, useParams, useSearchParams, useLocation } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { getKnowledgeArticles } from "./knowledgeArticles";
@@ -8,6 +8,7 @@ import type { TranslationKey } from "@/i18n/translations";
 import { publicParticipationCopy } from "@/i18n/public-participation-copy";
 import "./PublicParticipation.css";
 import "./PublicSpecialized.css";
+import "./PublicServiceEditorial.css";
 
 export default function Knowledge() {
   const { t, locale, formatNumber } = useI18n();
@@ -46,7 +47,7 @@ export default function Knowledge() {
   const heading = academy ? t("knowledge.learnByRole") : playbooks ? t("knowledge.commercial") : t("knowledge.heading");
   const description = academy ? t("knowledge.academyDescription") : playbooks ? t("knowledge.playbookDescription") : t("knowledge.libraryDescription");
   return (
-    <main className="public-participation knowledge-refresh specialized-v3">
+    <main className="public-participation knowledge-refresh specialized-v3 editorial-knowledge">
       <SEO title={article ? t("knowledge.articleTitle", { title: article.title }) : (academy || playbooks) ? t("knowledge.articleTitle", { title: heading }) : t("knowledge.centre")}
         description={article?.summary || ((academy || playbooks) ? description : t("knowledge.description"))} noindex={Boolean(slug && !article)} />
       <div className="public-participation-wrap">
@@ -70,7 +71,6 @@ export default function Knowledge() {
         ) : <><h1>{t("knowledge.notFound")}</h1><Link to="/guides" className="pp-primary">{t("knowledge.browse")}</Link></> : (
           <>
             <header className="pp-guide-header">
-              <p className="pp-kicker"><BookOpen size={18} aria-hidden="true"/>{t("knowledge.tagline")}</p>
               <h1>{heading}</h1><p className="pp-intro">{description}</p>
               <p className="pp-planning-note">{copy.guidePublic}</p>
             </header>
@@ -84,12 +84,10 @@ export default function Knowledge() {
                 {copy.guideLinks.map(id=>knowledgeArticles.find(a=>a.id===id)).filter(Boolean).map(a=>a && <Link key={a.id} to={"/guides/"+a.id}>{a.title}<ArrowRight size={16} aria-hidden="true"/></Link>)}
               </div>
             </section>}
-            {academy && <p className="pp-planning-note">{t("knowledge.intro")}</p>}
             <p aria-live="polite" className="pp-result-count">{t(results.length===1 ? "knowledge.countOne" : "knowledge.countMany",{count:formatNumber(results.length)})}</p>
             <div className="pp-guide-list">{results.map(a=><Link key={a.id} to={"/guides/"+a.id}><div>
-              <p className="pp-guide-role">{roleLabel(a.role)}</p><h2>{a.title}</h2><p>{a.summary}</p></div><ArrowRight size={20} aria-hidden="true"/></Link>)}</div>
+              <p className="pp-guide-role">{roleLabel(a.role)}</p><h2>{a.title}</h2></div><ArrowRight size={20} aria-hidden="true"/></Link>)}</div>
             {!results.length && <p className="pp-empty">{t("knowledge.noMatches")} <button type="button" onClick={()=>setParams({})}>{t("knowledge.clear")}</button> {t("knowledge.or")} <Link to="/contact">{t("knowledge.contact")}</Link>.</p>}
-            {!academy && !playbooks && role === "all" && !query && <section className="pp-guide-bottom"><h2>{copy.guideIntroTitle}</h2><p>{copy.guideIntro}</p></section>}
           </>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { CheckCircle2, HelpCircle, MapPin, MessageCircleQuestion } from "lucide-react";
+import type { FindOrAskDiscoveryRow } from "@/hooks/useFindOrAsk";
 import { useFindOrAskDiscoveries } from "@/hooks/useFindOrAsk";
 import { useI18n } from "@/i18n/I18nContext";
 import { FindOrAskStakeholderResponse } from "@/components/discovery/FindOrAskStakeholderResponse";
@@ -8,16 +9,16 @@ function normalize(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
 }
 
-export function FindOrAskQuestionRail({ city, query }: { city?: string; query?: string }) {
+export function FindOrAskQuestionRail({ city, query, matches }: { city?: string; query?: string; matches?: (row: FindOrAskDiscoveryRow) => boolean }) {
   const { t, formatDate } = useI18n();
   const questions = useFindOrAskDiscoveries(city);
   const rows = useMemo(() => {
     const needle = normalize(query || "").trim();
     return (questions.data || [])
       .filter((row) => row.semantic_kind === "question")
-      .filter((row) => !needle || normalize(`${row.question} ${row.city || ""}`).includes(needle))
+      .filter((row) => matches ? matches(row) : !needle || normalize(`${row.question} ${row.city || ""}`).includes(needle))
       .slice(0, 6);
-  }, [questions.data, query]);
+  }, [questions.data, query, matches]);
 
   if (questions.isLoading) {
     return <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-6 text-sm text-white/45">{t("findOrAsk.loadingQuestions")}</div>;

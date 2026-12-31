@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { translations, type Locale } from "@/i18n/translations";
 import { commercialRoleCopy } from "@/i18n/commercial-role-copy";
 import ForMerchants from "./ForMerchants";
@@ -35,6 +35,9 @@ describe("commercial stakeholder entry",()=>{
     expect(fees.open).toBe(false); fees.open=true;
     expect(within(fees).getByText(/J\$500 \/ accepted lead/)).toBeVisible();
     for(const goal of ["bring-people-in","quiet-period","move-this","bring-back","launch","learn-demand"]) expect(container.querySelector(`a[href="/business/start?outcome=${goal}"]`)).not.toBeNull();
+    const resources=container.querySelector(".commercial-role-resources") as HTMLDetailsElement;
+    expect(resources.open).toBe(false);
+    resources.open=true;
     const pilot=container.querySelector(".compact-business-pilot") as HTMLDetailsElement;
     expect(pilot.open).toBe(false);
     pilot.open=true;
@@ -74,16 +77,24 @@ describe("commercial stakeholder entry",()=>{
     expect(link).toHaveTextContent("Respond to request");
     expect(link.getAttribute("href")).toBe("/give?from=want&demand_id=synthetic%20%26%201&want=Craft%20market%20(synthetic)&city=Kingston");
   });
-  it("preserves venue claim context for guest and authenticated routes without changing role checks",()=>{
+  it("routes name-only venue ownership intent to review, not creation, for both guests and members",()=>{
     const view=mount("/for-merchants?claimVenue=Example%20Venue");
-    const link=screen.getByRole("link",{name:translations.en["commercial.claim.this.place.97"]});
+    const link=screen.getByRole("link",{name:"Request venue review"});
     expect(link).toHaveClass("compact-business-primary");
     expect(view.container.querySelector(".compact-business-feature img")).toBeNull();
-    expect(link.getAttribute("href")).toContain("name=Example%20Venue");
-    expect(link.getAttribute("href")).toContain("role=merchant");
+    expect(link).toHaveAttribute("href","/contact?service=venue-claim");
+    expect(screen.getByRole("link",{name:"Find published places"})).toHaveAttribute("href","/discover/venues");
+    expect(view.container.querySelector('a[href*="/dashboard/venues/add?name"]')).toBeNull();
     view.unmount(); state.user={id:"synthetic"};
     mount("/for-merchants?claimVenue=Example%20Venue");
-    expect(screen.getByRole("link",{name:translations.en["commercial.claim.this.place.97"]})).toHaveAttribute("href","/dashboard/venues/add?name=Example%20Venue");
+    expect(screen.getByRole("link",{name:"Request venue review"})).toHaveAttribute("href","/contact?service=venue-claim");
+  });
+  it("carries explicit review context only in route state, never in the destination URL",()=>{
+    function Probe(){const route=useLocation();return <output data-testid="review-context">{JSON.stringify({path:route.pathname,search:route.search,state:route.state})}</output>}
+    render(<MemoryRouter initialEntries={["/for-merchants?claimVenue=Example%20Venue"]}><ForMerchants/><Probe/></MemoryRouter>);
+    fireEvent.click(screen.getByRole("link",{name:"Request venue review"}));
+    const result=JSON.parse(screen.getByTestId("review-context").textContent!);
+    expect(result).toEqual({path:"/contact",search:"?service=venue-claim",state:{venueReviewName:"Example Venue"}});
   });
   it("keeps fee deep links open",()=>{
     const {container}=mount("/for-merchants#business-tools");

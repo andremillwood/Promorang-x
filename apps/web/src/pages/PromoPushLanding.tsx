@@ -5,8 +5,9 @@ import SEO from "@/components/SEO";
 import { publicParticipationCopy } from "@/i18n/public-participation-copy";
 import "./PublicParticipation.css";
 import "./PublicSpecialized.css";
+import "./PublicServiceEditorial.css";
 import { publicProductCopy } from "@/i18n/public-product-copy";
-import promotionPhoto from "@/assets/moments/open-mic.jpg";
+import promotionPhoto from "@/assets/placeholders/creator-05.webp";
 
 const icons = [MapPin, Store, Users, MessageCircle];
 
@@ -14,7 +15,7 @@ export default function PromoPushLanding() {
   const { locale } = useI18n();
   const copy = publicParticipationCopy[locale] || publicParticipationCopy.en;
   return (
-    <main className="public-participation push-refresh specialized-v3">
+    <main className="public-participation push-refresh specialized-v3 editorial-push">
       <SEO title={copy.pushSeo} description={copy.pushSeoDescription} />
       <header className="public-participation-wrap pp-hero">
         <div>

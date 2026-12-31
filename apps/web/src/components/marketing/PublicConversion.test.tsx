@@ -15,7 +15,7 @@ vi.mock("@/lib/marketing-attribution",()=>({trackGrowthEvent:state.track}));
 vi.mock("@/components/business/BusinessOutcomeNavigator",()=>({default:()=><button type="button">Existing brief choice</button>}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();window.history.replaceState({},"","/");});
 beforeEach(()=>{state.locale="en";state.meta.mockReset();state.track.mockReset();});
-const mount=(child:React.ReactNode,path="/")=>render(<MemoryRouter initialEntries={[path]}>{child}</MemoryRouter>);
+const mount=(child:React.ReactNode,path="/",routeState?:unknown)=>render(<MemoryRouter initialEntries={[{pathname:path.split("?")[0],search:path.includes("?")?"?"+path.split("?").slice(1).join("?"):"",state:routeState}]}>{child}</MemoryRouter>);
 describe("public V3 conversion",()=>{
  it("offers actual destinations with an illustrative disclosure and real company information",()=>{
    mount(<About/>);
@@ -50,11 +50,30 @@ describe("public V3 conversion",()=>{
    expect(screen.getByRole("region",{name:c.messageTitle})).toBeInTheDocument();
    expect(screen.getByRole("option",{name:c.partnership})).toHaveValue("partnership");
  });
+ it.each([["enterprise","Discuss an enterprise pilot"],["cause","Discuss a community cause response"],["venue-claim","Request venue ownership review"]])("preserves stakeholder contact intent without an automatic send: %s",(service,subject)=>{
+   const fakeFetch=vi.fn();vi.stubGlobal("fetch",fakeFetch);
+   mount(<Contact/>,`/contact?service=${service}`,{venueReviewName:"Example Venue"});
+   expect(screen.getByLabelText("Topic")).toHaveValue("partnership");
+   expect(screen.getByLabelText("Subject")).toHaveValue(subject);
+   expect(screen.getByLabelText("Message")).toHaveValue(service==="venue-claim"?"Venue: Example Venue\n\n":"");
+   expect(fakeFetch).not.toHaveBeenCalled();expect(state.meta).not.toHaveBeenCalled();
+ });
+ it("does not ingest a venue name from a raw query or hidden analytics",()=>{
+   vi.stubGlobal("fetch",vi.fn());mount(<Contact/>,"/contact?service=venue-claim&venue=untrusted%40example.invalid");expect(screen.getByLabelText("Message")).toHaveValue("");expect(state.meta).not.toHaveBeenCalled();
+ });
+ it.each([{}, {success:true}, {success:true,result:{success:true}}, {success:true,result:{success:true,messageId:"mock-email-id-1"}}])("does not claim success for a 200 response without genuine provider acceptance: %j",async(payload)=>{
+   vi.stubGlobal("fetch",vi.fn().mockResolvedValue({ok:true,json:async()=>payload}));
+   mount(<Contact/>,"/contact?service=enterprise");
+   for(const [label,value] of [["First Name","Fixture"],["Email Address","fixture@example.invalid"],["Message","Synthetic message"]])fireEvent.change(screen.getByLabelText(label),{target:{value}});
+   fireEvent.click(screen.getByRole("button",{name:"Send Message"}));
+   expect(await screen.findByRole("alert")).toBeInTheDocument();
+   expect(screen.queryByText("Message Sent!")).toBeNull();expect(state.meta).not.toHaveBeenCalled();
+ });
  it("preserves prefilled commercial query, exact contact payload, and failure recovery without false success",async()=>{
    window.history.replaceState({},"","/contact?service=campaign");
-   const fakeFetch=vi.fn().mockResolvedValueOnce({ok:false,json:async()=>({error:"Review retry"})}).mockResolvedValueOnce({ok:true,json:async()=>({success:true})});
+   const fakeFetch=vi.fn().mockResolvedValueOnce({ok:false,json:async()=>({error:"Review retry"})}).mockResolvedValueOnce({ok:true,json:async()=>({success:true,result:{success:true,messageId:"fixture-provider-acceptance-id"}})});
    vi.stubGlobal("fetch",fakeFetch);
-   mount(<Contact/>);
+   mount(<Contact/>,"/contact?service=campaign");
    expect(screen.getByLabelText("Topic")).toHaveValue("partnership");
    const subject=screen.getByLabelText("Subject") as HTMLInputElement;
    expect(subject.value).not.toBe("");

@@ -7,8 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSubmitPromoPushApplication } from "@/hooks/usePromoPush";
 import { useI18n } from "@/i18n/I18nContext";
 import { serviceCopy } from "@/i18n/public-service-copy";
+import { publicProductCopy } from "@/i18n/public-product-copy";
+import promoterPhoto from "@/assets/placeholders/shopping-09.webp";
+import creatorPhoto from "@/assets/placeholders/creator-02.webp";
+import marketingPhoto from "@/assets/placeholders/creator-06.webp";
 import "./PublicParticipation.css";
 import "./PublicService.css";
+import "./PublicServiceEditorial.css";
 
 export default function PromoPushCareers() {
   const { role = "promoters" } = useParams<{ role: string }>();
@@ -28,6 +33,7 @@ function CareerApplication({ role }: { role: "promoters" | "creators" | "marketi
       description: copy.promoter,
       earnings: copy.promoterPay,
       icon: Megaphone,
+      photo: promoterPhoto,
     },
     creators: {
       applicant_role: "creator" as const,
@@ -35,6 +41,7 @@ function CareerApplication({ role }: { role: "promoters" | "creators" | "marketi
       description: copy.creator,
       earnings: copy.creatorPay,
       icon: Share2,
+      photo: creatorPhoto,
     },
     marketing: {
       applicant_role: "marketing" as const,
@@ -42,6 +49,7 @@ function CareerApplication({ role }: { role: "promoters" | "creators" | "marketi
       description: copy.marketing,
       earnings: copy.marketingPay,
       icon: BadgeDollarSign,
+      photo: marketingPhoto,
     },
   };
 
@@ -96,7 +104,7 @@ function CareerApplication({ role }: { role: "promoters" | "creators" | "marketi
   };
 
   return (
-    <main className="public-participation service-v3 career-v3">
+    <main className="public-participation service-v3 career-v3 editorial-career">
       <div className="public-participation-wrap service-wrap">
         <nav ref={roleNav} className="service-links service-role-links" aria-label={copy.role}>
           <Link to="/promopush/info">{t("promoPushLandingPage.badge")} <ArrowRight size={16} aria-hidden="true"/></Link>
@@ -111,10 +119,14 @@ function CareerApplication({ role }: { role: "promoters" | "creators" | "marketi
               <summary><span><strong><BadgeDollarSign size={20} aria-hidden="true"/>{copy.pay}</strong></span><ChevronDown size={20} aria-hidden="true"/></summary>
               <p className="service-detail-body">{current.earnings}</p>
             </details>
+            <figure className="service-role-photo">
+              <img src={current.photo} alt="" width={1024} height={683} loading="lazy"/>
+              <figcaption>{(publicProductCopy[locale] || publicProductCopy.en).sample}</figcaption>
+            </figure>
           </section>
           <form onSubmit={submit} className="service-form" aria-label={copy.formTitle}>
-            <h2>{copy.formTitle}</h2>
-            <p>{copy.requirements} {copy.required}</p>
+            <h2 className="sr-only">{copy.formTitle}</h2>
+            <p>{copy.required}</p>
           <div className="service-form-fields">
             <div>
               <Label htmlFor="name">{t("promoPushCareersPage.labelName")}</Label>

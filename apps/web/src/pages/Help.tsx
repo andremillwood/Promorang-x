@@ -8,6 +8,7 @@ import { publicHelpContent } from "@/i18n/public-help-content";
 import { serviceCopy } from "@/i18n/public-service-copy";
 import "./PublicParticipation.css";
 import "./PublicService.css";
+import "./PublicServiceEditorial.css";
 
 type HelpCategory = "all" | "people" | "operators" | "proof" | "safety";
 
@@ -192,12 +193,11 @@ export default function HelpCenter() {
 
   const labels: Record<HelpCategory, string> = { all: webT("knowledge.role.all"), people: copy.people, operators: copy.businesses, proof: copy.proof, safety: copy.trust };
   return (
-    <main className="public-participation service-v3 help-v3">
+    <main className="public-participation service-v3 help-v3 editorial-help">
       <SEO title="PROMORANG Help" description="Plain-English guidance for Discoveries, what people want, PromoCard, Moments, offers and how businesses can respond." />
       <div className="public-participation-wrap service-wrap">
         <header className="service-heading">
           <h1>{copy.helpTitle}</h1>
-          <p>{copy.helpDescription}</p>
           <label className="service-search">
             <Search size={20} aria-hidden="true" />
             <input type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label={webT("knowledge.searchHelp")} placeholder={webT("knowledge.searchHelp")} />
