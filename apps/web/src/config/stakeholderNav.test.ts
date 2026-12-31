@@ -39,3 +39,8 @@ it("preserves existing role routes while clarifying operator tab labels",()=>{
   expect(mobile.map(x=>x.label).slice(0,3)).toEqual(["Today","Discover","Activity"]);
  }
 });
+
+it("shortens Creator mobile Work without changing desktop destination or label",()=>{
+ expect(stakeholderMobileNav("creator").find(x=>x.href==="/earn")?.label).toBe("Work");
+ expect(stakeholderNavItems("creator").find(x=>x.href==="/earn")?.label).toBe("Opportunities");
+});

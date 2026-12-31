@@ -3690,6 +3690,146 @@
       "reference": "Dec30 18:12 Jamaica verified exact live relation and column metadata, service SELECT grants; read-only canonical receipt attribution gate, no writes or allocation issuance.",
       "checkedAt": "2026-12-30T23:12:00Z",
       "test": "backend/tests/unit/commerceReceiptBoundary.test.js; commercePreviewBoundary.test.js; commerceSettlementHold.test.js."
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"campaigns\",\"brand_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"campaigns\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"campaigns\",\"is_active\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"campaigns\",\"organization_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"campaigns\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"campaigns\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"campaigns\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_campaigns\",\"created_by\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_campaigns\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_campaigns\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_campaigns\",\"title\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_campaigns\",\"updated_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"promopush_campaigns\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"promopush_campaigns\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_promoter_assignments\",\"assigned_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_promoter_assignments\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_promoter_assignments\",\"promoter_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"column\",\"public\",\"promopush_promoter_assignments\",\"status\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"operation\",\"public\",\"promopush_promoter_assignments\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/services/operator-today.ts\",\"relation\",\"public\",\"promopush_promoter_assignments\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
+      "checkedAt": "2026-12-31T14:10:00Z",
+      "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

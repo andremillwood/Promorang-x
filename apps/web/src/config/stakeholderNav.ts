@@ -96,5 +96,6 @@ export function stakeholderNavItems(role: StakeholderNavRole, t: Translate = tra
 }
 
 export function stakeholderMobileNav(role: StakeholderNavRole, t: Translate = translate): StakeholderNavItem[] {
-  return stakeholderNavItems(role, t).filter((item) => item.group === "primary");
+  return stakeholderNavItems(role, t).filter((item) => item.group === "primary")
+    .map(item=>role==="creator"&&item.href==="/earn"?{...item,label:t("people.work")}:item);
 }

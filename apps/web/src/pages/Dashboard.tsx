@@ -1,5 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import { ResumeMomentumBanner } from "@/components/intent/ResumeMomentumBanner";
 import { useUserIntentContinuity } from "@/hooks/useUserIntentContinuity";
@@ -7,6 +7,7 @@ import { MobileNotificationBridgeBanner } from "@/components/notifications/Mobil
 import { RoleJobFirstGuide } from "@/components/dashboard/RoleJobFirstGuide";
 import { ManagedWorkspaceContext } from "@/components/dashboard/ManagedWorkspaceContext";
 import { useI18n } from "@/i18n/I18nContext";
+import { authPathForReturn, defaultPostAuthPath } from "@/lib/post-auth-next";
 
 const PeopleHome = lazy(() => import("@/pages/PeopleHome"));
 const ParticipantDashboardV2 = lazy(() => import("@/components/dashboards/ParticipantDashboardV2"));
@@ -36,6 +37,7 @@ const Dashboard = () => {
   const { user, activeRole, loading } = useAuth();
   const { activeDraft, dismissDraft } = useUserIntentContinuity();
   const [params] = useSearchParams();
+  const location = useLocation();
   const studioView = params.get("view") === "studio";
 
   if (loading) {
@@ -47,11 +49,14 @@ const Dashboard = () => {
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    const returnTo = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to={studioView ? authPathForReturn(returnTo) : "/auth"} replace />;
   }
 
-  if (!studioView && activeRole === "admin") {
-    return <Navigate to="/admin?tab=command" replace />;
+  // The existing dedicated destinations own these workspaces. Never show a
+  // participant dashboard while the selected role is an operator role.
+  if (activeRole === "admin" || (studioView && (activeRole === "promoter" || activeRole === "marketing"))) {
+    return <Navigate to={defaultPostAuthPath(activeRole)} replace />;
   }
 
   const resolvedRole = activeRole || "participant";

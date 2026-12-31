@@ -26,6 +26,9 @@ export function experiencePathFor(currentPathname: string, currentSearch: string
   const qs = params.toString();
   const suffix = qs ? `?${qs}` : "";
 
+  // Explicit Studio links must open the protected actual workspace; the
+  // preview's PeopleHome route does not implement a Studio view.
+  if (pathname === "/dashboard" && params.get("view") === "studio") return `${pathname}${suffix}`;
   if (pathname === "/dashboard" || pathname === "/home") return `/app-preview${suffix}`;
   if (PREVIEW_PATHS.has(pathname)) return `/app-preview${pathname}${suffix}`;
   return `${pathname}${suffix}`;

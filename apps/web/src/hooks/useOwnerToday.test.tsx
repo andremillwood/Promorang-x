@@ -47,3 +47,13 @@ it("disabled owner retry cannot initiate personal or offline request",async()=>{
  act(()=>result.current.retry());
  expect(state.read).not.toHaveBeenCalled();
 });
+
+it("agency requires an exact selected owned agency before reading and hides previous results after switch",async()=>{
+ state.role="agency";state.read.mockResolvedValue({task:{kind:"agency-relationship",title:"Client A",status:"pending"},partial:false});
+ const {result,rerender}=renderHook(()=>useOwnerToday("agency"),{wrapper});
+ expect(result.current.agencyUnselected).toBe(true);expect(state.read).not.toHaveBeenCalled();
+ state.org="agency-test";state.owned=[{id:"agency-test",type:"agency"}];rerender();
+ await waitFor(()=>expect(result.current.data?.task).toMatchObject({title:"Client A"}));
+ expect(state.read.mock.calls[0][3]).toBe("agency-test");
+ state.org="different";rerender();expect(result.current.data).toBeUndefined();expect(state.read).toHaveBeenCalledTimes(1);
+});

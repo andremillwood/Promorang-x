@@ -30,6 +30,11 @@ describe("experiencePathFor", () => {
     );
   });
 
+  it("does not loop explicit Studio links back into the preview home", () => {
+    expect(experiencePathFor("/app-preview", "?role=agency", "/dashboard?view=studio&tab=clients")).toBe("/dashboard?view=studio&tab=clients&role=agency");
+    expect(experiencePathFor("/app-preview", "?role=host", "/dashboard")).toBe("/app-preview?role=host");
+  });
+
   it("does not rewrite paths outside preview", () => {
     expect(experiencePathFor("/dashboard", "?role=merchant", "/earn")).toBe("/earn");
   });

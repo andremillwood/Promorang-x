@@ -43,6 +43,8 @@ function mount(path: string) {
     <Route path="/dashboard" element={<Dashboard />} />
     <Route path="/auth" element={<h1>Auth fixture</h1>} />
     <Route path="/admin" element={<h1>Admin authorization boundary fixture</h1>} />
+    <Route path="/promopush/promoter" element={<h1>Promoter portal fixture</h1>} />
+    <Route path="/promopush" element={<h1>Marketing campaign workspace fixture</h1>} />
     <Route path="/offers/promocard" element={<ProtectedRoute><ProtectedChild /></ProtectedRoute>} />
     <Route path="/business/pilot/:pilotId" element={<ProtectedRoute><ProtectedChild /></ProtectedRoute>} />
     <Route path="/host/moments/:momentId/guests" element={<ProtectedRoute><ProtectedChild /></ProtectedRoute>} />
@@ -77,13 +79,37 @@ it("routes a loaded admin session into the separate admin authorization boundary
   expect(screen.getByTestId("location")).toHaveTextContent("/admin?tab=command");
 });
 
+it.each([
+  ["admin", "/admin?tab=command", "Admin authorization boundary fixture"],
+  ["promoter", "/promopush/promoter", "Promoter portal fixture"],
+  ["marketing", "/promopush", "Marketing campaign workspace fixture"],
+] as const)("opens the actual dedicated studio for %s, not the participant studio", async (role, path, title) => {
+  session.activeRole = role;
+  mount("/dashboard?view=studio&role=participant");
+  expect(await screen.findByRole("heading", { name:title })).toBeInTheDocument();
+  expect(screen.getByTestId("location")).toHaveTextContent(path);
+  expect(screen.queryByRole("heading",{name:"Participant studio fixture"})).not.toBeInTheDocument();
+});
+it.each(["promoter","marketing"])("retains the canonical Today entry for %s", async role => {
+  session.activeRole=role;mount("/dashboard");
+  expect(await screen.findByRole("heading", {name:"Today fixture"})).toBeInTheDocument();
+});
+
 it("does not mount a workspace while identity loads, then sends an unsigned session to auth", async () => {
   session.user = null; session.loading = true;
   const mounted = mount("/dashboard?view=studio");
   expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   mounted.unmount(); session.loading = false; mount("/dashboard?view=studio");
   expect(await screen.findByRole("heading", { name: "Auth fixture" })).toBeInTheDocument();
-  expect(screen.getByTestId("location")).toHaveTextContent("/auth");
+  expect(screen.getByTestId("location")).toHaveTextContent("/auth?next=%2Fdashboard%3Fview%3Dstudio");
+});
+
+it("preserves preview-to-studio destination through sign-in without a role grant", async () => {
+  session.user=null;mount("/dashboard?view=studio&tab=clients&role=agency");
+  expect(await screen.findByRole("heading",{name:"Auth fixture"})).toBeInTheDocument();
+  const url=screen.getByTestId("location").textContent || "";
+  expect(new URLSearchParams(url.split("?")[1]).get("next")).toBe("/dashboard?view=studio&tab=clients&role=agency");
+  expect(screen.queryByRole("heading",{name:"Agency studio fixture"})).not.toBeInTheDocument();
 });
 
 it.each([

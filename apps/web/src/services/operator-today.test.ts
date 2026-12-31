@@ -7,12 +7,12 @@ const auth=(id=actor)=>({data:{session:{user:{id},access_token:"test"}},error:nu
 const calls:any[]=[];
 function query(table:string,data:any[],error:any=null){
  const q:any={table};
- for(const name of ["select","eq","or","in","lte","gt","order","limit","abortSignal"]){q[name]=vi.fn((...args:any[])=>{calls.push([table,name,...args]);return q;});}
+ for(const name of ["select","eq","is","or","in","lte","gt","order","limit","abortSignal"]){q[name]=vi.fn((...args:any[])=>{calls.push([table,name,...args]);return q;});}
  q.then=(yes:any,no:any)=>Promise.resolve({data,error}).then(yes,no);
  return q;
 }
 beforeEach(()=>{state.session.mockReset();state.session.mockResolvedValue(auth());state.from.mockReset();calls.length=0;});
-afterEach(()=>vi.restoreAllMocks());
+afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 const product={id:"product",merchant_id:actor,name:"Sample listing",is_active:true,secret:"not exposed"};
 const receipt={id:"receipt",merchant_id:actor,receipt_type:"reservation",status:"pending",recipient:"not exposed"};
 const host={id:"moment",host_id:null,organizer_id:actor,title:"Fixture host",status:"scheduled",content_origin:"stakeholder_created",is_active:true,recurrence_enabled:false,schedule_precision:"exact",recurrence_timezone:"America/Jamaica",starts_at:new Date(Date.now()-3600000).toISOString(),ends_at:new Date(Date.now()+3600000).toISOString(),pass_code:"secret"};
@@ -61,5 +61,57 @@ describe("owner task reads",()=>{
  });
  it("never guesses event timezone or malformed time",()=>{
   expect(formatOwnerSchedule("invalid","America/Jamaica","en")).toBeNull();expect(formatOwnerSchedule("2030-01-02T00:00:00Z","unknown","en")).toBeNull();expect(formatOwnerSchedule("2030-01-02T00:00:00Z","America/Jamaica","en")).toContain("Jan 1");
+ });
+});
+
+describe("other signed-in stakeholder work",()=>{
+ const api=(payload:any,ok=true)=>{const mocked=vi.fn().mockResolvedValue({ok,json:async()=>payload});vi.stubGlobal("fetch",mocked);return mocked;};
+ it("uses canonical creator owner endpoint and prioritizes draft without exposing economic details",async()=>{
+  const mocked=api({success:true,data:[{owner_id:actor,title:"Live release",status:"active",budget_amount:500},{owner_id:actor,title:"My draft release",status:"draft",metadata:{secret:"hidden"}}]});
+  expect(await readOwnerToday(actor,"creator")).toEqual({task:{kind:"creator-release",title:"My draft release",status:"draft"},partial:false,more:[{kind:"creator-release",title:"Live release",status:"active"}]});
+  expect(mocked.mock.calls[0][0]).toContain("/content-distribution/me/campaigns?status=all&limit=8");
+  expect(mocked.mock.calls[0][1]).toMatchObject({headers:{Authorization:"Bearer test"},credentials:"omit",cache:"no-store"});
+  expect(state.from).not.toHaveBeenCalled();
+ });
+ it("failed or foreign creator response is unavailable, never empty",async()=>{
+  api({success:true,data:[{owner_id:other,title:"Foreign draft",status:"draft"}]});
+  await expect(readOwnerToday(actor,"creator")).rejects.toThrow();
+  api({success:false,data:[]});await expect(readOwnerToday(actor,"creator")).rejects.toThrow();
+  api({},false);await expect(readOwnerToday(actor,"creator")).rejects.toThrow();
+ });
+ it("brand scopes both selected organization and actor, no result from another organization",async()=>{
+  state.from.mockReturnValue(query("campaigns",[{id:"x",brand_id:actor,organization_id:other,title:"My brand campaign",is_active:true,redemptions:500}]));
+  expect(await readOwnerToday(actor,"brand",undefined,other)).toEqual({task:{kind:"brand-campaign",title:"My brand campaign",status:"active"},partial:false});
+  expect(calls).toContainEqual(["campaigns","eq","brand_id",actor]);
+  expect(calls).toContainEqual(["campaigns","eq","organization_id",other]);
+  await expect(readOwnerToday(actor,"brand")).rejects.toThrow();
+  expect(calls).toContainEqual(["campaigns","is","organization_id",null]);
+ });
+ it("marketing shows exact owned draft, no funding or tracking details",async()=>{
+  state.from.mockReturnValue(query("promopush_campaigns",[{created_by:actor,title:"Unlaunched",status:"draft",funding_status:"secured",pricing:{total_gems:100}}]));
+  expect(await readOwnerToday(actor,"marketing")).toEqual({task:{kind:"marketing-push",title:"Unlaunched",status:"draft"},partial:false});
+  expect(calls).toContainEqual(["promopush_campaigns","select","id,created_by,title,status"]);
+  state.from.mockReturnValue(query("promopush_campaigns",[{created_by:other,title:"Private",status:"draft"}]));await expect(readOwnerToday(actor,"marketing")).rejects.toThrow();
+ });
+ it("promoter uses own assignment state, not QR keys, proof or money",async()=>{
+  state.from.mockReturnValue(query("promopush_promoter_assignments",[{promoter_id:actor,status:"assigned",channel_id:"secret",flyer_url:"secret"},{promoter_id:actor,status:"active"}]));
+  expect(await readOwnerToday(actor,"promoter")).toEqual({task:{kind:"promoter-assignment",status:"active"},partial:false});
+  expect(calls).toContainEqual(["promopush_promoter_assignments","select","id,promoter_id,status"]);
+  expect(calls).toContainEqual(["promopush_promoter_assignments","eq","promoter_id",actor]);
+ });
+ it("agency requires current server membership and only selected agency relationships",async()=>{
+  const mocked=api({memberships:[{id:other,type:"agency"}],relationships:[
+    {agency_id:actor,client_id:"foreign",client:{id:"foreign",name:"Other workspace"},status:"pending"},
+    {agency_id:other,client_id:"a",client:{id:"a",name:"First client"},status:"active"},
+    {agency_id:other,client_id:"b",client:{id:"b",name:"Pending client"},status:"pending"}]});
+  expect(await readOwnerToday(actor,"agency",undefined,other)).toEqual({task:{kind:"agency-relationship",title:"Pending client",status:"pending"},partial:false,more:[{kind:"agency-relationship",title:"First client",status:"active"}]});
+  expect(mocked.mock.calls[0][0]).toMatch(/\/agency-clients$/);
+  await expect(readOwnerToday(actor,"agency",undefined,actor)).rejects.toThrow();
+  await expect(readOwnerToday(actor,"agency")).rejects.toThrow();
+ });
+ it("discards stale API response after account change",async()=>{
+  api({success:true,data:[{owner_id:actor,title:"Private",status:"draft"}]});
+  state.session.mockResolvedValueOnce(auth()).mockResolvedValueOnce(auth()).mockResolvedValueOnce(auth(other));
+  await expect(readOwnerToday(actor,"creator")).rejects.toThrow();
  });
 });

@@ -1,12 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
+import { API_BASE_URL } from "@/lib/api";
 import { translate } from "@/i18n/I18nContext";
 
-export type OwnerTodayRole = "host" | "merchant";
+export type OwnerTodayRole = "host" | "merchant" | "creator" | "brand" | "agency" | "promoter" | "marketing";
 export type OwnerTodayTask =
   | { kind:"host-window"|"host-upcoming"|"host-draft"|"host-review"; title:string; startsAt?:string; timeZone?:string }
   | { kind:"merchant-pending"; receiptType:"claim"|"reservation"|"purchase"|"redemption" }
-  | { kind:"merchant-listing"; title:string; active:boolean|null };
-export type OwnerTodaySnapshot = { task:OwnerTodayTask|null; partial:boolean };
+  | { kind:"merchant-listing"; title:string; active:boolean|null }
+  | { kind:"creator-release"; title:string; status:"draft"|"active"|"paused"|"completed" }
+  | { kind:"brand-campaign"; title:string; status:"active"|"inactive"|"unknown" }
+  | { kind:"marketing-push"; title:string; status:"draft"|"active"|"paused"|"completed" }
+  | { kind:"promoter-assignment"; status:"assigned"|"active"|"completed" }
+  | { kind:"agency-relationship"; title:string; status:"pending"|"active" };
+export type OwnerTodaySnapshot = { task:OwnerTodayTask|null; partial:boolean; more?:OwnerTodayTask[] };
 
 const db = supabase as any;
 const uuid = (id:string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -21,8 +27,28 @@ async function assertOwner(actorId:string, signal?:AbortSignal) {
   if (!uuid(actorId) || signal?.aborted) throw new Error(translate("web.unavailable"));
   const {data,error}=await supabase.auth.getSession();
   if (error || !data.session?.access_token || data.session.user.id!==actorId || signal?.aborted) throw new Error(translate("web.unavailable"));
+  return data.session.access_token;
 }
 
+async function personalApi(path:string,actorId:string,signal?:AbortSignal) {
+  const token=await assertOwner(actorId,signal);
+  const response=await fetch(`${API_BASE_URL}${path}`,{signal,credentials:"omit",cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
+  if(!response.ok)throw new Error(translate("web.unavailable"));
+  const data=await response.json();
+  await assertOwner(actorId,signal);
+  return data;
+}
+const recordStatuses=["draft","active","paused","completed"] as const;
+const assignmentStatuses=["assigned","active","completed"] as const;
+const recordStatus=(s:unknown):s is typeof recordStatuses[number]=>recordStatuses.includes(s as any);
+const assignmentStatus=(s:unknown):s is typeof assignmentStatuses[number]=>assignmentStatuses.includes(s as any);
+function prioritize<T extends {status:string}>(items:T[],order:readonly string[]):T|undefined {
+  for(const status of order){const item=items.find(row=>row.status===status);if(item)return item;}
+}
+function withMore<T>(rows:T[],chosen:T|undefined,toTask:(row:T)=>OwnerTodayTask):OwnerTodaySnapshot {
+  const more=rows.filter(row=>row!==chosen).slice(0,3).map(toTask);
+  return {task:chosen?toTask(chosen):null,partial:false,...(more.length?{more}:{})};
+}
 async function rows(makeQuery:()=>any,signal?:AbortSignal,owned?:(row:any)=>boolean) {
   try {
     const result=await makeQuery().abortSignal(signal || new AbortController().signal);
@@ -52,7 +78,7 @@ function chooseHostTask(result:any[],actorId:string,now:number,kind:"host-window
 
 /** Existing actor-authorized records only; never reads a managed client or
  * service-role source. A query boundary failure is not an empty workspace. */
-export async function readOwnerToday(actorId:string,role:OwnerTodayRole,signal?:AbortSignal):Promise<OwnerTodaySnapshot>{
+export async function readOwnerToday(actorId:string,role:OwnerTodayRole,signal?:AbortSignal,orgId?:string|null):Promise<OwnerTodaySnapshot>{
   await assertOwner(actorId,signal);
   let result:OwnerTodaySnapshot;
   if(role==="host"){
@@ -89,6 +115,53 @@ export async function readOwnerToday(actorId:string,role:OwnerTodayRole,signal?:
     result={task:receipt?{kind:"merchant-pending",receiptType:receipt.receipt_type}:
       product?{kind:"merchant-listing",title:product.name.trim(),active:typeof product.is_active==="boolean"?product.is_active:null}:null,
       partial:pending.unavailable||products.unavailable};
+  }else if(role==="creator"){
+    // Canonical release tables are server-only. Reuse the existing authenticated
+    // owner listing rather than widening direct SELECT or public opportunity access.
+    const payload=await personalApi("/content-distribution/me/campaigns?status=all&limit=8",actorId,signal);
+    if(payload?.success!==true||!Array.isArray(payload.data)||payload.data.some((row:any)=>row?.owner_id!==actorId))throw new Error(translate("web.unavailable"));
+    const records=payload.data.filter((row:any)=>recordStatus(row.status)&&named(row,"title"));
+    const item=prioritize(records,["draft","active","paused","completed"]);
+    result=withMore(records,item,(row:any)=>({kind:"creator-release",title:row.title.trim(),status:row.status}));
+  }else if(role==="brand"){
+    // Personal owner boundary is deliberate: do not expose public campaigns
+    // attributed to someone else, or a campaign under a different organization.
+    if(orgId&&!uuid(orgId))throw new Error(translate("web.unavailable"));
+    const scoped=(row:any)=>row?.brand_id===actorId&&(row.organization_id??null)===(orgId??null);
+    const source=await rows(()=>{
+      let q=db.from("campaigns").select("id,brand_id,organization_id,title,is_active").eq("brand_id",actorId);
+      q=orgId?q.eq("organization_id",orgId):q.is("organization_id",null);
+      return q.order("updated_at",{ascending:false}).limit(8);
+    },signal,scoped);
+    if(source.unavailable)throw new Error(translate("web.unavailable"));
+    const records=source.rows.filter(row=>scoped(row)&&named(row,"title"));
+    result=withMore(records,records[0],row=>({kind:"brand-campaign",title:row.title.trim(),status:row.is_active===true?"active":row.is_active===false?"inactive":"unknown"}));
+  }else if(role==="marketing"){
+    const source=await rows(()=>db.from("promopush_campaigns").select("id,created_by,title,status")
+      .eq("created_by",actorId).in("status",recordStatuses).order("updated_at",{ascending:false}).limit(8),signal,row=>row?.created_by===actorId);
+    if(source.unavailable)throw new Error(translate("web.unavailable"));
+    const records=source.rows.filter(row=>recordStatus(row.status)&&named(row,"title"));
+    const item=prioritize(records,["draft","active","paused","completed"]);
+    result=withMore(records,item,row=>({kind:"marketing-push",title:row.title.trim(),status:row.status}));
+  }else if(role==="promoter"){
+    // Assignment is not proof, earnings or campaign validity. Do not download
+    // campaign or tracking credentials to render Today.
+    const source=await rows(()=>db.from("promopush_promoter_assignments").select("id,promoter_id,status")
+      .eq("promoter_id",actorId).in("status",assignmentStatuses).order("assigned_at",{ascending:false}).limit(8),signal,row=>row?.promoter_id===actorId);
+    if(source.unavailable)throw new Error(translate("web.unavailable"));
+    const item=prioritize(source.rows.filter(row=>assignmentStatus(row.status)),["active","assigned","completed"]);
+    result={task:item?{kind:"promoter-assignment",status:item.status as typeof assignmentStatuses[number]}:null,partial:false};
+  }else if(role==="agency"){
+    if(!orgId||!uuid(orgId))throw new Error(translate("web.unavailable"));
+    // Existing endpoint derives current server membership from the requesting
+    // actor. No agencyId parameter: no unrelated directory recommendations.
+    const payload=await personalApi("/agency-clients",actorId,signal);
+    if(!Array.isArray(payload?.memberships)||!Array.isArray(payload?.relationships)||
+      !payload.memberships.some((org:any)=>org?.id===orgId&&org.type==="agency"))throw new Error(translate("web.unavailable"));
+    const items=payload.relationships.filter((row:any)=>row?.agency_id===orgId&&["pending","active"].includes(row.status));
+    if(items.some((row:any)=>!row.client_id||row.client?.id!==row.client_id||!named(row.client,"name")))throw new Error(translate("web.unavailable"));
+    const item=prioritize(items,["pending","active"]) as any;
+    result=withMore(items,item,(row:any)=>({kind:"agency-relationship",title:row.client.name.trim(),status:row.status}));
   }else throw new Error(translate("web.unavailable"));
   await assertOwner(actorId,signal);
   return result;

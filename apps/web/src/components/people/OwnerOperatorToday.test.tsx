@@ -37,3 +37,30 @@ it("managed context does not show private personal work",()=>{
 it("preview does not read owner data or show live task",()=>{
  state.hook.mockReturnValue(ready({kind:"host-draft",title:"private"}));mount(true);expect(state.hook).not.toHaveBeenCalled();expect(screen.getByRole("link",{name:"Create Moment"})).toBeVisible();expect(screen.queryByText("private")).toBeNull();
 });
+
+it.each([
+ ["creator",{kind:"creator-release",title:"My release",status:"draft"},"My release","Release draft","Open release studio","/dashboard?view=studio&tab=studio"],
+ ["brand",{kind:"brand-campaign",title:"My campaign",status:"inactive"},"My campaign","Campaign not active","Review campaigns","/dashboard?view=studio&tab=campaigns"],
+ ["agency",{kind:"agency-relationship",title:"Client Beta",status:"pending"},"Client Beta","Client connection pending","Open client workspace","/dashboard?view=studio&tab=clients"],
+ ["marketing",{kind:"marketing-push",title:"Distribution test",status:"draft"},"Distribution test","PromoPush draft","Review PromoPush campaigns","/promopush?tab=track"],
+ ["promoter",{kind:"promoter-assignment",status:"assigned"},"Your promotion assignment","Assignment recorded","Open assignments","/promopush/promoter"],
+])("renders %s actual role task with a single real primary link",(role,task,title,meta,action,href)=>{
+ state.role=role;state.hook.mockReturnValue(ready(task));mount();
+ expect(screen.getByText(title)).toBeVisible();expect(screen.getByText(meta)).toBeVisible();
+ expect(document.querySelectorAll(".operator-today-primary")).toHaveLength(1);
+ expect(screen.getByRole("link",{name:action})).toHaveAttribute("href",href);
+});
+it("agency with no selected organization gives scope selection, not synthetic empty clients",()=>{
+ state.role="agency";state.hook.mockReturnValue({...ready(),agencyUnselected:true,eligible:false});mount();
+ expect(screen.getByText("Choose your agency workspace")).toBeVisible();
+ expect(screen.queryByText("Connect your first client")).toBeNull();
+});
+it("marketing unavailable cannot imply no distribution yet",()=>{
+ state.role="marketing";state.hook.mockReturnValue({...ready(),error:true,data:undefined});mount();
+ expect(screen.getByText("Your work could not load")).toBeVisible();expect(screen.queryByText("Plan your next distribution")).toBeNull();
+});
+
+it("shows actual recent records without creating additional primary actions or empty sections",()=>{
+ state.role="creator";state.hook.mockReturnValue({...ready({kind:"creator-release",title:"Draft selected",status:"draft"}),data:{task:{kind:"creator-release",title:"Draft selected",status:"draft"},partial:false,more:[{kind:"creator-release",title:"Other release",status:"paused"}]}});
+ mount();expect(screen.getByRole("region",{name:"More recent work"})).toBeVisible();expect(screen.getByText("Other release")).toBeVisible();expect(document.querySelectorAll(".operator-today-primary")).toHaveLength(1);
+});

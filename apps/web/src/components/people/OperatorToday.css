@@ -40,3 +40,17 @@
 @media(prefers-reduced-motion:reduce){.operator-today *{transition:none!important;scroll-behavior:auto!important;}}
 .operator-today-task-meta {font-weight:700;letter-spacing:.02em;}
 @media(max-width:899px){.operator-today-next-text:has(.operator-today-task-meta) .operator-today-role-icon{grid-row:1 / 4;}.operator-today-next-text .operator-today-task-meta{grid-column:2;grid-row:1}.operator-today-next-text:has(.operator-today-task-meta) h2{grid-column:2;grid-row:2}.operator-today-next-text p:not(.operator-today-task-meta){grid-column:2;}}
+
+/* Show actual additional records, not additional empty dashboards. */
+.operator-today-next-text,.operator-today-next-text h2,.operator-today-work li span{min-width:0;overflow-wrap:anywhere;}
+.operator-today-work {min-width:0;}
+.operator-today-work h2 {margin-bottom:10px;}
+.operator-today-work ul {list-style:none;margin:0;padding:0;display:grid;gap:0;}
+.operator-today-work li {min-height:58px;padding:12px 0;display:grid;gap:3px;border-bottom:1px solid var(--op-line);}
+.operator-today-work li span {font-weight:650;font-size:15px;}
+.operator-today-work li small {font-size:12px;color:var(--op-muted);}
+@media(min-width:900px){
+ .operator-today-next {grid-column:1;grid-row:2;}
+ .operator-today-tools {grid-column:2;grid-row:2/span 2;}
+ .operator-today-work {grid-column:1;grid-row:3;}
+}
