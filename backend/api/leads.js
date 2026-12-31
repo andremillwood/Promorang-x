@@ -2,6 +2,7 @@ const express = require('express');
 const { supabase } = require('../lib/supabase');
 const { requireAuth, requirePlatformAdmin, optionalAuth } = require('../middleware/auth');
 const { validateBusinessBrief } = require('../services/businessBrief');
+const { leadReportCopy } = require('../services/leadReportCopy');
 
 const router = express.Router();
 const FUNNELS = {
@@ -96,9 +97,9 @@ router.post('/capture', captureRateLimit, async (req, res) => {
     }
     try {
       const { sendEmail, getBaseTemplate } = require('../services/resendService');
-      const moves = (Array.isArray(input.result.moves) ? input.result.moves : []).map(move => `<li style="margin-bottom:8px">${escapeHtml(move)}</li>`).join('');
       const reportUrl = `${process.env.FRONTEND_URL || 'https://promorang.co'}/free/${input.funnelKey}`;
-      const mail = await sendEmail({ to: email, subject: `Your Promorang report: ${clean(input.result.name,200)}`, html:getBaseTemplate({ title:escapeHtml(input.result.name), preheader:`Your ${funnel.label} result`, content:`<div class="highlight-card"><div class="label">Your signal</div><div class="value">${lead.diagnostic_score}/100</div></div><p>${escapeHtml(input.result.insight)}</p><h3>Your three highest-leverage moves</h3><ol>${moves}</ol><p>Your result has been saved securely. Promorang will only send ongoing marketing when you explicitly opted in.</p>`, ctaUrl:reportUrl, ctaText:'Return to your Promorang route' }), text:`${input.result.name}\nScore: ${lead.diagnostic_score}/100\n\n${input.result.insight}\n\nYour next moves:\n${(input.result.moves||[]).map((m,i)=>`${i+1}. ${m}`).join('\n')}\n\n${reportUrl}`, tags:[{name:'type',value:'lead-report'}], emailType:'lead_report', metadata:{lead_id:lead.id,funnel_key:input.funnelKey} });
+      const reportCopy=leadReportCopy(input.result, reportUrl);
+      const mail = await sendEmail({ to: email, subject: `Your Promorang report: ${clean(input.result.name,200)}`, html:getBaseTemplate({ title:escapeHtml(input.result.name), preheader:`Your ${funnel.label} result`, content:reportCopy.content, ctaUrl:reportUrl, ctaText:'Return to your Promorang route' }), text:reportCopy.text, tags:[{name:'type',value:'lead-report'}], emailType:'lead_report', metadata:{lead_id:lead.id,funnel_key:input.funnelKey} });
       await activity(lead.id, mail.success ? 'email_sent' : 'email_failed', mail.success ? 'Field report emailed' : 'Field report email failed', mail.error || null, { messageId:mail.messageId || null });
     } catch (mailError) {
       console.warn('[Leads] report email unavailable:', mailError.message);

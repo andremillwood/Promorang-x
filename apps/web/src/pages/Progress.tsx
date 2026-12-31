@@ -1,3 +1,5 @@
+import { useLocation, useSearchParams } from "react-router-dom";
+import ParticipationProgress from "@/components/participant/ParticipationProgress";
 import { Link } from "react-router-dom";
 import {
   CREW_RUN_ROLES,
@@ -18,7 +20,7 @@ import { useI18n } from "@/i18n/I18nContext";
 
 const DIMENSIONS: WorldPathDimension[] = ["discover", "connect", "create", "host", "keep", "support"];
 
-export default function Progress() {
+function LegacyWorldProgress() {
   const { t: webT } = useI18n();
   const { t } = useI18n();
   const query = useWorldProgress();
@@ -255,4 +257,11 @@ export default function Progress() {
       </Link>
     </ExperienceShell>
   );
+}
+
+/** Existing World identity remains optional; canonical records are the default. */
+export default function Progress() {
+  const location=useLocation();
+  const [params]=useSearchParams();
+  return location.pathname.startsWith("/app-preview")||params.get("view")==="world"?<LegacyWorldProgress/>:<ParticipationProgress/>;
 }

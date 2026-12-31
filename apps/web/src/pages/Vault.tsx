@@ -1,3 +1,4 @@
+import { useParticipationCopy } from "@/components/participant/ParticipationProgress";
 import { AccessTabs } from "@/components/AccessTabs";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
@@ -44,6 +45,7 @@ type VaultMemory = {
 const Vault = () => {
   const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
+  const progressCopy = useParticipationCopy();
   const { user, session } = useAuth();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab");
@@ -90,6 +92,7 @@ const Vault = () => {
       <div className="pr-world-wrap pt-5">
         <DirectoryHeader kind="vault" title={localizedText("reliability.my-vault.0576b8c")}>
           <DirectoryAction to="/my-requests">{localizedText("reliability.my-tickets-bookings-and-requests.b9d3eee")}</DirectoryAction>
+          <DirectoryAction to="/progress">{progressCopy.entry}</DirectoryAction>
           <DirectoryAction to="/card">{webT("web.yourPromoCard")}</DirectoryAction>
         </DirectoryHeader>
       </div>
@@ -168,7 +171,7 @@ const Vault = () => {
           <TabsContent className="mt-5" value="liquidity">
             <section data-pm="panel" className="space-y-5 ">
               <div><p className="pr-world-kicker">Backing</p><h2 className="mt-3 font-serif text-4xl font-bold tracking-tight">Inspect what sits behind the value layer.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-white/50">This is intentionally separate from your memories, perks and draw entries. Retained cultural history is not presented as a financial asset.</p></div>
-              <details className="border-y border-white/10 py-4"><summary className="cursor-pointer min-h-11 text-sm">Platform balances</summary><dl className="flex flex-wrap gap-8 py-4 text-sm"><div><dt>{webT("give.kind.points")}</dt><dd>{balances.promoPoints} · not cash</dd></div><div><dt>{webT("wallet.gemsLabel")}</dt><dd>{balances.gems}</dd></div></dl></details>
+              <Link to="/progress" className="pr-world-link min-h-11">{progressCopy.entry} →</Link>
               <div className="pr-world-panel overflow-hidden p-1"><LiquidityVaultDashboard /></div>
             </section>
           </TabsContent>

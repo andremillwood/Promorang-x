@@ -55,10 +55,11 @@ function placeFromParts(city?: string | null, country?: string | null, countryCo
   };
 }
 
-export function useVisitorPlace() {
+export function useVisitorPlace(enabled = true) {
   const [place, setPlace] = useState<VisitorPlace>(() => readCachedPlace() || placeFromParts());
 
   useEffect(() => {
+    if (!enabled) return;
     if (readCachedPlace()?.city || readCachedPlace()?.country) return;
 
     const controller = new AbortController();
@@ -85,7 +86,7 @@ export function useVisitorPlace() {
 
     void locateVisitor();
     return () => controller.abort();
-  }, []);
+  }, [enabled]);
 
   return place;
 }

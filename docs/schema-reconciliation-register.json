@@ -3830,6 +3830,167 @@
       "reference": "Dec31 09:10 Jamaica actual relation/column, authenticated SELECT grant, and enabled RLS/policy review. Explicit personal owner or promoter and selected organization filters, no financial fields or writes; existing creator and agency authenticated server APIs reused.",
       "checkedAt": "2026-12-31T14:10:00Z",
       "test": "apps/web/src/services/operator-today.test.ts; apps/web/src/hooks/useOwnerToday.test.tsx; apps/web/src/components/people/OwnerOperatorToday.test.tsx"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"economy_wallets\",\"points\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, points, promokeys columns exist; authenticated SELECT, no anon SELECT, RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing owner-read useEconomy.ts and useActivationOperations.ts; new caller uses explicit owner filter, validates returned owner and records only Points/Keys. No issuance, balance creation, cash or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"economy_wallets\",\"promokeys\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, points, promokeys columns exist; authenticated SELECT, no anon SELECT, RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing owner-read useEconomy.ts and useActivationOperations.ts; new caller uses explicit owner filter, validates returned owner and records only Points/Keys. No issuance, balance creation, cash or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"economy_wallets\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, points, promokeys columns exist; authenticated SELECT, no anon SELECT, RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing owner-read useEconomy.ts and useActivationOperations.ts; new caller uses explicit owner filter, validates returned owner and records only Points/Keys. No issuance, balance creation, cash or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"operation\",\"public\",\"economy_wallets\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, points, promokeys columns exist; authenticated SELECT, no anon SELECT, RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing owner-read useEconomy.ts and useActivationOperations.ts; new caller uses explicit owner filter, validates returned owner and records only Points/Keys. No issuance, balance creation, cash or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"relation\",\"public\",\"economy_wallets\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, points, promokeys columns exist; authenticated SELECT, no anon SELECT, RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing owner-read useEconomy.ts and useActivationOperations.ts; new caller uses explicit owner filter, validates returned owner and records only Points/Keys. No issuance, balance creation, cash or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"user_balances\",\"balance_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"user_balances\",\"balance\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"user_balances\",\"currency\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"user_balances\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"operation\",\"public\",\"user_balances\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"relation\",\"public\",\"user_balances\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: requested user_id, balance, balance_type, currency columns exist; authenticated SELECT, existing anon SELECT ACL but RLS owner equality auth.uid() = user_id and ALL policy USING false; anon/authenticated no superuser or BYPASSRLS. Existing owner-specific getGemsBalance in backend/services/gemsService.js; new read filters user_id, gems and GEMS, validates returned owner/type/currency, distinguishes missing from zero. Recorded value only, no spending, withdrawal, funding, conversion or writes.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"created_at\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"description\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"headline\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"lifecycle_status\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"proof\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"rewards\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"source_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"source_type\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"column\",\"public\",\"reward_receipts\",\"user_id\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"operation\",\"public\",\"reward_receipts\",\"select\"]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
+    },
+    {
+      "key": "[\"apps/web/src/lib/participation-progress.ts\",\"relation\",\"public\",\"reward_receipts\",null]",
+      "method": "live_catalog",
+      "reference": "Dec31 18:23 Jamaica live catalog metadata-only: all ten requested columns exist; authenticated SELECT, existing anon SELECT ACL but RLS enabled and sole SELECT policy auth.uid() = user_id; anon/authenticated no superuser or BYPASSRLS. Existing authenticated owner receipt list backend/api/economy.js; new caller filters user_id, limits 12 and validates owner and explicit Moment proof when scoped. Receipt display only; no verification, claim, issuance, authorization or database write.",
+      "checkedAt": "2026-12-31T23:23:30Z",
+      "test": "apps/web/src/lib/participation-progress.test.ts; apps/web/src/components/participant/ParticipationProgress.test.tsx; docs/design/v3/participation-progress-browser.py"
     }
   ],
   "lastPresenceObservedAt": "2026-12-25T16:08:00Z"

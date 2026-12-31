@@ -1,3 +1,5 @@
+import { useParticipationCopy } from "@/components/participant/ParticipationProgress";
+import { Medal } from "lucide-react";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { PromoCardAccessMark, PromoCardNavCount } from "@/components/promocard/PromoCardPresence";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
@@ -46,6 +48,7 @@ const roleLabels: Partial<Record<WorkspaceRole, { label: string; icon: typeof Us
 export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps) {
   const localizedText = useLocalizedText();
   const { t: webT } = useWebI18n();
+  const progressCopy = useParticipationCopy();
   const { city } = useMarket();
   const [collapsed, setCollapsed] = useState(false);
   const navItems = [
@@ -62,6 +65,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
     { label: webT("publicHome.filterScenes"), to: "/scenes", icon: Radio },
     { label: webT("publicNav.shop"), to: "/shop", icon: ShoppingBag },
     ...navItems.slice(2),
+    { label: progressCopy.title, to: "/progress", icon: Medal },
   ];
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -235,6 +239,7 @@ export function ParticipantWorldLayout({ children }: ParticipantWorldLayoutProps
                 <DropdownMenuItem asChild><NavLink to="/activity" className="flex items-center gap-2.5"><Bell className="h-4 w-4" />{localizedText("activity.eyebrow")}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/promoshare" className="flex items-center gap-2.5"><Ticket className="h-4 w-4 text-violet-400" /><span><strong className="block font-semibold">PromoShare entries</strong><span className="block text-[10px] text-stone-500">Draws, eligibility and activity</span></span></NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/growth/referrals" className="flex items-center gap-2.5"><UserRoundPlus className="h-4 w-4 text-orange-400" /><span><strong className="block font-semibold">Invite &amp; earn</strong><span className="block text-[10px] text-stone-500">Referral links and commissions</span></span></NavLink></DropdownMenuItem>
+                <DropdownMenuItem asChild><NavLink to="/progress" className="flex items-center gap-2.5"><Medal className="h-4 w-4" />{progressCopy.title}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/vault" className="flex items-center gap-2.5"><Archive className="h-4 w-4" />{webT("how.layer3Link3")}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/dashboard/settings" className="flex items-center gap-2.5"><Settings className="h-4 w-4" />{webT("lens.settings")}</NavLink></DropdownMenuItem>
                 <DropdownMenuItem asChild><NavLink to="/help?intro=1" className="flex items-center gap-2.5"><BookOpen className="h-4 w-4" aria-hidden="true" />{webT("installedWelcome.review")}</NavLink></DropdownMenuItem>

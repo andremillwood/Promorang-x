@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useI18n } from '@/i18n/I18nContext';
+import { strategyPublicTruthCopy } from '@/i18n/strategy-public-truth-copy';
 import { Button } from '../components/ui/button';
 import {
     Target,
@@ -87,11 +89,13 @@ const PLAYBOOKS: Playbook[] = [
 type GoalType = "CONTENT" | "PURCHASE" | "VISIT" | "REFERRAL";
 
 export default function AMI_Index() {
+    const {locale}=useI18n();
+    const copy=strategyPublicTruthCopy[locale];
     const [selectedGoal, setSelectedGoal] = useState<GoalType>("CONTENT");
     const [activePlaybook, setActivePlaybook] = useState<Playbook | null>(null);
     const [isCompilerOpen, setIsCompilerOpen] = useState(false);
 
-    const filteredPlaybooks = PLAYBOOKS.filter(p => p.goal === selectedGoal);
+    const filteredPlaybooks = PLAYBOOKS.map((p,i)=>({...p,gets:copy.templateGoals[i]})).filter(p => p.goal === selectedGoal);
 
     const handleUsePlaybook = (playbook: Playbook) => {
         setActivePlaybook(playbook);
@@ -108,8 +112,8 @@ export default function AMI_Index() {
     return (
         <div className="min-h-screen bg-background">
             <SEO
-                title="Launch Results | Promorang"
-                description="Choose what result you want and launch a proven campaign template in under 30 seconds."
+                title={copy.title}
+                description={copy.description}
             />
 
             <div className="container mx-auto px-4 py-12 max-w-6xl space-y-16">
@@ -122,8 +126,7 @@ export default function AMI_Index() {
                             What do you want to <span className="text-primary underline decoration-primary/30">achieve?</span>
                         </h1>
                         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                            Stop browsing concepts. Start selecting results.
-                            Choose a goal to see proven patterns that work.
+                            {copy.intro}
                         </p>
                     </div>
 
@@ -160,7 +163,7 @@ export default function AMI_Index() {
                     <div className="flex items-center justify-between border-b border-border/50 pb-4">
                         <div className="flex items-center gap-3">
                             <Zap className="w-5 h-5 text-primary fill-primary/20" />
-                            <h3 className="text-xl font-black italic tracking-tight uppercase">Proven Templates</h3>
+                            <h3 className="text-xl font-black italic tracking-tight uppercase">{copy.templates}</h3>
                         </div>
                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                             {filteredPlaybooks.length} Patterns Found
@@ -179,8 +182,8 @@ export default function AMI_Index() {
                         ) : (
                             <div className="col-span-full py-20 text-center bg-muted/30 rounded-3xl border-2 border-dashed border-border/50">
                                 <Users className="w-12 h-12 mx-auto mb-4 opacity-20" />
-                                <h4 className="text-lg font-bold mb-1">Start with a proven campaign</h4>
-                                <p className="text-muted-foreground text-sm">Select a goal above to see ready-to-launch templates.</p>
+                                <h4 className="text-lg font-bold mb-1">{copy.fallback}</h4>
+                                <p className="text-muted-foreground text-sm">{copy.fallbackNote}</p>
                             </div>
                         )}
                     </div>
@@ -207,7 +210,7 @@ export default function AMI_Index() {
                                 {activePlaybook?.title}
                             </DialogTitle>
                             <DialogDescription className="text-muted-foreground">
-                                Just enter your business name to compile and launch. Everything else is ready.
+                                {copy.modal}
                             </DialogDescription>
                         </DialogHeader>
                     </div>
@@ -215,6 +218,7 @@ export default function AMI_Index() {
                     <div className="p-8 pt-4 overflow-y-auto max-h-[80vh]">
                         {activePlaybook && (
                             <PromoPilotCompiler
+                                publicPlanning
                                 initialInput={{
                                     goal: activePlaybook.goal,
                                     context: activePlaybook.context
@@ -232,10 +236,10 @@ export default function AMI_Index() {
                     <TrendingUp className="w-10 h-10 mx-auto text-primary opacity-50" />
                     <h2 className="text-3xl font-serif font-bold italic tracking-tight">Don't see what you need?</h2>
                     <p className="text-muted-foreground max-w-lg mx-auto">
-                        Our Campaign Compiler can build custom strategies from scratch for any business objective.
+                        {copy.custom}
                     </p>
                     <Button variant="outline" size="lg" className="rounded-full font-black italic tracking-tighter" asChild>
-                        <a href="/activate">Launch Custom Wizard <ArrowRight className="ml-2 w-4 h-4" /></a>
+                        <a href="/activate">{copy.customAction} <ArrowRight className="ml-2 w-4 h-4" /></a>
                     </Button>
                 </div>
             </div>

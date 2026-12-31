@@ -1,3 +1,4 @@
+import { ProgressEntry } from "@/components/participant/ParticipationProgress";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { MusicReleaseShelf } from "@/music/MusicReleaseRow";
 import { useState, useEffect } from "react";
@@ -337,6 +338,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                     {!isOwnProfile && shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
                 </header>
                 <div className="profile-activity">
+                {isOwnProfile ? <ProgressEntry compact /> : null}
                 {isOwnProfile && effectiveUserId ? <ProfileCommunity key={effectiveUserId} userId={effectiveUserId} /> : null}
                 {effectiveUserId===profile.id ? <MusicReleaseShelf key={"music:"+profile.id} publisher={profile.id}/>:null}
                 <nav className="profile-tabs" aria-label={copy.sections}>

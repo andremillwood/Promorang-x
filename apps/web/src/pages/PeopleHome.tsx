@@ -1,3 +1,4 @@
+import { ProgressEntry } from "@/components/participant/ParticipationProgress";
 import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
 import { useLocalizedText } from "@/i18n/I18nContext";
 import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
@@ -95,6 +96,7 @@ export default function PeopleHome() {
         <FindOrAskEntry source="home" city={localCity} compact className="member-search" />
 
         <DiscoveryShortcuts />
+        {!isPreview && user ? <ProgressEntry /> : null}
 
         {isPreview ? (
           <nav aria-label={t("people.previewRoles")} className="pr-world-strip">

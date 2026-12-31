@@ -1,3 +1,4 @@
+import { ProgressEntry } from "@/components/participant/ParticipationProgress";
 import { BrandImage } from "@/components/media/BrandImage";
 import { API_BASE_URL } from "@/lib/api";
 import { currentUiLocale } from "@/i18n/geo-locale";
@@ -1038,6 +1039,7 @@ const SignedInMomentDetail = () => {
                   <p className="pr-world-kicker">{entryCopy.outcomeHeading}</p>
                   <p className="mt-3 text-sm leading-7 text-white/65">{isJoined?entryCopy.outcomeJoined:decision.kind==="reserve"&&!holdKeys?entryCopy.outcomeReserve:decision.kind==="offers"?entryCopy.outcomeOffer:entryCopy.outcomeUnknown}</p>
                   <Link to="/card" className="pr-world-link mt-4 inline-flex min-h-11 items-center">{entryCopy.returnCard} →</Link>
+                  {user && !isHost && !isImportedListing && !isExternalUnclaimed && !moment.is_curated_editorial && resolvedMomentId ? <ProgressEntry compact momentId={resolvedMomentId} /> : null}
                 </section>
 
                 {/* Venue & Map Card */}

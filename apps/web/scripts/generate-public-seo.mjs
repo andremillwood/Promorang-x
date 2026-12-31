@@ -75,6 +75,7 @@ const localizedPath = (path, locale) => `${locales[locale].prefix}${path === "/"
 
 const staticCopy = {
   "/": ["Events, local businesses and offers", "Discover local events, places, products, experiences and offers on Promorang."],
+  "/locations": ["All destinations on Promorang", "Browse publicly listed Moments, places and communities by country or city."],
   "/discover": ["Discover local events, places and offers", "Explore local events, businesses, experiences and offers near you."],
   "/discover/moments": ["Upcoming events and experiences", "Find upcoming events and real-world experiences on Promorang."],
   "/discover/venues": ["Discover local places and venues", "Explore places, businesses and the events happening at them."],
@@ -461,6 +462,8 @@ for (const [path, group] of locationSets) {
     mainEntity: { "@type": "ItemList", numberOfItems: links.length, itemListElement: links.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title, url: pageUrl(item.path) })) }
   } });
 }
+// Directory snapshot discovers only location pages with catalog-backed inventory.
+pages.get("/locations").links = [...locationSets].filter(([path]) => pages.has(path) && !pages.get(path).noindex).map(([path, group]) => ({path, title:group.name}));
 // Connect collections to the actual public inventory; no hidden or keyword-stuffed links.
 for (const [path, type] of [["/discover/moments", "/moments/"], ["/discover/venues", "/venues/"], ["/scenes", "/scenes/"], ["/shop", "/shop/"]]) {
   const page = pages.get(path);

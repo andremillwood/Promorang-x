@@ -101,6 +101,7 @@ const Hosts = lazy(() => import("./pages/Hosts"));
 const VenueProfile = lazy(() => import("./pages/VenueProfile"));
 const ScoutEnrichment = lazy(() => import("./pages/ScoutEnrichment"));
 const CategoryArchive = lazy(() => import("./pages/CategoryArchive"));
+const LocationDirectory = lazy(() => import("./pages/LocationDirectory"));
 const LocationArchive = lazy(() => import("./pages/LocationArchive"));
 const CityStewards = lazy(() => import("./pages/CityStewards"));
 const Marketplace = lazy(() => import("./pages/Marketplace"));
@@ -446,6 +447,7 @@ const App = () => (
                     <Route path="/flash-sales" element={import.meta.env.DEV ? <GemRushPage /> : <Navigate to="/shop" replace />} />
 
                     <Route path="/categories/:categorySlug" element={<CategoryArchive />} />
+                    <Route path="/locations" element={<LocationDirectory />} />
                     <Route path="/locations/:countrySlug" element={<LocationArchive />} />
                     <Route path="/locations/:countrySlug/:citySlug" element={<LocationArchive />} />
                     <Route path="/city-stewards" element={<CityStewards />} />

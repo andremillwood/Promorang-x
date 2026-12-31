@@ -17,7 +17,13 @@ const en = {
   proofDescription:"Track recorded customer actions and review available verification. No outcome or action count is guaranteed.",
   proofBadge:"How it works",
   proofCount:"Plan, activate, verify.",
-  proofDetail:"Actual results are reported from verified activity, not projected counts."
+  proofDetail:"Actual results are reported from verified activity, not projected counts.",
+  exampleLabel:"Illustrative campaign",
+  exampleTitle:"A coffee tasting at a café",
+  exampleInvite:"Invite customers to a tasting",
+  exampleAction:"Eligible guests attend",
+  exampleProof:"Record verified visits",
+  exampleBoundary:"Example only. No campaign, attendance or result is recorded."
 };
 const es:typeof en={
   seoTitle:"PROMORANG para empresas — planifica una activación",
@@ -38,7 +44,13 @@ const es:typeof en={
   proofDescription:"Registra acciones de clientes y revisa la verificación disponible. No se garantiza ningún resultado ni cantidad de acciones.",
   proofBadge:"Cómo funciona",
   proofCount:"Planifica, activa, verifica.",
-  proofDetail:"Los resultados reales provienen de actividad verificada, no de cifras proyectadas."
+  proofDetail:"Los resultados reales provienen de actividad verificada, no de cifras proyectadas.",
+  exampleLabel:"Campaña ilustrativa",
+  exampleTitle:"Una degustación de café",
+  exampleInvite:"Invita a clientes a degustar",
+  exampleAction:"Asisten invitados elegibles",
+  exampleProof:"Registra visitas verificadas",
+  exampleBoundary:"Solo un ejemplo. No se registra ninguna campaña, asistencia ni resultado."
 };
 const pt:typeof en={
   seoTitle:"PROMORANG para empresas — planeje uma ativação",
@@ -59,6 +71,12 @@ const pt:typeof en={
   proofDescription:"Registre ações de clientes e confira a verificação disponível. Nenhum resultado ou número de ações é garantido.",
   proofBadge:"Como funciona",
   proofCount:"Planeje, ative, verifique.",
-  proofDetail:"Resultados reais vêm de atividades verificadas, não de números projetados."
+  proofDetail:"Resultados reais vêm de atividades verificadas, não de números projetados.",
+  exampleLabel:"Campanha ilustrativa",
+  exampleTitle:"Uma degustação de café",
+  exampleInvite:"Convide clientes para degustar",
+  exampleAction:"Convidados elegíveis participam",
+  exampleProof:"Registre visitas verificadas",
+  exampleBoundary:"Apenas exemplo. Nenhuma campanha, presença ou resultado é registrado."
 };
 export const activationTruthCopy=(locale:string)=>locale==="es-419"?es:locale==="pt-BR"?pt:en;

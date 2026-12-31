@@ -1,3 +1,4 @@
+import { strategyPublicTruthCopy } from '@/i18n/strategy-public-truth-copy';
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,12 +39,14 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 interface FlashCampaignCompilerProps {
     adminMode?: boolean;
+    publicPlanning?: boolean;
     onSuccess?: () => void;
     initialInput?: Partial<CampaignInput>;
 }
 
-export const FlashCampaignCompiler = ({ adminMode = false, onSuccess, initialInput }: FlashCampaignCompilerProps) => {
-  const { t: webT } = useWebI18n();
+export const FlashCampaignCompiler = ({ adminMode = false, publicPlanning = false, onSuccess, initialInput }: FlashCampaignCompilerProps) => {
+  const { t: webT, locale } = useWebI18n();
+  const copy=strategyPublicTruthCopy[locale];
     const { session } = useAuth();
     const { toast } = useToast();
     const [isLaunching, setIsLaunching] = useState(false);
@@ -221,10 +224,11 @@ export const FlashCampaignCompiler = ({ adminMode = false, onSuccess, initialInp
                                         <Badge variant="outline" className="text-[9px] py-0">{preview.proof}</Badge>
                                     </div>
                                     <div className="p-2 bg-primary/10 rounded-lg border border-primary/30">
-                                        <h5 className="text-[8px] uppercase font-bold text-primary mb-0.5">{webT("promoPushLandingPage.step4Title")}</h5>
+                                        <h5 className="text-[8px] uppercase font-bold text-primary mb-0.5">{publicPlanning ? copy.reward : webT("promoPushLandingPage.step4Title")}</h5>
                                         <p className="text-sm font-bold">{preview.reward} {webT("wallet.gemsLabel")}</p>
                                     </div>
                                 </div>
+                                {publicPlanning ? <p className="text-xs text-muted-foreground">{copy.draft}</p> : (
                                 <div className="p-2 bg-muted/30 rounded-xl border border-border/50 space-y-1.5">
                                     <h4 className="text-[8px] uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-1">
                                         <TrendingUp className="w-2 h-2" /> Estimation
@@ -235,6 +239,7 @@ export const FlashCampaignCompiler = ({ adminMode = false, onSuccess, initialInp
                                         <div><p>{preview.outcome.conversionIntent}</p><p className="opacity-50 text-[7px] font-normal uppercase">Intent</p></div>
                                     </div>
                                 </div>
+                                )}
                             </CardContent>
                             <CardFooter className="pt-2">
                                 <Button className="w-full h-10 bg-primary hover:bg-primary/90 text-white font-black text-sm italic tracking-tighter" onClick={handleLaunch} disabled={isLaunching}>

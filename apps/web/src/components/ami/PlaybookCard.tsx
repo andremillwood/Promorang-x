@@ -1,3 +1,5 @@
+import { useI18n } from '@/i18n/I18nContext';
+import { strategyPublicTruthCopy } from '@/i18n/strategy-public-truth-copy';
 import { Badge } from '../../components/ui/badge';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -19,6 +21,8 @@ interface PlaybookCardProps {
 }
 
 export function PlaybookCard({ playbook, onUse }: PlaybookCardProps) {
+    const {locale}=useI18n();
+    const copy=strategyPublicTruthCopy[locale];
     const getGoalBadge = (goal: string) => {
         switch (goal) {
             case 'CONTENT': return 'bg-purple-500/10 text-purple-500 border-purple-500/20';
@@ -54,7 +58,7 @@ export function PlaybookCard({ playbook, onUse }: PlaybookCardProps) {
 
                 <div className="space-y-1.5">
                     <h4 className="text-[10px] uppercase font-bold text-primary tracking-widest flex items-center gap-1.5">
-                        <Rocket className="w-3 h-3" /> What You Get
+                        <Rocket className="w-3 h-3" /> {copy.goalNote}
                     </h4>
                     <p className="text-sm font-medium leading-relaxed">
                         {playbook.gets}

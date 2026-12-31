@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { selectedDestination } from "@/lib/location-destinations";
 import { MapPin, ChevronDown, Check, Search, Globe } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -23,12 +25,15 @@ export function CityQuickSwitcher({
   tone?: "marketing" | "app";
 }) {
   const { t } = useI18n();
-  const { city, setCity } = useMarket();
+  const { country, city, setCity } = useMarket();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [filterText, setFilterText] = useState("");
   const [activeTab, setActiveTab] = useState<RegionCategory>("all");
 
   const handleSelectCity = (next: CityOption) => {
     setCity(next);
+    if (/^\/locations(?:\/|$)/.test(location.pathname)) navigate(selectedDestination(country,next).path);
     toast.success(t("citySwitcher.nowBrowsing", { city: next.name }), {
       description: next.badge === "Live Pulse"
         ? t("citySwitcher.liveDescription")

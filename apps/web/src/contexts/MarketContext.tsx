@@ -20,6 +20,7 @@ import {
   resolveCityHub,
 } from "@/lib/city-hubs";
 import { useVisitorPlace } from "@/hooks/useVisitorLocation";
+import { destinationCountry } from "@/lib/location-destinations";
 
 const STORAGE_KEY = "promorang:country";
 
@@ -39,32 +40,29 @@ const MarketContext = createContext<MarketContextValue | null>(null);
 
 const readStoredCityId = () => {
   if (typeof window === "undefined") return getDefaultCityHub().id;
-  return resolveCityHub(window.localStorage.getItem(CITY_STORAGE_KEY))?.id ?? getDefaultCityHub().id;
+  return resolveCityHub(window.localStorage.getItem(CITY_STORAGE_KEY))?.id ?? getCityHubByCountry(window.localStorage.getItem(STORAGE_KEY) || "")?.id ?? getDefaultCityHub().id;
 };
 
 export function MarketProvider({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { locale, setLocale } = useI18n();
+  const locationRoute = /^\/locations(?:\/|$)/.test(location.pathname);
   const routeCountry = location.pathname.match(/^\/locations\/([^/]+)/)?.[1];
   const routeCity = location.pathname.match(/^\/locations\/[^/]+\/([^/]+)/)?.[1];
   const [countryCode, setCountryCode] = useState(() => {
-    if (routeCountry) return getCountryMarket(routeCountry).code;
     const storedCity = resolveCityHub(typeof window === "undefined" ? null : window.localStorage.getItem(CITY_STORAGE_KEY));
     if (storedCity) return storedCity.countryCode;
     if (typeof window === "undefined") return "JM";
     return getCountryMarket(window.localStorage.getItem(STORAGE_KEY)).code;
   });
-  const [cityId, setCityId] = useState(() => {
-    const fromRoute = firstCityHubForSlug(routeCountry, routeCity);
-    if (fromRoute) return fromRoute.id;
-    return readStoredCityId();
-  });
-  const visitorPlace = useVisitorPlace();
+  const [cityId, setCityId] = useState(readStoredCityId);
+  const mayInferMarket = !routeCountry && typeof window !== "undefined" && !window.localStorage.getItem(CITY_STORAGE_KEY) && !window.localStorage.getItem(STORAGE_KEY);
+  const visitorPlace = useVisitorPlace(mayInferMarket);
 
   useEffect(() => {
     if (routeCountry) return;
     if (typeof window === "undefined") return;
-    if (window.localStorage.getItem(CITY_STORAGE_KEY)) return;
+    if (window.localStorage.getItem(CITY_STORAGE_KEY) || window.localStorage.getItem(STORAGE_KEY)) return;
     const detected = firstCityHubForPlace(visitorPlace);
     if (!detected) return;
     setCityId(detected.id);
@@ -72,29 +70,27 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     const nextCountry = getCountryMarket(detected.countryCode);
     window.localStorage.setItem(STORAGE_KEY, nextCountry.code);
     setCountryCode(nextCountry.code);
-    setLocale(nextCountry.locale, { explicit: false });
-  }, [routeCountry, visitorPlace, setLocale]);
+    if (!locationRoute) setLocale(nextCountry.locale, { explicit: false });
+  }, [routeCountry, visitorPlace, setLocale, locationRoute]);
 
-  useEffect(() => {
-    if (!routeCountry) return;
-    const nextCountry = getCountryMarket(routeCountry);
-    const nextCity = firstCityHubForSlug(routeCountry, routeCity) ?? getCityHubByCountry(nextCountry.code);
-    setCountryCode(nextCountry.code);
-    setLocale(nextCountry.locale, { explicit: false });
-    if (nextCity) {
-      setCityId(nextCity.id);
-      window.localStorage.setItem(CITY_STORAGE_KEY, nextCity.id);
-    }
-  }, [routeCountry, routeCity, setLocale]);
-
-  const country = useMemo(() => getCountryMarket(countryCode), [countryCode]);
-  const city = useMemo(() => resolveCityHub(cityId) ?? getDefaultCityHub(), [cityId]);
+  // A permanent destination URL is a browsing context, not a global market
+  // preference or language choice. Deep links never overwrite existing choices.
+  const routeDestination = routeCountry ? destinationCountry(routeCountry) : undefined;
+  const scopedCountry = COUNTRY_MARKETS.find(market => market.slug === routeCountry);
+  const matchedRouteHub = routeCity ? firstCityHubForSlug(undefined, routeCity) : null;
+  const scopedCity = routeDestination
+    ? matchedRouteHub?.countryCode === routeDestination.code ? matchedRouteHub
+      : routeDestination.code === "JM" && !routeCity ? resolveCityHub("all-jamaica")
+      : getCityHubByCountry(routeDestination.code)
+    : null;
+  const country = useMemo(() => scopedCountry ?? getCountryMarket(countryCode), [countryCode, scopedCountry]);
+  const city = useMemo(() => scopedCity ?? resolveCityHub(cityId) ?? getDefaultCityHub(), [cityId, scopedCity]);
 
   const setCountry = useCallback((value: string) => {
     const next = getCountryMarket(value);
     window.localStorage.setItem(STORAGE_KEY, next.code);
     setCountryCode(next.code);
-    setLocale(next.locale, { explicit: false });
+    if (!locationRoute) setLocale(next.locale, { explicit: false });
     setCityId((currentId) => {
       const currentHub = resolveCityHub(currentId);
       if (currentHub?.countryCode === next.code) return currentId;
@@ -103,7 +99,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(CITY_STORAGE_KEY, fallback.id);
       return fallback.id;
     });
-  }, [setLocale]);
+  }, [setLocale, locationRoute]);
 
   const setCity = useCallback((value: CityOption | string) => {
     const next = typeof value === "string" ? resolveCityHub(value) : value;
@@ -113,8 +109,8 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     const nextCountry = getCountryMarket(next.countryCode);
     window.localStorage.setItem(STORAGE_KEY, nextCountry.code);
     setCountryCode(nextCountry.code);
-    setLocale(nextCountry.locale, { explicit: false });
-  }, [setLocale]);
+    if (!locationRoute) setLocale(nextCountry.locale, { explicit: false });
+  }, [setLocale, locationRoute]);
 
   const value = useMemo<MarketContextValue>(() => ({
     country,

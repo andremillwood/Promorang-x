@@ -22,3 +22,11 @@ it("Spanish and Portuguese preserve outcome uncertainty",()=>{
  render(withI18n(<MemoryRouter><Activate/></MemoryRouter>,"es-419"));expect(screen.getByText(/No se garantiza ningún resultado/)).toBeVisible();
  cleanup();render(withI18n(<MemoryRouter><Activate/></MemoryRouter>,"pt-BR"));expect(screen.getByText(/Nenhum resultado ou número de ações é garantido/)).toBeVisible();
 });
+it("shows a concrete illustrative campaign rather than claiming recorded customer actions",()=>{
+ render(withI18n(<MemoryRouter><Activate/></MemoryRouter>));
+ expect(screen.getByText("Illustrative campaign")).toBeVisible();
+ expect(screen.getByText("A coffee tasting at a café")).toBeVisible();
+ expect(screen.getByText("Record verified visits")).toBeVisible();
+ expect(screen.getByText("Example only. No campaign, attendance or result is recorded.")).toBeVisible();
+ expect(screen.getAllByRole("button",{name:"Plan an activation"})).toHaveLength(3);
+});

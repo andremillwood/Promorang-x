@@ -17,6 +17,7 @@ const localizedMetadata = {
   },
 };
 Object.assign(localizedMetadata.es, {
+  "/locations": ["Todos los destinos", "Consulta Moments, lugares y comunidades por país o ciudad."],
   "/": ["Eventos, comercios locales y ofertas", "Descubre eventos, lugares, productos, experiencias y ofertas en Promorang."],
   "/for-merchants": ["Captación de clientes, reservas y prospectos", "Crea ofertas, gestiona reservas y promociona productos a clientes locales."],
   "/for-brands": ["Activaciones de marca, muestras y patrocinio", "Planifica campañas basadas en acciones y participación de clientes."],
@@ -28,6 +29,7 @@ Object.assign(localizedMetadata.es, {
   "/shop/category/services": ["Reserva servicios locales", "Explora productos, servicios y experiencias de comercios locales en Promorang."],
 });
 Object.assign(localizedMetadata.pt, {
+  "/locations": ["Todos os destinos", "Veja Moments, lugares e comunidades por país ou cidade."],
   "/": ["Eventos, negócios locais e ofertas", "Descubra eventos, lugares, produtos, experiências e ofertas na Promorang."],
   "/for-merchants": ["Aquisição de clientes, reservas e contatos", "Crie ofertas, gerencie reservas e promova produtos para clientes locais."],
   "/for-brands": ["Ativações de marca, experimentação e patrocínio", "Planeje campanhas baseadas em ações e participação de clientes."],

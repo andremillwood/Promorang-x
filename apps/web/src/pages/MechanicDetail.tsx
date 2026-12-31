@@ -1,3 +1,4 @@
+import { strategyPublicTruthCopy } from '@/i18n/strategy-public-truth-copy';
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -10,25 +11,29 @@ import { ArrowLeft, MapPin, Smartphone, Share2, Activity, ShieldCheck, CheckCirc
 import SEO from '../components/SEO';
 
 export default function MechanicDetail() {
-  const { t: webT } = useWebI18n();
+  const { t: webT, locale } = useWebI18n();
+    const copy=strategyPublicTruthCopy[locale];
     const { id } = useParams<{ id: string }>();
     const [mechanic, setMechanic] = useState<ActivationMechanic | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (!id) return;
+        let current=true;
+        setMechanic(null);
         const fetchMechanic = async () => {
             setLoading(true);
             try {
                 const data = await amiService.getMechanicById(id);
-                setMechanic(data);
+                if(current) setMechanic(data?.status === "active" ? data : null);
             } catch (error) {
                 console.error('Failed to load mechanic:', error);
             } finally {
-                setLoading(false);
+                if(current) setLoading(false);
             }
         };
         fetchMechanic();
+        return ()=>{current=false;};
     }, [id]);
 
     if (loading) {
@@ -107,31 +112,12 @@ export default function MechanicDetail() {
                             </p>
                         </div>
 
-                        {/* Reliability Card */}
-                        <div className="w-full max-w-full space-y-4 rounded-2xl border border-border/50 bg-card p-5 shadow-sm sm:p-6 md:w-auto md:max-w-sm">
-                            <div className="space-y-1">
-                                <span className="text-xs uppercase tracking-wider font-bold text-muted-foreground">Reliability Score</span>
-                                <div className="flex items-baseline gap-2">
-                                    <span className={`text-3xl font-bold sm:text-4xl ${Number(mechanic.reliability_score) >= 90 ? 'text-green-500' : 'text-yellow-500'}`}>
-                                        {Number(mechanic.reliability_score || 0).toFixed(0)}%
-                                    </span>
-                                    <span className="text-sm font-medium text-muted-foreground">success rate</span>
-                                </div>
-                            </div>
-
-                            <div className="h-px bg-border/50" />
-
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-muted-foreground">Confidence</span>
-                                <Badge variant="outline" className={mechanic.confidence_level === 'High' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : ''}>
-                                    {mechanic.confidence_level}
-                                </Badge>
-                            </div>
-
+                        <div className="w-full max-w-full space-y-4 rounded-2xl border border-border/50 bg-card p-5 sm:p-6 md:w-auto md:max-w-sm">
+                            <p className="text-sm text-muted-foreground">{copy.evidence}</p>
                             <Button className="w-full font-bold group" size="lg" asChild>
-                                <Link to={`/create-moment?mechanic_id=${mechanic.id}`}>
-                                    Use Strategy
-                                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                                <Link to="/create/moment">
+                                    {copy.detail}
+                                    <ArrowRight className="w-4 h-4 ml-2" />
                                 </Link>
                             </Button>
                         </div>
@@ -145,13 +131,13 @@ export default function MechanicDetail() {
                         <div className="bg-card/50 rounded-2xl p-6 border border-border/50 space-y-6">
                             <h3 className="font-serif text-2xl font-bold flex items-center gap-2">
                                 <Activity className="w-5 h-5 text-primary" />
-                                Why it works
+                                {copy.why}
                             </h3>
                             <div className="prose dark:prose-invert max-w-none text-muted-foreground">
                                 <p>
                                     This mechanic is designed for <strong>{mechanic.difficulty.toLowerCase()} effort</strong> execution
                                     with a primary focus on <strong>{formatOutcome(mechanic.primary_outcome)}</strong>.
-                                    It requires {mechanic.min_audience_size} minimum participants to be effective.
+                                    {Number.isFinite(mechanic.min_audience_size) && copy.noAudienceGuarantee.replace("{count}",String(mechanic.min_audience_size))}
                                 </p>
                             </div>
 
@@ -189,30 +175,6 @@ export default function MechanicDetail() {
                         </div>
                     </div>
 
-                    {/* Right Column: Stats */}
-                    <div className="space-y-6">
-                        <div className="bg-muted/30 rounded-2xl p-6 border border-border/50 space-y-4">
-                            <h4 className="font-bold text-lg">Performance Data</h4>
-
-                            <div className="space-y-1">
-                                <div className="text-sm text-muted-foreground">Total Activations</div>
-                                <div className="text-2xl font-mono font-bold">{mechanic.total_instances || 0}</div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <div className="text-sm text-muted-foreground">Total Participants</div>
-                                <div className="text-2xl font-mono font-bold">{mechanic.total_participants || 0}</div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <div className="text-sm text-muted-foreground">Avg. Cost Per Action</div>
-                                <div className="text-2xl font-mono font-bold">
-                                    {mechanic.avg_cost_per_action ? `$${mechanic.avg_cost_per_action.toFixed(2)}` : webT("kyc.na")}
-                                </div>
-                                <div className="text-xs text-muted-foreground">for {mechanic.expected_action_unit || 'action'}</div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </>

@@ -14,6 +14,7 @@ const participantJourneyRoots = [
   "/venues",
   "/card",
   "/vault",
+  "/progress",
   "/memories",
   "/demand",
   "/offers",

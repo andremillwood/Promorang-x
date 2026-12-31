@@ -1,0 +1,155 @@
+/* Public concept guide. No operational wallet/draw/role shell changes. */
+.economy-editorial{background:var(--pr-canvas);color:var(--pr-ink);font-family:var(--promorang-font-ui);min-width:0;min-height:100svh}
+.economy-editorial-wrap{max-width:1360px;margin:0 auto;padding:clamp(18px,3.7vw,48px);display:grid;gap:clamp(30px,4.3vw,60px);min-width:0}
+.economy-editorial h1,.economy-editorial h2,.economy-editorial h3{font-family:var(--promorang-font-display);font-weight:800;line-height:1.14;letter-spacing:-.03em;overflow-wrap:break-word;color:var(--pr-ink);margin:0}
+.economy-editorial h1{font-size:clamp(2.55rem,5.7vw,5.65rem);line-height:1.01;max-width:15ch;letter-spacing:-.045em}
+.economy-editorial h2{font-size:clamp(1.65rem,3.4vw,3.05rem)}
+.economy-editorial h3{font-size:1.1rem;letter-spacing:-.012em}
+.economy-editorial p{font-size:1rem;line-height:1.6;color:var(--pr-muted);overflow-wrap:anywhere;margin:0}
+.economy-editorial a:focus-visible,.economy-editorial button:focus-visible,.economy-editorial summary:focus-visible{outline:2px solid var(--pr-accent);outline-offset:3px}
+.economy-editorial-navigation{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--pr-line);padding-bottom:12px;min-width:0}
+.economy-editorial-guide{font-weight:750;color:var(--pr-accent);font-size:.9rem;min-width:0}
+.economy-editorial-menu{position:relative;min-width:0;max-width:58%}
+.economy-editorial-menu summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--pr-line);min-height:44px;cursor:pointer;font-size:.85rem;font-weight:700;list-style:none}
+.economy-editorial-menu summary::-webkit-details-marker{display:none}
+.economy-editorial-menu summary svg{flex:none}
+.economy-editorial-menu ul{list-style:none;position:absolute;right:0;top:100%;z-index:20;width:min(300px,85vw);max-height:60vh;overflow:auto;padding:8px;background:var(--pr-surface);color:var(--pr-ink);box-shadow:0 12px 30px #0003;border:1px solid var(--pr-line)}
+.economy-editorial-menu li a{display:flex;align-items:center;min-height:44px;padding:8px 10px;overflow-wrap:anywhere;font-weight:650;font-size:.9rem}
+.economy-editorial-menu li a[aria-current=page]{color:var(--pr-accent);background:var(--pr-canvas)}
+.economy-editorial-hero{display:grid;align-items:center;gap:clamp(22px,4vw,58px);min-width:0}
+.economy-editorial-hero-copy{min-width:0}
+.economy-editorial p.economy-editorial-kicker{font-weight:750;color:var(--pr-accent);font-size:.84rem;margin-bottom:12px}
+.economy-editorial p.economy-editorial-lead{font-size:clamp(1.03rem,1.5vw,1.24rem);max-width:47ch;margin-top:18px}
+.economy-editorial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:22px}
+.economy-editorial-primary,.economy-editorial-link,.economy-editorial-back{display:inline-flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:750;gap:12px;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.economy-editorial-primary{padding:11px 18px;border-radius:4px;background:var(--pr-action);color:var(--pr-onAction)}
+.economy-editorial-primary--record{background:transparent;border:1px solid var(--pr-line);color:var(--pr-ink)}
+.economy-editorial-link,.economy-editorial-back{color:var(--pr-accent)}
+.economy-editorial :is(a,button) svg{flex:none}
+.economy-editorial-photo,.economy-editorial-card-art{position:relative;margin:0;min-width:0}
+.economy-editorial-photo{aspect-ratio:1.35;overflow:hidden;border-radius:3px}
+.economy-editorial-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.economy-editorial-photo figcaption{position:absolute;bottom:8px;right:8px;background:#111d;color:#fff;padding:4px 7px;font-size:.69rem}
+.economy-editorial-card-art{background:#e9e1d3;padding:clamp(20px,4vw,58px);color:#3e352d;display:grid;gap:12px;place-items:center}
+.economy-editorial-card-art img{width:min(100%,520px);height:auto;display:block;box-shadow:0 16px 28px #21191136}
+.economy-editorial-card-art figcaption{font-size:.72rem;max-width:45ch;text-align:center;line-height:1.4}
+.economy-editorial-symbol{display:grid;align-content:center;justify-items:start;background:var(--pr-surface);border:1px solid var(--pr-line);border-inline-start:4px solid var(--pr-accent);color:var(--pr-accent);min-height:clamp(145px,19vw,280px);padding:clamp(18px,3vw,34px);gap:12px;text-align:left;border-radius:4px}
+.economy-editorial-symbol svg{width:42px;height:42px}
+.economy-editorial-symbol span{font-size:.8rem;font-weight:750;color:var(--pr-accent)}
+.economy-editorial .economy-editorial-symbol p{color:var(--pr-ink);font-size:clamp(1rem,1.9vw,1.45rem);font-weight:650;line-height:1.45;max-width:38ch}
+.economy-editorial-flow,.economy-editorial-perspectives,.economy-editorial-index{border-top:1px solid var(--pr-line);padding-top:clamp(20px,3vw,40px);min-width:0;scroll-margin-top:100px}
+.economy-editorial-flow ol{list-style:none;counter-reset:eco-step;display:grid;gap:0;padding:0;margin:0;min-width:0}
+.economy-editorial-flow ol li{counter-increment:eco-step;position:relative;border-bottom:1px solid var(--pr-line);padding:18px 0 18px 42px;font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.4;overflow-wrap:anywhere}
+.economy-editorial-flow ol li::before{content:"0" counter(eco-step);position:absolute;top:19px;left:0;font-size:.78rem;color:var(--pr-accent);font-weight:800}
+.economy-editorial-flow ol li:last-child{border-bottom:0}
+.economy-editorial-boundary{background:var(--pr-surface);border-left:3px solid var(--pr-line);padding:16px 20px;scroll-margin-top:100px;grid-column:1/-1;margin-top:10px}
+.economy-editorial-boundary p{margin-top:7px;font-size:.92rem}
+.economy-editorial-index ul{display:grid;list-style:none;padding:0;margin:20px 0 0;gap:0 35px}
+.economy-editorial-index li{border-bottom:1px solid var(--pr-line);min-width:0}
+.economy-editorial-index li a{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 0;min-height:48px}
+.economy-editorial-index li a svg{color:var(--pr-accent);margin-top:3px}
+.economy-editorial-index li p{font-size:.9rem;margin-top:6px;max-width:48ch}
+.economy-editorial-perspectives{display:grid;gap:16px}
+.economy-editorial-role-controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.economy-editorial-role-controls button{font-size:.85rem;min-height:44px;padding:8px 12px;font-weight:700;border:1px solid var(--pr-line);border-radius:4px;max-width:100%;overflow-wrap:anywhere}
+.economy-editorial-role-controls button[aria-pressed=true]{background:var(--pr-action);color:var(--pr-onAction);border-color:var(--pr-action)}
+.economy-editorial-back{justify-content:flex-start;border-top:1px solid var(--pr-line);padding-top:12px}
+@media(min-width:850px){
+ .economy-editorial-hero{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px)}
+ .economy-editorial-flow,.economy-editorial-perspectives{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:20px 50px}
+ .economy-editorial-index ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .economy-editorial-flow ol li:first-child{padding-top:0}
+ .economy-editorial-flow ol li:first-child::before{top:0}
+}
+@media(max-width:520px){
+ .economy-editorial-wrap{gap:28px}
+ .economy-editorial-photo{aspect-ratio:1.5}
+ .economy-editorial-actions{flex-direction:column;align-items:stretch;margin-top:16px;gap:4px}
+ .economy-editorial-primary,.economy-editorial-link{width:100%}
+ .economy-editorial-role-controls button{flex:1 1 auto}
+ .economy-editorial-index li a{padding-block:14px}
+ .economy-editorial-hero--records .economy-editorial-symbol{min-height:140px}
+}
+@media(prefers-reduced-motion:reduce){.economy-editorial *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Overview is an acquisition story, not the smaller concept-guide layout. */
+.economy-landing-hero{display:grid;gap:clamp(20px,4vw,56px);align-items:center}
+.economy-landing-hero h1{max-width:12ch}
+.economy-landing-hero-photo{position:relative;margin:0;overflow:hidden;min-height:0;aspect-ratio:1.18;background:#302822;border-radius:4px}
+.economy-landing-hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 56%;display:block}
+.economy-landing-hero-photo figcaption{position:absolute;inset:auto 0 0;display:grid;gap:4px;padding:60px clamp(16px,3vw,36px) 22px;background:linear-gradient(transparent,#15100ed9);color:#fff}
+.economy-landing-hero-photo strong{font-size:clamp(1.15rem,2vw,1.75rem);line-height:1.2}
+.economy-landing-hero-photo span{font-size:.79rem}
+.economy-landing-journey{display:grid;gap:24px;scroll-margin-top:110px;border-top:1px solid var(--pr-line);padding-top:clamp(24px,3.5vw,48px)}
+.economy-landing-journey-copy p:not(.economy-editorial-kicker){margin-top:12px;max-width:45ch}
+.economy-landing-states{list-style:none;display:grid;gap:0;margin:0;padding:0;min-width:0}
+.economy-landing-states li{position:relative;display:flex;align-items:start;gap:14px;padding:17px 0;border-bottom:1px solid var(--pr-line)}
+.economy-landing-states li:last-child{border:0}
+.economy-landing-states svg{width:28px;height:28px;flex:none;color:var(--pr-accent);margin-top:3px}
+.economy-landing-states li div{display:grid;gap:4px}
+.economy-landing-states strong{font-size:1.05rem}
+.economy-landing-states span{font-size:.86rem;color:var(--pr-muted);line-height:1.5}
+.economy-landing-card{display:grid;align-items:center;gap:clamp(16px,4vw,54px);background:#ece5d9;color:#2b211b;padding:clamp(20px,4vw,60px);grid-column:1/-1;border-radius:4px}
+.economy-landing-card img{width:min(100%,460px);height:auto;justify-self:center;box-shadow:0 16px 30px #21170f40}
+.economy-landing-card h3{color:#21170f;font-size:clamp(1.65rem,3vw,3rem)}
+.economy-landing-card p{color:#554b43;max-width:38ch;margin-top:10px}
+.economy-landing-card a{color:#9c3b03}
+.economy-landing-card small{display:block;font-size:.73rem;color:#66564a;line-height:1.5;margin-top:8px}
+.economy-landing-instruments>p{margin-top:12px}
+.economy-landing-instrument-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.economy-landing-instrument{border:1px solid var(--pr-line);min-width:0;overflow:hidden;border-radius:4px;background:var(--pr-surface)}
+.economy-landing-instrument-art{height:clamp(125px,15vw,212px);min-width:0;display:flex;justify-content:center;align-items:center;position:relative;gap:14px}
+.economy-landing-instrument-art svg{width:clamp(48px,8vw,100px);height:clamp(48px,8vw,100px);stroke-width:1.3}
+.economy-landing-instrument--points .economy-landing-instrument-art{background:#2b3d34;color:#d4ef83}
+.economy-landing-instrument--keys .economy-landing-instrument-art{background:#d9a75e;color:#34200b}
+.economy-landing-instrument--gems .economy-landing-instrument-art{background:#d8d9ed;color:#373d68}
+.economy-landing-instrument--pieces .economy-landing-instrument-art{background:#423026;color:#fff}
+.economy-landing-instrument-copy{padding:clamp(14px,2vw,24px)}
+.economy-landing-instrument-copy small{font-weight:750;color:var(--pr-accent);font-size:.76rem}
+.economy-landing-instrument-copy h3{font-size:clamp(1.2rem,2.6vw,2.25rem);margin-top:6px}
+.economy-landing-instrument-copy p{font-size:.91rem;margin-top:9px;line-height:1.45}
+.economy-landing-instrument-copy .economy-landing-limit{color:var(--pr-ink);font-size:.8rem;font-weight:650}
+.economy-landing-instrument-copy a{font-size:.82rem}
+.economy-landing-more{border-top:1px solid var(--pr-line);padding-top:24px}
+.economy-landing-more h2{font-size:clamp(1.35rem,2.7vw,2.5rem)}
+.economy-landing-more ul{display:flex;flex-wrap:wrap;gap:0 24px;padding:0;list-style:none;margin:12px 0 0}
+.economy-landing-more a{display:inline-flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--pr-line);font-size:.9rem;font-weight:650}
+.economy-landing-more a svg{color:var(--pr-accent)}
+@media(min-width:850px){
+ .economy-landing-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .economy-landing-journey{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px 48px}
+ .economy-landing-card{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+ .economy-landing-instrument-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .economy-landing-hero-photo{aspect-ratio:1.4}
+ .economy-landing-instrument-grid{gap:10px}
+ .economy-landing-instrument-copy{padding:12px}
+ .economy-landing-instrument-copy a{justify-content:flex-start;gap:5px;line-height:1.3}
+ .economy-landing-instrument-copy a svg{width:12px}
+ .economy-landing-instrument-art{height:116px}
+ .economy-landing-instrument-art svg{width:48px;height:48px}
+ .economy-landing-more ul{gap:0 14px}
+}
+/* Different visual objects make the concept distinction explicit. No displayed
+   account balances, award counts, QR credentials or pretend redeemed status. */
+.economy-landing-instrument-art{padding:14px;min-height:150px;height:auto;aspect-ratio:1.28}
+.economy-landing-object{position:relative;width:100%;max-width:220px;display:grid;justify-items:start;gap:7px;padding:16px 13px;line-height:1.25}
+.economy-landing-object strong{font-size:clamp(.88rem,1.4vw,1.15rem);overflow-wrap:anywhere}
+.economy-landing-object span{font-size:.72rem;line-height:1.35;overflow-wrap:anywhere}
+.economy-landing-object svg{width:30px;height:30px}
+.economy-landing-instrument--points .economy-landing-object{background:#17271e;border-radius:6px;box-shadow:0 7px 12px #101a1580;border-left:3px solid #d4ef83}
+.economy-landing-instrument--keys .economy-landing-object{background:#fff0cf;color:#38220e;border:1px dashed #8c602a;border-radius:2px;box-shadow:0 7px 12px #4d331a38}
+.economy-landing-instrument--keys .economy-landing-object svg{transform:none}
+.economy-landing-instrument--gems .economy-landing-object{background:#333a63;color:#fff;border-radius:5px;box-shadow:0 7px 12px #1e264a4f;justify-items:center;text-align:center;gap:6px}
+.economy-landing-instrument--gems .economy-landing-object strong{font-size:clamp(.95rem,1.7vw,1.4rem)}
+.economy-landing-instrument--pieces .economy-landing-object{padding:0;background:#f8ecde;color:#35251d;overflow:hidden;border-radius:3px;box-shadow:0 7px 12px #21150e85}
+.economy-landing-instrument--pieces .economy-landing-object img{width:100%;height:76px;object-fit:cover;object-position:50% 65%;opacity:1}
+.economy-landing-instrument--pieces .economy-landing-object strong,.economy-landing-instrument--pieces .economy-landing-object span{margin:0 10px}
+.economy-landing-instrument--pieces .economy-landing-object span{margin-bottom:10px}
+@media(max-width:520px){
+ .economy-landing-instrument-art{padding:9px;min-height:142px;aspect-ratio:auto}
+ .economy-landing-object{padding:10px 8px;gap:5px}
+ .economy-landing-object svg{width:24px;height:24px}
+ .economy-landing-instrument--pieces .economy-landing-object img{height:55px}
+}

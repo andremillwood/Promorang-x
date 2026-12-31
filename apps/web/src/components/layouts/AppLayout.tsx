@@ -56,7 +56,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
     ];
     const isPublicDiscoveryRoute = !loading && !user && [
         "/live", "/music", "/discover", "/discoveries", "/moments", "/scenes", "/venues",
-        "/creators", "/offers", "/storefront", "/profile", "/shop",
+        "/creators", "/offers", "/storefront", "/profile", "/shop", "/locations",
     ].some(path => location.pathname === path || location.pathname.startsWith(path + "/"));
     const isMarketingRoute = marketingRoutes.some(path =>
         location.pathname === path || location.pathname.startsWith(path + "/")
@@ -77,7 +77,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         location.pathname === "/moments/aftrhrs" ||
         location.pathname.startsWith("/moments/aftrhrs/");
     const isCleanPage = ["/auth", "/onboarding"].includes(location.pathname) || isDropLanding || isAftrHrsLanding || isWelcomeReplayRoute(location.pathname, location.search, location.hash);
-    const showFooterCta = !["/", "/live", "/pulse", "/discover"].includes(location.pathname) && !/^\/creators(\/|$)/.test(location.pathname) && !MARKETING_STORY_ROUTES.some(route => location.pathname === route || location.pathname.startsWith(`${route}/`));
+    const showFooterCta = !["/", "/live", "/pulse", "/discover"].includes(location.pathname) && !/^\/(?:creators|locations)(\/|$)/.test(location.pathname) && !MARKETING_STORY_ROUTES.some(route => location.pathname === route || location.pathname.startsWith(`${route}/`));
 
     const isPrivateCommunity = location.pathname === "/community" || location.pathname.startsWith("/community/");
     if (isConsumerPreview || isDropLanding || isAftrHrsLanding || isPrivateCommunity) {

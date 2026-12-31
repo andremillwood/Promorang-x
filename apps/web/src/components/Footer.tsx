@@ -61,9 +61,15 @@ const footerLinks = {
 
 const COMPACT_ACQUISITION_PATHS=new Set([
   "/what-is-promorang","/how-it-works","/join","/solutions","/business/start","/about","/pricing","/contact","/help","/learn","/faq","/guides","/academy","/playbooks","/hosting","/for-creators","/for-merchants","/for-brands","/for-agencies","/for-communities","/for-enterprise","/for-causes","/developers","/for-developers","/promopush/info","/careers",
+  // Public explanatory/planning routes only. Account and entitlement workflows stay unchanged.
+  "/economy","/activate","/propose","/nodes","/save-and-win","/sprint","/seasons/showdown",
+  "/value-studio","/simulator","/sandbox","/strategies",
 ]);
 export function usesCompactAcquisitionFooter(path:string){
-  return COMPACT_ACQUISITION_PATHS.has(path)||/^\/(solutions|guides|careers)\/[^/]+$/.test(path);
+  return COMPACT_ACQUISITION_PATHS.has(path)||/^\/(solutions|guides|careers)\/[^/]+$/.test(path)
+    || /^\/economy\/(overview|promocard|moments|points|keys|master-key|pieces|content|network|gems|promoshare-gems|promoshare|save-and-win|sustainability)$/.test(path)
+    || /^\/free\/(scene|moment|demand|creator|sponsor)$/.test(path)
+    || /^\/strategies\/[^/]+$/.test(path);
 }
 function CompactAcquisitionFooter(){
   const {t}=useI18n();
