@@ -1,0 +1,453 @@
+[
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 591.96875,
+    "navTop": [
+      655
+    ],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 341.03125,
+        "bottom": 385.03125,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 391.03125,
+        "bottom": 435.03125,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "en",
+    "width": 320,
+    "pageErrors": [],
+    "highlightBottom": 636.96875,
+    "highlightTop": 487.5625,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 655.015625,
+    "documentHeight": 7002
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 591.96875,
+    "navTop": [
+      655
+    ],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 341.03125,
+        "bottom": 385.03125,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 391.03125,
+        "bottom": 435.03125,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "en",
+    "width": 320,
+    "pageErrors": [],
+    "highlightBottom": 636.96875,
+    "highlightTop": 487.5625,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 655.015625,
+    "documentHeight": 7002
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 613.140625,
+    "navTop": [
+      779
+    ],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 367.46875,
+        "bottom": 411.46875,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 417.46875,
+        "bottom": 461.46875,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "en",
+    "width": 390,
+    "pageErrors": [],
+    "highlightBottom": 650.140625,
+    "highlightTop": 500.734375,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 650.140625,
+    "sceneRouteBack": true,
+    "documentHeight": 844
+  },
+  {
+    "interaction": "Accessible dialog opens/closes and returns focus; request composition works; Explore goes to Discover; Back returns; PromoCard routes to signup/card.",
+    "locale": "en",
+    "width": 390,
+    "theme": "dark"
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 613.140625,
+    "navTop": [
+      779
+    ],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 367.46875,
+        "bottom": 411.46875,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 417.46875,
+        "bottom": 461.46875,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "en",
+    "width": 390,
+    "pageErrors": [],
+    "highlightBottom": 650.140625,
+    "highlightTop": 500.734375,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 650.140625,
+    "documentHeight": 6842
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 515.875,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 421.71875,
+        "bottom": 469.71875,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 479.71875,
+        "bottom": 527.71875,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "en",
+    "width": 768,
+    "pageErrors": [],
+    "highlightBottom": 567.875,
+    "highlightTop": 360.8125,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 567.875,
+    "documentHeight": 5661
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 515.875,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 421.71875,
+        "bottom": 469.71875,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 479.71875,
+        "bottom": 527.71875,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "en",
+    "width": 768,
+    "pageErrors": [],
+    "highlightBottom": 567.875,
+    "highlightTop": 360.8125,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 567.875,
+    "documentHeight": 5661
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 492.40625,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 411.25,
+        "bottom": 459.25,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 411.25,
+        "bottom": 459.25,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "en",
+    "width": 1024,
+    "pageErrors": [],
+    "highlightBottom": 499.40625,
+    "highlightTop": 325.25,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 499.40625,
+    "documentHeight": 4790
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 492.40625,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 411.25,
+        "bottom": 459.25,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 411.25,
+        "bottom": 459.25,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "en",
+    "width": 1024,
+    "pageErrors": [],
+    "highlightBottom": 499.40625,
+    "highlightTop": 325.25,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 499.40625,
+    "documentHeight": 4790
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 648,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 526.6875,
+        "bottom": 574.6875,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 526.6875,
+        "bottom": 574.6875,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "en",
+    "width": 1440,
+    "pageErrors": [],
+    "highlightBottom": 614.84375,
+    "highlightTop": 440.6875,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 614.84375,
+    "documentHeight": 5581
+  },
+  {
+    "title": "MAKE MORE OF LIFE.",
+    "overflow": 0,
+    "hero": 648,
+    "navTop": [],
+    "cta": [
+      {
+        "text": "Explore what\u2019s happening",
+        "top": 526.6875,
+        "bottom": 574.6875,
+        "h": 48,
+        "href": "/discover"
+      },
+      {
+        "text": "Get your PromoCard",
+        "top": 526.6875,
+        "bottom": 574.6875,
+        "h": 48,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "en",
+    "width": 1440,
+    "pageErrors": [],
+    "highlightBottom": 614.84375,
+    "highlightTop": 440.6875,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 614.84375,
+    "documentHeight": 5581
+  },
+  {
+    "title": "DISFRUTA M\u00c1S DE LA VIDA.",
+    "overflow": 0,
+    "hero": 668.65625,
+    "navTop": [
+      779
+    ],
+    "cta": [
+      {
+        "text": "Explora lo que est\u00e1 pasando",
+        "top": 422.984375,
+        "bottom": 466.984375,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Obt\u00e9n tu PromoCard",
+        "top": 472.984375,
+        "bottom": 516.984375,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "dark",
+    "locale": "es-419",
+    "width": 390,
+    "pageErrors": [],
+    "highlightBottom": 705.65625,
+    "highlightTop": 556.25,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 705.65625,
+    "documentHeight": 7013
+  },
+  {
+    "title": "APROVEITE MAIS A VIDA.",
+    "overflow": 0,
+    "hero": 671.59375,
+    "navTop": [
+      779
+    ],
+    "cta": [
+      {
+        "text": "Explore o que est\u00e1 acontecendo",
+        "top": 402.90625,
+        "bottom": 446.90625,
+        "h": 44,
+        "href": "/discover"
+      },
+      {
+        "text": "Obtenha seu PromoCard",
+        "top": 452.90625,
+        "bottom": 496.90625,
+        "h": 44,
+        "href": "/auth?mode=signup&role=participant&next=/card"
+      }
+    ],
+    "inventory": 3,
+    "h1": 1,
+    "stage": "after",
+    "theme": "light",
+    "locale": "pt-BR",
+    "width": 390,
+    "pageErrors": [],
+    "highlightBottom": 708.59375,
+    "highlightTop": 553.4375,
+    "highlightWithinHero": true,
+    "sceneReadCount": 1,
+    "legacyMissionReadCount": 0,
+    "sceneHighlightBottom": 708.59375,
+    "documentHeight": 7065
+  }
+]

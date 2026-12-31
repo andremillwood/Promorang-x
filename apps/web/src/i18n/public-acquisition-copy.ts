@@ -6,14 +6,14 @@ type Copy = {
   illustration: string; benefitsTitle: string; benefits: [Item, Item, Item];
   localTitle: string; localCopy: string; howTitle: string; howCopy: string; steps: [Item, Item, Item];
   howAction: string; previewAction: string; partnerTitle: string; partnerCopy: string;
-  partners: [Item, Item, Item, Item, Item, Item]; closeTitle: string; closeCopy: string;
+  partners: [Item, Item, Item, Item, Item, Item]; closeTitle: string; closeCopy: string; requestsUnavailable:string;
 };
 const en: Copy = {
   headline: "Make more of life.",
   promise: "Find things worth doing. Find your people. Unlock more from the moments you make.",
   definition: "PROMORANG connects people, local experiences and businesses so you can get more from taking part.",
-  returnLine: "Put more into life. Get more out of it.", loopOut: "Put something in", loopBack: "Get something meaningful back", loopNote: "Promotion + boomerang. Share, show up or create; come back to the connections, memories or eligible benefits you actually made. Participation does not automatically earn a reward.", businessAction: "Explore business solutions",
-  cardAction: "Get your PromoCard", cardTitle: "Your access to more.", cardCopy: "Your digital PromoCard brings eligible offers, reserved access and claimed benefits into one place. See what’s available and use it with participating businesses, on the terms of each offer.", cardCaption: "Founding-member card design preview. Get your digital card; physical card availability is not implied.",
+  returnLine: "Put more into life. Get more out of it.", loopOut: "Put something in", loopBack: "Get something meaningful back", loopNote: "Promotion + boomerang. A plan becomes a memory. A shared interest becomes a connection. Claim eligible access and come back to what you’ve kept. Participation does not automatically earn a reward.", businessAction: "Explore business solutions",
+  cardAction: "Get your PromoCard", cardTitle: "Your access to more.", cardCopy: "Your digital PromoCard keeps reserved access, eligible offers and claimed benefits together. Use it with participating businesses, on the terms of each offer.", cardCaption: "Founding-member card design preview. Get your digital card; physical card availability is not implied.",
   market: "Discover what’s happening in {market}.",
   explore: "Explore what’s happening",
   join: "Join PROMORANG",
@@ -25,7 +25,7 @@ const en: Copy = {
     { title: "Get more access", copy: "Find eligible offers and access, and keep what you claim in your digital PromoCard.", action: "Discover PromoCard" },
   ],
   localTitle: "Your city. Your next moment.",
-  localCopy: "Start here in {market}. Explore current listings, discover places, or tell us what you’d like to do next.",
+  localCopy: "Find current experiences in {market}. Search, make a plan or tell us what’s missing.",
   howTitle: "From discovery to something more.",
   howCopy: "Make everyday plans part of something bigger.",
   steps: [
@@ -36,7 +36,7 @@ const en: Copy = {
   howAction: "See how PROMORANG works",
   previewAction: "See the interactive product preview",
   partnerTitle: "Good things happen when people show up.",
-  partnerCopy: "PROMORANG gives the people behind local culture and commerce a way to reach, involve and learn from their communities.",
+  partnerCopy: "Reach people who care. Create reasons to participate and learn from what actually happens.",
   partners: [
     { title: "Host an experience", copy: "Create a Moment, invite people, and learn from verified participation.", action: "For hosts" },
     { title: "Welcome new customers", copy: "Create eligible offers, reach people and learn from verified redemptions.", action: "For merchants" },
@@ -45,7 +45,7 @@ const en: Copy = {
     { title: "Bring communities together", copy: "Connect people through shared interests, Crews and Moments.", action: "For communities" },
     { title: "Deliver more for clients", copy: "Plan, distribute and review campaigns with role-specific tools.", action: "For agencies" },
   ],
-  closeTitle: "More life starts here.",
+  requestsUnavailable:"Public requests couldn’t load. You can still tell us what you’d like.", closeTitle: "More life starts here.",
   closeCopy: "Find something worth doing today. Come back for the people, places and experiences you care about.",
 };
 
@@ -53,8 +53,8 @@ const es: Copy = {
   headline: "Disfruta más de la vida.",
   promise: "Encuentra planes que valgan la pena. Encuentra a tu gente. Disfruta más de cada momento.",
   definition: "PROMORANG conecta personas, experiencias locales y negocios para que disfrutes más al participar.",
-  returnLine: "Aporta más a la vida. Recibe más de ella.", loopOut: "Aporta algo", loopBack: "Recibe algo significativo", loopNote: "Promoción + búmeran. Comparte, participa o crea; vuelve a las conexiones, recuerdos o beneficios elegibles que realmente obtuviste. Participar no garantiza una recompensa.", businessAction: "Explorar soluciones para negocios",
-  cardAction: "Obtén tu PromoCard", cardTitle: "Tu acceso a más.", cardCopy: "Tu PromoCard digital reúne ofertas elegibles, accesos reservados y beneficios reclamados en un solo lugar. Consulta lo disponible y úsalo con los negocios participantes según las condiciones de cada oferta.", cardCaption: "Vista previa del diseño de tarjeta de miembro fundador. Obtén la tarjeta digital; no implica disponibilidad física.",
+  returnLine: "Aporta más a la vida. Recibe más de ella.", loopOut: "Aporta algo", loopBack: "Recibe algo significativo", loopNote: "Promoción + búmeran. Un plan se convierte en recuerdo. Un interés compartido, en conexión. Solicita accesos elegibles y vuelve a lo que has guardado. Participar no garantiza una recompensa.", businessAction: "Explorar soluciones para negocios",
+  cardAction: "Obtén tu PromoCard", cardTitle: "Tu acceso a más.", cardCopy: "Tu PromoCard digital reúne accesos reservados, ofertas elegibles y beneficios reclamados. Úsala con los negocios participantes según las condiciones de cada oferta.", cardCaption: "Vista previa del diseño de tarjeta de miembro fundador. Obtén la tarjeta digital; no implica disponibilidad física.",
   market: "Descubre qué está pasando en {market}.",
   explore: "Explora lo que está pasando",
   join: "Únete a PROMORANG",
@@ -66,7 +66,7 @@ const es: Copy = {
     { title: "Accede a más", copy: "Encuentra ofertas y accesos elegibles y guarda lo que reclames en tu PromoCard digital.", action: "Descubrir PromoCard" },
   ],
   localTitle: "Tu ciudad. Tu próximo momento.",
-  localCopy: "Comienza en {market}. Explora las publicaciones actuales, descubre lugares o cuéntanos qué te gustaría hacer.",
+  localCopy: "Encuentra experiencias actuales en {market}. Busca, haz un plan o cuéntanos qué falta.",
   howTitle: "Del descubrimiento a algo más.",
   howCopy: "Haz que tus planes sean parte de algo más grande.",
   steps: [
@@ -77,7 +77,7 @@ const es: Copy = {
   howAction: "Cómo funciona PROMORANG",
   previewAction: "Ver la vista previa interactiva",
   partnerTitle: "Lo bueno ocurre cuando la gente participa.",
-  partnerCopy: "PROMORANG permite a quienes impulsan la cultura y el comercio local llegar a sus comunidades, involucrarlas y aprender de ellas.",
+  partnerCopy: "Conecta con quienes se interesan. Crea razones para participar y aprende de lo que realmente sucede.",
   partners: [
     { title: "Organiza una experiencia", copy: "Crea un Moment, invita personas y gestiona la participación real.", action: "Para anfitriones" },
     { title: "Recibe nuevos clientes", copy: "Crea ofertas elegibles, llega a las personas y registra canjes verificados.", action: "Para comercios" },
@@ -86,7 +86,7 @@ const es: Copy = {
     { title: "Reúne comunidades", copy: "Conecta a personas mediante intereses compartidos, Crews y Moments.", action: "Para comunidades" },
     { title: "Ofrece más a tus clientes", copy: "Planifica, distribuye y revisa campañas con herramientas para cada rol.", action: "Para agencias" },
   ],
-  closeTitle: "Aquí empieza una vida más plena.",
+  requestsUnavailable:"No se pudieron cargar las solicitudes públicas. Aún puedes decirnos qué te gustaría.", closeTitle: "Aquí empieza una vida más plena.",
   closeCopy: "Encuentra un plan que valga la pena hoy. Vuelve por las personas, lugares y experiencias que te importan.",
 };
 
@@ -94,8 +94,8 @@ const pt: Copy = {
   headline: "Aproveite mais a vida.",
   promise: "Encontre o que vale a pena fazer. Encontre sua turma. Aproveite mais cada momento.",
   definition: "O PROMORANG conecta pessoas, experiências locais e negócios para você aproveitar mais ao participar.",
-  returnLine: "Coloque mais na vida. Receba mais dela.", loopOut: "Contribua com algo", loopBack: "Receba algo significativo", loopNote: "Promoção + bumerangue. Compartilhe, participe ou crie; volte às conexões, memórias ou benefícios elegíveis que você realmente obteve. Participar não garante uma recompensa.", businessAction: "Explorar soluções para negócios",
-  cardAction: "Obtenha seu PromoCard", cardTitle: "Seu acesso a mais.", cardCopy: "Seu PromoCard digital reúne ofertas elegíveis, acessos reservados e benefícios resgatados em um só lugar. Veja o que está disponível e use nos negócios participantes conforme os termos de cada oferta.", cardCaption: "Prévia do design do cartão de membro fundador. Obtenha o cartão digital; não implica disponibilidade física.",
+  returnLine: "Coloque mais na vida. Receba mais dela.", loopOut: "Contribua com algo", loopBack: "Receba algo significativo", loopNote: "Promoção + bumerangue. Um plano vira memória. Um interesse em comum vira conexão. Resgate acessos elegíveis e volte ao que guardou. Participar não garante uma recompensa.", businessAction: "Explorar soluções para negócios",
+  cardAction: "Obtenha seu PromoCard", cardTitle: "Seu acesso a mais.", cardCopy: "Seu PromoCard digital reúne acessos reservados, ofertas elegíveis e benefícios resgatados. Use nos negócios participantes conforme os termos de cada oferta.", cardCaption: "Prévia do design do cartão de membro fundador. Obtenha o cartão digital; não implica disponibilidade física.",
   market: "Descubra o que está acontecendo em {market}.",
   explore: "Explore o que está acontecendo",
   join: "Participe do PROMORANG",
@@ -107,7 +107,7 @@ const pt: Copy = {
     { title: "Tenha mais acesso", copy: "Encontre ofertas e acessos elegíveis e guarde o que resgatar no seu PromoCard digital.", action: "Descobrir PromoCard" },
   ],
   localTitle: "Sua cidade. Seu próximo momento.",
-  localCopy: "Comece em {market}. Explore as publicações atuais, descubra lugares ou conte o que gostaria de fazer.",
+  localCopy: "Encontre experiências atuais em {market}. Busque, faça um plano ou conte o que está faltando.",
   howTitle: "Da descoberta a algo mais.",
   howCopy: "Faça dos seus planos parte de algo maior.",
   steps: [
@@ -118,7 +118,7 @@ const pt: Copy = {
   howAction: "Veja como o PROMORANG funciona",
   previewAction: "Veja a demonstração interativa",
   partnerTitle: "Coisas boas acontecem quando as pessoas participam.",
-  partnerCopy: "O PROMORANG permite que quem movimenta a cultura e o comércio local alcance, envolva e aprenda com suas comunidades.",
+  partnerCopy: "Alcance quem se importa. Crie motivos para participar e aprenda com o que realmente acontece.",
   partners: [
     { title: "Realize uma experiência", copy: "Crie um Moment, convide pessoas e gerencie a participação real.", action: "Para anfitriões" },
     { title: "Receba novos clientes", copy: "Crie ofertas elegíveis, alcance pessoas e registre resgates verificados.", action: "Para comerciantes" },
@@ -127,7 +127,7 @@ const pt: Copy = {
     { title: "Reúna comunidades", copy: "Conecte pessoas por interesses em comum, Crews e Moments.", action: "Para comunidades" },
     { title: "Entregue mais aos clientes", copy: "Planeje, distribua e revise campanhas com ferramentas para cada função.", action: "Para agências" },
   ],
-  closeTitle: "Uma vida mais plena começa aqui.",
+  requestsUnavailable:"Não foi possível carregar os pedidos públicos. Você ainda pode contar o que gostaria.", closeTitle: "Uma vida mais plena começa aqui.",
   closeCopy: "Encontre algo que vale a pena fazer hoje. Volte pelas pessoas, lugares e experiências que importam para você.",
 };
 export const publicAcquisitionCopy: Record<Locale, Copy> = { en, "es-419": es, "pt-BR": pt };

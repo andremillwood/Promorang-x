@@ -142,13 +142,15 @@ it("uses one hero highlight on desktop and retains complete local inventory", ()
   } finally { Object.defineProperty(window,"matchMedia",{configurable:true,value:original}); }
 });
 
-it("shows the private preview only on browser acquisition, after actual opportunities",()=>{
-  render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
-  const preview=document.querySelector("[data-experience-preview]")!;
-  expect(preview).toBeInTheDocument();
-  expect(document.querySelector(".acquisition-request-section")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.getByText(/Example only/)).toBeInTheDocument();
-  expect(preview.closest("details")).not.toHaveAttribute("open");
+it("opens a voluntarily activated, labeled interactive preview without stacking it on the acquisition page",()=>{
+ render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+ expect(document.querySelector("[data-experience-preview]")).toBeNull();
+ const trigger=screen.getByRole("button",{name:"See how PROMORANG works"});
+ fireEvent.click(trigger);const modal=screen.getByRole("dialog");
+ expect(modal.querySelector("[data-experience-preview]")).toBeInTheDocument();
+ expect(screen.getByText(/Example only/)).toBeInTheDocument();
+ expect(modal.querySelector('a[href="/how-it-works"]')).toBeInTheDocument();
+ fireEvent.keyDown(modal,{key:"Escape"});expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 it("keeps the installed PWA focused on use, not acquisition education",()=>{
   const original=window.matchMedia;
@@ -172,16 +174,18 @@ it("does not flash acquisition while identity hydrates",()=>{
 });
 
 
-it("introduces the product, tangible card and benefits before local inventory, then the real value loop",()=>{
+it("introduces the tangible card and editorial value loop before local inventory and preserves distinct action paths",()=>{
   inventory.moments = [{id:"verified",title:"Verified local fixture",location:"Kingston",lifecycle:"upcoming",starts_at:"2099-10-15T20:00:00Z",effective_ends_at:"2099-10-16T04:00:00Z"}] as CanonicalMoment[];
   render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
-  const sequence=[".acquisition-hero",".acquisition-card-feature",".acquisition-benefits","#feed-start","#moments",".acquisition-request-section",".acquisition-how",".acquisition-partners",".acquisition-close"];
+  const sequence=[".acquisition-hero",".acquisition-card-feature",".acquisition-benefits","#feed-start","#moments",".acquisition-request-section",".acquisition-partners",".acquisition-close"];
   for(let i=1;i<sequence.length;i++){
     const earlier=document.querySelector(sequence[i-1])!;
     const later=document.querySelector(sequence[i])!;
     expect(earlier.compareDocumentPosition(later)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   }
   expect(screen.getByText(/Promotion \+ boomerang/)).toHaveTextContent("Participation does not automatically earn a reward.");
+  expect(document.querySelector(".acquisition-return-sequence")).toHaveTextContent("DiscoverParticipateKeep what matters");
+  expect(document.querySelector(".acquisition-return-loop")).toBeNull();
   expect(screen.getAllByRole("link",{name:"Explore what’s happening"}).every(link=>link.getAttribute("href")==="/discover")).toBe(true);
   expect(document.querySelector("#moments a[href='/moments/verified']")).toBeInTheDocument();
   expect(screen.getByRole("heading",{level:1})).toBeInTheDocument();

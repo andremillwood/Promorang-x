@@ -4,7 +4,6 @@ import { ParticipantShare } from "@/components/participant/ParticipantShare";
 import { ParticipationLinkRow } from "@/components/participation/ParticipationPresentation";
 import { matchesCityHub } from "@/lib/city-hubs";
 import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
-import { HomeOfferRequest } from "./HomeValueEntry";
 import { HomeOpportunities } from "./HomeOpportunities";
 import { canShowExperiencePreview } from "./ExperiencePreview";
 import type { TranslationKey } from "@/i18n/translations";
@@ -24,7 +23,8 @@ import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import type { CanonicalMoment } from "@/services/moment-feed";
 import "./PublicMarketHome.css";
 import "./PublicAcquisitionStory.css";
-import { PublicAcquisitionHero, PublicAcquisitionCard, PublicAcquisitionBenefits, PublicAcquisitionLocalHeading, PublicAcquisitionHow, PublicAcquisitionPartners, PublicAcquisitionClose } from "./PublicAcquisitionStory";
+import "./PublicAcquisitionEditorial.css";
+import { PublicAcquisitionHero, PublicAcquisitionCard, PublicAcquisitionBenefits, PublicAcquisitionLocalHeading, PublicAcquisitionScenes, PublicAcquisitionRequest, PublicAcquisitionPartners, PublicAcquisitionClose } from "./PublicAcquisitionStory";
 import { desktopHomeCopy } from "@/i18n/desktop-home-copy";
 import desktopHero from "@/assets/public-home-nightlife-hero.jpg";
 
@@ -127,7 +127,7 @@ export default function PublicMarketHome() {
         </header>}
 
         <div id="feed-start" className="public-home-feed">
-          {acquisition ? <><PublicAcquisitionLocalHeading market={marketName}/>{search}</> : null}
+          {acquisition ? <div className="acquisition-local-intro"><PublicAcquisitionLocalHeading market={marketName}/>{search}</div> : null}
           {moments.length ? <section id="moments" aria-labelledby="public-home-event-title" className="public-home-section">
             <header className="public-home-section-head"><h2 id="public-home-event-title">{t(hasCurrentMoments ? "publicHome.happening" : "discover.upcoming")}</h2><Link to="/live" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
             <div className="public-home-inventory-rail public-home-moment-rail">{moments.slice(0,acquisition ? 3 : 4).map(moment => <MomentTile key={moment.id} moment={moment} />)}</div>
@@ -150,39 +150,34 @@ export default function PublicMarketHome() {
 
           <DiscoveryShortcuts label={t("publicNav.discover")} />
 
-          {acquisition ? <section className="public-home-section acquisition-request-section"><HomeOfferRequest market={marketName}/></section> : <section className="public-home-section public-home-opportunities" aria-labelledby="public-home-opportunities-title">
+          {acquisition ? null : <section className="public-home-section public-home-opportunities" aria-labelledby="public-home-opportunities-title">
             <header className="public-home-section-head"><div><h2 id="public-home-opportunities-title">{desktop ? desktopLead.opportunities : t("homeIntro.boardTitle")}</h2>{desktop ? null : <p>{t("homeOpportunity.intro")}</p>}</div><Link to="/opportunities" className="public-home-link">{growthT("growth.tickets-bookings-offers")}</Link></header>
             <HomeOpportunities compact prioritizeNonMoments={desktop} market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments} />
           </section>}
 
-          {acquisition ? <PublicAcquisitionHow/> : null}
-
-          {wantsLoading ? <p className="public-home-notice" role="status">{t("publicDiscover.loadingWants")}</p> : wantsError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : wants.length ? <section id="wanted" aria-labelledby="public-home-wants-title" className="public-home-section">
+          {wantsLoading ? acquisition ? null : <p className="public-home-notice" role="status">{t("publicDiscover.loadingWants")}</p> : wantsError ? acquisition ? null : <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : wants.length ? <section id="wanted" aria-labelledby="public-home-wants-title" className="public-home-section">
             <header className="public-home-section-head"><div><h2 id="public-home-wants-title">{t("publicHome.peopleWant",{market:marketName})}</h2><p>{t("publicHome.peopleWantCopy")}</p></div><Link to="/discover?tab=wants" className="public-home-link">{t("publicHome.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
             <div className="public-home-row-grid">{wants.map(signal => <ParticipationLinkRow key={signal.poll.id} to={discoverPathHref(signal.poll.question)} title={signal.poll.question} media={<span className="public-home-media-mark"><Radio size={28} aria-hidden="true" /></span>} metadata={t("publicHome.wanted")} actionLabel={t("auth.open")} />)}</div>
           </section> : null}
 
-          {scenesLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : scenesError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : publicScenes.length ? <section id="scenes" aria-labelledby="public-home-scenes-title" className="public-home-section">
+          {scenesLoading ? <p className="public-home-notice" role="status">{t("people.homeLoad")}</p> : scenesError ? <p className="public-home-notice" role="status">{t("homeOpportunity.error")}</p> : publicScenes.length ? acquisition ? <PublicAcquisitionScenes scenes={publicScenes} market={marketName}/> : <section id="scenes" aria-labelledby="public-home-scenes-title" className="public-home-section">
             <header className="public-home-section-head"><div><h2 id="public-home-scenes-title">{t("publicHome.scenes")}</h2><p>{t("publicHome.scenesCopy",{market:marketName})}</p></div><Link to="/scenes" className="public-home-link">{t("homeValue.allScenes")}<ArrowRight size={16} aria-hidden="true" /></Link></header>
             <div className="public-home-row-grid">{publicScenes.slice(0,acquisition ? 3 : 6).map(scene => <ParticipationLinkRow key={scene.id} to={`/scenes/${encodeURIComponent(scene.slug)}`} title={scene.title} media={scene.image_url ? <BrandImage selectionKey={scene.id} src={scene.image_url} title={scene.title} description={scene.description} kind="scene" sizes="112px" /> : <span className="public-home-media-mark"><Compass size={28} aria-hidden="true" /></span>} metadata={t("publicHome.scene")} context={scene.metadata?.tagline || scene.description} actionLabel={t("publicHome.enterScene")} />)}</div>
           </section> : null}
 
-          {acquisition ? <PublicAcquisitionPartners/> : null}
-          <div className="public-home-utility-grid">
+          {acquisition ? <><PublicAcquisitionRequest market={marketName} loading={wantsLoading} error={wantsError}/><PublicAcquisitionPartners/></> : null}
+          {acquisition ? <nav className="acquisition-extra-paths" aria-label={growthT("growth.quick-actions")}><div><h2>{t("shopEntry.title")}</h2><Link to="/shop">{t("shopEntry.browse")}</Link><Link to="/shop/category/products">{t("shopEntry.products")}</Link><Link to="/shop/category/services">{t("shopEntry.services")}</Link></div><div><h2>{growthT("growth.quick-actions")}</h2><Link to="/my-requests">{growthT("growth.my-requests")}</Link><Link to="/my-distribution">{growthT("growth.promote")}</Link><Link to="/opportunities">{growthT("growth.tickets-bookings-offers")}</Link></div></nav> : <div className="public-home-utility-grid">
           <section aria-labelledby="public-shop-title" className="public-home-section public-home-utility">
             <div><ShoppingBag size={24} aria-hidden="true" /><h2 id="public-shop-title">{t("shopEntry.title")}</h2><p>{t("shopEntry.copy")}</p><details><summary>{t("compression.details")}</summary><p>{t("shopEntry.account")}</p></details></div>
             <nav aria-label={t("shopEntry.title")}>{[["/shop","shopEntry.browse"],["/shop/category/products","shopEntry.products"],["/shop/category/services","shopEntry.services"]].map(([href,label]) => <Link key={href} to={href} className="public-home-link">{t(label as TranslationKey)}<ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
           </section>
 
-          {acquisition ? <section className="public-home-section public-home-utility" aria-labelledby="public-home-card-title">
-            <div><WalletCards size={24} aria-hidden="true"/><h2 id="public-home-card-title">{growthT("growth.quick-actions")}</h2><p>{t("homeValue.accountCopy")}</p></div>
-            <nav aria-label={growthT("growth.quick-actions")}><Link to="/my-requests" className="public-home-link">{growthT("growth.my-requests")}<ArrowRight size={16} aria-hidden="true"/></Link><Link to="/my-distribution" className="public-home-link">{growthT("growth.promote")}<ArrowRight size={16} aria-hidden="true"/></Link></nav>
-          </section> : <section className="public-home-section public-home-utility" aria-labelledby="public-home-card-title">
+          <section className="public-home-section public-home-utility" aria-labelledby="public-home-card-title">
             <div><WalletCards size={24} aria-hidden="true" /><h2 id="public-home-card-title">{t("homeValue.accountTitle")}</h2><p>{t("homeValue.accountCopy")}</p></div>
             <div className="public-home-utility-actions"><Link to={user ? "/card" : "/auth?mode=signup&role=participant&next=/card"} className="public-home-link">{user ? t("homeValue.open") : t("homeValue.join")}<ArrowRight size={16} aria-hidden="true" /></Link><nav aria-label={growthT("growth.quick-actions")}><Link to="/my-requests" className="public-home-link">{growthT("growth.my-requests")}<ArrowRight size={16} aria-hidden="true" /></Link><Link to="/my-distribution" className="public-home-link">{growthT("growth.promote")}<ArrowRight size={16} aria-hidden="true" /></Link></nav></div>
-          </section>}
+          </section>
 
-          </div>
+          </div>}
 
           {acquisition ? <PublicAcquisitionClose/> : <section className="public-home-section" aria-labelledby="home-paths-title">
             <header className="public-home-section-head"><div><h2 id="home-paths-title">{t("homeIntro.paths")}</h2></div></header>

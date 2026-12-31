@@ -1,0 +1,142 @@
+/* Acquisition editorial layer only. The released superhero, navigation and operating
+ * surfaces remain untouched. The page is a photographic story, not a card catalogue. */
+.acquisition-home .acquisition-card-feature { padding-block:clamp(42px,5.2vw,86px); background:#eee5d5; }
+.acquisition-home .acquisition-card-feature-content { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(28px,6vw,92px); }
+.acquisition-home .acquisition-card-feature-content h2 { font-size:clamp(2.5rem,5vw,4.8rem); max-width:8.8ch; text-wrap:initial; }
+.acquisition-home .acquisition-card-feature-content>div p { max-width:450px; font-size:clamp(.95rem,1.2vw,1.06rem); }
+.acquisition-home .acquisition-card-feature-content figure img { width:min(100%,620px); box-shadow:0 24px 38px #49331a32; transform:rotate(-3deg); }
+.acquisition-home .acquisition-card-feature-content figcaption { font-size:.72rem; }
+.acquisition-editorial-story { background:#181512; color:#fff8ed; padding:0; }
+.acquisition-story-spread { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); min-height:clamp(380px,41vw,590px); align-items:stretch; padding-inline:0; }
+.acquisition-editorial-photo { margin:0; position:relative; min-width:0; overflow:hidden; background:#30251d; }
+.acquisition-editorial-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.acquisition-editorial-photo figcaption { position:absolute; right:10px; bottom:10px; color:#faf4e8; background:#161310df; padding:3px 6px; font-size:.67rem; line-height:1.4; }
+.acquisition-story-spread>.acquisition-editorial-photo img { object-position:55% center; }
+.acquisition-story-copy { display:flex; flex-direction:column; align-items:start; justify-content:center; min-width:0; padding:clamp(30px,4.5vw,72px); }
+.acquisition-editorial-kicker { font-size:.78rem; line-height:1.35; font-weight:650; color:#ffb489; margin-bottom:16px; }
+.acquisition-story-copy h2 { font-size:clamp(2.25rem,4.25vw,4.1rem); max-width:14ch; text-wrap:initial; margin:0; line-height:.98; }
+.acquisition-editorial-body { max-width:490px; font-size:clamp(.88rem,1.15vw,1.02rem); line-height:1.65; margin:20px 0 0; color:#e9ded1; }
+.acquisition-return-sequence { display:flex; flex-wrap:wrap; align-items:center; gap:7px 10px; margin:18px 0 0; padding:0; list-style:none; color:#f9eddf; font-size:.78rem; font-weight:650; }
+.acquisition-return-sequence li { display:inline-flex; align-items:center; gap:10px; }
+.acquisition-return-sequence svg { color:#ff925d; flex-shrink:0; }
+.acquisition-editorial-cta { display:inline-flex; min-height:48px; padding:12px 18px; align-items:center; justify-content:space-between; gap:14px; background:#ff7940; color:#161310; font-size:.88rem; font-weight:650; border-radius:3px; line-height:1.35; width:fit-content; border:1px solid #ff7940; }
+.acquisition-editorial-cta:hover { background:#ff9c6a; border-color:#ff9c6a; }
+.acquisition-editorial-cta svg { flex:none; }
+.acquisition-story-cta { margin-top:24px; }
+.acquisition-preview-dialog { color:#f8f1e8; background:#161412; border-color:#ffffff26; width:calc(100vw - 24px); }
+.acquisition-preview-dialog .experience-preview { margin:8px 0; min-width:0; }
+.acquisition-preview-dialog .acquisition-text-link { color:#ffab87; }
+.acquisition-home .public-home-wrap { padding-top:clamp(35px,5vw,76px); padding-bottom:clamp(25px,4vw,55px); }
+.acquisition-home .acquisition-local-heading h2 { font-size:clamp(2.1rem,4.7vw,4.1rem); max-width:20ch; line-height:1.02; margin:0; }
+.acquisition-home .acquisition-local-heading p { max-width:700px; margin-top:10px; }
+.acquisition-home .acquisition-search { margin-bottom:18px; }
+.acquisition-home .public-home-feed #moments,.acquisition-home .public-home-feed #discoveries { padding-block:16px 20px; }
+.acquisition-home #moments .public-home-artwork-tile .participation-row--artwork { border-radius:0; border:0; box-shadow:none; background:transparent; }
+.acquisition-home #moments .public-home-artwork-tile .participation-row__body { padding-left:0; padding-top:12px; }
+.acquisition-home #moments .public-home-artwork-tile .participation-row__media { border-radius:0; }
+.acquisition-home #discoveries .public-home-item--tile .participation-row__media { border-radius:0; }
+.acquisition-scenes-editorial { padding:clamp(28px,4vw,50px) 0; margin:12px 0 14px; border-top:1px solid var(--participation-rule); }
+.acquisition-editorial-heading { display:flex; justify-content:space-between; align-items:end; gap:16px 28px; margin-bottom:24px; }
+.acquisition-home .acquisition-scenes-editorial .acquisition-editorial-heading h2 { font-family:var(--promorang-brand-type); font-size:clamp(2.1rem,4.4vw,3.8rem); line-height:1.03; letter-spacing:-.055em; font-weight:800; max-width:18ch; margin:0; }
+.acquisition-editorial-heading p { color:var(--participation-muted); font-size:.9rem; line-height:1.55; margin-top:10px; }
+.acquisition-outline-cta { background:transparent; color:var(--participation-ink); border-color:var(--participation-rule); flex:none; }
+.acquisition-outline-cta:hover { color:#171310; }
+.acquisition-scene-gallery { display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.89fr) minmax(0,.89fr); gap:14px; min-width:0; }
+.acquisition-scene-poster { position:relative; isolation:isolate; display:flex; min-width:0; align-items:end; overflow:hidden; aspect-ratio:1.03; min-height:260px; background:#2a241f; color:#fff9ee; }
+.acquisition-scene-poster-image { margin:0; position:absolute; inset:0; z-index:-2; }
+.acquisition-scene-poster-image img { width:100%; height:100%; object-fit:cover; }
+.acquisition-scene-poster-image:after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,#14100eea 0%,#14100e88 28%,transparent 68%); pointer-events:none; }
+.acquisition-scene-poster-image .brand-image-label { top:9px; bottom:auto; left:9px; right:auto; z-index:2; font-size:.64rem; }
+.acquisition-scene-caption { padding:22px; width:100%; min-width:0; }
+.acquisition-scene-caption h3 { font-size:clamp(1.3rem,2.2vw,2rem); line-height:1.06; font-weight:800; letter-spacing:-.035em; overflow-wrap:anywhere; margin:0; }
+.acquisition-scene-caption p { font-size:.83rem; line-height:1.45; color:#f0e4d7; margin-top:8px; }
+.acquisition-scene-poster:hover h3 { text-decoration:underline; text-underline-offset:4px; }
+.acquisition-home .acquisition-request-section { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:0; padding:0; align-items:stretch; background:#eee5d5; color:#161310; margin:10px 0 clamp(24px,4vw,48px); border:0; }
+.acquisition-request-photo { min-height:350px; }
+.acquisition-home .acquisition-request-section #request-offer { max-width:none; padding:clamp(20px,3.2vw,42px); background:transparent; border:0; box-shadow:none; color:#161310; margin:0; width:100%; }
+.acquisition-home #request-offer .home-demand-eyebrow { color:#8d3b11; letter-spacing:.07em; font-size:.73rem; }
+.acquisition-home #request-offer h2 { font-size:clamp(1.75rem,3vw,2.8rem); line-height:1.08; margin-top:10px; letter-spacing:-.055em; color:#161310; }
+.acquisition-home #request-offer p,.acquisition-home #request-offer label { color:#493b30; }
+.acquisition-home #request-offer .home-demand-choices { display:flex; flex-wrap:wrap; gap:6px; margin-block:16px 8px; }
+.acquisition-home #request-offer .home-demand-choice { display:inline-flex; flex:0 1 auto; min-height:44px; border:1px solid #c5b8a5; border-radius:3px; padding:8px 12px; gap:6px; background:transparent; color:#161310; aspect-ratio:auto; font-weight:650; }
+.acquisition-home #request-offer .home-demand-choice[aria-pressed=true] { border-color:#ad5427; background:#ffd6b9; }
+.acquisition-home #request-offer .home-demand-choice-photo,.acquisition-home #request-offer .home-demand-choice:before,.acquisition-home #request-offer .home-demand-choice svg:last-child { display:none; }
+.acquisition-home #request-offer .home-demand-choice span { color:#161310; z-index:1; }
+.acquisition-home #request-offer .home-demand-choice svg { color:#804715; }
+.acquisition-home #request-offer .home-demand-footer { border-color:#c9bdad; color:#493b30; margin-top:16px; padding-top:10px; }
+.acquisition-home #request-offer .home-demand-footer a { color:#8d3b11; }
+.acquisition-home #request-offer .home-demand-route { font-size:.72rem; color:#493b30; }
+.acquisition-home #request-offer .home-demand-route .is-current { color:#7d350f; }
+.acquisition-home #request-offer .home-demand-detail textarea { background:#faf4e7; color:#161310; border-color:#a99b85; }
+.acquisition-home #request-offer .home-demand-detail button { background:transparent; color:#6b391c; border-color:#c9baa6; }
+.acquisition-home #request-offer .home-demand-detail button[aria-pressed=true] { background:#ffd6b9; color:#161310; }
+.acquisition-home .acquisition-partner-spread { display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:clamp(24px,4vw,62px); align-items:stretch; border-top:0; padding:0; margin:clamp(28px,5vw,68px) 0; }
+.acquisition-partner-photo { min-height:400px; }
+.acquisition-partner-photo img { object-position:47% center; }
+.acquisition-partner-copy { display:flex; flex-direction:column; align-items:start; justify-content:center; min-width:0; }
+.acquisition-home .acquisition-partner-copy h2 { font-family:var(--promorang-brand-type); font-size:clamp(2.1rem,4.25vw,3.85rem); line-height:1.03; font-weight:800; letter-spacing:-.055em; margin:0; max-width:15ch; }
+.acquisition-partner-copy>p { color:var(--participation-muted); margin:13px 0 18px; line-height:1.6; font-size:.95rem; max-width:540px; }
+.acquisition-role-directory { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 26px; width:100%; margin-top:23px; }
+.acquisition-role-directory a { display:flex; flex-direction:column; justify-content:center; gap:3px; min-height:58px; padding:7px 0; color:inherit; border-top:1px solid var(--participation-rule); }
+.acquisition-role-directory a:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.acquisition-role-directory a span { color:var(--participation-muted); font-size:.71rem; line-height:1.3; }
+.acquisition-role-directory a strong { font-size:.91rem; font-weight:650; line-height:1.35; }
+.acquisition-extra-paths { display:flex; gap:24px 40px; align-items:start; flex-wrap:wrap; padding:18px 0; border-top:1px solid var(--participation-rule); border-bottom:1px solid var(--participation-rule); }
+.acquisition-extra-paths>div { display:flex; flex-wrap:wrap; align-items:center; gap:0 15px; }
+.acquisition-extra-paths h2 { font-size:.83rem; font-weight:700; }
+.acquisition-extra-paths a { font-size:.77rem; color:var(--participation-muted); display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+.acquisition-home .acquisition-close { margin-top:22px; display:flex; align-items:center; justify-content:space-between; padding:clamp(24px,4vw,50px) 0; background:transparent; color:var(--participation-ink); border-bottom:1px solid var(--participation-rule); }
+.acquisition-home .acquisition-close h2 { font-size:clamp(2.1rem,4.6vw,4.1rem); line-height:1; margin:0; }
+.acquisition-home .acquisition-close p { color:var(--participation-muted); max-width:570px; }
+@media(max-width:767px){
+ .acquisition-home .acquisition-card-feature-content { grid-template-columns:1fr; gap:20px; }
+ .acquisition-home .acquisition-card-feature-content h2 { max-width:none; }
+ .acquisition-story-spread { grid-template-columns:1fr; min-height:0; }
+ .acquisition-story-spread>.acquisition-editorial-photo { aspect-ratio:1.45; }
+ .acquisition-story-copy { padding:28px var(--acq-gutter) 36px; }
+ .acquisition-story-copy h2 { max-width:18ch; }
+ .acquisition-editorial-kicker { margin-bottom:10px; }
+ .acquisition-home .acquisition-editorial-body { margin-top:14px; }
+ .acquisition-return-sequence { margin-top:14px; }
+ .acquisition-editorial-heading { align-items:start; flex-direction:column; margin-bottom:16px; gap:12px; }
+ .acquisition-scene-gallery { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px,84%); grid-template-columns:none; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x proximity; padding:3px 3px 7px; margin-inline:-3px; }
+ .acquisition-scene-poster { min-height:250px; aspect-ratio:1.03; scroll-snap-align:start; }
+ .acquisition-scene-caption { padding:16px; }
+ .acquisition-home .acquisition-request-section { grid-template-columns:1fr; }
+ .acquisition-request-photo { min-height:0; aspect-ratio:2.2; }
+ .acquisition-home .acquisition-partner-spread { grid-template-columns:1fr; gap:24px; }
+ .acquisition-partner-photo { min-height:0; aspect-ratio:1.5; }
+ .acquisition-role-directory { gap:0 12px; margin-top:18px; }
+ .acquisition-role-directory a { min-height:64px; }
+ .acquisition-extra-paths { gap:4px; padding-block:12px; }
+ .acquisition-extra-paths h2 { flex:1 1 100%; }
+ .acquisition-home .acquisition-close { align-items:start; flex-direction:column; gap:18px; }
+ .acquisition-home .acquisition-close .acquisition-actions { width:100%; }
+}
+.acquisition-request-workflow { min-width:0; align-self:center; }
+.acquisition-request-status { margin:0 clamp(20px,3.2vw,42px) 18px; color:#594a3b; font-size:.78rem; line-height:1.45; }
+/* Distinct editorial rhythms: utility search in one row; authentic Scene posters
+ * replace miniature rows; partner spread reverses the earlier image orientation. */
+.acquisition-home .acquisition-local-intro { display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr); gap:25px; align-items:center; margin-bottom:14px; }
+.acquisition-home .acquisition-local-intro .acquisition-local-heading { margin:0; }
+.acquisition-home .acquisition-local-intro .acquisition-search { margin:0; max-width:none; }
+.acquisition-home .acquisition-local-intro .acquisition-local-heading h2 { max-width:14ch; }
+.acquisition-home .discovery-shortcuts { display:flex; flex-wrap:wrap; gap:6px 20px; margin-block:8px 20px; }
+.acquisition-home .discovery-shortcuts a { background:none; border:0; border-radius:0; min-height:44px; color:var(--participation-ink); padding:4px 2px; display:inline-flex; flex-direction:row; align-items:center; gap:7px; }
+.acquisition-home .discovery-shortcuts a:before { content:none; }
+.acquisition-home .discovery-shortcuts a:hover { text-decoration:underline; background:transparent; }
+.acquisition-home .discovery-shortcuts svg { color:var(--participation-accent); width:17px; height:17px; }
+.acquisition-home #feed-start>.acquisition-scenes-editorial>header h2 { font-size:clamp(2.1rem,4.4vw,3.8rem); line-height:1.03; letter-spacing:-.055em; font-weight:800; max-width:18ch; }
+@media(min-width:768px){
+ .acquisition-scene-gallery { grid-auto-rows:clamp(280px,29vw,430px); align-items:stretch; }
+ .acquisition-scene-poster { min-height:0; aspect-ratio:auto; }
+ .acquisition-home .acquisition-partner-spread { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); }
+ .acquisition-partner-photo { order:2; }
+}
+@media(max-width:767px){
+ .acquisition-home .acquisition-local-intro { grid-template-columns:1fr; gap:14px; }
+ .acquisition-home .acquisition-local-intro .acquisition-local-heading h2 { max-width:none; }
+ .acquisition-home .discovery-shortcuts { gap:0 15px; }
+ .acquisition-home .acquisition-partner-spread { gap:20px; }
+ .acquisition-partner-photo { order:2; }
+}
