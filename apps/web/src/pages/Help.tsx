@@ -2,8 +2,12 @@ import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { InstalledWelcome, isWelcomeReplayRoute } from "@/components/welcome/InstalledWelcome";
-import { ArrowRight, BookOpen, Building2, Compass, CreditCard, FileCheck2, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Compass, CreditCard, FileCheck2, Search, ShieldCheck, Sparkles, Users, ChevronDown } from "lucide-react";
 import SEO from "@/components/SEO";
+import { publicHelpContent } from "@/i18n/public-help-content";
+import { serviceCopy } from "@/i18n/public-service-copy";
+import "./PublicParticipation.css";
+import "./PublicService.css";
 
 type HelpCategory = "all" | "people" | "operators" | "proof" | "safety";
 
@@ -143,98 +147,100 @@ const faqs: Faq[] = [
   { category: "safety", q: "Why does PROMORANG sometimes show an empty state?", a: "Because sometimes nothing is there yet. PROMORANG would rather tell you that clearly and give you a next move than fill the screen with made-up activity." },
 ];
 
-const categories: Array<{ id: HelpCategory; label: string; icon: typeof Users }> = [
-  { id: "all", label: "All", icon: BookOpen },
-  { id: "people", label: "People", icon: Users },
-  { id: "operators", label: "Operators", icon: Building2 },
-  { id: "proof", label: "Proof", icon: FileCheck2 },
-  { id: "safety", label: "Trust", icon: ShieldCheck },
+const categories: Array<{ id: HelpCategory; icon: typeof Users }> = [
+  { id: "all", icon: BookOpen },
+  { id: "people", icon: Users },
+  { id: "operators", icon: Building2 },
+  { id: "proof", icon: FileCheck2 },
+  { id: "safety", icon: ShieldCheck },
 ];
 
 export default function HelpCenter() {
-  const { t: webT } = useWebI18n();
+  const { t: webT, locale } = useWebI18n();
+  const copy = serviceCopy[locale] || serviceCopy.en;
   const location = useLocation();
   const navigate = useNavigate();
   const [category, setCategory] = useState<HelpCategory>("all");
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState<string | null>(null);
 
-  const normalized = search.trim().toLowerCase();
-  const visibleGuides = useMemo(() => guides.filter((guide) => {
+  const editorial = publicHelpContent[locale];
+  const localizedGuides = useMemo(() => guides.map(guide => {
+    const translated = editorial?.guides[guide.id];
+    return translated ? {...guide, title: translated[0], summary: translated[1], steps: translated[2], action: translated[3]} : guide;
+  }), [editorial]);
+  const localizedFaqs = useMemo(() => faqs.map((faq, index) => {
+    const translated = editorial?.faqs[index];
+    return translated ? {...faq, q: translated[0], a: translated[1]} : faq;
+  }), [editorial]);
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const normalized = normalize(search.trim());
+  const visibleGuides = useMemo(() => localizedGuides.filter((guide) => {
     if (category !== "all" && guide.category !== category) return false;
     if (!normalized) return true;
-    return [guide.eyebrow, guide.title, guide.summary, ...guide.steps].join(" ").toLowerCase().includes(normalized);
-  }), [category, normalized]);
-  const visibleFaqs = useMemo(() => faqs.filter((faq) => {
+    return normalize([guide.eyebrow, guide.title, guide.summary, ...guide.steps].join(" ")).includes(normalized);
+  }), [category, normalized, localizedGuides]);
+  const visibleFaqs = useMemo(() => localizedFaqs.filter((faq) => {
     if (category !== "all" && faq.category !== category) return false;
     if (!normalized) return true;
-    return `${faq.q} ${faq.a}`.toLowerCase().includes(normalized);
-  }), [category, normalized]);
+    return normalize(`${faq.q} ${faq.a}`).includes(normalized);
+  }), [category, normalized, localizedFaqs]);
 
   if (isWelcomeReplayRoute(location.pathname, location.search, location.hash)) {
     return <><SEO title={webT("installedWelcome.review")} description={webT("installedWelcome.authVisualCopy")} noindex /><InstalledWelcome onClose={() => navigate("/help", {replace:true})}/></>;
   }
 
+  const labels: Record<HelpCategory, string> = { all: webT("knowledge.role.all"), people: copy.people, operators: copy.businesses, proof: copy.proof, safety: copy.trust };
   return (
-    <main className="min-h-screen bg-[#070707] px-5 pb-24 pt-24 text-white sm:px-6">
+    <main className="public-participation service-v3 help-v3">
       <SEO title="PROMORANG Help" description="Plain-English guidance for Discoveries, what people want, PromoCard, Moments, offers and how businesses can respond." />
-      <div className="mx-auto max-w-6xl">
-        <header className="border-b border-white/10 pb-10">
-          <p className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-primary">Help · start here</p>
-          <h1 className="mt-3 max-w-4xl font-serif text-5xl font-bold leading-[.94] tracking-[-.055em] sm:text-7xl">Find your way around PROMORANG.</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base">PROMORANG helps you understand what you found, what people want, what opened up, and what happened next.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/guides" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("knowledge.practical")} <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/what-is-promorang" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-xs font-black text-black">{webT("web.whatIs")} <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/help?intro=1" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-black text-white">{webT("installedWelcome.review")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            <Link to="/how-it-works" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-black text-white">See the full journey</Link>
+      <div className="public-participation-wrap service-wrap">
+        <header className="service-heading">
+          <h1>{copy.helpTitle}</h1>
+          <p>{copy.helpDescription}</p>
+          <label className="service-search">
+            <Search size={20} aria-hidden="true" />
+            <input type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label={webT("knowledge.searchHelp")} placeholder={webT("knowledge.searchHelp")} />
+          </label>
+          <div className="service-filters" role="group" aria-label={copy.category}>
+            {categories.map(({ id, icon: Icon }) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}><Icon size={18} aria-hidden="true"/>{labels[id]}</button>)}
           </div>
         </header>
-
-        <section className="grid gap-4 border-b border-white/10 py-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <label className="flex min-h-12 items-center gap-3 rounded-full border border-white/12 bg-white/[0.04] px-5">
-            <Search className="h-4 w-4 text-primary" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={webT("knowledge.searchHelp")} placeholder="Search Discovery, PromoCard, attendance, demand…" className="w-full bg-transparent text-sm outline-none placeholder:text-white/25" />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((item) => {
-              const Icon = item.icon;
-              return <button key={item.id} type="button" onClick={() => setCategory(item.id)} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold ${category === item.id ? "border-primary/40 bg-primary/10 text-primary" : "border-white/10 text-white/55"}`}><Icon className="h-3.5 w-3.5" />{item.label}</button>;
-            })}
-          </div>
-        </section>
-
-        <section className="py-12">
-          <div className="mb-6 flex items-end justify-between gap-4 border-b border-white/10 pb-4">
-            <div><p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-primary">Guides</p><h2 className="mt-2 font-serif text-4xl font-bold tracking-[-.04em]">The market journey.</h2></div>
-            <Compass className="h-7 w-7 text-white/20" />
-          </div>
-          {visibleGuides.length ? <div className="grid gap-4 lg:grid-cols-2">{visibleGuides.map((guide) => (
-            <article key={guide.id} className="rounded-[1.7rem] border border-white/10 bg-white/[0.025] p-6">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">{guide.eyebrow}</p>
-              <h3 className="mt-3 font-serif text-3xl font-bold tracking-[-.03em]">{guide.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-white/50">{guide.summary}</p>
-              <ol className="mt-5 space-y-3">{guide.steps.map((step, index) => <li key={step} className="grid grid-cols-[28px_1fr] gap-3 text-sm leading-6 text-white/65"><span className="grid h-7 w-7 place-items-center rounded-full border border-white/10 font-mono text-[10px] text-primary">{index + 1}</span><span>{step}</span></li>)}</ol>
-              {guide.href ? <Link to={guide.href} className="mt-6 inline-flex items-center gap-2 text-sm font-black text-primary">{guide.action || webT("auth.open")} <ArrowRight className="h-4 w-4" /></Link> : null}
-            </article>
-          ))}</div> : <p className="text-sm text-white/40">No guides match that search.</p>}
-        </section>
-
-        <section className="border-t border-white/10 py-12">
-          <div className="mb-6"><p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-primary">{webT("forCreators.faqBadge")}</p><h2 className="mt-2 font-serif text-4xl font-bold tracking-[-.04em]">Common questions.</h2></div>
-          <div className="divide-y divide-white/10 border-y border-white/10">
-            {visibleFaqs.map((faq) => {
+        {!visibleGuides.length && !visibleFaqs.length ? (
+          <p className="service-empty" role="status">{copy.noMatches} <button type="button" onClick={() => {setSearch("");setCategory("all");}}>{webT("knowledge.clear")}</button> <Link to="/contact">{copy.support}</Link></p>
+        ) : <div className="service-help-grid">
+          {visibleGuides.length > 0 && <section aria-labelledby="help-guides-title">
+            <h2 id="help-guides-title">{copy.guides}</h2>
+            <div className="service-list">{visibleGuides.map(guide => (
+              <details key={guide.id} className="service-detail">
+                <summary><span><small>{labels[guide.category]}</small><strong>{guide.title}</strong><span>{guide.summary}</span></span><ChevronDown size={20} aria-hidden="true"/></summary>
+                <div className="service-detail-body">
+                  <ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol>
+                  {guide.href && <Link className="pp-text-link" to={guide.href}>{guide.action || webT("auth.open")} <ArrowRight size={18} aria-hidden="true"/></Link>}
+                </div>
+              </details>
+            ))}</div>
+          </section>}
+          {visibleFaqs.length > 0 && <section aria-labelledby="help-faq-title">
+            <h2 id="help-faq-title">{copy.faq}</h2>
+            <div className="service-list">{visibleFaqs.map(faq => {
               const open = openFaq === faq.q;
-              return <article key={faq.q}><button type="button" aria-expanded={open} onClick={() => setOpenFaq(open ? null : faq.q)} className="flex w-full items-center justify-between gap-4 py-5 text-left"><span className="font-serif text-xl font-bold">{faq.q}</span><span className="text-xl text-primary">{open ? "−" : "+"}</span></button>{open ? <p className="max-w-3xl pb-6 text-sm leading-7 text-white/55">{faq.a}</p> : null}</article>;
-            })}
-          </div>
-        </section>
-
-        <section className="grid gap-4 border-t border-white/10 pt-10 sm:grid-cols-3">
-          <Link to="/discover" className="rounded-[1.5rem] border border-white/10 p-5"><Compass className="h-5 w-5 text-primary" /><p className="mt-4 font-serif text-2xl font-bold">{webT("publicNav.discover")}</p><p className="mt-2 text-xs leading-5 text-white/45">Start with something worth knowing.</p></Link>
-          <Link to="/card" className="rounded-[1.5rem] border border-white/10 p-5"><CreditCard className="h-5 w-5 text-primary" /><p className="mt-4 font-serif text-2xl font-bold">{webT("card.eyebrow")}</p><p className="mt-2 text-xs leading-5 text-white/45">Keep what you’re watching, access you have, and what you’ve been part of.</p></Link>
-          <Link to="/for-brands" className="rounded-[1.5rem] border border-white/10 p-5"><Sparkles className="h-5 w-5 text-primary" /><p className="mt-4 font-serif text-2xl font-bold">{webT("commercial.respond.122")}</p><p className="mt-2 text-xs leading-5 text-white/45">See how businesses can respond when people want something.</p></Link>
-        </section>
+              return <article key={faq.q} className="service-detail"><button type="button" className="service-faq-toggle" aria-expanded={open} onClick={() => setOpenFaq(open ? null : faq.q)}><span>{faq.q}</span><ChevronDown size={20} aria-hidden="true"/></button>{open && <p className="service-detail-body">{faq.a}</p>}</article>;
+            })}</div>
+          </section>}
+        </div>}
+        <nav className="service-links" aria-label={webT("knowledge.navigation")}>
+          <Link to="/guides"><BookOpen size={18} aria-hidden="true"/>{webT("knowledge.practical")}</Link>
+          <Link to="/help?intro=1">{webT("installedWelcome.review")}</Link>
+          <Link to="/what-is-promorang">{webT("web.whatIs")}</Link>
+          <Link to="/how-it-works">{copy.journey}</Link>
+          <Link to="/contact">{copy.support}<ArrowRight size={16} aria-hidden="true"/></Link>
+        </nav>
+        <nav className="service-links service-bottom" aria-label={webT("knowledge.getStarted")}>
+          <Link to="/discover"><Compass size={18} aria-hidden="true"/>{webT("publicNav.discover")}</Link>
+          <Link to="/card"><CreditCard size={18} aria-hidden="true"/>{webT("card.eyebrow")}</Link>
+          <Link to="/for-brands"><Sparkles size={18} aria-hidden="true"/>{webT("commercial.respond.122")}</Link>
+        </nav>
       </div>
     </main>
   );

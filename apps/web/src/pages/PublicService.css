@@ -1,0 +1,83 @@
+/* Compact service routes; use V3 semantic tokens without changing application chrome. */
+.service-v3.public-participation,html.dark .service-v3.public-participation {
+  --pp-bg:var(--pr-canvas);--pp-surface:var(--pr-surface);--pp-ink:var(--pr-ink);
+  --pp-muted:var(--pr-muted);--pp-line:var(--pr-line);--pp-orange:var(--pr-action);
+  --pp-on-orange:var(--pr-onAction);--pp-accent:var(--pr-accent);
+}
+.service-v3 .service-wrap{width:min(100%,1360px);padding-block:clamp(24px,4vw,48px) 48px}
+.service-v3 :is(a,button,input,textarea,summary):focus-visible {outline:2px solid var(--pr-focus);outline-offset:3px}
+.service-heading h1{font-size:clamp(2rem,4vw,3.6rem);margin:0 0 8px}
+.service-heading>p,.service-role>p,.service-form>p{color:var(--pp-muted);line-height:1.6;max-width:65ch}
+.service-search{display:flex;max-width:720px;min-height:52px;align-items:center;gap:12px;background:var(--pp-surface);border:1px solid var(--pp-line);border-radius:12px;padding-inline:14px;margin-block:18px 10px}
+.service-search svg{color:var(--pp-accent);flex:none}
+.service-search input{min-height:52px;width:100%;min-width:0;color:var(--pp-ink);background:transparent;border:0;font-size:16px}
+.service-search input::placeholder{color:var(--pp-muted)}
+.service-filters,.service-links{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.service-filters button{display:inline-flex;align-items:center;min-height:48px;gap:8px;border:1px solid var(--pp-line);border-radius:10px;background:var(--pp-surface);color:var(--pp-ink);padding:8px 13px;font-weight:600;font-size:.875rem}
+.service-filters button[aria-pressed=true]{background:var(--pp-orange);color:var(--pp-on-orange);border-color:var(--pp-orange)}
+.service-filters svg,.service-links svg{flex:none}
+.service-v3 .service-links{margin-block:16px 26px;gap:0 18px;border-bottom:1px solid var(--pp-line);padding-bottom:10px}
+.service-links a{display:inline-flex;min-height:48px;align-items:center;gap:8px;color:var(--pp-accent);font-size:.875rem;font-weight:600}
+.service-help-grid{display:grid;gap:28px;min-width:0}
+.service-help-grid section{min-width:0}
+.service-help-grid h2{font-size:1.35rem;margin-bottom:12px}
+.service-list{display:grid;gap:8px}
+.service-detail{border:1px solid var(--pp-line);border-radius:12px;background:var(--pp-surface);min-width:0;overflow-wrap:anywhere}
+.service-detail summary,.service-faq-toggle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:14px;text-align:left;cursor:pointer;font-weight:600;list-style:none}
+.service-detail summary::-webkit-details-marker{display:none}
+.service-detail summary>span{display:grid;gap:6px;min-width:0}
+.service-detail summary small{font-size:.75rem;color:var(--pp-accent)}
+.service-detail summary strong{font-size:1.05rem;line-height:1.4}
+.service-detail summary span span,.service-detail-body{font-weight:400;font-size:.9rem;line-height:1.6;color:var(--pp-muted)}
+.service-detail svg{flex:none;color:var(--pp-accent)}
+.service-detail[open] summary>svg,.service-faq-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+.service-detail-body{padding:0 14px 14px}
+.service-detail-body ol{list-style:decimal;margin:0 0 8px;padding-left:22px;display:grid;gap:8px}
+.service-empty{padding:20px;background:var(--pp-surface);border:1px solid var(--pp-line);border-radius:12px;line-height:1.6}
+.service-empty button{min-height:48px;color:var(--pp-accent);text-decoration:underline;font-weight:600;margin-inline:8px}
+.service-v3 .service-bottom{border-top:1px solid var(--pp-line);border-bottom:none;margin-top:30px;padding-top:12px}
+.service-career-grid{display:grid;gap:24px;align-items:start;min-width:0}
+.service-v3 .service-role h1{font-size:clamp(2rem,4vw,3.5rem);margin-bottom:10px;line-height:1.16}
+.service-role-note{margin-block:18px;display:grid;gap:12px;padding:16px;background:var(--pp-surface);border-radius:14px;border:1px solid var(--pp-line);color:var(--pp-muted);font-size:.9rem;overflow-wrap:anywhere}
+.service-role-note h2{font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.service-role-note svg{color:var(--pp-accent);flex:none}
+.service-form{min-width:0;border:1px solid var(--pp-line);border-radius:16px;background:var(--pp-surface);padding:clamp(16px,3vw,28px)}
+.service-form-fields{display:grid;gap:14px;margin-block:18px}
+.service-form-fields>div{min-width:0}
+.service-form h2{font-size:1.45rem;margin-bottom:8px}
+.service-form label{color:var(--pp-ink);font-size:.875rem;font-weight:600}
+.service-form :is(input,textarea){min-height:48px;color:var(--pp-ink);background:var(--pp-bg);border-color:var(--pp-line);font-size:16px}
+.service-form :is(input,textarea)::placeholder{color:var(--pp-muted)}
+.service-form textarea{min-height:84px}
+.service-form button.pp-primary{width:100%;justify-content:center;border-radius:10px}
+.service-form button:disabled{opacity:.65;cursor:not-allowed}
+.service-feedback{margin-top:16px;padding:12px;border:1px solid var(--pp-line);border-radius:10px;color:var(--pp-ink);line-height:1.5}
+.service-v3 .service-role-links{margin:0 0 18px;border:0;padding:0}
+.service-role-links a[aria-current=page]{font-weight:800;text-decoration:underline;text-underline-offset:4px;color:var(--pp-ink)}
+@media(min-width:800px){
+ .service-help-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px}
+ .service-career-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:42px}
+ .service-form-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service-form-fields>.full{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .service-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:4px 3px 9px;margin-inline:-3px}
+ .service-filters button{flex:none;scroll-margin-inline:3px}
+}
+@media(prefers-reduced-motion:reduce){.service-v3 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Do not make navigation or secondary explanatory copy the first screen. */
+.service-help-grid{margin-top:22px}
+.service-empty{margin-top:22px}
+.service-empty a{display:inline-flex;min-height:48px;align-items:center;color:var(--pp-accent);font-weight:600}
+.service-v3 .service-links:not(.service-role-links){margin-block:24px 0;border-top:1px solid var(--pp-line);padding-top:10px;border-bottom:0}
+.service-role-note{display:block;padding:0}
+.service-role-note summary strong{display:flex;gap:8px;align-items:center}
+.service-form .service-assignment-disclosure{margin-bottom:14px;font-size:.85rem}
+@media(max-width:799px){
+ .service-v3 .service-role-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:4px 3px 8px;margin-inline:-3px;gap:0 16px}
+ .service-role-links a{flex:none;white-space:nowrap;scroll-margin-inline:3px}
+ .service-career-grid{gap:14px}
+ .service-role-note{margin-block:12px 0}
+}
+.service-search,.service-form :is(input,textarea){border-color:color-mix(in srgb,var(--pp-muted) 75%,var(--pp-bg))}
+.service-form :is(input,textarea){border-radius:10px}

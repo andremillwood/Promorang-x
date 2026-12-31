@@ -4,6 +4,9 @@ import { useI18n } from "@/i18n/I18nContext";
 import SEO from "@/components/SEO";
 import { publicParticipationCopy } from "@/i18n/public-participation-copy";
 import "./PublicParticipation.css";
+import "./PublicSpecialized.css";
+import { publicProductCopy } from "@/i18n/public-product-copy";
+import promotionPhoto from "@/assets/moments/open-mic.jpg";
 
 const icons = [MapPin, Store, Users, MessageCircle];
 
@@ -11,7 +14,7 @@ export default function PromoPushLanding() {
   const { locale } = useI18n();
   const copy = publicParticipationCopy[locale] || publicParticipationCopy.en;
   return (
-    <main className="public-participation push-refresh">
+    <main className="public-participation push-refresh specialized-v3">
       <SEO title={copy.pushSeo} description={copy.pushSeoDescription} />
       <header className="public-participation-wrap pp-hero">
         <div>
@@ -24,13 +27,16 @@ export default function PromoPushLanding() {
           </div>
           <Link to="/careers/promoters" className="pp-text-link">{copy.pushSecondary}</Link>
         </div>
-        <aside className="pp-brief">
-          <MapPin aria-hidden="true" size={32} strokeWidth={1.8} />
-          <h2>{copy.pushContext}</h2>
-          <p>{copy.pushContextCopy}</p>
-        </aside>
+        <figure className="pp-promotion-photo">
+          <img src={promotionPhoto} alt="" width="640" height="480" />
+          <figcaption>{publicProductCopy[locale].sample}</figcaption>
+        </figure>
       </header>
       <section className="public-participation-wrap pp-section">
+        <aside className="pp-brief pp-context-strip">
+          <MapPin aria-hidden="true" size={28} strokeWidth={1.8} />
+          <div><h2>{copy.pushContext}</h2><p>{copy.pushContextCopy}</p></div>
+        </aside>
         <h2>{copy.pushWays}</h2>
         <ul className="pp-routes">
           {copy.pushRoutes.map((item,index) => { const Icon=icons[index]; return <li key={item.title}><Icon size={24} strokeWidth={1.8} aria-hidden="true"/><div><h3>{item.title}</h3><p>{item.copy}</p></div></li>; })}

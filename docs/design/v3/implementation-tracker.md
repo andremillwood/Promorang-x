@@ -89,3 +89,7 @@ See [review](public-acquisition-review.md) for reconciliation against V3 and exi
 ## Public conversion continuity (private, pending approval)
 
 [About, Pricing, Contact and business entry review](public-conversion-review.md) continues the V3 acquisition work. The exact existing fee groups, contact submission contract, business brief/resume and public chrome remain intact. Before/after captures and 48 isolated browser scenarios document visual improvements; actual physical-device and provider work remain open. No production or paid preview deployed by this tranche.
+
+## Public learning and service continuity (approved Dec 31, 2026)
+
+The public Help, three Careers, PromoPush information, Developers, Guides, Academy, Playbooks and guide article experiences enter the V3 public UI tranche. The Help search, onboarding replay, genuine applicant form contract and conditional campaign language remain intact. Developer documentation and learning links remain truthful. Verification evidence is retained separately; physical-device and actual provider workflows remain outside this UI release. No backend, payment, permission or database change.

@@ -1,0 +1,62 @@
+import type { Locale } from "./translations";
+
+const en = {
+  title:"Connect your tools to real participation.",
+  intro:"Work with discovery, offers and recorded participation through the PROMORANG workspace SDK and MCP server. Use the developer console to see what your account can access.",
+  seoTitle:"PROMORANG for Developers",
+  console:"Open Developer Console", product:"Explore PROMORANG",
+  tools:"Choose your integration", repo:"Repository package", account:"Account access",
+  sdk:"TypeScript SDK", sdkCopy:"Build and test the client in the workspace.",
+  mcp:"MCP server", mcpCopy:"Connect an assistant to the local SDK in a configured environment.",
+  key:"Developer console", keyCopy:"Inspect key management for your signed-in account. Actions depend on your permissions.",
+  commands:"Build in the workspace", availability:"The SDK and MCP are repository packages. Public registry publication, hosted MCP availability, rate limits and production scopes are not confirmed here.",
+  guarantees:"What an integration must respect", rules:[
+    ["Discovery","Read approved public records; a proposal is not a published listing."],
+    ["Demand","A recorded ask or vote does not create supply."],
+    ["Inventory","Create offers or Moments only through an authoritative, permitted write."],
+    ["Proof","Submitted evidence stays pending until verified."],
+    ["Access","Watching, issued access and used or kept history remain distinct."],
+    ["Failure","A failed write is not success. Missing records must not be invented."],
+  ],
+};
+export const developerLandingCopy: Record<Locale, typeof en> = {
+  en,
+  "es-419":{
+    title:"Conecta tus herramientas a la participación real.",
+    intro:"Trabaja con descubrimiento, ofertas y participación registrada mediante el SDK y el servidor MCP del repositorio de PROMORANG. Consulta qué puede acceder tu cuenta en la consola para desarrolladores.",
+    seoTitle:"PROMORANG para desarrolladores",
+    console:"Abrir consola para desarrolladores", product:"Explorar PROMORANG",
+    tools:"Elige tu integración", repo:"Paquete del repositorio", account:"Acceso de la cuenta",
+    sdk:"SDK de TypeScript",sdkCopy:"Compila y prueba el cliente en el espacio de trabajo.",
+    mcp:"Servidor MCP",mcpCopy:"Conecta un asistente al SDK local en un entorno configurado.",
+    key:"Consola para desarrolladores",keyCopy:"Consulta la gestión de claves de tu cuenta iniciada. Las acciones dependen de tus permisos.",
+    commands:"Compilar en el espacio de trabajo",availability:"El SDK y MCP son paquetes del repositorio. Aquí no se confirma su publicación en un registro público, la disponibilidad de MCP alojado, los límites de uso ni los permisos de producción.",
+    guarantees:"Qué debe respetar una integración",rules:[
+      ["Descubrimiento","Lee registros públicos aprobados; una propuesta no es una publicación."],
+      ["Demanda","Una solicitud o un voto registrado no crea oferta."],
+      ["Inventario","Crea ofertas o Momentos solo mediante una operación autorizada que modifica el registro."],
+      ["Prueba","La evidencia enviada queda pendiente hasta su verificación."],
+      ["Acceso","Seguir, recibir acceso y conservar un historial de uso son estados distintos."],
+      ["Error","Una operación fallida no es un éxito. No inventes registros inexistentes."],
+    ],
+  },
+  "pt-BR":{
+    title:"Conecte suas ferramentas à participação real.",
+    intro:"Trabalhe com descoberta, ofertas e participação registrada por meio do SDK e do servidor MCP do repositório PROMORANG. Consulte o acesso da sua conta no console de desenvolvedores.",
+    seoTitle:"PROMORANG para desenvolvedores",
+    console:"Abrir console de desenvolvedores", product:"Explorar PROMORANG",
+    tools:"Escolha sua integração", repo:"Pacote do repositório", account:"Acesso da conta",
+    sdk:"SDK TypeScript",sdkCopy:"Compile e teste o cliente no ambiente de trabalho.",
+    mcp:"Servidor MCP",mcpCopy:"Conecte um assistente ao SDK local em um ambiente configurado.",
+    key:"Console de desenvolvedores",keyCopy:"Consulte o gerenciamento de chaves da sua conta conectada. As ações dependem das suas permissões.",
+    commands:"Compilar no ambiente de trabalho",availability:"O SDK e MCP são pacotes do repositório. A publicação em registro público, a disponibilidade de MCP hospedado, os limites de uso e as permissões de produção não são confirmados aqui.",
+    guarantees:"O que uma integração deve respeitar",rules:[
+      ["Descoberta","Leia registros públicos aprovados; uma proposta não é uma publicação."],
+      ["Demanda","Um pedido ou voto registrado não cria oferta."],
+      ["Estoque","Crie ofertas ou Momentos somente por uma operação autorizada que altera o registro."],
+      ["Comprovação","A evidência enviada fica pendente até ser verificada."],
+      ["Acesso","Acompanhar, receber acesso e manter histórico de uso são estados diferentes."],
+      ["Falha","Uma operação malsucedida não é sucesso. Não invente registros ausentes."],
+    ],
+  },
+};
