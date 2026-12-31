@@ -49,3 +49,17 @@ it("explicit withheld evidence is not reported as zero or permission to claim",(
   expect(screen.queryByRole("button")).toBeNull();
   expect(screen.queryByRole("link")).toBeNull();
 });
+
+it("a route-owned held entry decision suppresses conflicting check-in and receipt actions, without hiding actual commerce",()=>{
+  fixture.data={...sample,participation:{state:"not_joined"}};
+  const act=vi.fn();render(<I18nProvider><MemoryRouter><MomentNow momentId="m1" entryPrimary={{label:"Ticket purchase unavailable",detail:"Online payment held",disabled:true,onActivate:act}}/></MemoryRouter></I18nProvider>);
+  expect(screen.getByRole("button",{name:"Ticket purchase unavailable"})).toBeDisabled();
+  expect(screen.queryByRole("link",{name:"Join Moment"})).toBeNull();
+  expect(screen.queryByText("Hold your place now.",{exact:false})).toBeNull();
+  expect(screen.getByRole("link",{name:/Fixture product/})).toBeTruthy();
+  expect(act).not.toHaveBeenCalled();
+});
+it("unjoined context without an explicit entry action cannot redirect to check-in",()=>{
+ fixture.data={...sample,participation:{state:"not_joined"}};
+ view();expect(screen.queryByRole("link",{name:"Join Moment"})).toBeNull();
+});

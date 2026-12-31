@@ -2,13 +2,16 @@ import { BrandImage } from "@/components/media/BrandImage";
 import { API_BASE_URL } from "@/lib/api";
 import { currentUiLocale } from "@/i18n/geo-locale";
 import { useMomentJourney } from "@/hooks/useMomentJourney";
-import { MomentActions } from "@/pages/Growth";
+import { useMomentEntrySources } from "@/hooks/useMomentEntrySources";
+import { resolveMomentEntry, offerHref } from "@/lib/moment-entry";
+import { MomentEntryAction, useEntryPrimary } from "@/components/moments/MomentEntryAction";
+import { momentEntryCopy } from "@/i18n/moment-entry-copy";
 import { isUnclaimedImportedMoment } from "@/lib/imported-listing-claims";
 import { PublicMomentDetail } from "@/components/moments/PublicMomentDetail";
 import { ImportedMomentClaim } from "@/components/moments/ImportedMomentClaim";
 import { ImportedEventSource } from "@/components/moments/ImportedEventSource";
 import { ParticipantProofArtifact } from "@/components/proof/ParticipantProofArtifact";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { seoText } from "@/i18n/seo-copy";
@@ -45,7 +48,6 @@ import { getCuratedDiscoveryBySlug } from "@/data/discoveriesData";
 import type { SubMoment } from "@/components/radar/production-safe/MomentDetailModal";
 import type { MomentProps } from "@/components/radar/MomentCard";
 import { SquadJoinCard } from "@/components/moments/SquadJoinCard";
-import StripeCheckout from "@/components/stripe/StripeCheckout";
 import { PromorangMap } from "@/components/PromorangMap";
 import { generateEventSchema } from "@/lib/seo-schemas";
 import { SocialShareOGCard } from "@/components/SocialShareOGCard";
@@ -85,7 +87,6 @@ import {
 import type { Tables } from "@/integrations/supabase/types";
 import { getTaxonomyLabel, momentArchetypes, venueCategories } from "@/lib/moment-taxonomy";
 import { buildVenuePath, getSiteUrl, slugifySegment } from "@/lib/discovery";
-import { getAccessState, type AccessQuote } from "@/lib/access";
 import { resolveMomentOccurrence } from "@/lib/moment-recurrence";
 import type { Scene } from "@promorang/shared";
 import { buildHostProfileStats } from "@/lib/host-profile-stats";
@@ -135,33 +136,11 @@ type ProofRequirement = {
   is_required?: boolean | null;
 };
 
-type MomentEconomy = {
-  economics: {
-    money_source: "entry" | "host" | "event" | "platform" | "content" | "hybrid";
-    entry_fee_jmd: number | null;
-    total_funded_jmd: number;
-    reward_pool_jmd: number;
-    funding_status: string;
-    payout_status: string;
-  } | null;
-  moves: Array<{
-    id: string;
-    title: string;
-    description?: string | null;
-    proof_type: string;
-    reward_amount_jmd: number;
-    max_completions?: number | null;
-  }>;
-};
-
-type PaymentIntentLike = {
-  id?: string;
-};
-
 type MomentTab = "overview" | "perks" | "community" | "host" | "admin";
 
 const SignedInMomentDetail = () => {
-  const { t: webT } = useI18n();
+  const { t: webT, locale } = useI18n();
+  const entryCopy = momentEntryCopy[locale];
   const { t, formatDate: i18nFormatDate, formatTime: i18nFormatTime } = useI18n();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -171,17 +150,15 @@ const SignedInMomentDetail = () => {
   const { recordAttributedAction } = usePromoShareRail();
 
   const [moment, setMoment] = useState<Moment | null>(null);
-  const [isJoined, setIsJoined] = useState(false);
-  const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [participantCount, setParticipantCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [activeMomentTab, setActiveMomentTab] = useState<MomentTab>("overview");
   const [adminLensInitialized, setAdminLensInitialized] = useState(false);
-  const [accessQuote, setAccessQuote] = useState<AccessQuote | null>(null);
-  const [economy, setEconomy] = useState<MomentEconomy | null>(null);
   const [proofRequirements, setProofRequirements] = useState<ProofRequirement[]>([]);
-  const [showEntryPayment, setShowEntryPayment] = useState(false);
+  const operationFlight=useRef(false);
+  const [holdKeys,setHoldKeys]=useState(false);
+  const [entryNotice,setEntryNotice]=useState<string|null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [hostProfile, setHostProfile] = useState<{
@@ -225,6 +202,10 @@ const SignedInMomentDetail = () => {
       ];
 
   const resolvedMomentId = (moment?.id && UUID_PATTERN.test(moment.id)) ? moment.id : null;
+  const entry = useMomentEntrySources(isExternalUnclaimed?null:resolvedMomentId,user?.id);
+  const isJoined = entry.sources.status.state==="ready"&&entry.sources.status.data.joined;
+  const economy=entry.sources.economy.state==="ready"?entry.sources.economy.data:null;
+  useEffect(()=>{if(isJoined&&holdKeys){setHoldKeys(false);setEntryNotice(null);}},[isJoined,holdKeys]);
   const journey = useMomentJourney(resolvedMomentId);
   const momentConversation = useMomentConversation(resolvedMomentId, user?.id);
 
@@ -430,30 +411,6 @@ const SignedInMomentDetail = () => {
           // Ignore count error
         }
 
-        if (user) {
-          try {
-            const session = await supabase.auth.getSession();
-            const accessToken = session.data.session?.access_token;
-
-            if (accessToken) {
-              const statusResponse = await fetch(`${API_BASE_URL}/participation/moments/${momentData.id}/status`, {
-                headers: {
-                  Authorization: `Bearer ${accessToken}`,
-                },
-              });
-
-              if (statusResponse.ok) {
-                const statusPayload = await statusResponse.json();
-                setIsJoined(!!statusPayload?.joined);
-                setIsCheckedIn(!!statusPayload?.checked_in);
-                setAccessQuote(statusPayload?.access_quote || null);
-              }
-            }
-          } catch {
-            // Ignore auth participation check error
-          }
-        }
-
         // Fetch Moment Lineup & Collaborators
         try {
           const { data: collabData } = await (supabase as any)
@@ -555,23 +512,6 @@ const SignedInMomentDetail = () => {
     }
   }, [resolvedMomentId]);
 
-  const fetchMomentEconomy = useCallback(async () => {
-    if (!resolvedMomentId) return;
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/moment-economy/moments/${resolvedMomentId}`);
-      const payload = await response.json();
-      if (response.ok) {
-        setEconomy({
-          economics: payload.economics || null,
-          moves: payload.moves || [],
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching moment economy:", error);
-    }
-  }, [resolvedMomentId]);
-
   useEffect(() => {
     fetchMoment();
   }, [fetchMoment]);
@@ -584,118 +524,69 @@ const SignedInMomentDetail = () => {
 
   useEffect(() => {
     if (resolvedMomentId) {
-      fetchMomentEconomy();
       (supabase as any).from("moment_scene_links").select("scenes(*)").eq("moment_id", resolvedMomentId).limit(1).maybeSingle().then(({ data }: any) => setScene(data?.scenes || null));
     }
-  }, [resolvedMomentId, fetchMomentEconomy]);
+  }, [resolvedMomentId]);
 
-  const joinMoment = async (entryPaymentReference: string | null = null) => {
-    if (!moment || isUnclaimedImportedMoment(moment)) return;
-
-    const session = await supabase.auth.getSession();
-    const entryFee = Number(economy?.economics?.entry_fee_jmd || 0);
-    const response = await fetch(`${API_BASE_URL}/participation/moments/${moment.id}/join`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.data.session?.access_token}`,
-      },
-      body: JSON.stringify({
-        source_content_id: searchParams.get("contentId"),
-        source_mission_id: searchParams.get("missionId"),
-        entry_amount_jmd: entryFee || null,
-        entry_payment_reference: entryPaymentReference,
-        promopush_campaign_id: promoPushCampaignId,
-        promopush_channel_id: promoPushChannelId,
-        promopush_tracking_code: promoPushChannelCode,
-        invited_by_user_id: searchParams.get("invitedBy"),
-      }),
-    });
-    const payload = await response.json().catch(() => null);
-    if (!response.ok || !payload || payload.success === false) {
-      if (payload?.access_quote) setAccessQuote(payload.access_quote);
-      throw new Error(payload?.error || "Failed to join event");
-    }
-
-    setIsJoined(true);
-    setAccessQuote(payload?.access?.quote || payload?.access_quote || accessQuote);
-    setParticipantCount((prev) => prev + 1);
-    recordAttributedAction('moment.rsvp', moment.title);
-    toast({
-      title: t("momentDetail.toastSpotReserved"),
-      description: moment.reward ? t("momentDetail.toastSpotReservedDesc") : t("momentDetail.toastSpotReservedDesc"),
-    });
-  };
-
-  const handleJoin = async () => {
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
-
-    if (!moment || isUnclaimedImportedMoment(moment)) return;
-
-    setIsJoining(true);
+  const isPast = moment ? !occurrence?.hasFutureOccurrence && new Date(moment.starts_at) < new Date() : false;
+  const isImportedListing = moment?.content_origin === "imported" || moment?.content_origin === "scraped";
+  const decision = !resolvedMomentId?{kind:"unavailable" as const}:resolveMomentEntry(entry.sources,Boolean(moment?.is_active&&!isPast&&!isImportedListing));
+  const updateReservation = async (cancel:boolean) => {
+    if (!user || !moment || !resolvedMomentId || isImportedListing || isExternalUnclaimed || isHost || operationFlight.current || isPast) return;
+    if(cancel ? !isJoined : (isJoined||holdKeys||decision.kind!=="reserve"))return;
+    const keyRequest=!cancel&&decision.kind==="reserve"&&decision.keys>0;
+    operationFlight.current=true;setIsJoining(true);setEntryNotice(null);
+    let attempted=false;
     try {
-      if (isJoined) {
-        const session = await supabase.auth.getSession();
-        const response = await fetch(`${API_BASE_URL}/participation/moments/${moment.id}/join`, {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${session.data.session?.access_token}`,
-          },
-        });
-        const payload = await response.json().catch(() => null);
-        if (!response.ok && response.status !== 404) throw new Error(payload?.error || "Failed to leave event");
-
-        setIsJoined(false);
-        void journey.refetch();
-        setParticipantCount((prev) => Math.max(0, prev - 1));
-        toast({
-          title: t("momentDetail.toastReservationCancelled"),
-          description: t("momentDetail.toastReservationCancelledDesc"),
-        });
-      } else {
-        const entryFee = Number(economy?.economics?.entry_fee_jmd || 0);
-        if ((economy?.economics?.money_source === "entry" || economy?.economics?.money_source === "hybrid") && entryFee > 0) {
-          setShowEntryPayment(true);
-          return;
-        }
-
-        await joinMoment(null);
+      const {data}=await supabase.auth.getSession();
+      if(!data.session?.access_token||data.session.user?.id!==user.id)throw new Error();
+      attempted=true;
+      const response=await fetch(`${API_BASE_URL}/participation/moments/${resolvedMomentId}/join`,{
+        method:cancel?"DELETE":"POST",
+        headers:{Authorization:`Bearer ${data.session.access_token}`,...(cancel?{}:{"Content-Type":"application/json"})},
+        ...(cancel?{}:{body:JSON.stringify({
+          source_content_id:searchParams.get("contentId"),source_mission_id:searchParams.get("missionId"),
+          entry_amount_jmd:null,entry_payment_reference:null,
+          promopush_campaign_id:promoPushCampaignId,promopush_channel_id:promoPushChannelId,promopush_tracking_code:promoPushChannelCode,
+          invited_by_user_id:searchParams.get("invitedBy")
+        })})
+      });
+      const payload=await response.json().catch(()=>null);
+      if(!response.ok||payload?.success!==true)throw new Error();
+      if(!cancel&&(payload.participation?.moment_id!==resolvedMomentId||payload.participation?.user_id!==user.id))throw new Error();
+      if(cancel){
+        setParticipantCount(prev=>Math.max(0,prev-1));
+        toast({title:t("momentDetail.toastReservationCancelled"),description:t("momentDetail.toastReservationCancelledDesc")});
+      }else{
+        if(payload.already_joined!==true){setParticipantCount(prev=>prev+1);recordAttributedAction('moment.rsvp', moment.title);}
+        toast({title:t("momentDetail.toastSpotReserved"),description:t("momentDetail.toastSpotReservedDesc")});
       }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t("momentDetail.toastJoinError");
-      toast({
-        title: t("momentDetail.toastJoinError"),
-        description: message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsJoining(false);
+      void journey.refetch();
+    }catch{
+      // A transport error may arrive after a mutation. Never claim a failed purchase
+      // or automatically repeat a Key-related request. Recover the authoritative status.
+      if(keyRequest&&attempted)setHoldKeys(true);
+      setEntryNotice(entryCopy.ambiguous);
+    }finally {
+      entry.refresh();
+      operationFlight.current=false;setIsJoining(false);
     }
   };
-
-  const handleEntryPaymentSuccess = async (paymentIntent?: PaymentIntentLike) => {
-    if (!moment || isUnclaimedImportedMoment(moment) || !paymentIntent?.id) return;
-
-    setShowEntryPayment(false);
-    setIsJoining(true);
-    try {
-      await joinMoment(paymentIntent.id);
-      await fetchMomentEconomy();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to complete ticket order";
-      toast({
-        title: "Payment Failed",
-        description: message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsJoining(false);
+  const handleEntry=()=>{
+    if(isJoining||operationFlight.current)return;
+    if(holdKeys||decision.kind==="retry"){entry.refresh();return;}
+    if(decision.kind==="reserve"){void updateReservation(false);return;}
+    if(decision.kind==="offers"||decision.kind==="closed"){
+      if(decision.open.length===1)navigate(offerHref(decision.open[0].id));
+      else if(decision.kind==="closed"&&decision.offers.length===1)navigate(offerHref(decision.offers[0].id));
+      else {
+        const options=document.getElementById("moment-entry-options");
+        options?.scrollIntoView({block:"center",behavior:"auto"});
+        options?.focus({preventScroll:true});
+      }
     }
   };
-
+  const primary=useEntryPrimary(decision,handleEntry,isJoining,holdKeys);
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     try {
@@ -730,12 +621,8 @@ const SignedInMomentDetail = () => {
     }
   };
 
-  const isFull = moment?.max_participants ? participantCount >= moment.max_participants : false;
-  const accessState = getAccessState(accessQuote);
-  const isImportedListing = moment?.content_origin === "imported" || moment?.content_origin === "scraped";
   const rewardLabel = moment?.reward || null;
 
-  const isPast = moment ? !occurrence?.hasFutureOccurrence && new Date(moment.starts_at) < new Date() : false;
   const bannerImage = moment?.banner_image_url || moment?.image_url || null;
   const hasMapCoordinates =
     typeof moment?.latitude === "number" &&
@@ -891,17 +778,11 @@ const SignedInMomentDetail = () => {
                     {journey.isLoading ? <p role="status" className="text-sm text-white/65">Loading your participation…</p> : journey.isError || !journey.data ? (
                       <div role="status"><p className="text-sm text-white/65">{webT("momentEntry.statusUnavailable")}</p><button type="button" onClick={() => void journey.refetch()} className="min-h-11 text-sm underline">{webT("web.refreshStatus")}</button></div>
                     ) : <ParticipantProofArtifact journey={journey.data} />}
-                    {!isPast && journey.data && !journey.isError && !journey.data.proof_submission_id && !journey.data?.checked_in_at ? <details className="text-xs text-white/60"><summary className="min-h-11 cursor-pointer py-3">Reservation options</summary><button type="button" disabled={isJoining} onClick={handleJoin} className="min-h-11 underline">Cancel my RSVP</button></details> : null}
+                    {!isPast && journey.data && !journey.isError && !journey.data.proof_submission_id && !journey.data?.checked_in_at ? <details className="text-xs text-white/60"><summary className="min-h-11 cursor-pointer py-3">Reservation options</summary><button type="button" disabled={isJoining} onClick={()=>void updateReservation(true)} className="min-h-11 underline">Cancel my RSVP</button></details> : null}
                   </div>
                 )}
                 {!isPast && !!user && !isHost && !isJoined && (
-                  <MomentActions id={moment.id} fallback={<Button
-                    onClick={handleJoin}
-                    disabled={isJoining || isFull}
-                    className="w-full rounded-2xl bg-[#ff5500] text-black hover:bg-[#ff7833] font-bold text-base py-5 shadow-lg shadow-[#ff5500]/25 transition-all hover:scale-[1.01]"
-                  >
-                    {isJoining ? t("momentDetail.reserving") : isFull ? webT("momentEntry.checkDetails") : webT("momentEntry.reserveAccess")}
-                  </Button>} />
+                  <MomentEntryAction decision={decision} primary={primary} holdKeys={holdKeys} busy={isJoining} notice={entryNotice} />
                 )}
 
                 <Button
@@ -1151,12 +1032,12 @@ const SignedInMomentDetail = () => {
                 />
 
                 {!moment.is_curated_editorial && UUID_PATTERN.test(String(moment.id)) ? (
-                  <details className="border-t border-white/10 py-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">Offers and actions at this Moment</summary><MomentNow momentId={moment.id} momentTitle={moment.title} /></details>
+                  <details className="border-t border-white/10 py-4"><summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">Offers and actions at this Moment</summary><MomentNow momentId={moment.id} momentTitle={moment.title} entryPrimary={!isJoined&&!isHost?primary:undefined} /></details>
                 ) : null}
                 <section className="border-t border-white/10 py-6">
-                  <p className="pr-world-kicker">What happens after</p>
-                  <p className="mt-3 text-sm leading-7 text-white/65">RSVP holds your place. Follow the check-in steps when you arrive. Once confirmed, any access or memory from the Moment can appear in your Vault.</p>
-                  <Link to="/card" className="pr-world-link mt-4 inline-flex min-h-11 items-center">See your PromoCard →</Link>
+                  <p className="pr-world-kicker">{entryCopy.outcomeHeading}</p>
+                  <p className="mt-3 text-sm leading-7 text-white/65">{isJoined?entryCopy.outcomeJoined:decision.kind==="reserve"&&!holdKeys?entryCopy.outcomeReserve:decision.kind==="offers"?entryCopy.outcomeOffer:entryCopy.outcomeUnknown}</p>
+                  <Link to="/card" className="pr-world-link mt-4 inline-flex min-h-11 items-center">{entryCopy.returnCard} →</Link>
                 </section>
 
                 {/* Venue & Map Card */}
@@ -1296,7 +1177,7 @@ const SignedInMomentDetail = () => {
                                   if (isJoined) {
                                     navigate(`/moments/${moment.id}/checkin`);
                                   } else {
-                                    handleJoin();
+                                    handleEntry();
                                   }
                                 }}
                               >
@@ -1576,9 +1457,7 @@ const SignedInMomentDetail = () => {
         isPast={isPast}
         isHost={isHost || false}
         isLoggedIn={!!user}
-        onJoin={handleJoin}
-        isJoining={isJoining}
-        accessState={accessState}
+        primary={primary}
         missionCount={momentMissions.length}
         missionPointTotal={missionPointTotal}
         onExploreMissions={openMissionsAndPerks}
@@ -1599,8 +1478,9 @@ const SignedInMomentDetail = () => {
 
 const MomentDetail = () => {
   const { user, loading } = useAuth();
+  const {id} = useParams<{id:string}>();
   if (loading) return <div className="min-h-screen bg-[#050505]" />;
-  return user ? <SignedInMomentDetail /> : <PublicMomentDetail />;
+  return user ? <SignedInMomentDetail key={user.id+":"+id} /> : <PublicMomentDetail />;
 };
 
 export default MomentDetail;

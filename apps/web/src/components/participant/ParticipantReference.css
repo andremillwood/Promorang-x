@@ -183,6 +183,9 @@
   html:has(.participant-reference-shell), body:has(.participant-reference-shell) { background:#0a0a09; }
 }
 @media(max-width:767px) {
+  /* Match the signed-in participant bottom rail, including installed-device safe area.
+     Moment sticky actions consume this offset rather than sitting underneath navigation. */
+  .participant-reference-shell { --mobile-tabbar-offset:calc(4.5rem + var(--participant-safe-bottom,env(safe-area-inset-bottom,0px))); }
   .participant-reference-shell > main { padding-bottom:calc(5.5rem + var(--participant-safe-bottom,env(safe-area-inset-bottom,0px))); }
 }
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SaveButton } from "@/components/SaveButton";
 import { Gift, Users, Flame, ChevronDown, Share2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { AccessState } from "@/lib/access";
+import type { EntryPrimary } from "@/components/moments/MomentEntryAction";
 
 interface StickyJoinBarProps {
     momentId: string;
@@ -18,9 +18,7 @@ interface StickyJoinBarProps {
     isPast: boolean;
     isHost: boolean;
     isLoggedIn: boolean;
-    onJoin: () => void;
-    isJoining?: boolean;
-    accessState?: AccessState;
+    primary: EntryPrimary;
     className?: string;
     missionCount?: number;
     missionPointTotal?: number;
@@ -42,9 +40,7 @@ export function StickyJoinBar({
     isPast,
     isHost,
     isLoggedIn,
-    onJoin,
-    isJoining = false,
-    accessState,
+    primary,
     className,
     missionCount = 0,
     missionPointTotal = 0,
@@ -94,28 +90,10 @@ export function StickyJoinBar({
     const isAlmostFull = spotsLeft !== null && spotsLeft <= 5;
     const isFull = spotsLeft !== null && spotsLeft <= 0;
 
-    const getButtonContent = () => {
-        if (isPast) return "Moment Ended";
-        if (!isLoggedIn) return "Sign In to Join";
-        if (isHost) return "Manage Moment";
-        if (isJoined) return "You're Joined ✓";
-        if (isFull) return showParticipationMetrics ? "Moment Full" : webT("momentEntry.checkDetails");
-        if (accessState && accessState.key !== "available") return accessState.ctaLabel;
-        return isJoining ? "Joining..." : "Join This Moment";
-    };
-
-    const getButtonVariant = () => {
-        if (isPast || isFull) return "secondary" as const;
-        if (isJoined) return "outline" as const;
-        if (accessState?.key === "requires_plus" || accessState?.key === "requires_professional" || accessState?.key === "blocked") return "secondary" as const;
-        if (accessState?.key === "needs_keys") return "default" as const;
-        return "hero" as const;
-    };
-
     if (!isVisible) return null;
 
     return (
-        <div
+        <div data-entry-sticky="true"
             className={cn(
                 "fixed inset-x-0 z-40 transform px-safe transition-transform duration-300",
                 "bottom-[var(--mobile-tabbar-offset,0px)]",
@@ -134,11 +112,6 @@ export function StickyJoinBar({
                                     <Users className="h-4 w-4" />
                                     {participantCount} {webT("web.joined")}
                                 </span> : null}
-                                {accessState && !isJoined && (
-                                    <span className="font-medium text-foreground">
-                                        {accessState.label}
-                                    </span>
-                                )}
                                 {reward && (
                                     <span className="flex items-center gap-1 text-accent">
                                         <Gift className="h-4 w-4" />
@@ -147,6 +120,7 @@ export function StickyJoinBar({
                                 )}
                             </div>
                         </div>
+                        {primary.detail?<p className="basis-full text-sm leading-5 text-muted-foreground">{primary.detail}</p>:null}
                         <SaveButton momentId={momentId} variant="full" size="sm" />
                     </div>
                 </div>
@@ -183,7 +157,7 @@ export function StickyJoinBar({
                                 </div>
                                 <p className="text-sm text-muted-foreground truncate">
                                     {showParticipationMetrics ? <>{participantCount} {participantCount === 1 ? "person" : "people"} {webT("web.joined")}{maxParticipants && ` • ${maxParticipants - participantCount} spots left`}</> : title}
-                                    {accessState && !isJoined && ` • ${accessState.label}`}
+
                                 </p>
                             </div>
                         </div>
@@ -215,16 +189,18 @@ export function StickyJoinBar({
                                 </Button>
                             )}
                             <Button
-                                variant={getButtonVariant()}
+                                variant={primary.disabled?"secondary":"hero"}
                                 size="lg"
-                                onClick={onJoin}
-                                disabled={isPast || isFull || isJoining || accessState?.canAttempt === false}
-                                className="whitespace-nowrap"
+                                onClick={primary.onActivate}
+                                disabled={primary.disabled}
+                                aria-describedby={primary.detail?"moment-sticky-entry-description":undefined}
+                                className="min-h-11 h-auto max-w-[58vw] whitespace-normal text-center"
                                 data-resumable-intent={!isLoggedIn && !isPast && !isFull ? "moment_join" : undefined}
                                 data-resumable-target={momentId}
                             >
-                                {getButtonContent()}
+                                {primary.label}
                             </Button>
+                            {primary.detail?<span id="moment-sticky-entry-description" className="sr-only">{primary.detail}</span>:null}
                         </div>
                     </div>
                 </div>
