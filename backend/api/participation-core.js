@@ -20,6 +20,7 @@ const peopleExperience = require('../services/peopleExperienceService');
 const worldLayer = require('../services/worldLayer');
 const promoCardReturnService = require('../services/promoCardReturnService');
 const worldCrewService = require('../services/worldCrewService');
+const { requireJoined, recordedAttendance, authorizeDirectCheckIn } = require('../lib/directCheckInBoundary');
 
 const supabase = global.supabase || serviceSupabase || null;
 
@@ -100,55 +101,54 @@ async function performCheckIn({
   verificationStatus = 'verified',
 }) {
   const moment = await getMoment(momentId);
-  let participation = await getParticipation(momentId, userId);
+  const participation = await getParticipation(momentId, userId);
+  const alreadyCheckedIn = row => ({
+    participation: row,
+    already_checked_in: true,
+    // The existing recorded status is returned, not a new verification or
+    // reward. The authorized guest/host path keeps its own issuance/retries.
+    verification_status: 'verified',
+    reward_pending: false,
+    reward: null,
+    memory: null,
+    piece_awards: [],
+  });
 
-  if (!participation) {
-    const eligibility = await pulseService.getParticipationEligibility(momentId);
-    if (!eligibility.can_join) {
-      const error = new Error('This moment is not currently check-in eligible');
-      error.statusCode = 409;
-      error.payload = { eligibility };
-      throw error;
-    }
+  if (recordedAttendance(participation, momentId, userId)) return alreadyCheckedIn(participation);
+  requireJoined(participation, momentId, userId);
 
-    const { data, error } = await supabase
-      .from('moment_participants')
-      .insert({
-        moment_id: momentId,
-        user_id: userId,
-        status: 'joined',
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    participation = data;
-
-    try {
-      await promoShareService.recordVerifiedAction(userId, 'moment_join_verified', {
-        source_type: 'moment',
-        source_id: momentId,
-        weight_value: 2,
-        moment_id: momentId,
-        moment_title: moment?.title || null,
-      });
-    } catch (promoShareError) {
-      console.warn('[Participation API] moment join PromoShare recording skipped:', promoShareError.message);
-    }
+  if (finalizeRewards) {
+    await authorizeDirectCheckIn({
+      db: supabase, accessRulesService, moment, momentId, userId,
+      fallbackKeyCost: moment.key_cost ?? moment.access_key_cost
+        ?? moment.metadata?.key_cost ?? moment.metadata?.access_key_cost ?? 0,
+    });
   }
 
+  // Transition the selected RSVP once. A concurrent check-in, cancellation or
+  // replacement must not resume reward issuance from the previous read.
   const { data: updatedParticipation, error: updateError } = await supabase
     .from('moment_participants')
     .update({
       status: 'checked_in',
       checked_in_at: new Date().toISOString(),
     })
+    .eq('id', participation.id)
     .eq('moment_id', momentId)
     .eq('user_id', userId)
+    .eq('status', participation.status)
+    .is('checked_in_at', null)
     .select()
-    .single();
+    .maybeSingle();
 
   if (updateError) throw updateError;
+  if (!updatedParticipation) {
+    const current = await getParticipation(momentId, userId);
+    if (recordedAttendance(current, momentId, userId)) return alreadyCheckedIn(current);
+    throw Object.assign(new Error('This RSVP changed while checking in. Refresh and try again.'), {
+      statusCode: 409, code: 'PARTICIPATION_CHANGED',
+    });
+  }
 
   try {
     await peopleExperience.recordVerifiedAction({
@@ -731,41 +731,15 @@ router.post('/moments/:id/checkin', requireAuth, async (req, res) => {
   try {
     const momentId = req.params.id;
     const userId = req.user.id;
-    const { evidence_url = null, metadata = {} } = req.body || {};
-    const result = await performCheckIn({ momentId, userId, evidenceUrl: evidence_url, metadata });
-    if (metadata?.source_content_id || metadata?.source_mission_id) {
-      try {
-        const attribution = await missionAttributionService.recordMissionVerification({
-          userId,
-          contentItemId: metadata?.source_content_id || null,
-          missionLinkId: metadata?.source_mission_id || null,
-          momentId,
-          metadata,
-        });
-        if (attribution?.host_id) {
-          await creatorEconomicsService.recordCreatorLedgerEntry({
-            creatorId: attribution.host_id,
-            missionAttributionId: attribution.id,
-            missionLinkId: attribution.mission_link_id || metadata?.source_mission_id || null,
-            contentItemId: attribution.content_item_id || metadata?.source_content_id || null,
-            momentId,
-            brandId: attribution.brand_id || null,
-            sourceType: 'mission_verification',
-            metadata: {
-              attribution_source: 'participation_checkin',
-              participant_user_id: userId,
-            },
-          });
-        }
-      } catch (attributionError) {
-        console.warn('[Participation API] mission attribution verification skipped:', attributionError.message);
-      }
-    }
+    // Direct check-in has no reviewed proof bundle. In-tree callers need only
+    // a Moment id; caller-supplied proof/reviewer/referral/campaign identifiers
+    // cannot establish economic or attribution authority on this path.
+    const result = await performCheckIn({ momentId, userId, metadata: { initiated_from: 'direct_checkin' } });
     res.json({ success: true, ...result });
   } catch (error) {
     console.error('[Participation API] checkin error:', error);
     const statusCode = error.statusCode || (error.message === 'Moment not found' ? 404 : 500);
-    res.status(statusCode).json({ success: false, error: error.message, ...(error.payload || {}) });
+    res.status(statusCode).json({ success: false, error: error.message, code: error.code, ...(error.payload || {}) });
   }
 });
 
