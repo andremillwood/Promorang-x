@@ -1,0 +1,158 @@
+[
+  {
+    "stage": "before",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "dark",
+    "heading": [
+      "Today",
+      "Assigned street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Save my brief"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "light",
+    "heading": [
+      "Today",
+      "Assigned street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Save my brief"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "promoter",
+    "screen": 1440,
+    "theme": "dark",
+    "heading": [
+      "TODAY",
+      "Assigned street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nPromoter",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Save my brief"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "promoter",
+    "screen": 1440,
+    "theme": "light",
+    "heading": [
+      "TODAY",
+      "Assigned street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nPromoter",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Save my brief"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "creator",
+    "screen": 390,
+    "theme": "dark",
+    "heading": [
+      "Today",
+      "Turn attention into verified earnings"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "creator",
+    "screen": 390,
+    "theme": "light",
+    "heading": [
+      "Today",
+      "Turn attention into verified earnings"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "creator",
+    "screen": 1440,
+    "theme": "dark",
+    "heading": [
+      "TODAY",
+      "Turn attention into verified earnings"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nCreator",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Claim Link",
+      "Copy"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  },
+  {
+    "stage": "before",
+    "role": "creator",
+    "screen": 1440,
+    "theme": "light",
+    "heading": [
+      "TODAY",
+      "Turn attention into verified earnings"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nCreator",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Claim Link",
+      "Copy"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+  }
+]

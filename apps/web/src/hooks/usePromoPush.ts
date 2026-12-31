@@ -36,6 +36,7 @@ export type PromoPushChannel = {
   label: string;
   tracking_code: string;
   tracking_link: string;
+  is_active?: boolean;
   moment_entry_endpoint: string;
   reward_per_verified_action: number;
   metrics?: {
@@ -187,7 +188,7 @@ export function usePromoPushActiveCampaigns() {
   const { session } = useAuth();
 
   return useQuery({
-    queryKey: ["promopush-active-campaigns"],
+    queryKey: ["promopush-active-campaigns", session?.user?.id],
     queryFn: () => apiFetch<Array<{
       id: string;
       title: string;

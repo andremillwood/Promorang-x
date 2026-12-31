@@ -64,3 +64,8 @@ it("shows actual recent records without creating additional primary actions or e
  state.role="creator";state.hook.mockReturnValue({...ready({kind:"creator-release",title:"Draft selected",status:"draft"}),data:{task:{kind:"creator-release",title:"Draft selected",status:"draft"},partial:false,more:[{kind:"creator-release",title:"Other release",status:"paused"}]}});
  mount();expect(screen.getByRole("region",{name:"More recent work"})).toBeVisible();expect(screen.getByText("Other release")).toBeVisible();expect(document.querySelectorAll(".operator-today-primary")).toHaveLength(1);
 });
+
+it.each([["creator","Creator links","/promopush/creator"],["promoter","Street assignments","/promopush/promoter"]])("preserves an entry point to %s distribution even when there is no current task",(role,name,href)=>{
+ state.role=role;state.hook.mockReturnValue(ready());mount();
+ expect(screen.getByRole("link",{name})).toHaveAttribute("href",href);
+});

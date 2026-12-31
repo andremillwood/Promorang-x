@@ -93,3 +93,7 @@ See [review](public-acquisition-review.md) for reconciliation against V3 and exi
 ## Public learning and service continuity (approved Dec 31, 2026)
 
 The public Help, three Careers, PromoPush information, Developers, Guides, Academy, Playbooks and guide article experiences enter the V3 public UI tranche. The Help search, onboarding replay, genuine applicant form contract and conditional campaign language remain intact. Developer documentation and learning links remain truthful. Verification evidence is retained separately; physical-device and actual provider workflows remain outside this UI release. No backend, payment, permission or database change.
+
+## Private distribution workflow continuation (Dec 31)
+
+[Distribution workflow review](distribution-workflow-review.md) maps all signed-in roles and brings promoter assignments and creator tracked links into task-first V3 surfaces, with directly reachable Today tools, authentic status/metrics, QR/flyer/clipboard handling, responsive themes and managed-client containment. Ambiguous cross-currency earnings are explicitly unavailable rather than asserting JMD. No publication, value movement, authority grant or production release.

@@ -134,13 +134,15 @@ const AppLayout = ({ children }: AppLayoutProps) => {
 
     if (user && !isCleanPage) {
         const stakeholderRole = activeRole || "participant";
+        const distributionDesk = ["/promopush/promoter","/promopush/creator"].includes(location.pathname);
         return (
             <MobileNavigationOwner.Provider value={true}>
                 <div data-stakeholder-world data-stakeholder-role={stakeholderRole}>
                     <DashboardLayout currentRole={stakeholderRole as ComponentProps<typeof DashboardLayout>["currentRole"]}>
-                        <KnowledgeContext />
+                        {!distributionDesk && <KnowledgeContext />}
                         <OfflineNotice />
                         {children || <Outlet />}
+                        {distributionDesk && <KnowledgeContext />}
                     </DashboardLayout>
                 </div>
             </MobileNavigationOwner.Provider>

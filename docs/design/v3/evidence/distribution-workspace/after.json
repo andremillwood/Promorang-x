@@ -1,0 +1,340 @@
+[
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 320,
+    "theme": "dark",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 514.875,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 320,
+    "theme": "light",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 514.875,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "dark",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 491.484375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "dark",
+    "state": "empty",
+    "observed": true
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "dark",
+    "state": "error",
+    "observed": true
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 390,
+    "theme": "light",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 491.484375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 768,
+    "theme": "dark",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 368.921875,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 768,
+    "theme": "light",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 368.921875,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 1440,
+    "theme": "dark",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nPromoter",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 352.65625,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "promoter",
+    "screen": 1440,
+    "theme": "light",
+    "heading": [
+      "Street activations"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nPromoter",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Download QR"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 352.65625,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 320,
+    "theme": "dark",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 495.375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 320,
+    "theme": "light",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 495.375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 390,
+    "theme": "dark",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 476.59375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 390,
+    "theme": "dark",
+    "state": "empty",
+    "observed": true
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 390,
+    "theme": "dark",
+    "state": "error",
+    "observed": true
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 390,
+    "theme": "light",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 476.59375,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 768,
+    "theme": "dark",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 354.03125,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 768,
+    "theme": "light",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "Kingston & St. Andrew",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 354.03125,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 1440,
+    "theme": "dark",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nCreator",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 337.765625,
+    "primaryHeight": 44
+  },
+  {
+    "stage": "after",
+    "role": "creator",
+    "screen": 1440,
+    "theme": "light",
+    "heading": [
+      "Creator links"
+    ],
+    "overflow": 0,
+    "visible": [
+      "WORKING AS\nCreator",
+      "Collapse",
+      "Kingston & St. Andrew",
+      "Search moments, deals...\n\u2318K",
+      "Create",
+      "EN",
+      "Toggle theme",
+      "R",
+      "Copy link",
+      "Create link"
+    ],
+    "font": "\"Promorang Space\", \"Promorang Poppins\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "primaryY": 337.765625,
+    "primaryHeight": 44
+  }
+]

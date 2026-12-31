@@ -126,6 +126,9 @@ const getPageLabels = (webT: WebTranslator): Array<{ match: string; label: strin
 
 const getPageMeta = (pathname: string, search: string, role: UserRole, webT: WebTranslator) => {
   const pageLabels = getPageLabels(webT);
+  if (pathname === "/promopush/promoter") return {label:webT("promoPush.promoterPortal"),description:""};
+  if (pathname === "/promopush/creator") return {label:webT("promoPushCreatorPage.myCreatorLinks"),description:""};
+  if (pathname === "/promopush") return {label:webT("promoPush.heroEyebrow"),description:""};
   if (pathname === "/merchant/scan" || pathname === "/staff/scanner") {
     return { label: webT("merchants.redemptions"), description: webT("reliability.scan-a-promocard-qr-or.41d79ad") };
   }
@@ -250,7 +253,8 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
   );
   const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home" || location.pathname === "/today";
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const hidePageHeader = /^\/host\/moments\/[^/]+\/guests\/?$/.test(location.pathname) || isImmersiveProductRoute || isDashboardHome || ["/merchant/scan", "/staff/scanner"].includes(location.pathname);
+  const isDistributionDesk = ["/promopush/promoter", "/promopush/creator"].includes(location.pathname);
+  const hidePageHeader = isDistributionDesk || /^\/host\/moments\/[^/]+\/guests\/?$/.test(location.pathname) || isImmersiveProductRoute || isDashboardHome || ["/merchant/scan", "/staff/scanner"].includes(location.pathname);
   const showCompactDemoBanner = !isDashboardHome && !isImmersiveProductRoute;
   const pageMeta = getPageMeta(location.pathname, location.search, safeRole, t);
 
@@ -950,7 +954,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
           ) : null}
           <div className={cn(
             "flex min-h-0 w-full min-w-0 flex-1 flex-col",
-            !isImmersiveProductRoute && !isDashboardHome && "px-4 sm:px-6 lg:px-8"
+            !isImmersiveProductRoute && !isDashboardHome && !isDistributionDesk && "px-4 sm:px-6 lg:px-8"
           )}>
             {children}
           </div>
