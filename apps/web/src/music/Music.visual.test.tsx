@@ -17,6 +17,7 @@ it("small library shows one song row, not a duplicate shelf or zero-vote badge",
 });
 it("song detail avoids repeated title and retains real original release route",()=>{
  mount("/music?song="+id);expect(screen.getAllByText("Fixture song",{exact:true})).toHaveLength(1);
+ fireEvent.click(screen.getByRole("button",{name:/Actions.*Fixture song/i}));
  expect(screen.getByRole("link",{name:/Release/})).toHaveAttribute("href","/content-drops/"+id);
 });
 it("curated artist needs no matching credit query and never links unconsented manager or owned release",()=>{
@@ -25,6 +26,7 @@ it("curated artist needs no matching credit query and never links unconsented ma
  expect(screen.getByText("Fixture song")).toBeVisible();
  expect(screen.getAllByText(/Curated by PROMORANG/).length).toBeGreaterThan(0);
  expect(screen.queryByRole("link",{name:/Verified representative/})).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:/Actions.*Fixture song/i}));
  expect(screen.queryByRole("link",{name:/Release/})).toBeNull();
  expect(screen.queryByText(/Unclaimed artist page/)).toBeNull();
 });
@@ -35,5 +37,14 @@ it("restores search from the music URL and clears it without leaving the active 
   expect(search).toHaveValue("Missing");
   expect(screen.queryByText("Fixture song")).toBeNull();
   fireEvent.change(search, {target:{value:""}});
+  expect(screen.getByText("Fixture song")).toBeVisible();
+});
+
+it("restores the library query after inspecting an artist", () => {
+  mount("/music?tab=latest&q=song");
+  fireEvent.click(screen.getByRole("button", {name:"Fixture artist"}));
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name:/All music/}));
+  expect(screen.getByRole("searchbox")).toHaveValue("song");
   expect(screen.getByText("Fixture song")).toBeVisible();
 });

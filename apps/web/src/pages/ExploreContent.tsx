@@ -1,3 +1,4 @@
+import { DirectoryTools } from "@/components/discovery/DirectoryTools";
 import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useMemo } from "react";
@@ -30,12 +31,24 @@ const ExploreContent = () => {
   // Invalid or ambiguous deep links never degrade into an unfiltered directory read.
   const contentQuery = usePublicContentDirectory({contentId:validId,enabled:!focused || Boolean(validId)});
 
+  const platform = params.get("platform") || "all";
+  const platforms = Array.from(new Set((contentQuery.data || []).map(row => row.platform).filter((v): v is string => !!v))).sort();
+  function changePlatform(value: string, reset = false) {
+    const next = new URLSearchParams(params);
+    if (value === "all") next.delete("platform");
+    else next.set("platform", value);
+    if (reset) next.delete("q");
+    setParams(next, { preventScrollReset: true });
+  }
+
   const filteredContent = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (contentQuery.isError || contentQuery.isLoading) return [];
-    if (!query) return contentQuery.data || [];
+
 
     return (contentQuery.data || []).filter((item) => {
+      if (platform !== "all" && item.platform !== platform) return false;
+      if (!query) return true;
       const brands = Array.isArray(item.associated_brand_names) ? item.associated_brand_names.join(" ") : "";
       return [
         item.title,
@@ -51,7 +64,7 @@ const ExploreContent = () => {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query));
     });
-  }, [contentQuery.data, contentQuery.isError, contentQuery.isLoading, searchQuery]);
+  }, [contentQuery.data, contentQuery.isError, contentQuery.isLoading, searchQuery, platform]);
 
   if (focused) {
     const item = validId && !contentQuery.isError && !contentQuery.isLoading ? (contentQuery.data || []).find(row=>row.id === validId) : undefined;
@@ -65,6 +78,18 @@ const ExploreContent = () => {
   }
 
 
+  const searchBox = (
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label={t("contentExplore.search")}
+                placeholder={t("media.search")}
+                className="h-12 pl-11"
+              />
+            </div>
+  );
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SEO
@@ -86,24 +111,15 @@ const ExploreContent = () => {
             <DirectoryAction to="/discover/moments">{t("contentExplore.browseMoments")}</DirectoryAction>
           </DirectoryHeader>
           <CultureLinks />
-          <div>
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                aria-label={t("contentExplore.search")}
-                placeholder={t("contentExplore.search")}
-                className="h-12 pl-11"
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-serif text-2xl font-bold">{t("contentExplore.browseTitle")}</h2>
-              <p className="text-sm text-muted-foreground">{t("contentExplore.browseCopy")}</p>
-            </div>
+          {platforms.length > 1 || platform !== "all" ? (
+            <DirectoryTools label={t("media.platform")} search={searchBox} filter={{
+              value: platform,
+              choices: [{id:"all",label:t("media.all")}, ...platforms.map(id => ({id,label:id}))],
+              select: changePlatform,
+            }} />
+          ) : searchBox}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold">{t("contentExplore.browseTitle")}</h2>
             {!contentQuery.isLoading && !contentQuery.isError ? (
               <Badge role="status" variant="outline" className="rounded-full">
                 {t("contentExplore.count", { count: formatNumber(filteredContent.length) })}
@@ -129,7 +145,7 @@ const ExploreContent = () => {
               <p className="mt-2 text-sm text-muted-foreground">
                 {t("contentExplore.emptyCopy")}
               </p>
-              {searchQuery && <Button variant="outline" onClick={()=>setSearchQuery("")}>{t("directory.clear")}</Button>}
+              {(searchQuery || platform !== "all") && <Button variant="outline" onClick={()=>changePlatform("all", true)}>{t("directory.clear")}</Button>}
             </div>
           )}
         </div>

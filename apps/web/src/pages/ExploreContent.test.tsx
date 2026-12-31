@@ -51,3 +51,13 @@ it("restores a filtered directory and clears only the search parameter", () => {
   expect(screen.getByTestId("route")).toHaveTextContent("/discover/content?from=home");
   expect(screen.getByText("Other public story")).toBeTruthy();
 });
+
+it("combines platform and text, then clears both without losing the source", () => {
+  view("/discover/content?from=home&platform=Instagram&q=other");
+  expect(screen.queryByText("Other public story")).toBeNull();
+  expect(screen.queryByText("Public synthetic story")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name:"Clear filters"}));
+  expect(screen.getByTestId("route")).toHaveTextContent("/discover/content?from=home");
+  expect(screen.getByText("Other public story")).toBeVisible();
+  expect(screen.getByText("Public synthetic story")).toBeVisible();
+});

@@ -200,6 +200,44 @@ function ContentDropsWorkspace() {
     }
   };
 
+  const directory = (
+    <div className="mt-4">
+      {liveTotalsAvailable && (
+        <dl className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
+          {[
+            { label: t("culture.live"), value: totals.active, icon: RadioTower },
+            { label: webT("drops.assets"), value: totals.assets, icon: Link2 },
+          ].map(item => (
+            <div key={item.label} className="flex items-center gap-2">
+              <dt className="flex items-center gap-2"><item.icon aria-hidden size={16} className="text-primary" />{item.label}</dt>
+              <dd className="font-bold tabular-nums text-white">{formatNumber(item.value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {dropsQuery.isLoading ? (
+        <div className="h-40 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" />
+      ) : dropsQuery.error ? (
+        <Card role="alert" className="border-red-500/20 bg-red-500/5 text-white">
+          <CardContent className="p-8 text-center">
+            <p className="text-xl font-black">{t("culture.dropsError")}</p>
+            <Button type="button" variant="outline" className="mt-5 border-white/15 bg-black/20 text-white hover:bg-white/10" onClick={() => dropsQuery.refetch()}>
+              <RefreshCcw className="mr-2 h-4 w-4" />{t("saved.retry")}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : drops.length ? (
+        <div className="grid gap-4 lg:grid-cols-2">{drops.map((drop) => <DropCard key={drop.id} drop={drop} />)}</div>
+      ) : (
+        <Card className="border-dashed border-white/15 bg-white/[0.025] text-white">
+          <CardContent className="p-8 text-center">
+            <p className="text-xl font-black">{t("culture.empty")}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen pb-24 bg-[#070707] text-white">
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
@@ -215,21 +253,9 @@ function ContentDropsWorkspace() {
           {ownerScope.managed?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.managed}</p>:null}
           {ownerScope.ready&&canOwnDrop?<p className="mt-3 text-xs text-white/65">{publicationCopy.personal}</p>:null}
           {hasOrigin?<p role="status" className="mt-3 text-sm text-white/70">{publicationCopy.ask}</p>:null}
-          {canOwnDrop && <div className="mt-5 max-w-2xl"><StakeholderHowLead role={lensRole} surface="drops" /></div>}
-          {liveTotalsAvailable && <div className="mt-6 grid max-w-2xl grid-cols-2 gap-2">
-            {[
-              { label: t("culture.live"), value: totals.active, icon: RadioTower },
-              { label: webT("drops.assets"), value: totals.assets, icon: Link2 },
-            ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                <item.icon className="h-4 w-4 text-primary" />
-                <p className="mt-3 text-2xl font-black">{formatNumber(item.value)}</p>
-                <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-white/70">{item.label}</p>
-              </div>
-            ))}
-          </div>}
         </section>
 
+        {!canManageOwn ? directory : (
         <Tabs key={ownerScope.key} value={defaultTab} onValueChange={(tab) => {
           const next = new URLSearchParams(params);
           next.set("tab", tab);
@@ -243,30 +269,9 @@ function ContentDropsWorkspace() {
             </TabsList>
           </div>
 
-          <TabsContent value="discover" className="mt-5">
-            {dropsQuery.isLoading ? (
-              <div className="h-40 animate-pulse rounded-3xl border border-white/10 bg-white/[0.03]" />
-            ) : dropsQuery.error ? (
-              <Card role="alert" className="border-red-500/20 bg-red-500/5 text-white">
-                <CardContent className="p-8 text-center">
-                  <p className="text-xl font-black">{t("culture.dropsError")}</p>
-                  <Button type="button" variant="outline" className="mt-5 border-white/15 bg-black/20 text-white hover:bg-white/10" onClick={() => dropsQuery.refetch()}>
-                    <RefreshCcw className="mr-2 h-4 w-4" />{t("saved.retry")}
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : drops.length ? (
-              <div className="grid gap-4 lg:grid-cols-2">{drops.map((drop) => <DropCard key={drop.id} drop={drop} />)}</div>
-            ) : (
-              <Card className="border-dashed border-white/15 bg-white/[0.025] text-white">
-                <CardContent className="p-8 text-center">
-                  <p className="text-xl font-black">{t("culture.empty")}</p>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
+          <TabsContent value="discover">{directory}</TabsContent>
           {canOwnDrop ? <TabsContent value="create" className="mt-5">
+          {canOwnDrop && <div className="mt-5 max-w-2xl"><StakeholderHowLead role={lensRole} surface="drops" /></div>}
             <Card>
               <CardHeader><CardTitle className="flex items-center gap-2"><Plus className="h-5 w-5 text-primary" />Publish a Content Drop with a clear distribution job</CardTitle></CardHeader>
               <CardContent>
@@ -317,6 +322,7 @@ function ContentDropsWorkspace() {
             )}
           </TabsContent> : null}
         </Tabs>
+        )}
       </div>
     </div>
   );

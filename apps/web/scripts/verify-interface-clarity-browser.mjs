@@ -6,6 +6,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import WebSocket from "ws";
+import { readFileSync } from "node:fs";
+
+// The Node 20 runner cannot import the TypeScript locale module directly.
+const conversionSource = readFileSync(new URL("../src/i18n/public-conversion-copy.ts", import.meta.url), "utf8");
+const english = conversionSource.split(/\ben:\s*\{/)[1]?.split(/\n  \},/)[0];
+const businessHeading = english?.match(/\bbusiness:\s*"([^"]+)"/)?.[1];
+assert.ok(businessHeading?.trim(), "Expected an English Business Start heading");
 
 const base = new URL(process.env.FIND_OR_ASK_BASE_URL || "http://127.0.0.1:4173");
 assert.ok(["127.0.0.1","localhost"].includes(base.hostname), "Only the local, non-production preview is eligible.");
@@ -108,7 +115,7 @@ try {
     };
     for(const [path, expected, selector] of [
       ...Object.entries(compactBusiness).map(([path, config])=>[path,config.heading,".compact-business-primary"]),
-      ["/business/start","Plan your next move.",".clarity-intake-progress"],
+      ["/business/start",businessHeading,".clarity-intake-progress"],
       ["/shop","Market",".marketplace-heading input[type=search]"],
     ]){
       await call("Page.navigate",{url:new URL(path+"?lang=en",base).href},sessionId);
@@ -140,7 +147,7 @@ try {
           searchHeight:main.querySelector("input[type=search]")?rect(main.querySelector("input[type=search]")).height:null,
           placeholder:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]"),"::placeholder").color:null,
           searchBackground:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]")).backgroundColor:null,
-          intro:main.querySelector(".pp-business-header .pp-intro, .marketing-legacy-hero > div > p:first-child")?getComputedStyle(main.querySelector(".pp-business-header .pp-intro, .marketing-legacy-hero > div > p:first-child")).color:null,
+          planningNote:main.querySelector(".pp-business-header .pp-planning-note")?getComputedStyle(main.querySelector(".pp-business-header .pp-planning-note")).color:null,
           heroBackground:main.querySelector(".marketing-legacy-hero")?getComputedStyle(main.querySelector(".marketing-legacy-hero")).backgroundColor:getComputedStyle(main).backgroundColor
         };
       })()`;
@@ -184,7 +191,7 @@ try {
         assert.match(metrics.currentStep,/Goal/);
         assert.ok(metrics.firstChoice.top<viewport.height,`first outcome is below the fold at ${viewport.width}px: ${JSON.stringify(metrics)}`);
         assert.ok(metrics.firstChoice.height>=44);
-        assert.ok(contrast(metrics.intro,metrics.heroBackground)>=4.5,"Business setup intro contrast against hero base");
+        assert.ok(contrast(metrics.planningNote,metrics.heroBackground)>=4.5,"Business setup planning note contrast against hero base");
         // Verify keyboard activation and focus transfer in the closed local preview.
         const focusChoice=(await call("Runtime.evaluate",{expression:'(() => {const choice=document.querySelector("button.marketing-outcome-row"); if(!choice)return false; choice.focus(); return document.activeElement===choice})()',returnByValue:true},sessionId)).result.value;
         assert.ok(focusChoice);
