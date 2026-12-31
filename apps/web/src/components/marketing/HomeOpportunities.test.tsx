@@ -2,16 +2,16 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { translations } from "@/i18n/translations";
-import { HomeOpportunities } from "./HomeOpportunities";
+import { HomeOpportunities, type SceneHighlightSource } from "./HomeOpportunities";
 import type { CanonicalMoment } from "@/services/moment-feed";
 import type { HomeMission } from "./home-opportunities";
 import type { Offer } from "@/hooks/useOffers";
-const state = vi.hoisted(() => ({ offers: [] as Offer[], moments: [] as CanonicalMoment[], missions: [] as HomeMission[], error: false }));
-vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: state.missions, isFetching: false, isError: false }) }));
+const state = vi.hoisted(() => ({ offers: [] as Offer[], moments: [] as CanonicalMoment[], missions: [] as HomeMission[], error: false, missionEnabled:false, missionRefetch:vi.fn() }));
+vi.mock("@tanstack/react-query", () => ({ useQuery: (options:{enabled:boolean}) => {state.missionEnabled=options.enabled;return { data: state.missions, isFetching: false, isError: false, refetch:state.missionRefetch }} }));
 vi.mock("@/hooks/useOffers", () => ({ usePublicOffers: () => ({ data: state.offers, isLoading: false, isError: state.error }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/i18n/I18nContext", () => ({ useI18n: () => ({ locale: "en", t: (key: keyof typeof translations.en) => translations.en[key] }) }));
-beforeEach(() => { state.offers = []; state.moments = []; state.missions = []; state.error = false; });
+beforeEach(() => { state.offers = []; state.moments = []; state.missions = []; state.error = false; state.missionRefetch.mockClear(); });
 afterEach(cleanup);
 const show = () => render(<MemoryRouter><HomeOpportunities market="Kingston" moments={state.moments} momentsLoading={false} momentsError={false} retryMoments={vi.fn()} /></MemoryRouter>);
 describe("homepage opportunities", () => {
@@ -98,7 +98,7 @@ describe("compact discovery navigation", () => {
 });
 
 describe("single guest hero highlight",()=>{
- const hero=()=>render(<MemoryRouter><HomeOpportunities hero compact market="Kingston" moments={state.moments} momentsLoading={false} momentsError={false} retryMoments={vi.fn()}/></MemoryRouter>);
+ const hero=(sceneSource?:SceneHighlightSource)=>render(<MemoryRouter><HomeOpportunities hero compact sceneSource={sceneSource} market="Kingston" moments={state.moments} momentsLoading={false} momentsError={false} retryMoments={vi.fn()}/></MemoryRouter>);
  it("shows a single real event, moves with accessible tabs and never rotates",()=>{
    state.moments=[event("one"),event("two")];
    hero();const events=screen.getByRole("tab",{name:"Events"});
@@ -108,10 +108,25 @@ describe("single guest hero highlight",()=>{
    expect(screen.queryByRole("button",{name:"Next opportunity"})).not.toBeInTheDocument();
    fireEvent.keyDown(events,{key:"ArrowRight"});
    expect(screen.getByRole("tab",{name:"Offers"})).toHaveFocus();
+   expect(state.missionEnabled).toBe(false);expect(screen.queryByRole("tab",{name:"Missions"})).not.toBeInTheDocument();
    expect(screen.getByRole("tabpanel")).toHaveTextContent("Nothing available");
    fireEvent.keyDown(screen.getByRole("tab",{name:"Offers"}),{key:"End"});
    expect(screen.getByRole("tab",{name:"Your next offer"})).toHaveAttribute("aria-selected","true");
    expect(screen.getByRole("link")).toHaveAttribute("href","#request-offer");
+ });
+ it("uses one actual public active Scene, keyboard navigation and no mission source",()=>{
+   state.moments=[event("one")];state.missions=[{id:"legacy-unverified",moment:{id:"one"},content:{title:"Legacy mission"}}];
+   const retry=vi.fn(),scene={id:"scene-1",slug:"food-lovers",title:"Food lovers",city:"Kingston",image_url:null,visibility:"public" as const,status:"active" as const};
+   hero({items:[{...scene,id:"private",visibility:"private",title:"Private group"},{...scene,id:"draft",status:"draft",title:"Draft group"},scene,{...scene,id:"other",slug:"other",title:"Second group"}],loading:false,error:false,retry});
+   const tab=screen.getByRole("tab",{name:"Events"});fireEvent.keyDown(tab,{key:"ArrowRight"});fireEvent.keyDown(screen.getByRole("tab",{name:"Offers"}),{key:"ArrowRight"});
+   expect(screen.getByRole("tab",{name:"Scenes"})).toHaveFocus();expect(screen.getByRole("link",{name:"Explore"})).toHaveAttribute("href","/scenes/food-lovers");
+   expect(screen.getByRole("tabpanel")).toHaveTextContent("Food lovers");expect(screen.queryByText(/Private group|Draft group|Second group|Legacy mission/)).not.toBeInTheDocument();expect(state.missionEnabled).toBe(false);expect(state.missionRefetch).not.toHaveBeenCalled();
+ });
+ it("keeps Scene loading, empty and retry distinct and retries the original Scene source only",()=>{
+   const retry=vi.fn(),scene={id:"s",slug:"stale",title:"Stale scene",city:"Kingston",image_url:null,visibility:"public" as const,status:"active" as const};
+   hero({items:[scene],loading:true,error:false,retry});fireEvent.click(screen.getByRole("tab",{name:"Scenes"}));expect(screen.getByRole("status")).toBeInTheDocument();expect(screen.queryByText("Stale scene")).not.toBeInTheDocument();cleanup();
+   hero({items:[scene],loading:false,error:true,retry});fireEvent.click(screen.getByRole("tab",{name:"Scenes"}));expect(screen.getByRole("status")).toHaveTextContent("couldn’t load");expect(screen.queryByText("Stale scene")).not.toBeInTheDocument();fireEvent.click(screen.getByRole("button",{name:"Try again"}));expect(retry).toHaveBeenCalledOnce();expect(state.missionRefetch).not.toHaveBeenCalled();cleanup();
+   hero({items:[],loading:false,error:false,retry});fireEvent.click(screen.getByRole("tab",{name:"Scenes"}));expect(screen.getByRole("link")).toHaveAttribute("href","/scenes");expect(screen.getByRole("tabpanel")).toHaveTextContent("Nothing available");
  });
  it("uses only eligible direct offers and distinguishes error from empty",()=>{
    state.offers=[{id:"expired",title:"Expired fixture",status:"active",starts_at:"2020-01-01",ends_at:"2021-01-01",quantity_reserved:0,quantity_redeemed:0,reward_type:"coupon",fulfillment_type:"code",offer_distributions:[{channel:"direct",trigger_event:"claim",is_active:true}]},{id:"active",title:"Active fixture",status:"active",starts_at:"2020-01-01",quantity_reserved:0,quantity_redeemed:0,reward_type:"coupon",fulfillment_type:"code",offer_distributions:[{channel:"direct",trigger_event:"claim",is_active:true}]}];

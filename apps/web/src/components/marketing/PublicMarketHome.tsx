@@ -91,7 +91,7 @@ export default function PublicMarketHome() {
   const cityFilter = city.id === "all-jamaica" ? undefined : city.name;
   const { data: momentFeed, isLoading: momentsLoading, isError: momentsError, refetch: retryMoments } = useCanonicalMomentFeed();
   const { data: discoveries = [], isLoading: discoveriesLoading, isError: discoveriesError, refetch: retryDiscoveries } = useDiscoveries({ city: cityFilter, limit: 12 });
-  const { data: scenes = [], isLoading: scenesLoading, isError: scenesError } = useScenes({ city: cityFilter, country: country.slug || "jamaica", limit: 8 });
+  const { data: scenes = [], isLoading: scenesLoading, isError: scenesError, refetch: retryScenes } = useScenes({ city: cityFilter, country: country.slug || "jamaica", limit: 8 });
   const { inbox, isLoading: wantsLoading, isError: wantsError } = useDiscoveryDemand(city.name, country.slug || "jamaica", city.id === "all-jamaica" ? undefined : city.id);
   const moments = useMemo(() => momentsLoading || momentsError ? [] : (momentFeed?.moments || [])
     .filter(moment => ["live","starting_soon","upcoming"].includes(moment.lifecycle) && Date.parse(moment.effective_ends_at) > Date.now() && matchesCityHub(moment, city))
@@ -115,7 +115,7 @@ export default function PublicMarketHome() {
 
   return (
     <main className={`promorang-discovery-home public-home-first participation-surface min-h-screen min-w-0${acquisition ? " acquisition-home" : ""}`}>
-      {acquisition ? <><PublicAcquisitionHero market={marketName} highlight={<HomeOpportunities hero compact market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments}/>}/><PublicAcquisitionCard/><PublicAcquisitionBenefits/></> : null}
+      {acquisition ? <><PublicAcquisitionHero market={marketName} highlight={<HomeOpportunities hero compact sceneSource={{items:publicScenes,loading:scenesLoading,error:scenesError,retry:retryScenes}} market={marketName} moments={moments} momentsLoading={momentsLoading} momentsError={momentsError} retryMoments={retryMoments}/>}/><PublicAcquisitionCard/><PublicAcquisitionBenefits/></> : null}
       <div className="public-home-wrap">
         {acquisition ? null : <header className={desktop ? "public-home-intro public-home-desktop-feature" : "public-home-intro"} aria-labelledby="home-intro-title">
           {desktop ? <div className="public-home-feature-photo"><img src={desktopHero} alt="" loading="eager" fetchPriority="high" /></div> : null}

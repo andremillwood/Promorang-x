@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { translations } from "@/i18n/translations";
@@ -7,7 +7,7 @@ import type { CanonicalMoment } from "@/services/moment-feed";
 import PublicMarketHome, { publicHomeMomentDate } from "./PublicMarketHome";
 
 const account = vi.hoisted(()=>({user:null as null | {id:string},loading:false}));
-const inventory = vi.hoisted(() => ({ moments: [] as CanonicalMoment[], places: [] as Discovery[], loading: false, placesError: false, scenes: [] as { id: string; slug: string; title: string; description: string }[], error: false }));
+const inventory = vi.hoisted(() => ({ moments: [] as CanonicalMoment[], places: [] as Discovery[], loading: false, placesError: false, scenes: [] as { id: string; slug: string; title: string; description: string; visibility?:string; status?:string; city?:string }[], error: false }));
 
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: [], isFetching: false, isError: false }) }));
 vi.mock("@/hooks/useOffers", () => ({ usePublicOffers: () => ({ data: [], isLoading: false, isError: false }) }));
@@ -196,4 +196,15 @@ it("keeps acquisition copy complete in supported locales without display-text fa
     expect(publicAcquisitionCopy[locale].headline).not.toBe(publicAcquisitionCopy.en.headline);
     expect(publicAcquisitionCopy[locale].localCopy).toContain("{market}");
   }
+});
+
+
+it("uses the existing public market Scene source in the browser hero without replacing the local directory",()=>{
+ inventory.scenes=[{id:"local-scene",slug:"food-group",title:"Food group fixture",description:"A shared interest",visibility:"public",status:"active",city:"Kingston"}];
+ render(<MemoryRouter><PublicMarketHome/></MemoryRouter>);
+ expect(document.querySelector("#scenes a[href='/scenes/food-group']")).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("tab",{name:"Scenes"}));
+ expect(document.querySelector(".acquisition-highlight-panel a[href='/scenes/food-group']")).toBeInTheDocument();
+ expect(screen.queryByRole("tab",{name:"Missions"})).not.toBeInTheDocument();
+ expect(document.querySelectorAll(".home-opportunities")).toHaveLength(1);
 });
