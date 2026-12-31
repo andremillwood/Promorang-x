@@ -14,11 +14,16 @@ const actionKeys = {
 } as const;
 
 /** A public preview; claim, RSVP and mission participation stay on their detail routes. */
-export function HomeOpportunityCard({ item, compact = false }: { item: HomeOpportunity; compact?: boolean }) {
+export function HomeOpportunityCard({ item, compact = false, hero = false, heroDate }: { item: HomeOpportunity; compact?: boolean; hero?: boolean; heroDate?: string }) {
   const { t, locale } = useI18n();
   const [failedImage, setFailedImage] = useState<string>();
   const date = item.date && Number.isFinite(Date.parse(item.date)) ? new Date(item.date) : null;
   const formattedDate = date ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date) : null;
+
+  if (hero) return <article className="acquisition-highlight-item">
+    {item.image && failedImage !== item.image ? <img src={item.image} alt="" onError={() => setFailedImage(item.image)}/> : null}
+    <div><h2>{item.title}</h2>{heroDate || item.location ? <p>{[heroDate,item.location].filter(Boolean).join(" · ")}</p> : null}<Link to={item.href} className="acquisition-highlight-action">{t(actionKeys[item.kind])}<ArrowRight aria-hidden="true" size={17}/></Link></div>
+  </article>;
 
   if (compact) return <article className="public-home-item public-home-opportunity-item">
     <ParticipationLinkRow to={item.href} title={item.title} artwork={Boolean(item.image)} dataKind={item.kind === "moments" ? "moment" : item.kind === "offers" ? "offer" : "mission"}

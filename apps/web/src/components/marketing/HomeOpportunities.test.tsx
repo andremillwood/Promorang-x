@@ -96,3 +96,26 @@ describe("compact discovery navigation", () => {
     expect(document.querySelector(".home-discovery-media img")).toBeInTheDocument();
   });
 });
+
+describe("single guest hero highlight",()=>{
+ const hero=()=>render(<MemoryRouter><HomeOpportunities hero compact market="Kingston" moments={state.moments} momentsLoading={false} momentsError={false} retryMoments={vi.fn()}/></MemoryRouter>);
+ it("shows a single real event, moves with accessible tabs and never rotates",()=>{
+   state.moments=[event("one"),event("two")];
+   hero();const events=screen.getByRole("tab",{name:"Events"});
+   expect(events).toHaveAttribute("aria-selected","true");
+   expect(screen.getByRole("link",{name:"View event"})).toHaveAttribute("href","/moments/event-one");
+   expect(screen.queryByText("Event two")).not.toBeInTheDocument();
+   expect(screen.queryByRole("button",{name:"Next opportunity"})).not.toBeInTheDocument();
+   fireEvent.keyDown(events,{key:"ArrowRight"});
+   expect(screen.getByRole("tab",{name:"Offers"})).toHaveFocus();
+   expect(screen.getByRole("tabpanel")).toHaveTextContent("Nothing available");
+   fireEvent.keyDown(screen.getByRole("tab",{name:"Offers"}),{key:"End"});
+   expect(screen.getByRole("tab",{name:"Your next offer"})).toHaveAttribute("aria-selected","true");
+   expect(screen.getByRole("link")).toHaveAttribute("href","#request-offer");
+ });
+ it("uses only eligible direct offers and distinguishes error from empty",()=>{
+   state.offers=[{id:"expired",title:"Expired fixture",status:"active",starts_at:"2020-01-01",ends_at:"2021-01-01",quantity_reserved:0,quantity_redeemed:0,reward_type:"coupon",fulfillment_type:"code",offer_distributions:[{channel:"direct",trigger_event:"claim",is_active:true}]},{id:"active",title:"Active fixture",status:"active",starts_at:"2020-01-01",quantity_reserved:0,quantity_redeemed:0,reward_type:"coupon",fulfillment_type:"code",offer_distributions:[{channel:"direct",trigger_event:"claim",is_active:true}]}];
+   hero();fireEvent.click(screen.getByRole("tab",{name:"Offers"}));
+   expect(screen.getByRole("link",{name:"View offer"})).toHaveAttribute("href","/offers/active");expect(screen.queryByText("Expired fixture")).not.toBeInTheDocument();cleanup();state.error=true;hero();fireEvent.click(screen.getByRole("tab",{name:"Offers"}));expect(screen.getByRole("status")).toHaveTextContent("couldn’t load");expect(screen.queryByText("Active fixture")).not.toBeInTheDocument();
+ });
+});

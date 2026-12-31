@@ -62,3 +62,20 @@
 @media(min-width:1024px) and (max-width:1220px) {
  .public-home-bar .public-home-supernav .public-home-supernav-link { font-size:12px; }
 }
+/* Public acquisition owns the persuasive primary CTA; returning sign-in stays
+ * visible but subordinate. All existing nav and utility destinations remain. */
+.public-home-bar--acquisition .public-home-controls>a { color:#fff8ee; background:transparent; border:1px solid #ffffff35; box-shadow:none; font-weight:600; text-transform:none; letter-spacing:0; }
+.public-home-bar--acquisition .public-home-controls>a:hover { background:#ffffff12; }
+.public-home-bar--acquisition .public-home-controls>a svg { display:none; }
+/* Intent-oriented desktop navigation: compact only when destinations warrant it. Radix
+ * retains keyboard navigation, collision avoidance, focus restoration and Escape. */
+@media(min-width:1024px){
+ .public-home-megamenu { width:min(480px,calc(100vw - 24px)); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:10px; max-height:var(--radix-dropdown-menu-content-available-height); overflow:auto; border-radius:8px; }
+ .public-home-megamenu--business { width:min(650px,calc(100vw - 24px)); }
+ .public-home-megamenu a { min-height:64px; align-items:center; padding:10px; gap:8px; border-bottom:1px solid #ffffff13; }
+ .public-home-megamenu a>span { display:flex; flex-direction:column; min-width:0; gap:4px; }
+ .public-home-megamenu a strong { font-size:13px; font-weight:650; }
+ .public-home-megamenu a small { font-size:11px; line-height:1.35; color:#c6bbb0; font-weight:400; }
+ .public-home-megamenu a[data-highlighted] small { color:#fff0e5; }
+ .public-home-megamenu--business a:first-child,.public-home-megamenu--access a:last-child { grid-column:1/-1; color:#ffad82; background:#ff794015; }
+}

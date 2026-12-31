@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Find something worth doing.",
+    "overflow": 0,
+    "hero": 112,
+    "navTop": [
+      779
+    ],
+    "cta": [],
+    "inventory": 4,
+    "h1": 1,
+    "stage": "before",
+    "theme": "dark",
+    "locale": "en",
+    "width": 390,
+    "pageErrors": []
+  },
+  {
+    "title": "Make more of life.",
+    "overflow": 0,
+    "hero": 284,
+    "navTop": [],
+    "cta": [],
+    "inventory": 4,
+    "h1": 1,
+    "stage": "before",
+    "theme": "dark",
+    "locale": "en",
+    "width": 1440,
+    "pageErrors": []
+  }
+]

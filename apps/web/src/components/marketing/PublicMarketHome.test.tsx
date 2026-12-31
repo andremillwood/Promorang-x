@@ -43,7 +43,7 @@ describe("public entrance", () => {
     for (const href of ["/scenes", "/for-merchants", "/for-creators", "/for-brands", "/hosting", "/for-communities", "/for-agencies"]) {
       expect(document.querySelector(`.public-home-first a[href="${href}"]`)).toBeInTheDocument();
     }
-    const paths = screen.getByRole("heading", { name: "What brings you here?" });
+    const paths = screen.getByRole("heading", { name: "Good things happen when people show up." });
     const request = screen.getByRole("heading", { name: "Make your next plan worth it." });
     expect(request.compareDocumentPosition(paths) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -98,7 +98,7 @@ describe("public entrance", () => {
     expect(place).toHaveTextContent("Sample place");
     expect(place.querySelector('img[data-image-source="uploaded"]')).toBeInTheDocument();
     expect(screen.queryByText("Find your next thing in Kingston & St. Andrew.")).not.toBeInTheDocument();
-    expect(place.compareDocumentPosition(document.querySelector(".public-home-opportunities")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(place.compareDocumentPosition(document.querySelector(".acquisition-request-section")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it("does not substitute a false empty market while inventory is loading", () => {
     inventory.loading = true;
@@ -107,9 +107,9 @@ describe("public entrance", () => {
     expect(document.querySelector(".public-home-notice[role='status']")).toBeInTheDocument();
     expect(document.querySelector("#moments")).toBeNull();
   });
-  it("offers discovery and a truthful sparse state before card education", () => {
+  it("offers a persuasive guest entry and preserves the truthful sparse state", () => {
     render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("Find something worth doing.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("Make more of life.");
     expect(screen.queryByText("Go out. Discover more.")).not.toBeInTheDocument();
     expect(document.querySelector(".public-home-market")).toBeNull();
     expect(document.querySelector(".public-home-primary")).toBeNull();
@@ -119,11 +119,13 @@ describe("public entrance", () => {
     expect(screen.getByRole("heading", { name: "Make your next plan worth it." })).toBeInTheDocument();
     // AppLayout owns public navigation; this page must not add a second bar.
     expect(screen.queryByRole("navigation", { name: "Primary navigation" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Create my account" })).toHaveAttribute("href", "/auth?mode=signup&role=participant&next=/card");
+    expect(screen.getAllByRole("link", { name: "Get your PromoCard" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Get your PromoCard" }).every(a=>a.getAttribute("href")==="/auth?mode=signup&role=participant&next=/card")).toBe(true);
+    expect(screen.getByText(/physical card availability is not implied/)).toBeInTheDocument();
   });
 });
 
-it("uses a desktop-specific discovery lead and does not default to the duplicate event carousel", () => {
+it("uses one hero highlight on desktop and retains complete local inventory", () => {
   const original = window.matchMedia;
   Object.defineProperty(window,"matchMedia",{ configurable:true,value:(query:string)=>({matches:query==="(min-width: 1024px)",media:query,addEventListener:vi.fn(),removeEventListener:vi.fn()}) });
   inventory.moments = [{id:"desktop",title:"Desktop Moment",location:"Kingston",lifecycle:"upcoming",starts_at:"2099-10-15T20:00:00Z",effective_ends_at:"2099-10-16T04:00:00Z"}] as CanonicalMoment[];
@@ -131,10 +133,12 @@ it("uses a desktop-specific discovery lead and does not default to the duplicate
     render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
     expect(screen.getByRole("heading",{level:1})).toHaveAccessibleName("Make more of life.");
     expect(document.querySelector("#moments")).toHaveTextContent("Desktop Moment");
-    expect(document.querySelector(".public-home-feature-photo img")).toBeInTheDocument();
-    expect(screen.getByText("Find events, places and offers in Kingston & St. Andrew.")).toBeInTheDocument();
-    expect(document.querySelector(".home-opportunities")).not.toHaveTextContent("Desktop Moment");
-    expect(document.querySelector(".home-opportunity-tabs button[aria-pressed=true]")).toHaveTextContent("Your next offer");
+    expect(document.querySelector(".acquisition-hero-photo img")).toBeInTheDocument();
+    expect(screen.getByText("Discover what’s happening in Kingston & St. Andrew.")).toBeInTheDocument();
+    expect(document.querySelector(".acquisition-hero .home-opportunities")).toHaveTextContent("Desktop Moment");
+    expect(document.querySelectorAll(".home-opportunities")).toHaveLength(1);
+    expect(document.querySelector(".home-opportunity-controls")).toBeNull();
+    expect(document.querySelector(".acquisition-highlight-tabs button[aria-selected=true]")).toHaveTextContent("Events");
   } finally { Object.defineProperty(window,"matchMedia",{configurable:true,value:original}); }
 });
 
@@ -142,22 +146,54 @@ it("shows the private preview only on browser acquisition, after actual opportun
   render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
   const preview=document.querySelector("[data-experience-preview]")!;
   expect(preview).toBeInTheDocument();
-  expect(document.querySelector(".public-home-opportunities")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(document.querySelector(".acquisition-request-section")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.getByText(/Example only/)).toBeInTheDocument();
+  expect(preview.closest("details")).not.toHaveAttribute("open");
 });
 it("keeps the installed PWA focused on use, not acquisition education",()=>{
   const original=window.matchMedia;
   Object.defineProperty(window,"matchMedia",{configurable:true,value:(query:string)=>({matches:query==="(display-mode: standalone)",media:query,addEventListener:vi.fn(),removeEventListener:vi.fn()})});
-  try {render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);expect(document.querySelector("[data-experience-preview]")).toBeNull();}
+  try {render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);expect(document.querySelector("[data-experience-preview]")).toBeNull();expect(document.querySelector(".acquisition-hero")).toBeNull();expect(document.querySelector("#ask")).toBeInTheDocument();}
   finally {Object.defineProperty(window,"matchMedia",{configurable:true,value:original});}
 });
 it("does not insert acquisition education into the signed-in experience",()=>{
   account.user={id:"test-account"};
   render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
   expect(document.querySelector("[data-experience-preview]")).toBeNull();
+  expect(document.querySelector(".acquisition-hero")).toBeNull();
+  expect(document.querySelector("#ask")).toBeInTheDocument();
 });
 
 it("does not flash acquisition while identity hydrates",()=>{
   account.loading=true;
-  expect(render(<MemoryRouter><PublicMarketHome /></MemoryRouter>).container.querySelector("[data-experience-preview]")).toBeNull();
+  const {container}=render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+  expect(container.querySelector("[data-experience-preview]")).toBeNull();
+  expect(container.querySelector(".acquisition-hero")).toBeNull();
+});
+
+
+it("introduces the product, tangible card and benefits before local inventory, then the real value loop",()=>{
+  inventory.moments = [{id:"verified",title:"Verified local fixture",location:"Kingston",lifecycle:"upcoming",starts_at:"2099-10-15T20:00:00Z",effective_ends_at:"2099-10-16T04:00:00Z"}] as CanonicalMoment[];
+  render(<MemoryRouter><PublicMarketHome /></MemoryRouter>);
+  const sequence=[".acquisition-hero",".acquisition-card-feature",".acquisition-benefits","#feed-start","#moments",".acquisition-request-section",".acquisition-how",".acquisition-partners",".acquisition-close"];
+  for(let i=1;i<sequence.length;i++){
+    const earlier=document.querySelector(sequence[i-1])!;
+    const later=document.querySelector(sequence[i])!;
+    expect(earlier.compareDocumentPosition(later)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+  expect(screen.getByText(/Promotion \+ boomerang/)).toHaveTextContent("Participation does not automatically earn a reward.");
+  expect(screen.getAllByRole("link",{name:"Explore what’s happening"}).every(link=>link.getAttribute("href")==="/discover")).toBe(true);
+  expect(document.querySelector("#moments a[href='/moments/verified']")).toBeInTheDocument();
+  expect(screen.getByRole("heading",{level:1})).toBeInTheDocument();
+});
+
+it("keeps acquisition copy complete in supported locales without display-text fallback",async()=>{
+  const {publicAcquisitionCopy}=await import("@/i18n/public-acquisition-copy");
+  const shape=(v:unknown):unknown=>typeof v==="string"?Boolean(v.trim()):Array.isArray(v)?v.map(shape):Object.fromEntries(Object.entries(v as Record<string,unknown>).map(([k,x])=>[k,shape(x)]));
+  const expected=shape(publicAcquisitionCopy.en);
+  for(const locale of ["es-419","pt-BR"] as const){
+    expect(shape(publicAcquisitionCopy[locale])).toEqual(expected);
+    expect(publicAcquisitionCopy[locale].headline).not.toBe(publicAcquisitionCopy.en.headline);
+    expect(publicAcquisitionCopy[locale].localCopy).toContain("{market}");
+  }
 });

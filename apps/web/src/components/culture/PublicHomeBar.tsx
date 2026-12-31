@@ -7,13 +7,17 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { CityQuickSwitcher } from "@/components/location/CityQuickSwitcher";
 import { useI18n } from "@/i18n/I18nContext";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { canShowExperiencePreview } from "@/components/marketing/ExperiencePreview";
+import { publicAcquisitionCopy, publicAcquisitionJoinHref } from "@/i18n/public-acquisition-copy";
 import { desktopHomeCopy, desktopNavGroups } from "@/i18n/desktop-home-copy";
 
 export function PublicHomeBar() {
   const { t: webT } = useI18n();
-  const { user } = useAuth();
+  const auth = useAuth();
+  const { user } = auth;
   const location = useLocation();
   const isDesktopLanding = location.pathname === "/";
+  const isAcquisition = isDesktopLanding && canShowExperiencePreview(auth);
   const isDiscoverGuide = location.pathname === "/discover" && !user;
   const isActive = (href: string) => {
     const [pathname, search = ""] = href.split("?");
@@ -29,10 +33,23 @@ export function PublicHomeBar() {
     return location.pathname === pathname || location.pathname.startsWith(`${pathname}/`);
   };
   const { t, locale } = useI18n();
+  const campaign = publicAcquisitionCopy[locale];
+  const partnerRoutes = ["/hosting","/for-merchants","/for-creators","/for-brands","/for-communities","/for-agencies"];
+  const outcome = (href:string) => {
+    const partner=partnerRoutes.indexOf(href);
+    if(partner>=0)return campaign.partners[partner].title;
+    if(href==="/discover")return campaign.benefits[0].title;
+    if(href==="/scenes")return campaign.benefits[1].title;
+    if(href==="/discover?tab=perks")return campaign.benefits[2].title;
+    if(href==="/card")return campaign.cardTitle;
+    if(href==="/solutions")return campaign.businessAction;
+    if(href==="/how-it-works")return campaign.returnLine;
+    return undefined;
+  };
 
 
   return (
-    <header className={`public-home-bar sticky top-0 z-50 border-b border-white/10 bg-black/95 px-4 pt-[max(0.25rem,env(safe-area-inset-top))] text-white backdrop-blur-xl md:px-6${isDiscoverGuide ? " public-home-bar--discover" : ""}${isDesktopLanding ? " public-home-bar--landing" : ""}`}>
+    <header className={`public-home-bar sticky top-0 z-50 border-b border-white/10 bg-black/95 px-4 pt-[max(0.25rem,env(safe-area-inset-top))] text-white backdrop-blur-xl md:px-6${isDiscoverGuide ? " public-home-bar--discover" : ""}${isDesktopLanding ? " public-home-bar--landing" : ""}${isAcquisition ? " public-home-bar--acquisition" : ""}`}>
       <div className="mx-auto max-w-[1440px]">
         <div className="public-home-bar-row flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 md:h-[4.25rem] md:flex-nowrap md:py-0">
           <Link to="/" className="public-home-brand flex shrink-0 items-center" aria-label={webT("web.homeAlt")}>
@@ -46,8 +63,8 @@ export function PublicHomeBar() {
                 <Link to={group.href} aria-current={isActive(group.href) ? "page" : undefined} className="public-home-supernav-link">{t(group.label)}</Link>
                 {group.items?.length ? <DropdownMenu>
                   <DropdownMenuTrigger asChild><button type="button" className="public-home-supernav-trigger" aria-label={desktopHomeCopy[locale].menu.replace("{section}", t(group.label))}><ChevronDown size={15} aria-hidden="true" /></button></DropdownMenuTrigger>
-                  <DropdownMenuContent className="public-home-supernav-menu" align="start" sideOffset={8}>
-                    {group.items.map(([label,href]) => <DropdownMenuItem asChild key={href}><Link to={href} aria-current={isActive(href) ? "page" : undefined}>{t(label)}<ArrowRight size={15} aria-hidden="true" /></Link></DropdownMenuItem>)}
+                  <DropdownMenuContent className={`public-home-supernav-menu${isAcquisition && ["/discover","/solutions","/discover?tab=perks"].includes(group.href) ? " public-home-megamenu" : ""}${isAcquisition && group.href === "/solutions" ? " public-home-megamenu--business" : isAcquisition && group.href === "/discover?tab=perks" ? " public-home-megamenu--access" : ""}`} align="start" sideOffset={8} collisionPadding={12}>
+                    {group.items.map(([label,href]) => <DropdownMenuItem asChild key={href}><Link to={isAcquisition && href==="/card" ? publicAcquisitionJoinHref : href} aria-label={isAcquisition && href==="/card" ? campaign.cardAction : t(label)} aria-current={isActive(href) ? "page" : undefined}><span><strong>{isAcquisition && href==="/card" ? campaign.cardAction : t(label)}</strong>{isAcquisition && outcome(href) ? <small>{outcome(href)}</small> : null}</span><ArrowRight size={15} aria-hidden="true" /></Link></DropdownMenuItem>)}
                   </DropdownMenuContent>
                 </DropdownMenu> : null}
               </div>

@@ -102,3 +102,11 @@ The public Help, three Careers, PromoPush information, Developers, Guides, Acade
 ## Private role task density continuation
 
 [Role task density review](role-task-density-review.md) records the founder's anti-stacking principle and source-backed role priorities. The first applied tranche is Host Door Board (check-in, guest list, and latest failed message retry in distinct task views). Actual event scope, arrival/held records, offline and pending/error state stay visible; ancillary totals and help are progressive disclosures. No new backend claims, guest-administration features, finances or production release.
+
+## Private guest landing persuasion continuation
+
+[Public landing persuasion review](public-landing-persuasion-review.md) captures the founder-approved promotion + boomerang and PromoCard-centered direction, first-viewport conversion, actual local proof and distinct stakeholder routes. The dedicated browser-guest journey is separate from signed-in/PWA operation; existing Card/Vault release is preserved. This is a private candidate, not a production deployment.
+
+### Superseding private guest superhero revision
+
+[Interactive superhero and navigation review](public-landing-superhero-review.md) restores one above-fold contextual action panel from the canonical opportunity sources, keeps direct PromoCard conversion and replaces complex desktop dropdown lists with scoped, purpose-oriented panels. Existing operating paths remain intact. Prior private landing is superseded; no release.
