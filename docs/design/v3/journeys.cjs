@@ -30,7 +30,9 @@ async function verify(page, route) {
     if (ratio < 4.5) throw Error(route + " text contrast " + ratio);
   }
   for (const destination of edges[route]) {
-    const link = scope.locator('a[href="/' + destination + '"]').first();
+    const extra = route === "scenes" && !["start","crews"].includes(destination);
+    if (extra && !await page.getByRole("dialog").count()) await scope.locator("[data-directory-tools] > button").click();
+    const link = (extra ? page.getByRole("dialog") : scope).locator('a[href="/' + destination + '"]').first();
     await link.waitFor({ state: "visible", timeout: 4000 });
     if (!(await link.innerText()).trim()) throw Error("Unnamed link to " + destination);
   }

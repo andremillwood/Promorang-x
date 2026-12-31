@@ -231,3 +231,27 @@ The following checks are open. Use existing view state before adding another con
 | Shop and cart | Category links and cart state | Check item editing and checkout cancellation without submitting payment |
 | Studios and admin | Role-specific workspace entry | Review each role with valid grants, especially table actions, editing and recovery |
 | Native | Expo navigation | Verify sheet dismissal, device Back, deep links and offline recovery on device |
+
+## Browse controls
+
+Use REVIEW_BROWSE=1 with capture.cjs against the local fixture server. Fourteen synthetic Moments exercise the second page. The category is in the URL and the expanded limit belongs to the history entry. The return target is a link, so a reordered feed cannot focus an unrelated item by index. A fresh visit starts at twelve results.
+
+```mermaid
+graph LR
+  Search --> Category
+  Category --> Results
+  Results -->|Show more| Expanded
+  Expanded -->|Open item 14| Detail
+  Detail -->|Back and restore focus| Expanded
+  Scenes --> Explore
+  Explore -->|Escape| Scenes
+```
+
+| Route | Before | Dark | Light |
+|---|---|---|---|
+| discover-tab-moments 390 | [before](evidence/before-browse-discover-tab-moments-390.jpg) | [after](evidence/after-browse-discover-tab-moments-390.jpg) | [light](evidence/light-browse-discover-tab-moments-390.jpg) |
+| discover-tab-moments 1440 | [before](evidence/before-browse-discover-tab-moments-1440.jpg) | [after](evidence/after-browse-discover-tab-moments-1440.jpg) | [light](evidence/light-browse-discover-tab-moments-1440.jpg) |
+| discover-moments 390 | [before](evidence/before-browse-discover-moments-390.jpg) | [after](evidence/after-browse-discover-moments-390.jpg) | [light](evidence/light-browse-discover-moments-390.jpg) |
+| discover-moments 1440 | [before](evidence/before-browse-discover-moments-1440.jpg) | [after](evidence/after-browse-discover-moments-1440.jpg) | [light](evidence/light-browse-discover-moments-1440.jpg) |
+| scenes 390 | [before](evidence/before-browse-scenes-390.jpg) | [after](evidence/after-browse-scenes-390.jpg) | [light](evidence/light-browse-scenes-390.jpg) |
+| scenes 1440 | [before](evidence/before-browse-scenes-1440.jpg) | [after](evidence/after-browse-scenes-1440.jpg) | [light](evidence/light-browse-scenes-1440.jpg) |

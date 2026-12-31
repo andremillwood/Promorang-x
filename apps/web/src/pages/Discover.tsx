@@ -1,3 +1,6 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
+import { DirectoryTools } from "@/components/discovery/DirectoryTools";
 import { MusicReleaseShelf } from "@/music/MusicReleaseRow";
 import { musicCopy } from "../i18n/music-copy";
 import { useLocalizedText } from "@/i18n/I18nContext";
@@ -196,9 +199,6 @@ const SignedInDiscover = () => {
   };
   const setActiveCategory = (value:string) => setFilter("category",value);
   const setSearchQuery = (value:string) => setFilter("q",value);
-  const clearFilters = () => {
-    const next = new URLSearchParams(searchParams);next.delete("q");next.delete("category");setSearchParams(next,{replace:true});
-  };
   const viewMode = searchParams.get("view") === "map" ? "map" : "grid";
   const setViewMode = (update: (current: "grid" | "map") => "grid" | "map") => setFilter("view", update(viewMode) === "map" ? "map" : "");
   const [livePolls, setLivePolls] = useState<DiscoveryPoll[]>([]);
@@ -425,10 +425,32 @@ const SignedInDiscover = () => {
     {id:"places",label:copy.places},
     {id:"distribute",label:copy.share},
   ] as const;
-  const navigation = <nav className="discovery-workspace-tabs" aria-label={copy.discover}>
-    {discoveryTabs.map(tab=><button key={tab.id} aria-current={activeTab===tab.id?"page":undefined} type="button" onClick={()=>handleTabChange(tab.id)}>{tab.label}</button>)}
-    <Link to="/music">{musicCopy(locale).music}</Link><Link to="/scenes">{copy.scenes}</Link><Link to="/demand">{copy.wants}</Link>
-  </nav>;
+  const activeExtra = discoveryTabs.slice(3).find(tab => tab.id === activeTab);
+  const primary = [discoveryTabs[0], discoveryTabs[1], activeExtra ?? discoveryTabs[2]];
+  const secondary = discoveryTabs.filter(tab => !primary.some(item => item.id === tab.id));
+  const navigation = (
+    <nav className="discovery-workspace-tabs discovery-switcher" aria-label={copy.discover}>
+      {primary.map(tab => (
+        <button key={tab.id} aria-current={activeTab === tab.id ? "page" : undefined}
+          type="button" onClick={() => handleTabChange(tab.id)}>{tab.label}</button>
+      ))}
+      <DropdownMenu>
+        <DropdownMenuTrigger type="button" aria-label={copy.exploreMore}>
+          <span className="hidden sm:inline">{copy.exploreMore}</span>
+          <MoreHorizontal size={20} aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-48 [&_[role=menuitem]]:min-h-11">
+          {secondary.map(tab => (
+            <DropdownMenuItem key={tab.id} onSelect={() => handleTabChange(tab.id)}
+              aria-current={activeTab === tab.id ? "page" : undefined}>{tab.label}</DropdownMenuItem>
+          ))}
+          <DropdownMenuItem asChild><Link to="/music">{musicCopy(locale).music}</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/scenes">{copy.scenes}</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild><Link to="/demand">{copy.wants}</Link></DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  );
 
   const path = (
     <DiscoveryPath
@@ -496,9 +518,22 @@ const SignedInDiscover = () => {
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
         <header className="discovery-workspace-head"><div><h1>{copy.discover}</h1><p>{city.name}</p></div>{activeTab === "moments" ? <Button variant="outline" onClick={()=>setViewMode(value=>value==="map"?"grid":"map")}>{viewMode==="map"?copy.list:copy.map}</Button> : null}</header>
-        {activeTab !== "distribute" ? <label className="discovery-workspace-search"><Search size={18} aria-hidden/><input id="signed-in-discover-search" value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={copy.search} aria-label={copy.search}/>{searchQuery ? <button type="button" aria-label={webT("publicDiscover.clearSearch")} onClick={()=>setSearchQuery("")}><X size={16} aria-hidden/></button> : null}</label> : null}
+        {activeTab !== "distribute" && (
+          <DirectoryTools label={copy.filter} search={
+            <div className="discovery-workspace-search"><Search size={18} aria-hidden/><input id="signed-in-discover-search" value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder={copy.shortSearch} aria-label={copy.search}/>{searchQuery ? <button type="button" aria-label={webT("publicDiscover.clearSearch")} onClick={()=>setSearchQuery("")}><X size={16} aria-hidden/></button> : null}</div>
+          } filter={{
+            value: activeCategory,
+            choices: categoryFilters.map(cat => ({ id: cat.id, label: cat.id === "all" ? copy.all : t(cat.key) })),
+            select: setActiveCategory,
+            reset: searchQuery ? { label: webT("publicDiscover.clearSearch"), run: () => {
+              const next = new URLSearchParams(searchParams);
+              next.delete("q");
+              next.delete("category");
+              setSearchParams(next, {replace:true});
+            }} : undefined,
+          }} />
+        )}
         {navigation}
-        {activeTab !== "distribute" ? <div className="discovery-workspace-tabs" aria-label={copy.filter}>{categoryFilters.map(cat=><button key={cat.id} type="button" onClick={()=>setActiveCategory(cat.id)} aria-pressed={activeCategory===cat.id}>{cat.id==="all"?copy.all:t(cat.key)}</button>)}{(activeCategory!=="all" || searchQuery)?<button type="button" onClick={clearFilters}>{webT("publicDiscover.clearSearch")}</button>:null}</div> : null}
         <div className="flex gap-8 items-start">
           <div className="flex-1 space-y-8 min-w-0">
 
@@ -590,8 +625,8 @@ const SignedInDiscover = () => {
                         className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/5 transition-all hover:border-primary/40 hover:bg-white/10 hover:shadow-xl"
                       >
                         {item.image_url ? (
-                          <div className="relative aspect-[16/9] w-full overflow-hidden">
-                            <img src={item.image_url} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+                          <div key={item.image_url} className="relative aspect-[16/9] w-full overflow-hidden">
+                            <img onError={event => { event.currentTarget.parentElement?.setAttribute("hidden", ""); }} src={item.image_url} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
                           </div>
                         ) : null}
 

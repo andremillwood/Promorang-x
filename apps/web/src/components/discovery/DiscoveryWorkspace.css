@@ -50,3 +50,7 @@
 .discovery-workspace #find-or-ask-form-discover button:disabled {
   background:var(--pr-elevated); color:var(--pr-muted); opacity:1;
 }
+
+.discovery-workspace-tabs.discovery-switcher {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;max-width:42rem;gap:4px;}
+.discovery-workspace-tabs.discovery-switcher button {display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:100%;padding:6px;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:420px){.discovery-workspace-tabs.discovery-switcher button {font-size:.8rem;padding-inline:3px;}}
