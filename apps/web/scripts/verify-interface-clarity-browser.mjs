@@ -151,8 +151,9 @@ try {
         const label=path;
         assert.equal(metrics.compactPrimaryCount,1,`${label} has one primary action`);
         assert.equal(metrics.primary.href,config.primary,`${label} primary destination`);
-        assert.equal(metrics.primary.foreground,"rgb(33, 19, 12)");
-        assert.equal(metrics.primary.background,"rgb(255, 124, 50)");
+        // V3 onAction (ink950) and action (signal500) in packages/ui-tokens.
+        assert.equal(metrics.primary.foreground,"rgb(11, 11, 12)");
+        assert.equal(metrics.primary.background,"rgb(255, 85, 0)");
         assert.ok(metrics.primary.rect.height>=44,`${label} primary touch target`);
         assert.ok(metrics.primary.rect.top>=0&&metrics.primary.rect.top+metrics.primary.rect.height<=metrics.visibleFold,`${label} primary fully above the fold`);
         assert.ok(contrast(metrics.primary.foreground,metrics.primary.background)>=4.5,`${label} primary contrast`);
