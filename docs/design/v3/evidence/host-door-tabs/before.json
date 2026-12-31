@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "before",
+    "width": 390,
+    "theme": "dark",
+    "passInputY": 703,
+    "searchInputY": 1450.5,
+    "overflow": 0
+  },
+  {
+    "stage": "before",
+    "width": 390,
+    "theme": "light",
+    "passInputY": 703,
+    "searchInputY": 1450.5,
+    "overflow": 0
+  },
+  {
+    "stage": "before",
+    "width": 1440,
+    "theme": "dark",
+    "passInputY": 609,
+    "searchInputY": 537.5,
+    "overflow": 0
+  },
+  {
+    "stage": "before",
+    "width": 1440,
+    "theme": "light",
+    "passInputY": 609,
+    "searchInputY": 537.5,
+    "overflow": 0
+  }
+]

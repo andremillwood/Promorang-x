@@ -254,7 +254,8 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
   const isDashboardHome = location.pathname === "/dashboard" || location.pathname === "/home" || location.pathname === "/today";
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isDistributionDesk = ["/promopush/promoter", "/promopush/creator"].includes(location.pathname);
-  const hidePageHeader = isDistributionDesk || /^\/host\/moments\/[^/]+\/guests\/?$/.test(location.pathname) || isImmersiveProductRoute || isDashboardHome || ["/merchant/scan", "/staff/scanner"].includes(location.pathname);
+  const isHostDoorBoard = /^\/host\/moments\/[^/]+\/guests\/?$/.test(location.pathname);
+  const hidePageHeader = isDistributionDesk || isHostDoorBoard || isImmersiveProductRoute || isDashboardHome || ["/merchant/scan", "/staff/scanner"].includes(location.pathname);
   const showCompactDemoBanner = !isDashboardHome && !isImmersiveProductRoute;
   const pageMeta = getPageMeta(location.pathname, location.search, safeRole, t);
 
@@ -954,7 +955,7 @@ const DashboardLayout = ({ children, currentRole }: DashboardLayoutProps) => {
           ) : null}
           <div className={cn(
             "flex min-h-0 w-full min-w-0 flex-1 flex-col",
-            !isImmersiveProductRoute && !isDashboardHome && !isDistributionDesk && "px-4 sm:px-6 lg:px-8"
+            !isImmersiveProductRoute && !isDashboardHome && !isDistributionDesk && !isHostDoorBoard && "px-4 sm:px-6 lg:px-8"
           )}>
             {children}
           </div>

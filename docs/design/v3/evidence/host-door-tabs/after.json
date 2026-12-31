@@ -1,0 +1,395 @@
+[
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "dark",
+    "view": "check-in",
+    "actionY": 440.1875,
+    "primaryY": 499.1875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "dark",
+    "view": "guests",
+    "actionY": 436.1875,
+    "primaryY": 591.875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "dark",
+    "view": "messages",
+    "actionY": 542.3125,
+    "primaryY": 542.3125,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "light",
+    "view": "check-in",
+    "actionY": 440.1875,
+    "primaryY": 499.1875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "light",
+    "view": "guests",
+    "actionY": 436.1875,
+    "primaryY": 591.875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 320,
+    "theme": "light",
+    "view": "messages",
+    "actionY": 542.3125,
+    "primaryY": 542.3125,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 655,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "dark",
+    "view": "check-in",
+    "actionY": 442.921875,
+    "primaryY": 501.921875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "dark",
+    "view": "guests",
+    "actionY": 438.921875,
+    "primaryY": 575.765625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "dark",
+    "view": "messages",
+    "actionY": 545.046875,
+    "primaryY": 545.046875,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "dark",
+    "keyboardManualActivation": true,
+    "urlBackInputContinuity": true,
+    "directLink": true,
+    "sourceErrorHidesRoster": true
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "light",
+    "view": "check-in",
+    "actionY": 442.921875,
+    "primaryY": 501.921875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "light",
+    "view": "guests",
+    "actionY": 438.921875,
+    "primaryY": 575.765625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 390,
+    "theme": "light",
+    "view": "messages",
+    "actionY": 545.046875,
+    "primaryY": 545.046875,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 779,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "dark",
+    "view": "check-in",
+    "actionY": 505.765625,
+    "primaryY": 564.765625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "dark",
+    "view": "guests",
+    "actionY": 463.71875,
+    "primaryY": 548.140625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "dark",
+    "view": "messages",
+    "actionY": 551.609375,
+    "primaryY": 551.609375,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "light",
+    "view": "check-in",
+    "actionY": 505.765625,
+    "primaryY": 564.765625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "light",
+    "view": "guests",
+    "actionY": 463.71875,
+    "primaryY": 548.140625,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 768,
+    "theme": "light",
+    "view": "messages",
+    "actionY": 551.609375,
+    "primaryY": 551.609375,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 959,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "dark",
+    "view": "check-in",
+    "actionY": 486.34375,
+    "primaryY": 545.34375,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "dark",
+    "view": "guests",
+    "actionY": 444.296875,
+    "primaryY": 528.71875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "dark",
+    "view": "messages",
+    "actionY": 532.1875,
+    "primaryY": 532.1875,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "light",
+    "view": "check-in",
+    "actionY": 486.34375,
+    "primaryY": 545.34375,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "light",
+    "view": "guests",
+    "actionY": 444.296875,
+    "primaryY": 528.71875,
+    "primaryHeight": 48,
+    "actionHeight": 50,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  },
+  {
+    "stage": "after",
+    "width": 1440,
+    "theme": "light",
+    "view": "messages",
+    "actionY": 532.1875,
+    "primaryY": 532.1875,
+    "primaryHeight": 44,
+    "actionHeight": 44,
+    "navTop": 900,
+    "overflow": 0,
+    "h1": [
+      "Review Night Show"
+    ],
+    "pageErrors": []
+  }
+]

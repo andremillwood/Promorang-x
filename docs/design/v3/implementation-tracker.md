@@ -97,3 +97,7 @@ The public Help, three Careers, PromoPush information, Developers, Guides, Acade
 ## Private distribution workflow continuation (Dec 31)
 
 [Distribution workflow review](distribution-workflow-review.md) maps all signed-in roles and brings promoter assignments and creator tracked links into task-first V3 surfaces, with directly reachable Today tools, authentic status/metrics, QR/flyer/clipboard handling, responsive themes and managed-client containment. Ambiguous cross-currency earnings are explicitly unavailable rather than asserting JMD. No publication, value movement, authority grant or production release.
+
+## Private role task density continuation
+
+[Role task density review](role-task-density-review.md) records the founder's anti-stacking principle and source-backed role priorities. The first applied tranche is Host Door Board (check-in, guest list, and latest failed message retry in distinct task views). Actual event scope, arrival/held records, offline and pending/error state stay visible; ancillary totals and help are progressive disclosures. No new backend claims, guest-administration features, finances or production release.
