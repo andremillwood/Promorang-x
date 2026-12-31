@@ -1,3 +1,4 @@
+import { DirectoryTools } from "@/components/discovery/DirectoryTools";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { profileWorkspaceCopy } from "@/i18n/profile-workspace-copy";
@@ -32,8 +33,13 @@ export default function Communities() {
           {user && <DirectoryAction to="/profile">{profileWorkspaceCopy[locale].myProfile}</DirectoryAction>}
           <DirectoryAction to="/start">{copy.startScene}</DirectoryAction>
         </DirectoryHeader>
-        <label className="discovery-workspace-search"><Search size={18} aria-hidden /><input type="search" value={search} onChange={event=>setSearch(event.target.value)} aria-label={copy.searchScenes} placeholder={copy.searchScenes}/></label>
-        <nav className="discovery-workspace-tabs" aria-label={copy.exploreMore}><Link to="/discover">{copy.discover}</Link><Link to="/discover/moments">{copy.moments}</Link><Link to="/discover/venues">{copy.places}</Link><Link to="/creators">{copy.creators}</Link></nav>
+        <DirectoryTools label={copy.exploreMore} search={
+          <label className="discovery-workspace-search"><Search size={18} aria-hidden /><input type="search" value={search} onChange={event=>setSearch(event.target.value)} aria-label={copy.searchScenes} placeholder={copy.searchScenes}/></label>
+        }>
+          <nav aria-label={copy.exploreMore} className="grid [&_a]:flex [&_a]:min-h-12 [&_a]:items-center [&_a]:rounded-lg [&_a]:px-3 [&_a:hover]:bg-muted">
+            <Link to="/discover">{copy.discover}</Link><Link to="/discover/moments">{copy.moments}</Link><Link to="/discover/venues">{copy.places}</Link><Link to="/creators">{copy.creators}</Link>
+          </nav>
+        </DirectoryTools>
         {scenes.isError ? <div role="alert" className="discovery-workspace-section"><p>{t("launch.loadError")}</p><button type="button" className="discovery-workspace-link" onClick={()=>void scenes.refetch()}>{t("common.tryAgain")}</button></div> : scenes.isLoading ? <p role="status" className="discovery-workspace-note">{t("common.loading")}</p> : visible.length ? <div className="discovery-workspace-grid">{visible.map(scene=><ParticipationLinkRow key={scene.id} to={`/scenes/${encodeURIComponent(scene.slug)}`} title={scene.title} media={<div className="discovery-workspace-media">{scene.image_url ? <img src={scene.image_url} alt="" loading="lazy"/> : <Users size={26} aria-hidden/>}</div>} metadata={sceneLocation(scene)} context={scene.metadata?.tagline || undefined} dataKind="scene" />)}</div> : <div className="discovery-workspace-section"><p className="discovery-workspace-note">{search ? copy.noScenesSearch : copy.noScenes}</p>{search ? <button type="button" className="discovery-workspace-link" onClick={()=>setSearch("")}>{t("publicDiscover.clearSearch")}<ArrowRight size={16} aria-hidden/></button> : null}</div>}
       </div>
       <MobileBottomNav />

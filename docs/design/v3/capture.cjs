@@ -18,13 +18,14 @@ const operations = process.env.REVIEW_OPERATIONS === "1";
 const graph = process.env.REVIEW_GRAPH === "1" ? require("./journeys.cjs") : null;
 const host = process.env.REVIEW_HOST === "1";
 const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
+const browse = process.env.REVIEW_BROWSE === "1";
 const tasks = process.env.REVIEW_TASKS === "1";
 const culture = tasks || process.env.REVIEW_CULTURE === "1";
 const cycle = ["music", "discover/content", "content-drops", "pulse"];
 const people = tasks || process.env.REVIEW_PEOPLE === "1";
 const memberId = "22222222-2222-4222-8222-222222222222";
 const access = process.env.REVIEW_ACCESS === "1";
-const review = tasks ? ["crews","pulse","profile","today"] : access ? ["card","vault"] : people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const review = browse ? ["discover?tab=moments","discover/moments","scenes"] : tasks ? ["crews","pulse","profile","today"] : access ? ["card","vault"] : people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -86,9 +87,10 @@ const moment = {
             const u = new URL(r.request().url()),
               path = u.pathname;
             n++;
+            if (u.origin === origin && r.request().resourceType() === "script") return r.continue();
             if (people && path.endsWith("/rpc/music_library"))
               return r.fulfill({json:{week:"2027-04-05", lists:[], songs:[]}});
-            if (people && path === "/rest/v1/scenes")
+            if ((people || browse) && path === "/rest/v1/scenes")
               return r.fulfill({json:[{...moment,visibility:"public",status:"active",title:"Kingston After Dark",slug:"kingston-after-dark"}]});
             if (people && path.endsWith("/experience/crew"))
               return r.fulfill({json:{success:true,data:null}});
@@ -109,7 +111,7 @@ const moment = {
               return r.fulfill({
                 json: {
                   data: {
-                    moments: [
+                    moments: browse ? Array.from({length:14}, (_, i) => ({...moment, id:moment.id.slice(0,-2)+String(i+10), slug:"kingston-"+i, title:"Kingston "+i, lifecycle:"upcoming", effective_ends_at:"2027-04-11T02:00:00Z",participant_count:0})) : [
                       {
                         ...moment,
                         host_id: host || operations ? "22222222-2222-4222-8222-222222222222" : undefined,
@@ -177,14 +179,14 @@ const moment = {
             lang: document.documentElement.lang,
           }));
           console.log(JSON.stringify({ route, width, n, ...result }));
-          if (result.overflow > 0 || !result.heading || result.heading === "Something went wrong") process.exitCode = 1;
+          if (result.overflow > 0 || !result.heading || ["Something went wrong","Couldn't load this screen"].includes(result.heading)) process.exitCode = 1;
           if (stage !== "matrix")
             await p.screenshot({
               path:
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? (tasks ? "tasks-" : access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (browse ? "browse-" : tasks ? "tasks-" : access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -239,6 +241,37 @@ const moment = {
               await p.getByRole("dialog").waitFor({timeout:4000});
               await p.keyboard.press("Escape");
               await p.locator(".card-present-trigger:focus").waitFor({timeout:4000});
+            }
+          }
+          if (browse && stage !== "before") {
+            const trigger = p.locator("[data-directory-tools] > button");
+            await trigger.click({timeout:6000});
+            const dialog = p.getByRole("dialog");
+            await dialog.waitFor({timeout:4000});
+            if (route === "scenes") {
+              if (await dialog.getByRole("link").count() !== 4) throw Error("Missing destinations");
+              await p.keyboard.press("Escape");
+              await p.locator("[data-directory-tools] > button:focus").waitFor({timeout:4000});
+            } else {
+              const moments = route === "discover/moments";
+              await dialog.locator("button[aria-pressed]").nth(moments ? 1 : 2).click({timeout:4000});
+              await p.waitForURL(/category=music/i,{timeout:4000});
+              if (!moments) {
+                const more = p.locator(".discovery-switcher [aria-haspopup=menu]");
+                await more.click({timeout:4000});
+                if (await p.getByRole("menuitem").count() !== 5) throw Error("Missing navigation");
+                await p.keyboard.press("Escape");
+                await p.locator(".discovery-switcher button:focus").waitFor({timeout:4000});
+              }
+              if (moments) {
+                await p.locator(".moments-directory-more").click({timeout:5000});
+                const card = p.locator(".moments-directory-grid article").nth(13).locator("a").first();
+                await card.click({timeout:5000});
+                await p.waitForURL("**/moments/kingston-*",{timeout:5000});
+                await p.goBack();
+                await card.waitFor({timeout:6000});
+                await p.waitForFunction(() => document.querySelector(".moments-directory-grid article:nth-child(14) a") === document.activeElement, null, {timeout:4000});
+              }
             }
           }
           if (tasks && route === "today" && stage !== "before") {
