@@ -20,7 +20,9 @@ const host = process.env.REVIEW_HOST === "1";
 const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
 const culture = process.env.REVIEW_CULTURE === "1";
 const cycle = ["music", "discover/content", "content-drops", "pulse"];
-const review = culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const people = process.env.REVIEW_PEOPLE === "1";
+const memberId = "22222222-2222-4222-8222-222222222222";
+const review = people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -82,6 +84,14 @@ const moment = {
             const u = new URL(r.request().url()),
               path = u.pathname;
             n++;
+            if (people && path.endsWith("/rpc/music_library"))
+              return r.fulfill({json:{week:"2027-04-05", lists:[], songs:[]}});
+            if (people && path === "/rest/v1/scenes")
+              return r.fulfill({json:[{...moment,visibility:"public",status:"active",title:"Kingston After Dark",slug:"kingston-after-dark"}]});
+            if (people && path.endsWith("/experience/crew"))
+              return r.fulfill({json:{success:true,data:null}});
+            if (people && path === "/rest/v1/profiles")
+              return r.fulfill({json:[{user_id:memberId,full_name:"Review Member",location:"Kingston, Jamaica"}]});
             if (culture && path.endsWith("/rpc/music_library"))
               return r.fulfill({json:{week:"2027-04-05", lists:[], songs:[{
                 id:moment.id, publisher:"22222222-2222-4222-8222-222222222222",
@@ -172,7 +182,7 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? (culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -202,6 +212,32 @@ const moment = {
             if (await folder.getAttribute("aria-pressed") !== "true" || await view.getAttribute("data-saved-view") !== "list")
               throw Error("Lost saved view on Back");
             console.log("Saved return passed", width);
+          }
+          if (people && stage !== "before") {
+            const next = review[(i + 1) % review.length];
+            const scope = route === "profile" ? ".profile-social-links" : ".directory-cover";
+            const link = p.locator(scope + ' a[href="/' + next + '"]');
+            if (route === "scenes") {
+              await p.locator(".discovery-workspace-search input").fill("Kingston");
+              await p.locator('a[href="/scenes/kingston-after-dark"]').first().waitFor({timeout:6000});
+            }
+            if (route === "crews") {
+              const fields = p.locator(".pr-world-canvas input");
+              await fields.first().waitFor({timeout:6000});
+              if (await fields.count() !== 2 || await fields.first().inputValue()) throw Error("Unexpected crew defaults");
+            }
+            if (route === "profile") {
+              const url = await p.locator("#profile-public-url").inputValue({timeout:5000});
+              if (url !== origin + "/profile/" + memberId) throw Error("Unexpected public link");
+            }
+            await link.click({timeout:6000});
+            await p.waitForURL(origin + "/" + next, {timeout:6000});
+            await p.locator(next === "profile" ? "#profile-public-url" : ".directory-cover").waitFor({timeout:8000});
+            await p.goBack();
+            await link.waitFor({timeout:8000});
+            if (route === "scenes" && await p.locator(".discovery-workspace-search input").inputValue() !== "Kingston")
+              throw Error("Lost scene search on return");
+            console.log(route, "→", next, "→ Back", width);
           }
           if (culture && stage !== "before") {
             const nav = p.locator("nav.culture-links");

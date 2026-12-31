@@ -116,3 +116,16 @@
  .profile-workspace-inner {padding-top:16px;}
  .profile-counts {padding-block:9px 6px;}
 }
+
+.profile-public-link {
+  margin-top:16px; padding:14px; min-width:0;
+  background:linear-gradient(120deg,#100f0e 35%,#632606 100%);
+  color:#fff; border:1px solid #a24b1d; border-radius:16px;
+}
+.profile-public-link h2 {display:flex;align-items:center;gap:8px;font-size:1.125rem;font-weight:800;color:#fff}
+.profile-public-link h2 svg {color:#ff9845}
+.profile-public-link :is(label,p) {display:block;font-size:.85rem;color:#f6e8df;margin-block:5px}
+.profile-public-link > div {display:flex;min-width:0;background:#100f0e;border:1px solid #967a69;border-radius:10px}
+.profile-public-link input {min-width:0;width:100%;background:transparent;padding-inline:10px;font-size:1rem;color:#fff}
+.profile-public-link button {display:grid;place-items:center;min-width:44px;min-height:44px;color:#ffab6c}
+.profile-public-link :focus-visible {outline:2px solid white;outline-offset:-3px}

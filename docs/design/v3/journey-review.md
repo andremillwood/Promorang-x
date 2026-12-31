@@ -128,3 +128,34 @@ for locale in es-419 pt-BR; do REVIEW_LOCALE="$locale" node docs/design/v3/captu
 | content-drops | 1440 | [Before](evidence/before-culture-content-drops-1440.jpg) | [Dark](evidence/after-culture-content-drops-1440.jpg) | [Light](evidence/light-culture-content-drops-1440.jpg) |
 | pulse | 390 | [Before](evidence/before-culture-pulse-390.jpg) | [Dark](evidence/after-culture-pulse-390.jpg) | [Light](evidence/light-culture-pulse-390.jpg) |
 | pulse | 1440 | [Before](evidence/before-culture-pulse-1440.jpg) | [Dark](evidence/after-culture-pulse-1440.jpg) | [Light](evidence/light-culture-pulse-1440.jpg) |
+
+## Scenes, Crews and The Link
+
+```mermaid
+flowchart LR
+  Scenes --> Crews --> Profile --> Scenes
+  Crews -->|Back| Search[Restored Scene search]
+  Profile -->|Owner| Link[Public profile URL]
+  Link -->|Clipboard denied| Manual[Selectable URL]
+  Crews -->|Read failed| Retry --> Crews
+  Crews -->|No membership| Forms[Create or join]
+```
+
+Use the isolated Vite server described above with the same dummy settings. Leave REVIEW_CULTURE unset. With Playwright available, run these checks from the root.
+
+```sh
+export REVIEW_PORT=5289 REVIEW_PEOPLE=1
+for stage in after light; do node docs/design/v3/capture.cjs "$stage" 390 1440; done
+for locale in es-419 pt-BR; do REVIEW_LOCALE="$locale" node docs/design/v3/capture.cjs matrix 320 1440; done
+```
+
+The browser loop covers a synthetic member with no crew, canonical profile URLs, navigation and search restoration. The Crews shell stays dark in both themes. Component tests cover membership errors, invite visibility, clipboard failure and private activity. Service tests distinguish missing membership from failed reads. No live membership changes or external sharing were exercised.
+
+| Page | Width | Before | Dark | Light |
+|---|---|---|---|---|
+| scenes | 390 | [Before](evidence/before-people-scenes-390.jpg) | [Dark](evidence/after-people-scenes-390.jpg) | [Light](evidence/light-people-scenes-390.jpg) |
+| scenes | 1440 | [Before](evidence/before-people-scenes-1440.jpg) | [Dark](evidence/after-people-scenes-1440.jpg) | [Light](evidence/light-people-scenes-1440.jpg) |
+| crews | 390 | [Before](evidence/before-people-crews-390.jpg) | [Dark](evidence/after-people-crews-390.jpg) | [Light](evidence/light-people-crews-390.jpg) |
+| crews | 1440 | [Before](evidence/before-people-crews-1440.jpg) | [Dark](evidence/after-people-crews-1440.jpg) | [Light](evidence/light-people-crews-1440.jpg) |
+| profile | 390 | [Before](evidence/before-people-profile-390.jpg) | [Dark](evidence/after-people-profile-390.jpg) | [Light](evidence/light-people-profile-390.jpg) |
+| profile | 1440 | [Before](evidence/before-people-profile-1440.jpg) | [Dark](evidence/after-people-profile-1440.jpg) | [Light](evidence/light-people-profile-1440.jpg) |

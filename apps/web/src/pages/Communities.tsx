@@ -1,4 +1,6 @@
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
+import { useAuth } from "@/contexts/AuthContext";
+import { profileWorkspaceCopy } from "@/i18n/profile-workspace-copy";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search, Users } from "lucide-react";
 import { sceneLocation } from "@promorang/shared";
@@ -15,6 +17,7 @@ import "@/components/discovery/DiscoveryWorkspace.css";
 export default function Communities() {
   const { t, locale } = useI18n();
   const copy = discoveryWorkspaceCopy[locale] || discoveryWorkspaceCopy.en;
+  const { user } = useAuth();
   const scenes = useScenes();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") || "";
@@ -25,8 +28,9 @@ export default function Communities() {
       <SEO title={t("scenes.seoTitle")} description={t("scenes.seoDescription")} url={getSiteUrl("/scenes")} schema={generateLocationCollectionSchema("Promorang Scenes",getSiteUrl("/scenes"),(scenes.data || []).map(scene=>({title:scene.title,url:getSiteUrl(`/scenes/${scene.slug}`)})))} />
       <div className="discovery-workspace-inner">
         <DirectoryHeader title={copy.scenes} kind="scenes">
-          <DirectoryAction to="/start">{copy.startScene}</DirectoryAction>
           <DirectoryAction to="/crews">{t("guilds.crews")}</DirectoryAction>
+          {user && <DirectoryAction to="/profile">{profileWorkspaceCopy[locale].myProfile}</DirectoryAction>}
+          <DirectoryAction to="/start">{copy.startScene}</DirectoryAction>
         </DirectoryHeader>
         <label className="discovery-workspace-search"><Search size={18} aria-hidden /><input type="search" value={search} onChange={event=>setSearch(event.target.value)} aria-label={copy.searchScenes} placeholder={copy.searchScenes}/></label>
         <nav className="discovery-workspace-tabs" aria-label={copy.exploreMore}><Link to="/discover">{copy.discover}</Link><Link to="/discover/moments">{copy.moments}</Link><Link to="/discover/venues">{copy.places}</Link><Link to="/creators">{copy.creators}</Link></nav>
