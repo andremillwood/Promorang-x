@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import "./DiscoveryShortcuts.css";
 
-export function DiscoveryShortcuts() {
+export function DiscoveryShortcuts({ label }: { label?: string } = {}) {
   const { t } = useI18n();
   const destinations = [
     { to: "/discover/moments", icon: CalendarDays, label: t("publicNav.moments") },
@@ -12,7 +12,7 @@ export function DiscoveryShortcuts() {
     { to: "/discover/venues", icon: MapPin, label: t("search.places") },
   ];
   return (
-    <nav className="discovery-shortcuts" aria-label={t("publicHome.categoryNavigation")}>
+    <nav className="discovery-shortcuts" aria-label={label || t("publicHome.categoryNavigation")}>
       {destinations.map(({ to, icon: Icon, label }) => (
         <Link key={to} to={to}><Icon size={21} aria-hidden />{label}</Link>
       ))}

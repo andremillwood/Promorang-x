@@ -78,7 +78,7 @@ test('actual commerce receipt path retains unrelated PromoShare and commercial a
   './promoShareService':{awardTicket:async()=>({id:'synthetic-promoshare'})},
   './commercialAttributionService':{processCommerceReceipt:async()=>({recorded:true})}
  });
- const result=await receiptLoader(root+'/backend/services/commerceOutcomeService.js').processReceipt({id:'synthetic-receipt',user_id:'user',moment_id:'moment',content_id:'content'});
+ const result=await receiptLoader(root+'/backend/services/commerceOutcomeService.js').processReceipt({id:'synthetic-receipt',user_id:'user',moment_id:'moment',content_id:'content',receipt_type:'purchase',status:'issued',amount:20});
  assert.equal(result.processed,true);
  assert.equal(result.outcomes.moment_piece,null);
  assert.equal(result.outcomes.content_piece,null);
@@ -86,4 +86,20 @@ test('actual commerce receipt path retains unrelated PromoShare and commercial a
  assert.equal(update.attribution.commerce_outcomes.promoshare_ticket.awarded,true);
  assert.equal(update.attribution.commerce_outcomes.moment_piece.awarded,false);
  assert.equal(update.attribution.commerce_outcomes.content_piece.awarded,false);
+});
+
+test('issued or fulfilled reservations, claims and refunds do not produce purchase rewards',async()=>{
+ let called=0;
+ const receiptDb={from(){throw new Error('No outcome write on non-purchases');}};
+ const receiptLoader=loader(receiptDb,{NODE_ENV:'production'},{
+  './promoShareService':{awardTicket:async()=>{throw new Error('No purchase ticket');}},
+  './commercialAttributionService':{processCommerceReceipt:async()=>{called++;return {processed:false,reason:'reconciliation_held'};}}
+ });
+ const {processReceipt}=receiptLoader(root+'/backend/services/commerceOutcomeService.js');
+ for(const [receipt_type,status,amount] of [['reservation','issued',0],['reservation','fulfilled',0],['claim','fulfilled',0],['refund','refunded',20],['purchase','refunded',20],['purchase','issued',0]]){
+   const result=await processReceipt({id:'synthetic-receipt',user_id:'user',receipt_type,status,amount,attribution:{campaign_id:'forged'}});
+   assert.equal(result.processed,false);
+   assert.equal(result.reason,'not_paid_purchase');
+ }
+ assert.equal(called,6);
 });

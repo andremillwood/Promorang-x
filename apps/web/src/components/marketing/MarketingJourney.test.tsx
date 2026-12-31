@@ -9,6 +9,8 @@ import ForAgencies from "@/pages/ForAgencies";
 import ForEnterprise from "@/pages/ForEnterprise";
 import ForCauses from "@/pages/ForCauses";
 import Join from "@/pages/Join";
+import WhatIsPromorang from "@/pages/WhatIsPromorang";
+import HowItWorks from "@/pages/HowItWorks";
 
 const account = vi.hoisted(()=>({user:null as null | {id:string},loading:false}));
 vi.mock("@/contexts/AuthContext",()=>({useAuth:()=>account}));
@@ -162,5 +164,35 @@ describe("fixed-role product illustrations",()=>{
     Object.defineProperty(window,"matchMedia",{configurable:true,value:(q:string)=>({matches:q==="(display-mode: standalone)"})});
     try {expect(mount(<Hosting/>).container.querySelector("[data-experience-preview]")).toBeNull();}
     finally {Object.defineProperty(window,"matchMedia",{configurable:true,value:original});}
+  });
+});
+
+
+describe("V3 product acquisition continuity", () => {
+  it.each([WhatIsPromorang,HowItWorks])("offers real product destinations and one account action",Page=>{
+    const {container}=mount(<Page/>);
+    const primary=container.querySelectorAll<HTMLAnchorElement>(".public-product-primary");
+    expect(primary).toHaveLength(1);
+    expect(primary[0].getAttribute("href")).toBe("/auth?mode=signup&role=participant&next=/card");
+    for(const href of ["/discover/moments","/music","/scenes","/discover/venues","/opportunities","/solutions","/join"]){
+      expect(container.querySelector(`a[href="${href}"]`)).toBeInTheDocument();
+    }
+    expect(container.querySelector("[data-experience-preview]")).toBeInTheDocument();
+    expect(screen.getByText("Illustrative photo")).toBeInTheDocument();
+    expect(container.querySelector("details")).not.toHaveAttribute("open");
+  });
+  it("links returning users directly to their card without a guest demonstration",()=>{
+    account.user={id:"owner"};
+    const {container}=mount(<WhatIsPromorang/>);
+    expect(container.querySelector(".public-product-primary")).toHaveAttribute("href","/card");
+    expect(container.querySelector("[data-experience-preview]")).not.toBeInTheDocument();
+  });
+  it("places actual market requests before the illustrative host walkthrough",()=>{
+    demand.questions=[{poll:{question:"A public request"}}];
+    const {container}=mount(<Hosting/>);
+    const market=container.querySelector(".role-landing-market")!;
+    const preview=container.querySelector("[data-experience-preview]")!;
+    expect(market.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Illustrative photo")).toBeInTheDocument();
   });
 });

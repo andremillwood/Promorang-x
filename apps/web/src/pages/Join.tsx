@@ -1,5 +1,6 @@
 import { useLocalizedText as useGrowthText } from "@/i18n/I18nContext";
 import "@/components/marketing/MarketingStory.css";
+import "@/components/marketing/PublicProductIntro.css";
 import marketingPhoto from "@/assets/hero-moments.jpg";
 import { useI18n as useWebI18n } from "@/i18n/I18nContext";
 import { useState } from "react";
@@ -74,7 +75,7 @@ export default function Join() {
   const SelectedIcon = selected.icon;
 
   return (
-    <main className="marketing-story min-h-screen overflow-x-clip bg-[#050505] text-white">
+    <main className="marketing-story public-join-v3 min-h-screen overflow-x-clip">
       <SEO title="Join PROMORANG — Start from what you need to do" description="Participate in the market, start from a business outcome, or enter through a specialist role." />
 
       <section className="marketing-legacy-hero marketing-legacy-hero--panorama marketing-join-hero relative overflow-hidden border-b border-white/10 px-5 pb-16 pt-16 sm:px-6 md:pb-20 md:pt-24">

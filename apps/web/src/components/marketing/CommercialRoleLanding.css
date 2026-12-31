@@ -65,3 +65,14 @@ html.dark .compact-business{--cr-bg:#11100e;--cr-surface:#24201c;--cr-ink:#f7f2e
 @media(max-width:360px){.compact-business-feature{gap:8px;padding:10px;grid-template-columns:minmax(0,1.18fr) minmax(0,0.82fr)}.compact-business-quick li a{padding:8px;font-size:.75rem}}
 
 .compact-business .compact-business-feature--no-image{grid-template-columns:minmax(0,1fr)}
+
+/* The commercial acquisition shell shares the product's V3 tokens. */
+.compact-business,html.dark .compact-business{--cr-bg:var(--pr-canvas);--cr-surface:var(--pr-surface);--cr-ink:var(--pr-ink);--cr-muted:var(--pr-muted);--cr-line:var(--pr-line);--cr-accent:var(--pr-accent);--cr-orange:var(--pr-action);color-scheme:inherit}
+.compact-business[data-commercial-role] .compact-business-wrap{max-width:1360px;gap:24px}
+.compact-business[data-commercial-role] h1{font-size:clamp(1.9rem,4vw,3.75rem);letter-spacing:-.045em}
+.compact-business[data-commercial-role] .compact-business-feature{gap:22px;padding:20px;border-radius:18px;align-items:center}
+.compact-business[data-commercial-role] .compact-business-feature h2{font-size:clamp(1.4rem,3vw,2.4rem)}
+.compact-business[data-commercial-role] .compact-business-feature-body{gap:12px;padding:5px}
+.compact-business[data-commercial-role] .compact-business-feature .compact-business-primary{background:var(--pr-action);color:var(--pr-onAction);font-size:.95rem;min-height:48px;max-width:100%;margin-top:8px;border-radius:10px}
+.compact-business[data-commercial-role] .compact-business-feature figure{aspect-ratio:1.65;min-height:0;border-radius:12px}
+@media(max-width:640px){.compact-business[data-commercial-role] .compact-business-feature{grid-template-columns:minmax(0,1fr);padding:14px;gap:12px}}

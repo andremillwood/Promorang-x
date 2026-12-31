@@ -44,3 +44,19 @@ html.dark .role-landing-v8{--role-bg:#11100e;--role-ink:#f7f2ea;--role-muted:#c2
 }
 @media(max-width:480px){.role-landing-actions{align-items:stretch;flex-direction:column}.role-landing-actions a{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){.role-landing-v8 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* V3 acquisition surfaces use the same canvas, semantic role and visual
+   hierarchy as the product, not a second marketing palette. */
+.role-landing-v8,html.dark .role-landing-v8{--role-bg:var(--pr-canvas);--role-ink:var(--pr-ink);--role-muted:var(--pr-muted);--role-line:var(--pr-line);--role-accent:var(--pr-accent);--role-orange:var(--pr-action);color-scheme:inherit}
+.role-landing-wrap{max-width:1360px}
+.role-landing-intro{display:grid;gap:20px;align-items:center;min-width:0}
+.role-landing-intro-copy{min-width:0}
+.role-landing-photo{position:relative;overflow:hidden;min-width:0;border-radius:18px;margin:0;aspect-ratio:1.9;background:var(--pr-surface)}
+.role-landing-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.role-landing-photo figcaption{position:absolute;right:8px;bottom:8px;max-width:calc(100% - 16px);background:#131313d9;color:white;padding:4px 8px;border-radius:6px;font-size:.68rem}
+.role-landing-primary{background:var(--pr-action);color:var(--pr-onAction);border-radius:10px}
+.role-landing-lower{border-top:0;padding:0;gap:16px}
+.role-landing-market,.role-landing-proof{border:1px solid var(--pr-line);background:var(--pr-surface);border-radius:16px;padding:20px}
+.role-landing-signal{min-height:0}
+.role-landing-path li{background:var(--pr-surface);border-radius:12px;padding:14px 12px}
+@media(min-width:850px){.role-landing-intro{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:40px}.role-landing-photo{aspect-ratio:1.45}.role-landing-v8 h1{font-size:clamp(2.6rem,4.5vw,4.4rem)}.role-landing-lower{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}

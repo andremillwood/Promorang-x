@@ -1,5 +1,5 @@
 const request=require('supertest');const express=require('express');
-jest.mock('../../middleware/auth',()=>({optionalAuth:(req,res,next)=>next(),requireAuth:(req,res,next)=>next(),requireAdmin:(req,res,next)=>next()}));
+jest.mock('../../middleware/auth',()=>({optionalAuth:(req,res,next)=>next(),requireAuth:(req,res,next)=>next(),requirePlatformAdmin:(req,res)=>res.status(403).json({error:'Forbidden'})}));
 jest.mock('../../lib/supabase',()=>({supabase:{from:jest.fn()}}));
 jest.mock('../../services/resendService',()=>({sendEmail:jest.fn()}));
 const {supabase}=require('../../lib/supabase');const {sendEmail}=require('../../services/resendService');
