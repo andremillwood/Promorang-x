@@ -3,7 +3,7 @@ import { useLocalizedText } from "@/i18n/I18nContext";
 import { MemberJourneyGuide } from "@/components/people/MemberJourneyGuide";
 import { OperatorToday } from "@/components/people/OperatorToday";
 import artwork from "@/assets/public-home-nightlife-hero.jpg";
-import { Archive, ArrowRight, Radio } from "lucide-react";
+import { Archive, ArrowRight, Bookmark, Radio } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   firstGivenName,
@@ -111,21 +111,20 @@ export default function PeopleHome() {
 
         <section className="participant-wants member-legacy-region" aria-labelledby="participant-wants-title"><div className="dashboard-section-heading flex items-center justify-between gap-4"><h2 id="participant-wants-title">{localCity}{" "}{localizedText("reliability.wants.325bd6d")}</h2><Link to="/demand" className="pr-world-link">{localizedText("event.seeAll")}{" "}<ArrowRight size={16} /></Link></div><p className="participant-section-copy">{localizedText("reliability.help-make-it-happen-add.c14f0ac")}</p><FindOrAskDemandRail city={localCity} showEmpty /></section>
 
-        <section className="member-kept member-legacy-region">
-          <div className="pr-world-object-grid mt-4">
-            {firstScene ? (
-              <Link to={`/scenes/${firstScene.slug}`} className="pr-world-panel pr-world-panel--signal pr-world-object--wide group p-6 sm:p-8">
-                <Radio className="h-5 w-5 text-[#ff5a1f]" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("publicHome.scene")}</p><h3 className="mt-2 max-w-lg font-sans text-4xl font-bold leading-[.92] tracking-[-.04em]">{firstScene.title}</h3><p className="mt-3 max-w-lg text-sm leading-6 text-white/45">{t("compression.followCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("publicHome.enterScene")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-              </Link>
-            ) : null}
+        <nav className="member-kept member-legacy-region" aria-label={t("compression.saved")}>
+          <Link to="/saved"><Bookmark aria-hidden size={20} />{t("saved.heading")}</Link>
+          <Link to="/vault"><Archive aria-hidden size={20} />{localizedText("reliability.my-vault.0576b8c")}</Link>
+          {firstScene && (
+            <Link to={`/scenes/${firstScene.slug}`}><Radio aria-hidden size={20} />{firstScene.title}</Link>
+          )}
+        </nav>
 
-            <Link to="/vault" className="member-saved-route group">
-              <Archive className="h-5 w-5 text-purple-300" /><p className="mt-8 text-[10px] font-black uppercase tracking-[.18em] text-white/35">{t("compression.saved")}</p><h3 className="mt-2 font-sans text-3xl font-bold leading-none tracking-[-.04em]">{t("compression.saved")}</h3><p className="mt-3 text-sm leading-6 text-white/45">{t("compression.savedCopy")}</p><span className="pr-world-link mt-6 inline-flex items-center gap-1">{t("compression.openSaved")} <ArrowRight className="h-4 w-4" /></span>
-            </Link>
-          </div>
-        </section>
-
-        {world?.latestReturn ? <section className="member-legacy-region"><p className="pr-world-kicker">{t("compression.latest")}</p><div className="mt-4"><ConsequenceReceipt receipt={world.latestReturn} /></div></section> : null}
+        {world?.latestReturn && (
+          <details className="member-legacy-region">
+            <summary className="min-h-11 cursor-pointer py-3 font-bold">{t("compression.latest")}</summary>
+            <ConsequenceReceipt receipt={world.latestReturn} />
+          </details>
+        )}
 
         {!world?.identity?.line ? <details className="rounded-sm p-5 member-legacy-region">
           <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("compression.optional")}</summary>
