@@ -58,6 +58,7 @@ it("shares a canonical public profile URL instead of /profile/me",async()=>{
  await screen.findByRole("heading",{name:"Sample Person"});
  Object.defineProperty(navigator,"share",{value:undefined,configurable:true});
  Object.defineProperty(navigator,"clipboard",{value:{writeText:vi.fn().mockResolvedValue(undefined)},configurable:true});
+  fireEvent.click(await screen.findByRole("button",{name:"The Link"}));
  fireEvent.click(screen.getByRole("button",{name:"Share"}));
  expect(await screen.findByText("Profile link copied.")).toBeInTheDocument();
  expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringMatching(/\/profile\/own$/));
@@ -83,17 +84,20 @@ it("copies only the public identifier even on a private saved tab", async () => 
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", {value:{writeText}, configurable:true});
   mount("/profile?tab=saved&code=PRIVATE");
+  fireEvent.click(await screen.findByRole("button",{name:"The Link"}));
   const url = await screen.findByLabelText("Your public profile");
   expect(url).toHaveValue(window.location.origin + "/profile/own");
   fireEvent.click(screen.getByRole("button", {name:"Copy profile link"}));
   expect(await screen.findByText("Profile link copied.")).toBeVisible();
   expect(writeText).toHaveBeenCalledWith(window.location.origin + "/profile/own");
-  expect(screen.getByRole("link",{name:"Your collections"})).toHaveAttribute("href","/saved");
+  fireEvent.keyDown(document,{key:"Escape"});
+  expect(await screen.findByRole("link",{name:"Your collections"})).toHaveAttribute("href","/saved");
 });
 
 it("keeps owner tools off a visitor's view", async () => {
   mount("/profile/other?tab=saved");
   await screen.findByRole("heading",{name:"Other Person"});
+  expect(screen.queryByRole("button",{name:"The Link"})).toBeNull();
   expect(screen.queryByLabelText("Your public profile")).toBeNull();
   expect(screen.queryByRole("link",{name:"Your collections"})).toBeNull();
 });
@@ -101,6 +105,7 @@ it("keeps owner tools off a visitor's view", async () => {
 it("retains a selectable public URL when clipboard access fails", async () => {
   Object.defineProperty(navigator, "clipboard", {value:undefined, configurable:true});
   mount("/profile?tab=attended");
+  fireEvent.click(await screen.findByRole("button",{name:"The Link"}));
   fireEvent.click(await screen.findByRole("button", {name:"Copy profile link"}));
   expect(await screen.findByText(/Select the link/)).toBeVisible();
   expect(screen.getByLabelText("Your public profile")).toHaveValue(window.location.origin + "/profile/own");

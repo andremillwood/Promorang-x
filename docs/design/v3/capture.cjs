@@ -18,12 +18,13 @@ const operations = process.env.REVIEW_OPERATIONS === "1";
 const graph = process.env.REVIEW_GRAPH === "1" ? require("./journeys.cjs") : null;
 const host = process.env.REVIEW_HOST === "1";
 const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
-const culture = process.env.REVIEW_CULTURE === "1";
+const tasks = process.env.REVIEW_TASKS === "1";
+const culture = tasks || process.env.REVIEW_CULTURE === "1";
 const cycle = ["music", "discover/content", "content-drops", "pulse"];
-const people = process.env.REVIEW_PEOPLE === "1";
+const people = tasks || process.env.REVIEW_PEOPLE === "1";
 const memberId = "22222222-2222-4222-8222-222222222222";
 const access = process.env.REVIEW_ACCESS === "1";
-const review = access ? ["card","vault"] : people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const review = tasks ? ["crews","pulse","profile","today"] : access ? ["card","vault"] : people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -142,7 +143,7 @@ const moment = {
             if (operations && path === "/rest/v1/user_roles")
               return r.fulfill({json:[{role:i===0?"merchant":i===1||i===2?"host":"participant"}]});
             if (culture && route === "pulse" && path === "/rest/v1/moments")
-              return r.fulfill({json:[{...moment,pulse_state:"live",content_origin:"stakeholder_created"}]});
+              return r.fulfill({json:(tasks ? ["live","forming","cooling"] : ["live"]).map((state,index)=>({...moment,id:index ? moment.id.slice(0,-1)+(index+5) : moment.id,pulse_state:state,content_origin:"stakeholder_created"}))});
             if (route === "saved" && path === "/rest/v1/saved_moments")
               return r.fulfill({json: [{moment_id: moment.id, collection_name: "Kingston nights"}]});
             if (route === "saved" && path === "/rest/v1/moments")
@@ -183,7 +184,7 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? (access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (tasks ? "tasks-" : access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -240,7 +241,39 @@ const moment = {
               await p.locator(".card-present-trigger:focus").waitFor({timeout:4000});
             }
           }
-          if (people && stage !== "before") {
+          if (tasks && route === "today" && stage !== "before") {
+            for (const target of ["/saved","/vault"]) {
+              await p.locator('.member-kept a[href="' + target + '"]').waitFor({timeout:5000});
+            }
+          }
+          if ((tasks || people) && stage !== "before" && route === "profile") {
+            await p.locator("[data-profile-link]").click({timeout:6000});
+            const url = await p.locator("#profile-public-url").inputValue({timeout:5000});
+            if (url !== origin + "/profile/" + memberId) throw Error("Unexpected public link");
+            await p.keyboard.press("Escape");
+            await p.locator("[data-profile-link]:focus").waitFor({timeout:4000});
+          }
+          if (stage !== "before" && (route === "crews" || (tasks && route === "pulse"))) {
+            const crew = route === "crews";
+            const scope = p.locator("[data-task-tabs]");
+            const tabs = scope.getByRole("tab");
+            await tabs.first().waitFor({timeout:6000});
+            if (await tabs.count() !== (crew ? 2 : 3)) throw Error("Task choices missing");
+            const input = scope.locator("input");
+            if (crew) {
+              if (await input.count() !== 1 || await input.inputValue()) throw Error("Unexpected crew defaults");
+              await input.fill("Review crew");
+            }
+            await tabs.nth(1).click();
+            await p.waitForURL("**/" + route + "?view=" + (crew ? "join" : "forming"), {timeout:4000});
+            if (await scope.getByRole("tabpanel").count() !== 1) throw Error("Overlapping panels");
+            if (crew && (await input.count() !== 1 || await input.inputValue())) throw Error("Unexpected join form");
+            if (!crew) await p.locator("#forming").waitFor({timeout:4000});
+            await p.goBack();
+            await scope.locator('[role=tab]:first-child[aria-selected=true]').waitFor({timeout:4000});
+            if (crew && await input.inputValue() !== "Review crew") throw Error("Lost draft");
+          }
+          if (!tasks && people && stage !== "before") {
             const next = review[(i + 1) % review.length];
             const scope = route === "profile" ? ".profile-social-links" : ".directory-cover";
             const link = p.locator(scope + ' a[href="/' + next + '"]');
@@ -248,34 +281,25 @@ const moment = {
               await p.locator(".discovery-workspace-search input").fill("Kingston");
               await p.locator('a[href="/scenes/kingston-after-dark"]').first().waitFor({timeout:6000});
             }
-            if (route === "crews") {
-              const fields = p.locator(".pr-world-canvas input");
-              await fields.first().waitFor({timeout:6000});
-              if (await fields.count() !== 2 || await fields.first().inputValue()) throw Error("Unexpected crew defaults");
-            }
-            if (route === "profile") {
-              const url = await p.locator("#profile-public-url").inputValue({timeout:5000});
-              if (url !== origin + "/profile/" + memberId) throw Error("Unexpected public link");
-            }
             await link.click({timeout:6000});
             await p.waitForURL(origin + "/" + next, {timeout:6000});
-            await p.locator(next === "profile" ? "#profile-public-url" : ".directory-cover").waitFor({timeout:8000});
+            await p.locator(next === "profile" ? "[data-profile-link]" : ".directory-cover").waitFor({timeout:8000});
             await p.goBack();
             await link.waitFor({timeout:8000});
             if (route === "scenes" && await p.locator(".discovery-workspace-search input").inputValue() !== "Kingston")
               throw Error("Lost scene search on return");
             console.log(route, "→", next, "→ Back", width);
           }
-          if (culture && stage !== "before") {
+          if (!tasks && culture && stage !== "before") {
             const nav = p.locator("nav.culture-links");
             const active = nav.locator('a[aria-current="page"]');
             await active.waitFor({timeout:8000});
             if (await active.getAttribute("href") !== "/" + route || await nav.locator("a").count() !== 4)
               throw Error("Incorrect navigation on " + route);
             if (route === "pulse") {
-              await p.locator('a[href="#live"]').waitFor({timeout:5000});
-              if (await p.locator("section#live").count() !== 1 || await p.locator('a[href="#forming"]').count())
-                throw Error("Pulse anchor mismatch");
+              await p.locator('[data-task-tabs] [role=tab][aria-selected=true]').waitFor({timeout:5000});
+              if (await p.locator("section#live").count() !== 1 || await p.locator("[data-task-tabs] [role=tab]:disabled").count() !== 2)
+                throw Error("Pulse availability mismatch");
             }
             if (route === "content-drops")
               await p.locator('a[href="/content-drops/' + moment.id + '"]').first().waitFor({timeout:5000});

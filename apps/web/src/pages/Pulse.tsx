@@ -1,3 +1,5 @@
+import { TaskTabs } from "@/components/TaskTabs";
+import { Activity, Sunrise, Sunset } from "lucide-react";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { currentUiLocale } from "@/i18n/geo-locale";
@@ -173,7 +175,7 @@ const PulseSection = ({
   description,
   moments,
 }: {
-  id: "live" | "forming" | "cooling";
+  id: string;
   title: string;
   description: string;
   moments: PulseMoment[];
@@ -330,39 +332,15 @@ const Pulse = () => {
           </div>
         </div>
       ) : (
-        <div className="space-y-8">
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: "live", label: t("pulsePage.statLiveNow"), count: liveMoments.length },
-              { id: "forming", label: t("pulsePage.statForming"), count: formingMoments.length },
-              { id: "cooling", label: t("pulsePage.secCoolingTitle"), count: coolingMoments.length },
-            ].map(({ id, label, count }) => (
-              <a key={id} href={count ? "#" + id : undefined}
-                className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm [overflow-wrap:anywhere] sm:p-5">
-                <strong className="block text-2xl text-orange-400">{formatNumber(count)}</strong>
-                {label}
-              </a>
-            ))}
-          </div>
-          <PulseSection
-            id="live"
-            title={t("pulsePage.secLiveTitle")}
-            description={t("pulsePage.secLiveDesc")}
-            moments={liveMoments}
-          />
-          <PulseSection
-            id="forming"
-            title={t("pulsePage.secFormingTitle")}
-            description={t("pulsePage.secFormingDesc")}
-            moments={formingMoments}
-          />
-          <PulseSection
-            id="cooling"
-            title={t("pulsePage.secCoolingTitle")}
-            description={t("pulsePage.secCoolingDesc")}
-            moments={coolingMoments}
-          />
-        </div>
+        <TaskTabs label={t("hostDash.pulse")} legacyHash tasks={[
+          { id: "live", icon: Activity, label: t("pulsePage.statLiveNow"), title: t("pulsePage.secLiveTitle"), description: t("pulsePage.secLiveDesc"), moments: liveMoments },
+          { id: "forming", icon: Sunrise, label: t("pulsePage.statForming"), title: t("pulsePage.secFormingTitle"), description: t("pulsePage.secFormingDesc"), moments: formingMoments },
+          { id: "cooling", icon: Sunset, label: t("pulsePage.secCoolingTitle"), title: t("pulsePage.secCoolingTitle"), description: t("pulsePage.secCoolingDesc"), moments: coolingMoments },
+        ].map(({ id, icon, label, title, description, moments }) => ({
+          id, icon, label: label + " (" + formatNumber(moments.length) + ")",
+          disabled: !moments.length,
+          panel: <PulseSection id={id} title={title} description={description} moments={moments} />,
+        }))} />
       )}
       </div>
     </main>

@@ -30,7 +30,16 @@ it("requires an explicit name or invite code",()=>{
   expect(create).toBeDisabled();
   fireEvent.change(screen.getByLabelText("Crew name"),{target:{value:"Crew A"}});
   expect(create).toBeEnabled();
+  expect(screen.queryByPlaceholderText("CRW-XXXXXX")).toBeNull();
+  const switchTo = (name:string) => fireEvent.keyDown(screen.getByRole("tab",{name}),{key:"Enter"});
+  switchTo("Join Crew");
+  expect(screen.queryByLabelText("Crew name")).toBeNull();
   expect(screen.getByRole("button",{name:"Join Crew"})).toBeDisabled();
+  fireEvent.change(screen.getByPlaceholderText("CRW-XXXXXX"),{target:{value:"abc"}});
+  switchTo("Form Crew");
+  expect(screen.getByLabelText("Crew name")).toHaveValue("Crew A");
+  switchTo("Join Crew");
+  expect(screen.getByPlaceholderText("CRW-XXXXXX")).toHaveValue("ABC");
 });
 it.each([{canInvite:false},{viewerIsMember:false}])("hides restricted invite codes %o",change=>{
   mount({...crew,...change});
@@ -41,4 +50,21 @@ it("offers manual copy for an eligible member without clipboard access", async (
   mount(crew);
   fireEvent.click(screen.getByRole("button",{name:/CRW-PRIVATE/}));
   expect(await screen.findByDisplayValue("CRW-PRIVATE")).toBeVisible();
+});
+
+it("shows only the selected crew task and available destinations", () => {
+  mount({
+    ...crew,
+    members: [{userId:"other", name:"Review Member"}],
+    places: [{name:"Review Place",area:"Kingston",role:"Host"}],
+    run: {title:"Review Run", objectives:[{id:"one",title:"Review Objective",proof:"Arrival"}]},
+  });
+  expect(screen.getAllByRole("tab")).toHaveLength(4);
+  expect(screen.getByText("Review Member")).toBeVisible();
+  for (const [name, expected] of [["Run","Review Objective"],["Places","Review Place"]]) {
+    fireEvent.keyDown(screen.getByRole("tab",{name}), {key:"Enter"});
+    expect(screen.getByText(expected)).toBeVisible();
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    expect(screen.queryByText("Review Member")).toBeNull();
+  }
 });

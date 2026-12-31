@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { MusicReleaseShelf } from "@/music/MusicReleaseRow";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
@@ -302,21 +303,37 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                     {stats?.rating !== undefined ? <p className="profile-rating"><Star size={16} aria-hidden="true" />{formatNumber(stats.rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <span>{copy.reviews.replace("{count}", formatNumber(stats.reviewCount))}</span></p> : null}
                     <div className="profile-actions" data-owner={isOwnProfile}>
                         {isOwnProfile ? <Link className="profile-primary" to="/dashboard/settings"><Settings size={18} aria-hidden="true" />{t("profile.edit")}</Link> : <FollowButton userId={profile.id} variant="compact" className="profile-primary" onFollowChange={() => setRetry(v => v + 1)} />}
-                        <button type="button" className="profile-secondary-action" onClick={() => void shareProfile()}><Share2 size={18} aria-hidden="true" />{copy.share}</button>
+                        {isOwnProfile && shareUrl ? (
+                            <Dialog onOpenChange={() => setShareState("idle")}>
+                                <DialogTrigger asChild>
+                                    <button type="button" className="profile-secondary-action" data-profile-link>
+                                        <Link2 size={18} aria-hidden />{copy.link}
+                                    </button>
+                                </DialogTrigger>
+                                <DialogContent aria-describedby={undefined} className="max-h-[90dvh] w-[94vw] overflow-y-auto rounded-2xl sm:max-w-md">
+                                    <DialogTitle>{copy.link}</DialogTitle>
+                                    <section className="profile-public-link">
+                                        <label htmlFor="profile-public-url">{copy.publicProfile}</label>
+                                        <div>
+                                            <input id="profile-public-url" readOnly dir="ltr" value={shareUrl} onFocus={e => e.currentTarget.select()} />
+                                            <button aria-label={copy.copyLink} type="button" onClick={() => void shareProfile(true)}>
+                                                <Copy aria-hidden size={18} />
+                                            </button>
+                                        </div>
+                                        {shareState === "manual" && <p role="status">{copy.manual}</p>}
+                                        {shareState === "copied" && <p role="status">{copy.copied}</p>}
+                                    </section>
+                                    <button type="button" className="profile-secondary-action" onClick={() => void shareProfile()}>
+                                        <Share2 size={18} aria-hidden />{copy.share}
+                                    </button>
+                                </DialogContent>
+                            </Dialog>
+                        ) : (
+                            <button type="button" className="profile-secondary-action" onClick={() => void shareProfile()}><Share2 size={18} aria-hidden="true" />{copy.share}</button>
+                        )}
                         {isOwnProfile ? <Link className="profile-secondary-action" to="/vault"><Archive size={18} aria-hidden="true" />{copy.vault}</Link> : null}
                     </div>
-                    {isOwnProfile && shareUrl && <section aria-label={copy.link} className="profile-public-link">
-                        <h2><Link2 aria-hidden size={18} />{copy.link}</h2>
-                        <label htmlFor="profile-public-url">{copy.publicProfile}</label>
-                        <div>
-                            <input id="profile-public-url" readOnly dir="ltr" value={shareUrl} onFocus={e => e.currentTarget.select()} />
-                            <button aria-label={copy.copyLink} type="button" onClick={() => void shareProfile(true)}>
-                                <Copy aria-hidden size={18} />
-                            </button>
-                        </div>
-                        {shareState === "manual" && <p role="status">{copy.manual}</p>}
-                    </section>}
-                    {shareState === "copied" ? <p role="status" className="profile-secondary">{copy.copied}</p> : null}
+                    {!isOwnProfile && shareState === "copied" ? <p role="status" className="profile-secondary">{copy.copied}</p> : null}
                     {!isOwnProfile && shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
                 </header>
                 <div className="profile-activity">

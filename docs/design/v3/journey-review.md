@@ -186,3 +186,48 @@ Run capture.cjs with REVIEW_ACCESS=1 and a local fixture server. Check one panel
 | card 1440 | [before](evidence/before-access-card-1440.jpg) | [after](evidence/after-access-card-1440.jpg) | [light](evidence/light-access-card-1440.jpg) |
 | vault 390 | [before](evidence/before-access-vault-390.jpg) | [after](evidence/after-access-vault-390.jpg) | [light](evidence/light-access-vault-390.jpg) |
 | vault 1440 | [before](evidence/before-access-vault-1440.jpg) | [after](evidence/after-access-vault-1440.jpg) | [light](evidence/light-access-vault-1440.jpg) |
+
+## Participant task views
+
+```mermaid
+graph LR
+  Today --> Saved
+  Today --> Vault
+  Today --> Scene
+  Profile -->|The Link| Share
+  Share -->|Escape| Profile
+  Form <-->|Keep draft| Join
+  Members <-->|If available| Run
+  Members <-->|If available| Places
+  Members <--> Network
+  Live <-->|Switch view| Forming
+  Forming <--> Cooling
+```
+
+Run capture.cjs with REVIEW_TASKS=1. The fixture uses an empty crew and synthetic Pulse data. Member controls use component fixtures. Verify real membership, native sharing and populated return visits separately.
+
+| Route | Before | Dark | Light |
+|---|---|---|---|
+| today 390 | [before](evidence/before-tasks-today-390.jpg) | [after](evidence/after-tasks-today-390.jpg) | [light](evidence/light-tasks-today-390.jpg) |
+| today 1440 | [before](evidence/before-tasks-today-1440.jpg) | [after](evidence/after-tasks-today-1440.jpg) | [light](evidence/light-tasks-today-1440.jpg) |
+| crews 390 | [before](evidence/before-tasks-crews-390.jpg) | [after](evidence/after-tasks-crews-390.jpg) | [light](evidence/light-tasks-crews-390.jpg) |
+| crews 1440 | [before](evidence/before-tasks-crews-1440.jpg) | [after](evidence/after-tasks-crews-1440.jpg) | [light](evidence/light-tasks-crews-1440.jpg) |
+| pulse 390 | [before](evidence/before-tasks-pulse-390.jpg) | [after](evidence/after-tasks-pulse-390.jpg) | [light](evidence/light-tasks-pulse-390.jpg) |
+| pulse 1440 | [before](evidence/before-tasks-pulse-1440.jpg) | [after](evidence/after-tasks-pulse-1440.jpg) | [light](evidence/light-tasks-pulse-1440.jpg) |
+| profile 390 | [before](evidence/before-tasks-profile-390.jpg) | [after](evidence/after-tasks-profile-390.jpg) | [light](evidence/light-tasks-profile-390.jpg) |
+| profile 1440 | [before](evidence/before-tasks-profile-1440.jpg) | [after](evidence/after-tasks-profile-1440.jpg) | [light](evidence/light-tasks-profile-1440.jpg) |
+
+### Remaining interaction review
+
+The following checks are open. Use existing view state before adding another control. Test on a populated phone viewport first and repeat at desktop width when the layout changes.
+
+| Surface | Existing behavior to preserve | Next check |
+|---|---|---|
+| Discover, Moments and Scenes | Search parameters and filters | Open detail, return to the same result and confirm search and scroll position |
+| Moment Detail | Arrow-key tabs and distinct signed-in entry | Follow the admission path, cancel checkout and verify the selected ticket |
+| Music and Content | Search and selection | Switch lists without losing the player or draft selection |
+| Drops | Workspace tabs | Check claim and unavailable states separately from authoring |
+| Saved and Vault | Collections and separate access views | Return from details with collection and layout preserved |
+| Shop and cart | Category links and cart state | Check item editing and checkout cancellation without submitting payment |
+| Studios and admin | Role-specific workspace entry | Review each role with valid grants, especially table actions, editing and recovery |
+| Native | Expo navigation | Verify sheet dismissal, device Back, deep links and offline recovery on device |
