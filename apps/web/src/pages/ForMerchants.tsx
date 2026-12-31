@@ -1,5 +1,5 @@
+import { stakeholderStoryboardCopy } from "@/i18n/stakeholder-storyboard-copy";
 import { useLocalizedText as useGrowthText, useI18n } from "@/i18n/I18nContext";
-import { studioCopy } from "@/i18n/studio-copy";
 import { commercialText } from "@/i18n/commercial-presentation";
 import { stakeholderCaptureCopy } from "@/i18n/stakeholder-capture-copy";
 import { commercialRoleCopy } from "@/i18n/commercial-role-copy";
@@ -42,7 +42,7 @@ export default function ForMerchants() {
     </>}
     cardLinks={<>
       <Link to="/offers">{copy.browseOffers}</Link><Link to="/shop">{t("release.56")}</Link>
-      {locale.startsWith("en") && <a href="/promocard-preview.html">{studioCopy(locale)("PromoCard Studio")}</a>}
+      {locale.startsWith("en") && <a href="/promocard-preview.html">{stakeholderStoryboardCopy[locale].artworkPreview}</a>}
     </>}
     extra={<details className="compact-business-disclosure compact-business-pilot"><summary>{copy.pilotHeading}</summary><p>{copy.pilotNote}</p><PilotPreview locale={locale} merchant={searchParams.get("pilot")}/></details>}
   />;

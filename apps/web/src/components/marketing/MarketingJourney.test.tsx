@@ -140,25 +140,20 @@ describe("specialist entry tabs", () => {
 });
 
 describe("fixed-role product illustrations",()=>{
-  it.each([["creator",ForCreators,3],["host",Hosting,4]] as const)("illustrates %s without duplicating its real signup action",(role,Page,total)=>{
+  it.each([["creator",ForCreators,3],["host",Hosting,3],["community",ForCommunities,3],["agency",ForAgencies,3],["enterprise",ForEnterprise,3],["cause",ForCauses,3]] as const)("illustrates %s without duplicating its real signup action",(role,Page,total)=>{
     const {container}=mount(<Page/>);
     const preview=container.querySelector("[data-experience-preview]")!;
     expect(preview).toHaveAttribute("data-experience-role",role);
-    expect(preview.querySelectorAll(".experience-preview-steps button")).toHaveLength(total);
+    expect(preview.querySelectorAll(".stakeholder-storyboard-tabs button")).toHaveLength(total);
     expect(preview.querySelector(".experience-preview-roles")).toBeNull();
     expect(preview.querySelector("a,form,input,canvas")).toBeNull();
     expect(container.querySelectorAll(".role-landing-primary")).toHaveLength(1);
     expect(container.querySelector("details.role-landing-path")).not.toHaveAttribute("open");
     expect(container.querySelectorAll(".role-landing-path li")).toHaveLength(3);
-    fireEvent.click(screen.getByRole("button",{name:"Next step"}));
+    fireEvent.click(screen.getByRole("button",{name:/Next step/}));
     expect(screen.getByText("Step 2 of "+total)).toBeInTheDocument();
   });
-  it.each([ForCommunities,ForAgencies,ForEnterprise,ForCauses])("does not imply an unevaluated role has a matching example",(Page)=>{
-    const {container}=mount(<Page/>);
-    expect(container.querySelector("[data-experience-preview]")).toBeNull();
-    expect(container.querySelector("section.role-landing-path")).toBeInTheDocument();
-  });
-  it.each([ForCreators,Hosting])("suppresses acquisition during auth hydration and signed-in operation",(Page)=>{
+  it.each([ForCreators,Hosting,ForCommunities,ForAgencies,ForEnterprise,ForCauses])("suppresses acquisition during auth hydration and signed-in operation",(Page)=>{
     account.loading=true;
     const view=mount(<Page/>);
     expect(view.container.querySelector("[data-experience-preview]")).toBeNull();

@@ -21,6 +21,7 @@ const worldLayer = require('../services/worldLayer');
 const promoCardReturnService = require('../services/promoCardReturnService');
 const worldCrewService = require('../services/worldCrewService');
 const { requireJoined, recordedAttendance, authorizeDirectCheckIn } = require('../lib/directCheckInBoundary');
+const { requireMomentEntrySource, verifyMomentJoinQuote } = require('../lib/momentJoinBoundary');
 
 const supabase = global.supabase || serviceSupabase || null;
 
@@ -519,14 +520,31 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
       source_mission_id = null,
       invited_by_user_id = null,
       referrer_id = null,
-      entry_payment_reference = null,
-      entry_amount_jmd = null,
       promopush_campaign_id = null,
       promopush_channel_id = null,
       promopush_tracking_code = null,
     } = req.body || {};
 
     const moment = await getMoment(momentId);
+    const existing = await getParticipation(momentId, userId);
+    if (recordedAttendance(existing, momentId, userId)) {
+      const pulse = await pulseService.getPulseForMoment(momentId);
+      return res.json({ success:true, participation:existing, pulse, already_joined:true });
+    }
+    if (existing) requireJoined(existing, momentId, userId);
+
+    const economy = await requireMomentEntrySource({ db:supabase, moment, momentId, existing:!!existing });
+    if (existing) {
+      // A nominal historical joined row is not payment or key-spend authority.
+      const quote = await accessRulesService.getAccessQuote({
+        userId, objectType:'moment', objectId:momentId, accessType:'join',
+        fallbackKeyCost: moment.key_cost ?? moment.access_key_cost ?? moment.metadata?.key_cost ?? moment.metadata?.access_key_cost ?? 0,
+      });
+      await verifyMomentJoinQuote({ db:supabase,userId,momentId,quote });
+      const pulse = await pulseService.getPulseForMoment(momentId);
+      return res.json({ success:true, participation:existing, pulse, already_joined:true });
+    }
+
     const eligibility = await pulseService.getParticipationEligibility(momentId);
     if (!eligibility.can_join) {
       return res.status(409).json({
@@ -540,40 +558,17 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
       });
     }
 
-    const existing = await getParticipation(momentId, userId);
-    if (existing) {
-      const pulse = await pulseService.recalculateMomentPulse(momentId);
-      return res.json({ success: true, participation: existing, pulse, already_joined: true });
-    }
-
-    const economy = await momentEconomyService.getMomentEconomy(momentId);
-    let entryEconomics = null;
-    if (economy.economics?.money_source === 'entry' || economy.economics?.money_source === 'hybrid') {
-      entryEconomics = await momentEconomyService.recordEntryPayment({
-        momentId,
-        userId,
-        amountJmd: entry_amount_jmd,
-        reference: entry_payment_reference,
-      });
-    } else if (Number(economy.economics?.reward_pool_jmd || 0) > 0 && economy.economics?.funding_status !== 'locked') {
-      return res.status(409).json({
-        success: false,
-        error: 'This Moment is not funded and locked yet',
-        economics: economy.economics,
-      });
-    }
-
     const accessResult = await accessRulesService.consumeAccess({
       userId,
       objectType: 'moment',
       objectId: momentId,
       accessType: 'join',
-      fallbackKeyCost: getMomentFallbackKeyCost(moment),
+      fallbackKeyCost: moment.key_cost ?? moment.access_key_cost ?? moment.metadata?.key_cost ?? moment.metadata?.access_key_cost ?? 0,
       source: 'moment_join',
       description: `Joined moment: ${moment.title || moment.name || momentId}`,
       metadata: {
         moment_title: moment.title || moment.name || null,
-        money_source: economy.economics?.money_source || null,
+        money_source: economy?.money_source || null,
       },
     });
 
@@ -583,15 +578,24 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
         moment_id: momentId,
         user_id: userId,
         status: 'joined',
-        entry_paid_jmd: economy.economics?.money_source === 'entry' || economy.economics?.money_source === 'hybrid'
-          ? Number(economy.economics?.entry_fee_jmd || 0)
-          : 0,
-        entry_payment_reference,
+        // This legacy route handles no JMD payment. A caller reference must
+        // never become a recorded admission receipt.
+        entry_paid_jmd: 0,
+        entry_payment_reference: null,
       })
       .select()
       .single();
 
     if (error) throw error;
+    if (accessResult.quote?.already_unlocked || accessResult.newUnlock !== true) {
+      // The durable prior unlock is not payment authority, but it prevents a
+      // leave/rejoin (or earlier interrupted attempt) from repeating join-side
+      // impact, referral, creator or reward effects.
+      const pulse = await pulseService.recalculateMomentPulse(momentId);
+      return res.status(201).json({
+        success:true, participation:data, pulse, economics:economy, piece_awards:[], access:accessResult, rejoined:true,
+      });
+    }
     const promoJoin = await promoPushTrackingService.trackPromoPushEvent({
       eventType: 'join', momentId, userId,
       metadata: { promopush_campaign_id, promopush_channel_id, promopush_tracking_code },
@@ -695,7 +699,7 @@ router.post('/moments/:id/join', requireAuth, async (req, res) => {
     } catch (earningError) {
       console.warn('[Participation API] join piece awards skipped:', earningError.message);
     }
-    res.status(201).json({ success: true, participation: data, pulse, economics: entryEconomics || economy.economics, piece_awards: pieceAwards, access: accessResult });
+    res.status(201).json({ success: true, participation: data, pulse, economics: economy, piece_awards: pieceAwards, access: accessResult });
   } catch (error) {
     console.error('[Participation API] join error:', error);
     res.status(error.statusCode || (error.message === 'Moment not found' ? 404 : 500)).json({
@@ -712,13 +716,29 @@ router.delete('/moments/:id/join', requireAuth, async (req, res) => {
     const momentId = req.params.id;
     const userId = req.user.id;
 
-    const { error } = await supabase
+    const existing = await getParticipation(momentId,userId);
+    if (!existing) {
+      const pulse = await pulseService.getPulseForMoment(momentId);
+      return res.json({success:true,pulse});
+    }
+    if (existing.checked_in_at != null || ['checked_in','completed'].includes(existing.status)) {
+      return res.status(409).json({success:false,code:'ATTENDANCE_ALREADY_RECORDED',error:'Your attendance is already recorded. Ask the organizer to review any correction.'});
+    }
+    const { data: removed, error } = await supabase
       .from('moment_participants')
       .delete()
+      .eq('id',existing.id)
       .eq('moment_id', momentId)
-      .eq('user_id', userId);
+      .eq('user_id', userId)
+      .eq('status',existing.status)
+      .is('checked_in_at',null)
+      .select('id')
+      .maybeSingle();
 
     if (error) throw error;
+    if (!removed) {
+      return res.status(409).json({success:false,code:'PARTICIPATION_CHANGED',error:'This RSVP changed. Refresh and try again.'});
+    }
     const pulse = await pulseService.recalculateMomentPulse(momentId);
     res.json({ success: true, pulse });
   } catch (error) {

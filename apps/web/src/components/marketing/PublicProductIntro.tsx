@@ -2,7 +2,8 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nContext";
 import { DiscoveryShortcuts } from "@/components/discovery/DiscoveryShortcuts";
-import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
+import { canShowExperiencePreview } from "./ExperiencePreview";
+import { StakeholderStoryboard } from "./StakeholderStoryboard";
 import { useAuth } from "@/contexts/AuthContext";
 import SEO from "@/components/SEO";
 import photo from "@/assets/placeholders/community-07.webp";
@@ -35,7 +36,7 @@ export function PublicProductIntro({ how = false }: { how?: boolean }) {
         <ol>{steps.map(({title,text,to},index)=><li key={title}><Link to={to}><span className="editorial-step-index" aria-hidden="true">0{index+1}</span><div><h3>{title}</h3><p>{text}</p></div><ArrowRight size={18} aria-hidden="true"/></Link></li>)}</ol>
         <p className="editorial-product-truth">{c.truth}</p>
       </section>
-      {canShowExperiencePreview(auth)&&(how?<ExperiencePreview fixedRole="participant" />:<details className="editorial-product-demo"><summary>{c.demo}</summary><ExperiencePreview fixedRole="participant" /></details>)}
+      {canShowExperiencePreview(auth)&&(how?<StakeholderStoryboard role="participant" />:<details className="editorial-product-demo"><summary>{c.demo}</summary><StakeholderStoryboard role="participant" /></details>)}
       <DiscoveryShortcuts label={t("publicNav.discover")}/>
       <section className="public-product-business"><h2>{c.business}</h2><Link to="/solutions">{t("homeIntro.business")}<ArrowRight size={18} aria-hidden/></Link><Link to="/join">{t("homeIntro.paths")}<ArrowRight size={18} aria-hidden/></Link><Link to="/#ask">{t("publicHome.title")}<ArrowRight size={18} aria-hidden/></Link></section>
     </div>

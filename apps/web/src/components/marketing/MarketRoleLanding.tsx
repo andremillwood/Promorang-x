@@ -6,7 +6,8 @@ import { useMarket } from "@/contexts/MarketContext";
 import { useDiscoveryDemand } from "@/hooks/useDiscoveryDemand";
 import { discoverPathHref } from "@/lib/discovery-path";
 import { useAuth } from "@/contexts/AuthContext";
-import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
+import { canShowExperiencePreview } from "./ExperiencePreview";
+import { StakeholderStoryboard } from "./StakeholderStoryboard";
 import { roleMarketingCopy } from "@/i18n/role-marketing-copy";
 import { commercialRoleCopy } from "@/i18n/commercial-role-copy";
 import { publicAcquisitionCopy } from "@/i18n/public-acquisition-copy";
@@ -39,8 +40,7 @@ type RoleLandingProps = {
 export default function MarketRoleLanding(props: RoleLandingProps) {
   const { t, locale } = useI18n();
   const auth = useAuth();
-  const previewRole = props.role === "creator" || props.role === "host" ? props.role : null;
-  const showPreview = previewRole !== null && canShowExperiencePreview(auth);
+  const showPreview = canShowExperiencePreview(auth);
   const copy = roleMarketingCopy[locale] || roleMarketingCopy.en;
   const editorial = stakeholderEditorialCopy(locale);
   const [headline, lead] = editorial.roles[props.role];
@@ -88,8 +88,8 @@ export default function MarketRoleLanding(props: RoleLandingProps) {
         </div>
       </div>
 
-      {showPreview && previewRole ? <>
-        <ExperiencePreview fixedRole={previewRole} />
+      {showPreview ? <>
+        <StakeholderStoryboard role={props.role} />
         <details className="role-landing-path role-landing-path--disclosure">
           <summary>{copy.path}</summary>
           {path}

@@ -117,7 +117,7 @@ describe("commercial guest illustrations",()=>{
     expect(container.querySelector(".compact-business-demand")!.compareDocumentPosition(preview)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(preview.querySelector("a,form,input,canvas,.experience-preview-roles")).toBeNull();
     expect(container.querySelectorAll(".compact-business-primary")).toHaveLength(1);
-    fireEvent.click(within(preview as HTMLElement).getByRole("button",{name:"Next step"}));
+    fireEvent.click(within(preview as HTMLElement).getByRole("button",{name:/Next step/}));
     expect(within(preview as HTMLElement).getByText("Step 2 of 3")).toBeInTheDocument();
   });
   it.each(["/for-merchants?claimVenue=Example","/for-merchants?business=Example&goal=trial"])("preserves direct merchant intent without acquisition distraction: %s",path=>{

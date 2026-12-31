@@ -10,7 +10,8 @@ import { useMarket } from "@/contexts/MarketContext";
 import { discoverPathHref } from "@/lib/discovery-path";
 import SEO from "@/components/SEO";
 import { useAuth } from "@/contexts/AuthContext";
-import { ExperiencePreview, canShowExperiencePreview } from "./ExperiencePreview";
+import { canShowExperiencePreview } from "./ExperiencePreview";
+import { StakeholderStoryboard } from "./StakeholderStoryboard";
 import { BusinessFeature, BusinessQuickTools, BusinessToolsDisclosure } from "./CompactBusinessParts";
 import { stakeholderEditorialCopy } from "@/i18n/stakeholder-editorial-copy";
 import merchantImage from "@/assets/placeholders/shopping-09.webp";
@@ -95,7 +96,7 @@ export function CommercialRoleLanding({role,seoTitle,seoDescription,primary,seco
         {requests.length>0&&<p className="compact-business-demand-note">{copy.demandIntro}</p>}
         <Link to="/discover?tab=wants">{copy.demandBrowse}<ArrowRight size={16} aria-hidden="true"/></Link>
       </section>
-      {showExperience && !primary && canShowExperiencePreview(auth) && <ExperiencePreview fixedRole={role}/> }
+      {showExperience && !primary && canShowExperiencePreview(auth) && <StakeholderStoryboard role={role}/> }
       <BusinessToolsDisclosure label={copy.feesHeading} show={merchant?["business","retail"]:["brand","retail"]}>
         <p>{copy.toolsNote}</p>
         <div className="compact-business-links">{secondary.filter(action=>action.href!=="/business/start").map(action=><Link key={action.href} to={action.href}>{action.label}<ArrowRight size={16} aria-hidden="true"/></Link>)}</div>

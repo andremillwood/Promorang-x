@@ -1,5 +1,6 @@
 const { supabase: serviceSupabase } = require('../lib/supabase');
 const economyService = require('./economyService');
+const { verifyMomentJoinQuote, exactUnlock, admissionReview } = require('../lib/momentJoinBoundary');
 
 const supabase = global.supabase || serviceSupabase || null;
 
@@ -51,7 +52,16 @@ async function getAccessQuote({
   });
 
   if (error) throw error;
-  return normalizeAccessQuote(Array.isArray(data) ? data[0] : data, fallbackKeyCost);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (objectType === 'moment' && accessType === 'join') {
+    const validAmount = value => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
+      && Number.isFinite(Number(value)) && Number(value) >= 0;
+    // Do not normalize null or malformed monetary facts into apparent zero cost.
+    if (!row || row.object_type !== 'moment' || row.object_id !== normalizeObjectId(objectId)
+      || row.access_type !== 'join' || !validAmount(fallbackKeyCost)
+      || !validAmount(row.base_key_cost) || !validAmount(row.raw_key_cost) || !validAmount(row.final_key_cost)) return null;
+  }
+  return normalizeAccessQuote(row, fallbackKeyCost);
 }
 
 async function consumeAccess({
@@ -72,7 +82,10 @@ async function consumeAccess({
     fallbackKeyCost,
   });
 
-  if (!quote) throw new Error('Unable to calculate access cost');
+  if (!quote) {
+    if (objectType === 'moment' && accessType === 'join') throw admissionReview();
+    throw new Error('Unable to calculate access cost');
+  }
 
   if (!quote.allowed) {
     const error = new Error(quote.denial_reason || 'Access is not available');
@@ -80,6 +93,14 @@ async function consumeAccess({
     error.code = quote.denial_reason || 'ACCESS_DENIED';
     error.payload = { access_quote: quote };
     throw error;
+  }
+
+  const legacyMomentJoin = objectType === 'moment' && accessType === 'join';
+  if (legacyMomentJoin) {
+    const verified = await verifyMomentJoinQuote({ db: supabase, userId, momentId: normalizeObjectId(objectId), quote });
+    if (verified.unlock) return { quote, ...verified, newUnlock:false };
+    // Only a verified zero-cost new self-join proceeds to the existing unlock
+    // RPC below. No positive moment debit or paid unlock is initiated here.
   }
 
   let spentKeys = 0;
@@ -137,10 +158,18 @@ async function consumeAccess({
     throw error;
   }
 
-  return {
-    quote,
-    unlock: Array.isArray(data) ? data[0] : data,
-  };
+  const unlock = Array.isArray(data) ? data[0] : data;
+  if (legacyMomentJoin && (!exactUnlock(unlock, userId, normalizeObjectId(objectId)) || Number(unlock.keys_spent) !== 0)) {
+    throw admissionReview();
+  }
+  if (legacyMomentJoin) {
+    // Existing RPC conflict path changes updated_at. Uncertain freshness
+    // suppresses optional repeat effects, not the free RSVP itself.
+    const newUnlock = typeof unlock.created_at === 'string'
+      && unlock.created_at === unlock.updated_at && Number.isFinite(Date.parse(unlock.created_at));
+    return { quote, unlock, newUnlock };
+  }
+  return { quote, unlock };
 }
 
 module.exports = {
