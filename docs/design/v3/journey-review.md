@@ -255,3 +255,26 @@ graph LR
 | discover-moments 1440 | [before](evidence/before-browse-discover-moments-1440.jpg) | [after](evidence/after-browse-discover-moments-1440.jpg) | [light](evidence/light-browse-discover-moments-1440.jpg) |
 | scenes 390 | [before](evidence/before-browse-scenes-390.jpg) | [after](evidence/after-browse-scenes-390.jpg) | [light](evidence/light-browse-scenes-390.jpg) |
 | scenes 1440 | [before](evidence/before-browse-scenes-1440.jpg) | [after](evidence/after-browse-scenes-1440.jpg) | [light](evidence/light-browse-scenes-1440.jpg) |
+
+## Media controls
+
+Use REVIEW_MEDIA=1 with capture.cjs. With a synthetic member, check all four library choices fit, open a track’s actions, inspect the release destination and press Escape. Verify that the query survives a playlist switch and a round trip to Content. In matrix mode the Content fixture includes two platforms. Verify the filter selects only one. Browse-only Drops should have no solitary tab.
+
+```mermaid
+graph LR
+  Music -->|Search| Track
+  Track --> Actions
+  Actions -->|Escape| Track
+  Music <-->|Back| Content
+  Content <-->|Back| Drops
+  Drops <-->|Back| Music
+```
+
+| Route | Before | Dark | Light |
+|---|---|---|---|
+| music 390 | [before](evidence/before-media-music-390.jpg) | [after](evidence/after-media-music-390.jpg) | [light](evidence/light-media-music-390.jpg) |
+| music 1440 | [before](evidence/before-media-music-1440.jpg) | [after](evidence/after-media-music-1440.jpg) | [light](evidence/light-media-music-1440.jpg) |
+| discover-content 390 | [before](evidence/before-media-discover-content-390.jpg) | [after](evidence/after-media-discover-content-390.jpg) | [light](evidence/light-media-discover-content-390.jpg) |
+| discover-content 1440 | [before](evidence/before-media-discover-content-1440.jpg) | [after](evidence/after-media-discover-content-1440.jpg) | [light](evidence/light-media-discover-content-1440.jpg) |
+| content-drops 390 | [before](evidence/before-media-content-drops-390.jpg) | [after](evidence/after-media-content-drops-390.jpg) | [light](evidence/light-media-content-drops-390.jpg) |
+| content-drops 1440 | [before](evidence/before-media-content-drops-1440.jpg) | [after](evidence/after-media-content-drops-1440.jpg) | [light](evidence/light-media-content-drops-1440.jpg) |

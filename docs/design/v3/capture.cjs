@@ -20,8 +20,9 @@ const host = process.env.REVIEW_HOST === "1";
 const guestRoute = "host/moments/11111111-1111-4111-8111-111111111111/guests";
 const browse = process.env.REVIEW_BROWSE === "1";
 const tasks = process.env.REVIEW_TASKS === "1";
-const culture = tasks || process.env.REVIEW_CULTURE === "1";
-const cycle = ["music", "discover/content", "content-drops", "pulse"];
+const media = process.env.REVIEW_MEDIA === "1";
+const culture = media || tasks || process.env.REVIEW_CULTURE === "1";
+const cycle = ["music", "discover/content", "content-drops", ...(media ? [] : ["pulse"])];
 const people = tasks || process.env.REVIEW_PEOPLE === "1";
 const memberId = "22222222-2222-4222-8222-222222222222";
 const access = process.env.REVIEW_ACCESS === "1";
@@ -150,6 +151,11 @@ const moment = {
               return r.fulfill({json: [{moment_id: moment.id, collection_name: "Kingston nights"}]});
             if (route === "saved" && path === "/rest/v1/moments")
               return r.fulfill({json: [moment]});
+            if (media && stage === "matrix" && path === "/rest/v1/view_public_content_directory")
+              return r.fulfill({json:["Instagram","YouTube"].map((platform,i)=>({
+                id:moment.id.slice(0,-1)+(i+2), title:"Review story "+i, platform,
+                description:"Review story "+i, posted_at:"2020-01-01T00:00:00Z",
+              }))});
             if (path.startsWith("/rest/"))
               return r.fulfill({
                 json: /\/(moments|view_public_moment_directory)$/.test(path)
@@ -186,7 +192,7 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? (browse ? "browse-" : tasks ? "tasks-" : access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (browse ? "browse-" : tasks ? "tasks-" : access ? "access-" : people ? "people-" : media ? "media-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -341,6 +347,28 @@ const moment = {
               await input.fill("Kingston", {timeout:5000});
               await p.getByText("Kingston session",{exact:true}).first().waitFor({timeout:5000});
             }
+            if (media && route === "music") {
+              const views = p.locator(".mu-views");
+              if (await views.evaluate(el => el.scrollWidth > el.clientWidth)) throw Error("Library overflow");
+              const more = p.locator(".mu-more").first();
+              await more.click({timeout:4000});
+              await p.getByRole("dialog").locator('a[href="/content-drops/'+moment.id+'"]').waitFor({timeout:4000});
+              await p.keyboard.press("Escape");
+              await p.locator(".mu-more:focus").waitFor({timeout:4000});
+              await views.locator("button").nth(2).click();
+              if (await p.getByRole("searchbox").inputValue() !== "Kingston") throw Error("Lost query on tab change");
+              await p.goBack();
+              await more.waitFor({timeout:5000});
+            }
+            if (media && route === "discover/content" && stage === "matrix") {
+              await p.locator("[data-directory-tools] > button").click({timeout:5000});
+              await p.getByRole("button",{name:"Instagram",exact:true}).click({timeout:4000});
+              await p.waitForURL(/platform=Instagram/,{timeout:4000});
+              if (await p.getByText("Review story 1",{exact:true}).count()) throw Error("Unexpected platform");
+              await p.getByText("Review story 0",{exact:true}).first().waitFor({timeout:4000});
+            }
+            if (media && route === "content-drops" && await p.getByRole("tab").count() === 1)
+              throw Error("Redundant single tab");
             const next = cycle[(i + 1) % cycle.length];
             await nav.locator('a[href="/' + next + '"]').click({timeout:5000});
             await p.waitForURL(origin + "/" + next, {timeout:8000});

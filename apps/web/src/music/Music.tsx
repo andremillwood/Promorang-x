@@ -1,3 +1,6 @@
+import { useLocation } from "react-router-dom";
+import { MoreHorizontal } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CultureLinks } from "@/components/discovery/CultureLinks";
 import { DirectoryHeader, DirectoryAction } from "@/components/discovery/DirectoryHeader";
 import { useReleaseOwnerScope } from "@/hooks/useContentDistribution";
@@ -50,8 +53,10 @@ export default function Music() {
   const { session, roles } = useAuth();
   const publisherScope=useReleaseOwnerScope();
   const {actor:user,ready,query}=useMusicLibrary();
-  const { locale } = useI18n();
+  const { locale, t: webT } = useI18n();
+  const [actionId, setActionId] = useState<string | null>(null);
   const t = musicCopy(locale);
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") || "latest",
     genre = params.get("genre") || "";
@@ -69,7 +74,13 @@ export default function Music() {
   }, [user]);
   function go(next: Record<string, string>) {
     notify("");
-    setParams(next);
+    const backTo = new URLSearchParams();
+    if (params.has("tab")) backTo.set("tab", tab);
+    if (search) backTo.set("q", search);
+    if (genre) backTo.set("genre", genre);
+    const detail = next.artist || next.list || next.song;
+    if (detail) setParams(next, { state: { musicReturn: backTo.toString() } });
+    else setParams({ ...next, ...(search ? { q: search } : {}) });
   }
   async function act(action: string, target?: string, proof?: string) {
     if(!ready||!user)return;
@@ -183,9 +194,9 @@ export default function Music() {
         {publisherScope.ready && !!session?.user?.email_confirmed_at && (roles||[]).some(role=>["creator","brand","merchant","agency","host","admin","administrator","master_admin"].includes(String(role))) && <DirectoryAction to="/content-drops?tab=create&kind=song">{t.create}</DirectoryAction>}
       </DirectoryHeader>
       <CultureLinks />
-      <nav aria-label={t.music}>
+      <nav className={detail ? undefined : "mu-views"} aria-label={t.music}>
         {detail ? (
-          <button onClick={() => go({})}>← {t.back}</button>
+          <button onClick={() => setParams(location.state?.musicReturn || "")}>← {t.back}</button>
         ) : (
           tabs.map((x) => (
             <button
@@ -220,7 +231,6 @@ export default function Music() {
           {t.sign} ↗
         </Link>
       )}
-      {user && <MusicEmail key={user} />}
       {user && selection.length > 0 && (
         <form
           onSubmit={(e) => {
@@ -469,56 +479,66 @@ export default function Music() {
                   )}
                   {(isChart || s.votes > 0) && <small>{s.votes} {t.votes}</small>}
                 </div>
-              </div>
-              <div className="mu-chips">
-                {user && (
-                  <button
-                    aria-pressed={selection.includes(s.id)}
-                    onClick={() => toggle(s.id)}
-                  >
-                    {selection.includes(s.id) ? "✓ " + t.remove : "＋ " + t.add}
-                  </button>
-                )}
-                <button onClick={() => share("song", s.id)}>{t.copy}</button>
-                {s.moment && (
-                  <Link to={"/moments/" + s.moment}>{t.moment} ↗</Link>
-                )}
-                {s.curated ? (
-                  <>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer">
-                      {t.official} ↗
-                    </a>
-                    {!artist && s.claimable && (
+                <Popover open={actionId === s.id} onOpenChange={open => setActionId(open ? s.id : null)}>
+                  <PopoverTrigger asChild>
+                    <button type="button" className="mu-more" aria-label={webT("media.actions") + " · " + s.title}>
+                      <MoreHorizontal size={20} aria-hidden />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" collisionPadding={12} aria-label={s.title}
+                    className="mu-actions w-64 max-w-[90vw] overflow-auto p-2"
+                    onClick={event => { if ((event.target as Element).closest("button,a")) setActionId(null); }}>
+                    {user && (
                       <button
-                        onClick={() =>
-                          go({
-                            artist:s.publisher, artistKind:s.curated?"curated":"owned",
-                            name: s.artist!,
-                          })
-                        }
+                        aria-pressed={selection.includes(s.id)}
+                        onClick={() => toggle(s.id)}
                       >
-                        {t.request}
+                        {selection.includes(s.id) ? "✓ " + t.remove : "＋ " + t.add}
                       </button>
                     )}
-                  </>
-                ) : (
-                  <Link to={"/content-drops/" + s.id}>{t.release} ↗</Link>
-                )}
-                {user && !s.curated && (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      act(s.following ? "unfollow" : "follow", s.publisher)
-                    }
-                  >
-                    {s.following ? t.unfollow : t.follow}
-                  </button>
-                )}
+                    <button onClick={() => share("song", s.id)}>{t.copy}</button>
+                    {s.moment && (
+                      <Link to={"/moments/" + s.moment}>{t.moment} ↗</Link>
+                    )}
+                    {s.curated ? (
+                      <>
+                        <a href={s.url} target="_blank" rel="noopener noreferrer">
+                          {t.official} ↗
+                        </a>
+                        {!artist && s.claimable && (
+                          <button
+                            onClick={() =>
+                              go({
+                                artist:s.publisher, artistKind:s.curated?"curated":"owned",
+                                name: s.artist!,
+                              })
+                            }
+                          >
+                            {t.request}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <Link to={"/content-drops/" + s.id}>{t.release} ↗</Link>
+                    )}
+                    {user && !s.curated && (
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          act(s.following ? "unfollow" : "follow", s.publisher)
+                        }
+                      >
+                        {s.following ? t.unfollow : t.follow}
+                      </button>
+                    )}
+                  </PopoverContent>
+                </Popover>
               </div>
             </article>
           ))}
         </>
       )}
+      {user && !detail && <MusicEmail key={user} />}
     </section>
   );
 }
