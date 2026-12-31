@@ -159,3 +159,30 @@ The browser loop covers a synthetic member with no crew, canonical profile URLs,
 | crews | 1440 | [Before](evidence/before-people-crews-1440.jpg) | [Dark](evidence/after-people-crews-1440.jpg) | [Light](evidence/light-people-crews-1440.jpg) |
 | profile | 390 | [Before](evidence/before-people-profile-390.jpg) | [Dark](evidence/after-people-profile-390.jpg) | [Light](evidence/light-people-profile-390.jpg) |
 | profile | 1440 | [Before](evidence/before-people-profile-1440.jpg) | [Dark](evidence/after-people-profile-1440.jpg) | [Light](evidence/light-people-profile-1440.jpg) |
+
+## Card and Vault
+
+Keep the primary task visible. Use tabs for sibling views, buttons for actions, dialogs for short tasks that return to the same spot, and disclosures for optional explanations. Keep longer workflows on routes with working Back navigation.
+
+```mermaid
+graph LR
+  Access -->|Present card| Dialog
+  Dialog -->|Escape restores focus| Access
+  Access <-->|Tab or Back| Nearby
+  Nearby <-->|Tab or Back| Account
+  Access --> Vault
+  Vault --> Pieces
+  Pieces <-->|Tab or Back| Perks
+  Perks <-->|Tab or Back| Entries
+  Entries <-->|Tab or Back| Backing
+  Vault -->|PromoCard| Access
+```
+
+Run capture.cjs with REVIEW_ACCESS=1 and a local fixture server. Check one panel at a time, arrow keys and Enter, history, and focus after Escape. Fixtures cannot verify scanning or admission.
+
+| Screen | Before | Dark | Light |
+|---|---|---|---|
+| card 390 | [before](evidence/before-access-card-390.jpg) | [after](evidence/after-access-card-390.jpg) | [light](evidence/light-access-card-390.jpg) |
+| card 1440 | [before](evidence/before-access-card-1440.jpg) | [after](evidence/after-access-card-1440.jpg) | [light](evidence/light-access-card-1440.jpg) |
+| vault 390 | [before](evidence/before-access-vault-390.jpg) | [after](evidence/after-access-vault-390.jpg) | [light](evidence/light-access-vault-390.jpg) |
+| vault 1440 | [before](evidence/before-access-vault-1440.jpg) | [after](evidence/after-access-vault-1440.jpg) | [light](evidence/light-access-vault-1440.jpg) |

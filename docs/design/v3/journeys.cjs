@@ -40,11 +40,11 @@ async function verify(page, route) {
     await page.waitForFunction(() => document.querySelector('.mu [role=alert] button:enabled'), null, {timeout:6000});
   }
   if (route === "vault") {
-    const tabs = scope.locator(".pr-world-strip button");
+    const tabs = scope.locator("[role=tablist] [role=tab]");
     await tabs.nth(1).click();
     await page.waitForURL("**/vault?tab=perks", {timeout: 4000});
     await page.goBack();
-    await scope.locator('.pr-world-strip button:first-child[aria-pressed="true"]').waitFor({ timeout: 4000 });
+    await scope.locator('[role=tablist] [role=tab]:first-child[aria-selected="true"]').waitFor({ timeout: 4000 });
   }
   if (route === "discover/content" || route === "discover/moments") {
     const input = scope.locator("input").first();

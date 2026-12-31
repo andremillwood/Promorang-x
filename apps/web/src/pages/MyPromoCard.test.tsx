@@ -42,6 +42,22 @@ const button = (label: string) => {
   if (!result) throw new Error(`Button not found: ${label}`);
   return result;
 };
+async function selectView(index: number) {
+  const tabs = container.querySelectorAll<HTMLElement>('[role="tab"]');
+  await act(async () => { tabs[index].dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+  expect(tabs[index]).toHaveAttribute("aria-selected", "true");
+  expect(container.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
+}
+
+async function checkFace(...messages: string[]) {
+  expect(document.querySelector(".pr-card-back")).toBeNull();
+  await act(async () => { container.querySelector<HTMLButtonElement>(".card-present-trigger")!.click(); });
+  const dialog = document.querySelector('[role="dialog"]');
+  for (const message of messages) expect(dialog).toHaveTextContent(message);
+  await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+  expect(document.querySelector(".pr-card-back")).toBeNull();
+}
+
 const click = async (label: string) => {
   await act(async () => {
     button(label).click();
@@ -136,7 +152,7 @@ describe("PromoCard journey", () => {
     });
     await renderCard();
     expect(document.querySelector('[role="dialog"]')).not.toBeInTheDocument();
-    expect(container.querySelector(".pr-card-back")).toHaveTextContent("COFFEE-TEST");
+    await checkFace("COFFEE-TEST");
     await click("Show code for Coffee on us");
     expect(document.querySelector('[role="dialog"]')).toHaveTextContent(
       "COFFEE-TEST",
@@ -168,7 +184,9 @@ describe("PromoCard journey", () => {
       ],
     };
     await renderCard();
+    await selectView(2);
     expect(container).toHaveTextContent("1 expired perk retained in history.");
+    await selectView(0);
     expect(
       document.querySelector('button[aria-label="Show code for Past offer"]'),
     ).not.toBeInTheDocument();
@@ -206,7 +224,8 @@ describe("PromoCard journey", () => {
         (link) => link.textContent === "Back",
       ),
     ).toHaveAttribute("href", "/app-preview");
-    expect(container).toHaveTextContent("This is your PromoCard");
+    await checkFace("This is your PromoCard");
+    await selectView(2);
     expect(container).toHaveTextContent("Aim Discover");
     expect(
       Array.from(container.querySelectorAll("button")).some((item) => item.textContent === "Tonight"),
@@ -226,12 +245,13 @@ describe("PromoCard journey", () => {
     query.data = { points: 0, keys: 0, perks: [], nearby: [] };
     await renderCard();
     expect(container).toHaveTextContent("Your card is set for Kingston After Dark");
-    expect(container).toHaveTextContent("No live benefit is on this card");
+    await checkFace("No live benefit is on this card");
     expect(container).toHaveTextContent("Open for you");
     expect(container).not.toHaveTextContent("Available to spend");
     expect(container).not.toHaveTextContent("From Discover");
     expect(container).not.toHaveTextContent("A merchant supplied it");
     expect(container).not.toHaveTextContent("Aim this card");
+    await selectView(2);
     expect(container).toHaveTextContent("Browse Kingston After Dark perks");
     expect(container).toHaveTextContent("Ask for Kingston After Dark");
     expect(container).toHaveTextContent("Start a poll");
@@ -283,8 +303,7 @@ describe("PromoCard journey", () => {
     expect(container).toHaveTextContent("This access is already on your card");
     expect(container).toHaveTextContent("Show this");
     expect(container).toHaveTextContent("Your Food");
-    expect(container.querySelector(".pr-card-back")).toHaveTextContent("PR-FOOD01");
-    expect(container).toHaveTextContent("Show the merchant this code");
+    await checkFace("PR-FOOD01", "Show the merchant this code");
     expect(container).not.toHaveTextContent("From Discover");
     expect(container).not.toHaveTextContent("Use what’s on the card");
   });
@@ -299,19 +318,20 @@ describe("PromoCard journey", () => {
         </MemoryRouter></I18nProvider></QueryClientProvider>,
       );
     });
-    expect(container).toHaveTextContent("This is your PromoCard");
+    await checkFace("This is your PromoCard");
     expect(container).toHaveTextContent("What to put in");
     expect(container).toHaveTextContent("Put up");
     expect(container).toHaveTextContent("Supply one real benefit");
   });
 });
 
-it.each([["es-419","Mostrar código de Coffee on us","Muestra este código para canjear","1 beneficio vencido guardado en el historial."],["pt-BR","Mostrar código de Coffee on us","Mostre este código para resgatar","1 benefício expirado mantido no histórico."]] as const)("localizes code accessibility and expired history in %s",async(locale,showLabel,redeemLabel,history)=>{saveLocalePreference(locale);query.data={perks:[{id:"one",title:"Coffee on us",fulfillmentState:"claimed",redemptionCode:"SYNTHETIC-COFFEE"},{id:"expired",title:"Expired offer",expiresAt:"2000-01-01",redemptionCode:"EXPIRED-PRIVATE"}]};await renderCard();expect(container).toHaveTextContent(history);await click(showLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent(redeemLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent("SYNTHETIC-COFFEE");expect(document.querySelector('[role="dialog"]')).not.toHaveTextContent("EXPIRED-PRIVATE");});
+it.each([["es-419","Mostrar código de Coffee on us","Muestra este código para canjear","1 beneficio vencido guardado en el historial."],["pt-BR","Mostrar código de Coffee on us","Mostre este código para resgatar","1 benefício expirado mantido no histórico."]] as const)("localizes code accessibility and expired history in %s",async(locale,showLabel,redeemLabel,history)=>{saveLocalePreference(locale);query.data={perks:[{id:"one",title:"Coffee on us",fulfillmentState:"claimed",redemptionCode:"SYNTHETIC-COFFEE"},{id:"expired",title:"Expired offer",expiresAt:"2000-01-01",redemptionCode:"EXPIRED-PRIVATE"}]};await renderCard();await selectView(2);expect(container).toHaveTextContent(history);await selectView(0);await click(showLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent(redeemLabel);expect(document.querySelector('[role="dialog"]')).toHaveTextContent("SYNTHETIC-COFFEE");expect(document.querySelector('[role="dialog"]')).not.toHaveTextContent("EXPIRED-PRIVATE");});
 
 describe("V8 distinct participation instruments", () => {
   it("never promotes an ambiguous card wallet response to a reconciled balance", async () => {
     query.data = { givenName: "Ada", points: 123456, keys: 876543, gems: 987654, perks: [], used: [] };
     await renderCard();
+    await selectView(2);
     const ledger = container.querySelector(".card-v8-economy-grid");
     expect(ledger).toHaveTextContent("PromoPoints");
     expect(ledger).toHaveTextContent("PromoKeys");
@@ -322,6 +342,7 @@ describe("V8 distinct participation instruments", () => {
     expect(container).not.toHaveTextContent(/123,?456|876,?543|987,?654/);
     expect(container).not.toHaveTextContent("Available to spend");
     expect(container.querySelectorAll(".card-v8-economy-unit")).toHaveLength(4);
+    await selectView(0);
     expect(container.querySelector('a[href="/my-requests"]')).toBeInTheDocument();
     expect(container).toHaveTextContent("Draw eligibility is separate from event admission");
     expect(container.querySelector('a[href="/promoshare"]')).toBeNull();
@@ -332,7 +353,9 @@ describe("V8 distinct participation instruments", () => {
     query.data = { points: 0, keys: 0, gems: 0, perks: [], used: [] };
     query.isError = true;
     await renderCard();
+    await selectView(2);
     expect(container.querySelector(".card-v8-economy-grid")).toHaveTextContent("Unavailable");
+    await selectView(0);
     expect(container).toHaveTextContent("Access history is unavailable");
     expect(container).not.toHaveTextContent("No recent access records returned");
     expect(container).toHaveTextContent("These are your last loaded details");
@@ -357,6 +380,7 @@ describe("V8 distinct participation instruments", () => {
     saveLocalePreference(locale);
     query.data = { points: 0, keys: 0, gems: 0, perks: [], used: [] };
     await renderCard();
+    await selectView(2);
     expect(container).toHaveTextContent(title);
     expect(container).toHaveTextContent(status);
     expect(container).toHaveTextContent(pieces);

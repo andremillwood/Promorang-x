@@ -22,7 +22,8 @@ const culture = process.env.REVIEW_CULTURE === "1";
 const cycle = ["music", "discover/content", "content-drops", "pulse"];
 const people = process.env.REVIEW_PEOPLE === "1";
 const memberId = "22222222-2222-4222-8222-222222222222";
-const review = people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
+const access = process.env.REVIEW_ACCESS === "1";
+const review = access ? ["card","vault"] : people ? ["scenes", "crews", "profile"] : culture ? cycle : host ? ["organizer/events", "organizer/check-ins", guestRoute] : graph ? Object.keys(graph.edges) : process.env.REVIEW_ROUTES?.split(",");
 const origin = "http://127.0.0.1:" + (process.env.REVIEW_PORT || "5287");
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error("Invalid review port");
 const routes = review || (operations
@@ -182,7 +183,7 @@ const moment = {
                 "docs/design/v3/evidence/" +
                 process.argv[2] +
                 "-" +
-                (review ? (people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
+                (review ? (access ? "access-" : people ? "people-" : culture ? "culture-" : "journey-") + route.replace(/[^a-z0-9-]/gi, "-") : operations ? "ops-" + route.split("?")[0].replace("/", "-") : route.split("/")[0]) +
                 "-" +
                 width +
                 ".jpg",
@@ -212,6 +213,32 @@ const moment = {
             if (await folder.getAttribute("aria-pressed") !== "true" || await view.getAttribute("data-saved-view") !== "list")
               throw Error("Lost saved view on Back");
             console.log("Saved return passed", width);
+          }
+          if (access && stage !== "before") {
+            const tabs = p.locator('[role=tablist] [role=tab]');
+            const card = route === "card";
+            const views = card ? ["access", "nearby", "account"] : ["memories", "perks", "tickets", "liquidity"];
+            if (await tabs.count() !== views.length) throw Error("Missing tabs");
+            for (const tab of await tabs.all()) {
+              const box = await tab.boundingBox();
+              if (!box || box.x < 0 || box.x + box.width > width || box.height < 44) throw Error("Tab bounds");
+            }
+            await tabs.first().focus();
+            for (const view of views.slice(1)) {
+              await p.keyboard.press("ArrowRight");
+              await p.waitForFunction(i => document.querySelectorAll('[role=tablist] [role=tab]')[i] === document.activeElement, views.indexOf(view), {timeout:4000});
+              await p.keyboard.press("Enter");
+              await p.waitForURL("**/" + route + "?tab=" + view, {timeout:4000});
+              if (await p.getByRole("tabpanel").count() !== 1) throw Error("Panel visibility");
+            }
+            for (const _ of views.slice(1)) await p.goBack();
+            await p.locator('[role=tab]:first-child[aria-selected=true]').waitFor({timeout:4000});
+            if (card) {
+              await p.locator(".card-present-trigger").click();
+              await p.getByRole("dialog").waitFor({timeout:4000});
+              await p.keyboard.press("Escape");
+              await p.locator(".card-present-trigger:focus").waitFor({timeout:4000});
+            }
           }
           if (people && stage !== "before") {
             const next = review[(i + 1) % review.length];

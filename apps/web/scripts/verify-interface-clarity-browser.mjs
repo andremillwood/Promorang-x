@@ -108,7 +108,7 @@ try {
     };
     for(const [path, expected, selector] of [
       ...Object.entries(compactBusiness).map(([path, config])=>[path,config.heading,".compact-business-primary"]),
-      ["/business/start","Turn local interest into customer action.",".clarity-intake-progress"],
+      ["/business/start","Plan your next move.",".clarity-intake-progress"],
       ["/shop","Market",".marketplace-heading input[type=search]"],
     ]){
       await call("Page.navigate",{url:new URL(path+"?lang=en",base).href},sessionId);
@@ -140,7 +140,7 @@ try {
           searchHeight:main.querySelector("input[type=search]")?rect(main.querySelector("input[type=search]")).height:null,
           placeholder:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]"),"::placeholder").color:null,
           searchBackground:main.querySelector("input[type=search]")?getComputedStyle(main.querySelector("input[type=search]")).backgroundColor:null,
-          eyebrow:main.querySelector(".pp-business-header .pp-kicker, .marketing-legacy-hero > div > p:first-child")?getComputedStyle(main.querySelector(".pp-business-header .pp-kicker, .marketing-legacy-hero > div > p:first-child")).color:null,
+          intro:main.querySelector(".pp-business-header .pp-intro, .marketing-legacy-hero > div > p:first-child")?getComputedStyle(main.querySelector(".pp-business-header .pp-intro, .marketing-legacy-hero > div > p:first-child")).color:null,
           heroBackground:main.querySelector(".marketing-legacy-hero")?getComputedStyle(main.querySelector(".marketing-legacy-hero")).backgroundColor:getComputedStyle(main).backgroundColor
         };
       })()`;
@@ -184,7 +184,7 @@ try {
         assert.match(metrics.currentStep,/Goal/);
         assert.ok(metrics.firstChoice.top<viewport.height,`first outcome is below the fold at ${viewport.width}px: ${JSON.stringify(metrics)}`);
         assert.ok(metrics.firstChoice.height>=44);
-        assert.ok(contrast(metrics.eyebrow,metrics.heroBackground)>=4.5,"Business setup eyebrow contrast against hero base");
+        assert.ok(contrast(metrics.intro,metrics.heroBackground)>=4.5,"Business setup intro contrast against hero base");
         // Verify keyboard activation and focus transfer in the closed local preview.
         const focusChoice=(await call("Runtime.evaluate",{expression:'(() => {const choice=document.querySelector("button.marketing-outcome-row"); if(!choice)return false; choice.focus(); return document.activeElement===choice})()',returnByValue:true},sessionId)).result.value;
         assert.ok(focusChoice);
