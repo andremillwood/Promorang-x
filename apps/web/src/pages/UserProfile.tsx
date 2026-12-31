@@ -18,6 +18,8 @@ import {
     Calendar,
     Shield,
     Share2,
+    Copy,
+    Link2,
     Archive,
     Settings,
     Grid,
@@ -251,11 +253,11 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
 
     const profileHref = profile ? `/profile/${encodeURIComponent(profile.id)}` : "";
     const shareUrl = profileHref && new URL(profileHref, window.location.origin).href;
-    async function shareProfile() {
+    async function shareProfile(copyOnly = false) {
         if (!shareUrl || !profile) return;
         setShareState("idle");
         try {
-            if (navigator.share) { await navigator.share({ title: profile.full_name, url: shareUrl }); return; }
+            if (!copyOnly && navigator.share) { await navigator.share({ title: profile.full_name, url: shareUrl }); return; }
             await navigator.clipboard.writeText(shareUrl);
             setShareState("copied");
         } catch (error) {
@@ -303,8 +305,19 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                         <button type="button" className="profile-secondary-action" onClick={() => void shareProfile()}><Share2 size={18} aria-hidden="true" />{copy.share}</button>
                         {isOwnProfile ? <Link className="profile-secondary-action" to="/vault"><Archive size={18} aria-hidden="true" />{copy.vault}</Link> : null}
                     </div>
+                    {isOwnProfile && shareUrl && <section aria-label={copy.link} className="profile-public-link">
+                        <h2><Link2 aria-hidden size={18} />{copy.link}</h2>
+                        <label htmlFor="profile-public-url">{copy.publicProfile}</label>
+                        <div>
+                            <input id="profile-public-url" readOnly dir="ltr" value={shareUrl} onFocus={e => e.currentTarget.select()} />
+                            <button aria-label={copy.copyLink} type="button" onClick={() => void shareProfile(true)}>
+                                <Copy aria-hidden size={18} />
+                            </button>
+                        </div>
+                        {shareState === "manual" && <p role="status">{copy.manual}</p>}
+                    </section>}
                     {shareState === "copied" ? <p role="status" className="profile-secondary">{copy.copied}</p> : null}
-                    {shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
+                    {!isOwnProfile && shareState === "manual" ? <label className="profile-manual-share">{copy.copyLink}<input readOnly value={shareUrl || ""} onFocus={event => event.currentTarget.select()} /></label> : null}
                 </header>
                 <div className="profile-activity">
                 {isOwnProfile && effectiveUserId ? <ProfileCommunity key={effectiveUserId} userId={effectiveUserId} /> : null}
@@ -312,6 +325,7 @@ function ProfileWorkspace({ effectiveUserId }: { effectiveUserId?: string }) {
                 <nav className="profile-tabs" aria-label={copy.sections}>
                     {sections.map(section => <button key={section.id} type="button" aria-pressed={activeTab === section.id} className={cn(activeTab === section.id && "profile-tab-active")} onClick={() => setParams(previous => {const next = new URLSearchParams(previous); if (section.id === "hosted") next.delete("tab"); else next.set("tab", section.id); return next;})}><section.icon size={18} aria-hidden="true" />{section.label}</button>)}
                 </nav>
+                {isOwnProfile && activeTab === "saved" && <Link className="profile-secondary-action" to="/saved"><Bookmark size={16} aria-hidden />{t("saved.collections")}</Link>}
                 {tabLoading || loadedTab !== activeTab ? <div className="profile-grid" aria-busy="true"><Skeleton className="h-64 rounded-xl" /><Skeleton className="h-64 rounded-xl" /></div> : tabError ? <div className="profile-empty" role="alert"><p>{copy.sectionUnavailable}</p><Button variant="outline" onClick={() => setTabRetry(n => n + 1)}>{copy.retry}</Button></div> : moments.length ? (
                     <div className="profile-grid">
                         {moments.filter(moment => moment.id && moment.title?.trim()).map(moment => {

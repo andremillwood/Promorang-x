@@ -53,11 +53,15 @@ function progressForCrew(actions, memories, userIds) {
   return resolveCrewRunProgress(crewActions);
 }
 
-async function getMyCrew(userId, db = serviceSupabase) {
+async function getMyCrew(userId, db = serviceSupabase, { strictRead = false } = {}) {
+  if (strictRead && (!db || !userId)) throw new Error('Crew unavailable');
   if (!db || !userId) return null;
   const membership = await db.from('world_crew_members').select('crew_id').eq('user_id', userId).maybeSingle();
+  if (strictRead && membership.error) throw new Error('Crew unavailable');
   if (membership.error || !membership.data) return null;
-  return getCrew(membership.data.crew_id, userId, db);
+  const result = await getCrew(membership.data.crew_id, userId, db);
+  if (strictRead && !result?.viewerIsMember) throw new Error('Crew unavailable');
+  return result;
 }
 
 async function getCrew(crewId, viewerId, db = serviceSupabase) {

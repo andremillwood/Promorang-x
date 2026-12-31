@@ -139,7 +139,8 @@ router.post('/found/:id/claim', async (req, res) => {
 });
 
 router.get('/crew', async (req, res) => {
-  try { return ok(res, await worldCrewService.getMyCrew(req.user.id)); } catch (error) { return fail(res, error, 500); }
+  try { return ok(res, await worldCrewService.getMyCrew(req.user.id, undefined, { strictRead: true })); }
+  catch { return fail(res, new Error('Crew unavailable'), 503); }
 });
 
 router.post('/crew', async (req, res) => {
